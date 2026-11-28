@@ -27,12 +27,16 @@ export type Insertion<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
   [
     /** Stable anchor, identity and signed Frame effect. */
     words: InsertionWords<BinaryEncoded>,
     /** Values of a positive Insertion, in original Frame order. */
     footage?: Footage<T, StringEncoded>,
+    ...attachments: [A] extends [never]
+      ? []
+      : [attachments?: AttachmentPacket<A, BinaryEncoded>],
   ]
 >
 
@@ -51,8 +55,9 @@ export type Gossip<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = ReadonlyArray<
-  Acknowledgement<BinaryEncoded> | Insertion<T, StringEncoded, BinaryEncoded>
+  Acknowledgement<BinaryEncoded> | Insertion<T, StringEncoded, BinaryEncoded, A>
 >
 
 /**
@@ -77,12 +82,16 @@ export type Sequence<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
   [
     /** Acknowledgements followed by canonical Insertions in Structural Order. */
     words: InsertionWords<BinaryEncoded>,
     /** Consecutive positive Insertion spans, including missing Footage slots. */
     footage: Footage<T, StringEncoded>,
+    ...attachments: [A] extends [never]
+      ? []
+      : [attachments?: AttachmentPacket<A, BinaryEncoded>],
   ]
 >
 
@@ -106,13 +115,20 @@ export type Splice<T, StringEncoded extends boolean = false> = Readonly<
 export type Change<T, StringEncoded extends boolean = false> = ReadonlyArray<
   Splice<T, StringEncoded>
 >
-/** Visible changes and optional Gossip returned by `apply()` or `merge()`. */
+/** Visible Splices, optional acknowledgement Gossip and changed attachment ranges. */
 export type Result<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
-  [change: Change<T, StringEncoded>, gossip?: Gossip<T, false, BinaryEncoded>]
+  [
+    change: Change<T, StringEncoded>,
+    gossip?: Gossip<T, false, BinaryEncoded, A>,
+    ...attachments: [A] extends [never]
+      ? []
+      : [attachments?: ReadonlyArray<AttachmentRange<A>>],
+  ]
 >
 
 /** Stable-index register configuration; omitting maxLength permits dynamic growth. */
@@ -124,11 +140,12 @@ export type TupleParams = {
 }
 
 /** Local edits collected by `Projection.batch()`. */
-export type Batch<T> = {
+export type Batch<T, A = never> = {
   /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */
   insert<Values extends Array<T> | (string extends T ? string : never)>(
     values: Values,
-    at: number
+    at: number,
+    attachment?: A
   ): void
   /** Removes an inclusive range; omitted bounds select the whole Projection. */
   remove(startAt?: number, endWith?: number): void
@@ -136,6 +153,33 @@ export type Batch<T> = {
   replace<Values extends Array<T> | (string extends T ? string : never)>(
     values: Values,
     startAt?: number,
-    endWith?: number
+    endWith?: number,
+    attachment?: A
   ): void
+} & ([A] extends [never]
+  ? {}
+  : {
+      /** Assigns an attachment to the inclusive visible range. */
+      attach(start: number, end: number, attachment: A): void
+    })
+
+/** Optional range metadata, encoded alongside its Footage. Snapshot ranges are disjoint and ordered within each root. */
+export type AttachmentPacket<
+  A,
+  BinaryEncoded extends boolean = false,
+> = readonly [words: InsertionWords<BinaryEncoded>, values: ReadonlyArray<A>]
+
+/** Attachment covering a half-open range of visible positions. */
+export type AttachmentRange<A> = readonly [
+  start: number,
+  end: number,
+  attachment: A,
+]
+
+/** Attachment behavior shared by all local edits of a Projection. */
+export type AttachmentOptions = {
+  /** Enables attachment assignments and their replication. */
+  enabled: boolean | 0 | 1
+  /** Inherits the preceding Frame’s attachment when no explicit value is supplied. */
+  inherited?: boolean | 0 | 1
 }

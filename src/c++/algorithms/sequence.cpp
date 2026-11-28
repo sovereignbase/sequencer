@@ -3,6 +3,7 @@
  * Exports compactable history while preserving hydrated Projection and future ordering.
  */
 #include "../auxiliary/magnitude.hpp"
+#include "../auxiliary/snapshotDeletions.hpp"
 #include "../auxiliary/snapshotFootage.hpp"
 #include "../auxiliary/snapshotWords.hpp"
 #include "../class.hpp"
@@ -10,12 +11,14 @@
 #include <algorithm>
 #include <bit>
 #include <limits>
+#include <utility>
 
 namespace sequencer {
 template <bool Binary, typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
-                               const ContainmentTable &removed,
-                               std::vector<Removed> &deletions) const {
+                               const ContainmentTable &removed, std::vector<Removed> &deletions,
+                               Index survivor, void *observer,
+                               decltype(Sequence::observe_root) observe_root) const {
   const auto removed_frames = [&](Word session, Word start) -> Removed * {
     const auto index = removed.get(session, start);
     return index ? &deletions[index - 1] : nullptr;
@@ -25,7 +28,12 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   };
   // Eligibility is a capacity hint; the writer promotes only at 64 actually retained roots.
   const auto eligible = containment.size() >= 64;
-  const auto count = tuple ? Word(tuple->versions.size()) : structural_count;
+  // With no surviving Frames and every removal Session acknowledged, no root is retained.
+  const auto cleared = !tuple && !frame_count && compactable.size() == frontier.session_count();
+  const auto count = cleared    ? 0
+                     : survivor ? 1
+                     : tuple    ? Word(tuple->versions.size())
+                                : structural_count;
   const auto words = 1 + count * (eligible ? 3 : 6);
   const auto spans = std::min(count, containment.size());
   output.words.clear();
@@ -104,13 +112,32 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         if (output.footage.empty())
           output.shared_root = index + 1;
         append_footage(output.footage, {insertion.content, insertion.content_start, 1});
+        if (observe_root)
+          observe_root(observer, c, nullptr, false);
       }
       writer.append(c);
     }
   }
   Word left = omitted, left_diff = 0;
   Word left_session = 0, left_start = 0;
-  for (auto i = structural_head; i; i = strips.right[i]) {
+  if (survivor) {
+    auto exported = strips.identity[survivor].coordinates;
+    exported.anchor_session = exported.anchor_start = exported.anchor_diff = 0;
+    exported.diff = std::int32_t(frame_count);
+    output.shared_root = survivor;
+    for (auto f = survivor; f; f = strips.fragment[f]) {
+      const auto count = strips.fragment_diff[f];
+      if (count > 0)
+        append_footage(output.footage,
+                       {strips.identity[survivor].content,
+                        strips.identity[survivor].content_start + strips.fragment_start[f],
+                        Word(count)});
+    }
+    writer.append(exported);
+    if (observe_root)
+      observe_root(observer, strips.identity[survivor].coordinates, nullptr, true);
+  }
+  for (auto i = cleared || survivor ? none : structural_head; i; i = strips.right[i]) {
     const auto s = i;
     const auto &c = strips.identity[s].coordinates;
     if (c.diff < 0 && compactable.contains(c.session))
@@ -188,6 +215,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         else
           insertion = Word(output.words.size());
         writer.append(exported);
+        if (c.diff > 0 && observe_root)
+          observe_root(observer, c, frames, false);
       }
     } else if (c.diff > 0) {
       if (!frames || before(frames, Word(c.diff)) < Word(c.diff))
@@ -227,50 +256,25 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   }
 }
 [[gnu::noinline]] void Projection::sequence(Sequence &output, bool binary) const {
+  auto *observer = std::exchange(output.observer, nullptr);
+  const auto observe_root = std::exchange(output.observe_root, nullptr);
   const auto compactable = frontier.compactable();
-  // Original Frame deletion bits and removed-prefix counts prepared during export.
-  struct Removed {
-    // Whole positive Insertion length when every original Frame is compacted.
-    Word whole{};
-    // One deletion bit per Frame, followed by one prefix count per 32 Frames.
-    std::vector<Word> frames;
-    void mark(Word start, Word count) {
-      const auto end = start + count;
-      const auto first = start / 32, last = (end - 1) / 32;
-      const auto low = ~Word(0) << (start % 32), high = ~Word(0) >> ((-end) % 32);
-      if (first == last)
-        frames[first] |= low & high;
-      else {
-        frames[first] |= low;
-        std::fill(frames.begin() + first + 1, frames.begin() + last, ~Word(0));
-        frames[last] |= high;
-      }
-    }
-    Word prepare() {
-      const auto blocks = frames.size() / 2;
-      Word count = 0;
-      for (std::size_t i = 0; i < blocks; ++i) {
-        frames[blocks + i] = count;
-        count += std::popcount(frames[i]);
-      }
-      frames.back() = count;
-      return count;
-    }
-    // Counts compacted Frames before an original exclusive boundary.
-    Word before(Word at) const {
-      if (!at || (frames.empty() && !whole))
-        return 0;
-      if (whole)
-        return std::min(at, whole);
-      const auto blocks = Word(frames.size() / 2);
-      at = std::min(at, blocks * 32);
-      const auto block = at / 32, offset = at % 32;
-      return frames[blocks + block] +
-             (offset ? std::popcount(frames[block] & ((Word(1) << offset) - 1)) : 0);
-    }
-  };
+  const auto complete = compactable.size() == frontier.session_count();
+  const auto cleared = !tuple && !frame_count && complete;
+  Index survivor = none;
+  // A lone surviving root needs neither historical mask collection nor a Structural Order walk.
+  if (!tuple && complete && !compactable.empty() && head &&
+      Word(strips.identity[head].coordinates.diff) >= frame_count) {
+    const auto &c = strips.identity[head].coordinates;
+    const auto root = containment.get(c.session, c.start);
+    Word count = 0;
+    for (auto f = root; f; f = strips.fragment[f])
+      count += Word(std::max(0, strips.fragment_diff[f]));
+    if (count == frame_count)
+      survivor = root;
+  }
   ContainmentTable removed;
-  std::vector<Removed> deletions;
+  std::vector<SnapshotDeletions> deletions;
   if (tuple && !compactable.empty()) {
     for (const auto &version : tuple->versions) {
       const auto &c = version.coordinates;
@@ -281,7 +285,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   }
   // Collect actual consumed mask fragments, not authored lengths: overlapping
   // removals must never delete an original Frame twice from the exported Footage.
-  if (!tuple && !compactable.empty()) {
+  if (!tuple && !cleared && !survivor && !compactable.empty()) {
     for (auto i = structural_head; i; i = strips.right[i]) {
       const auto s = i;
       const auto &c = strips.identity[s].coordinates;
@@ -310,9 +314,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     }
   }
   if (binary)
-    sequence_into<true>(output, compactable, removed, deletions);
+    sequence_into<true>(output, compactable, removed, deletions, survivor, observer, observe_root);
   else
-    sequence_into<false>(output, compactable, removed, deletions);
+    sequence_into<false>(output, compactable, removed, deletions, survivor, observer, observe_root);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())

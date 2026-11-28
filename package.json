@@ -57,6 +57,7 @@
     "bench:text": "npm run build:ts && node --expose-gc benchmark/text/index.ts",
     "bench:words": "npm run build:ts && node --expose-gc benchmark/words/index.ts",
     "bench:batch": "npm run build:ts && node --expose-gc benchmark/batch/index.ts",
+    "bench:attachments": "npm run build:ts && node --expose-gc benchmark/attachments/index.ts",
     "prepare": "husky"
   },
   "devDependencies": {

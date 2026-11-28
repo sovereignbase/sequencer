@@ -1,5 +1,7 @@
 /** Semantic error codes reported by the Sequencer public API. */
 export type SequencerErrorCode =
+  | 'ATTACHMENTS_DISABLED'
+  | 'INVALID_ATTACHMENTS'
   | 'UNKNOWN_ERROR'
   | 'PROJECTION_DESTROYED'
   | 'BATCH_CLOSED'

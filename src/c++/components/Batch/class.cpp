@@ -49,20 +49,28 @@ void Batch::finish(std::vector<std::uint8_t> &prefix) {
   prefix.clear();
   WordsWriter<> header(prefix);
   header.byte(255);
-  header.byte(writer.single_frames ? 5 : 4);
+  const auto implicit = acknowledgements.size() == 1 &&
+                        acknowledgements[0].acknowledgement_count == 3 &&
+                        acknowledgements[0].frontier[1] == sessions[1] &&
+                        acknowledgements[0].frontier[2] == writer.negative_end();
+  header.byte((writer.single_frames ? 5 : 4) + (implicit ? 2 : 0));
   if (writer.positives > UINT32_MAX / 4)
     throw std::bad_alloc();
   header.uint(writer.positives * 4 + writer.used);
   for (Word sign = 0; sign < 2; ++sign)
     if (writer.used & (Word(1) << sign))
       header.session(sessions[sign]);
-  header.uint(Word(acknowledgements.size()));
-  for (const auto &entry : acknowledgements) {
-    header.uint(entry.acknowledgement_count);
-    header.uint(entry.frontier[0]);
-    for (Word at = 1; at < entry.acknowledgement_count; at += 2) {
-      header.session(entry.frontier[at]);
-      header.uint(entry.frontier[at + 1]);
+  if (implicit)
+    header.uint(acknowledgements[0].frontier[0]);
+  else {
+    header.uint(Word(acknowledgements.size()));
+    for (const auto &entry : acknowledgements) {
+      header.uint(entry.acknowledgement_count);
+      header.uint(entry.frontier[0]);
+      for (Word at = 1; at < entry.acknowledgement_count; at += 2) {
+        header.session(entry.frontier[at]);
+        header.uint(entry.frontier[at + 1]);
+      }
     }
   }
 }

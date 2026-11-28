@@ -95,6 +95,8 @@ public:
   }
   /** Counts active Actors in the exported membership. */
   Word size() const { return active; }
+  /** Counts removal Sessions observed in retained history. */
+  Word session_count() const { return Word(sessions.size()); }
   /** Visits active Actors and their Session claims in admission order. */
   template <typename Function> void for_each(Function function) const {
     for (const auto actor : actors)

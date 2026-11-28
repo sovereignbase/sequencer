@@ -10,13 +10,15 @@ npm run bench:tuple -- --sizes 2,4,8 --runs 3
 Compares static tuples (`maxLength` supplied) with ordinary Projections through
 the public API. Both hold the same field values. Each field is replaced once;
 the compacted snapshot is hydrated into an isolated runtime for measurement.
-Random replacements preserve the field count in both modes. Inserts and removals
-are excluded because stable tuple indices and shifting sequence positions have
-different semantics.
+Random replacements preserve the field count in both modes. Batch insertion
+writes all fields into fresh instances, giving both modes the same final values.
+Removals are excluded because stable tuple indices and shifting sequence positions
+have different semantics.
 
 Three runs cover 2, 4, 8 and 100 indices. Bursts contain 131,072 calls for
-individual reads, 512 for construction and 4,096 for other methods. Each case
-warms up for at least 25 ms of API time, then measures at least 50 ms in repeated
+individual reads, 512 for construction and batch insertions, and 4,096 for other
+methods. Batch instances are constructed outside timing. Each case warms up for
+at least 25 ms of API time, then measures at least 50 ms in repeated
 bursts. Each burst starts from the same retained state, bounding mutation history.
 Remote replacement Gossip is authored before timing;
 results are checked against the author. Local results are checked against an

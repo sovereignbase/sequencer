@@ -8,7 +8,8 @@ interface WasmModule {
   _runtime_seed(_0: number): void;
   _runtime_reserve(_0: number): number;
   _runtime_create(_0: number, _1: number, _2: number, _3: number): void;
-  _runtime_batch_begin(_0: number): number;
+  _runtime_batch_begin(_0: number, _1: number): number;
+  _runtime_batch_append(_0: number, _1: number, _2: number): void;
   _runtime_batch_edit(_0: number, _1: number, _2: number, _3: number, _4: number, _5: number, _6: number): number;
   _runtime_batch_end(_0: number, _1: number): number;
   _runtime_apply_batch(_0: number, _1: number, _2: number, _3: number, _4: number): number;
@@ -18,6 +19,7 @@ interface WasmModule {
   _runtime_insert_binary(_0: number, _1: number, _2: number, _3: number): number;
   _runtime_value(_0: number, _1: number): number;
   _runtime_values(_0: number, _1: number, _2: number): number;
+  _runtime_attachment(_0: number, _1: number, _2: number, _3: number, _4: number): number;
 }
 
 export type MainModule = WasmModule & typeof RuntimeExports;

@@ -1,7 +1,13 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
 import { Operation, type Opcode } from './protocol.js'
-import type { Batch, Gossip, TupleParams } from '../types/type.js'
+import type {
+  AttachmentOptions,
+  Batch,
+  Gossip,
+  TupleParams,
+} from '../types/type.js'
+import { attachmentMemory, enableAttachments } from './attachments.js'
 
 /** Footage bindings: undefined is released; null retains missing application content. */
 type Bindings = Array<ReadonlyArray<unknown> | string | null | undefined>
@@ -24,6 +30,7 @@ function readText(
         typeof source === 'string' &&
         heap[at + 1] + heap[at + 2] <= source.length
       ) {
+        if (heap[at + 1] === 0 && heap[at + 2] === source.length) return source
         const part = source.slice(heap[at + 1], heap[at + 1] + heap[at + 2])
         // Detach a short checkpoint from a much larger string backing.
         return description === 'Sequence' && source.length > part.length * 2
@@ -212,7 +219,7 @@ function memory(): {
       if (typeof footage === 'string') strings.add(footage)
       else if (footage) arrays.add(footage)
   }
-  let javascriptBytes = 0
+  let javascriptBytes = attachmentMemory()
   for (const array of arrays) javascriptBytes += array.length * 8
   for (const text of strings) javascriptBytes += text.length * 2
   const wasmBytes = module.HEAPU32.buffer.byteLength
@@ -231,7 +238,8 @@ export function create(
   actorID: number,
   sequence?: unknown,
   tupleParams?: TupleParams,
-  stringFootage?: boolean
+  stringFootage?: boolean,
+  attachmentOptions?: AttachmentOptions
 ): number {
   // Seed once per runtime; individual Projections receive fresh native Session clocks.
   if (nextProjection === 0)
@@ -239,6 +247,7 @@ export function create(
   const id = free.pop() ?? nextProjection++
   bindings[id] = [undefined]
   try {
+    let attached: unknown[] | undefined
     if (sequence === undefined)
       module._runtime_create(
         id,
@@ -246,8 +255,31 @@ export function create(
         tupleParams?.enabled ? 1 : 0,
         tupleParams?.maxLength ?? 0xffffffff
       )
-    else
-      call(Operation.Create, id, actorID, sequence, tupleParams, stringFootage)
+    else {
+      if (Array.isArray(sequence) && sequence.length === 3) {
+        attached = sequence
+        if (attachmentOptions && !attachmentOptions.enabled)
+          throw new SequencerError(
+            'INVALID_ATTACHMENTS',
+            'Snapshot attachments require attachment mode.'
+          )
+      }
+      call(
+        Operation.Create,
+        id,
+        actorID,
+        attached ? attached.slice(0, 2) : sequence,
+        tupleParams,
+        stringFootage
+      )
+    }
+    if (attachmentOptions?.enabled || attached)
+      enableAttachments(
+        owner,
+        id,
+        attachmentOptions ?? { enabled: true },
+        attached?.[2]
+      )
   } catch (error) {
     // Failed hydration must release both sides before this handle can be reused.
     release(id)
@@ -433,12 +465,8 @@ export function batch<T>(
       'PROJECTION_DESTROYED',
       'Projection has been destroyed.'
     )
-  let handle = module._runtime_batch_begin(id) >>> 0
-  if (handle === 0xffffffff)
-    throw new SequencerError(
-      'NATIVE_OPERATION_FAILED',
-      'Projection.batch() could not start.'
-    )
+  let handle = 0
+  let firstGossip: Gossip<T, boolean, true> | undefined
   let active = true,
     owner: (() => number) | undefined = getId,
     text = '',
@@ -457,11 +485,39 @@ export function batch<T>(
         'PROJECTION_DESTROYED',
         'Projection has been destroyed.'
       )
-    let content = 0,
-      count = 0
+    if (!handle) {
+      if (firstGossip === undefined && operation === Operation.Insert) {
+        if (values!.length > 1)
+          handle = module._runtime_batch_begin(id, 1) >>> 0
+        if (!handle) {
+          firstGossip = insert(id, values!, start!, true) as Gossip<
+            T,
+            boolean,
+            true
+          >
+          size = values!.length
+          if (typeof values === 'string') text = values
+          else parts = [values!]
+          return
+        }
+      }
+      if (!handle) handle = module._runtime_batch_begin(id, 0) >>> 0
+      if (handle === 0xffffffff) {
+        handle = 0
+        throw new SequencerError(
+          'NATIVE_OPERATION_FAILED',
+          'Projection.batch() could not start.'
+        )
+      }
+      if (firstGossip) {
+        const words = firstGossip[0][0] as Uint8Array
+        const pointer = module._runtime_reserve(Math.ceil(words.length / 4))
+        module.HEAPU8.set(words, pointer)
+        module._runtime_batch_append(handle, pointer, words.length)
+        firstGossip = undefined
+      }
+    }
     if (values !== undefined) {
-      content = bindings[id]!.push(values) - 1
-      count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
       if (values.length) {
         size += values.length
         if (typeof values === 'string' && parts === undefined) text += values
@@ -470,6 +526,12 @@ export function batch<T>(
           parts.push(values)
         }
       }
+    }
+    let content = 0,
+      count = 0
+    if (values !== undefined) {
+      content = bindings[id]!.push(values) - 1
+      count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
     }
     const pointer = module._runtime_batch_edit(
       handle,
@@ -511,8 +573,9 @@ export function batch<T>(
         mutate(Operation.Replace, values, start, end),
     })
     active = false
+    if (!handle) return firstGossip ?? []
     const pointer = module._runtime_batch_end(handle, 1) >>> 2
-    handle = -1
+    handle = 0
     if (!pointer)
       throw new SequencerError(
         'NATIVE_OPERATION_FAILED',
@@ -523,7 +586,6 @@ export function batch<T>(
       firstSize = heap[pointer + 1],
       second = heap[pointer + 2],
       secondSize = heap[pointer + 3]
-    if (!firstSize) return []
     const words = new Uint8Array(firstSize + secondSize)
     words.set(module.HEAPU8.subarray(first, first + firstSize))
     words.set(module.HEAPU8.subarray(second, second + secondSize), firstSize)
@@ -544,7 +606,8 @@ export function batch<T>(
     owner = undefined
     text = ''
     parts = undefined
-    if (handle >= 0) module._runtime_batch_end(handle, 0)
+    firstGossip = undefined
+    if (handle) module._runtime_batch_end(handle, 0)
   }
 }
 
@@ -586,7 +649,8 @@ export function apply<T>(
       if (
         Array.isArray(entry) &&
         data[0] === 255 &&
-        (data[1] === 4 || data[1] === 5)
+        data[1] >= 4 &&
+        data[1] <= 7
       )
         ++words
     } else if (Array.isArray(data) || data instanceof Uint32Array)
@@ -613,7 +677,8 @@ export function apply<T>(
       binary &&
       insertion &&
       numbers[0] === 255 &&
-      (numbers[1] === 4 || numbers[1] === 5)
+      numbers[1] >= 4 &&
+      numbers[1] <= 7
     let numeric = binary || numbers instanceof Uint32Array
     if (Array.isArray(numbers)) {
       numeric = true
@@ -681,7 +746,7 @@ export function apply<T>(
         heap[data - 1] = contents.length
         for (let at = 0; at < count; ++at)
           contents.push(
-            tag === 8 && (numbers as Uint8Array)[1] === 5
+            tag === 8 && (numbers as Uint8Array)[1] & 1
               ? (footage as string)[at]
               : (footage as Array<unknown> | string)
           )

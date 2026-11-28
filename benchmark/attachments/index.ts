@@ -1,0 +1,239 @@
+/** Optional range metadata through the same public editing and persistence API. */
+import { strict as assert } from 'node:assert'
+import { arch, cpus, platform } from 'node:os'
+import { gzipSync } from 'node:zlib'
+import { encode } from '@msgpack/msgpack'
+import {
+  Projection,
+  resetRuntime,
+  measureRuntimeMemory,
+} from '../.shared/runtime.ts'
+import { render } from './report.ts'
+import { writeReportFiles } from '../.shared/report.ts'
+import {
+  runSource,
+  updateReadme,
+  reportLink,
+  type RunSource,
+} from '../.shared/readme.ts'
+
+type Mode = 'disabled' | 'enabled' | 'single.range' | 'ranges'
+type Operation =
+  | 'insert'
+  | 'replace'
+  | 'remove'
+  | 'attach'
+  | 'apply'
+  | 'sequence'
+  | 'create'
+  | 'create.empty'
+  | 'attachments'
+export type Report = RunSource & {
+  environment: string
+  runs: number
+  samples: {
+    run: number
+    size: number
+    mode: Mode
+    operation: Operation
+    calls: number
+    milliseconds: number
+  }[]
+  space: {
+    run: number
+    size: number
+    mode: Mode
+    estimatedBytes: number
+    snapshotBytes: number
+    snapshotGzipBytes: number
+    updateBytes: number
+  }[]
+}
+let observed: unknown
+
+/** One contiguous text payload; metadata varies independently of its values. */
+function fixture(size: number, mode: Mode) {
+  const p = new Projection<string, number>(1, undefined, undefined, true, {
+    enabled: mode !== 'disabled',
+    inherited: true,
+  })
+  p.insert('x'.repeat(size), 0, true, mode === 'single.range' ? 1 : undefined)
+  if (mode === 'ranges')
+    for (let start = 0; start < size; start += 64)
+      p.attach(start, Math.min(size - 1, start + 31), 1, true)
+  return p
+}
+
+/** Preparation and destruction stay outside API timing for every mode. */
+function measure(
+  size: number,
+  mode: Mode,
+  operation: Operation,
+  minimum: number
+) {
+  const source = fixture(size, mode),
+    snapshot = source.sequence(true, true)
+  const update =
+    operation !== 'apply'
+      ? undefined
+      : mode === 'disabled' || mode === 'enabled'
+        ? source.insert('y', size, true)
+        : source.attach(0, size - 1, 2, true)
+  let calls = 0,
+    milliseconds = 0
+  const readonly = operation === 'sequence' || operation === 'attachments'
+  do {
+    const p = readonly
+      ? source
+      : new Projection<string, number>(2, snapshot, undefined, true, {
+          enabled: mode !== 'disabled',
+          inherited: true,
+        })
+    const start = performance.now()
+    switch (operation) {
+      case 'insert':
+        observed = p.insert(
+          'z',
+          size,
+          true,
+          mode === 'single.range' || mode === 'ranges' ? 3 : undefined
+        )
+        break
+      case 'replace':
+        observed = p.replace(
+          'z',
+          size >>> 1,
+          size >>> 1,
+          true,
+          mode === 'single.range' || mode === 'ranges' ? 3 : undefined
+        )
+        break
+      case 'remove':
+        observed = p.remove(size >>> 1, size >>> 1, true)
+        break
+      case 'attach':
+        observed = p.attach(0, size - 1, 3, true)
+        break
+      case 'apply':
+        observed = p.apply(update, true, true)
+        break
+      case 'sequence':
+        observed = p.sequence(true, true)
+        break
+      case 'create':
+        observed = new Projection<string, number>(3, snapshot, undefined, true)
+        break
+      case 'create.empty':
+        observed = new Projection<string, number>(
+          3,
+          undefined,
+          undefined,
+          true,
+          { enabled: mode !== 'disabled', inherited: true }
+        )
+        break
+      case 'attachments':
+        observed = p.attachments()
+        break
+    }
+    milliseconds += performance.now() - start
+    ++calls
+    if (operation === 'create' || operation === 'create.empty')
+      (observed as InstanceType<typeof Projection>).destroy()
+    if (!readonly) p.destroy()
+  } while (milliseconds < minimum && calls < 8192)
+  source.destroy()
+  return { calls, milliseconds }
+}
+
+let runs = 3,
+  sizes = [100, 6000],
+  output: string | null = 'benchmark/.results/attachments.json'
+const args = process.argv.slice(2)
+for (let i = 0; i < args.length; ++i) {
+  if (args[i] === '--runs') runs = Number(args[++i])
+  else if (args[i] === '--sizes') sizes = args[++i].split(',').map(Number)
+  else if (args[i] === '--output') output = args[++i]
+  else if (args[i] === '--no-output') output = null
+  else throw new TypeError(`Unknown attachment benchmark option: ${args[i]}`)
+}
+if (
+  !Number.isInteger(runs) ||
+  runs < 1 ||
+  !sizes.length ||
+  sizes.some((n) => !Number.isInteger(n) || n < 2 || n > 1000000)
+)
+  throw new RangeError(
+    'Runs must be positive; sizes must be integers in 2..1000000.'
+  )
+const report: Report = {
+  ...runSource(),
+  runs,
+  environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
+  samples: [],
+  space: [],
+}
+for (let run = 1; run <= runs; ++run)
+  for (const size of sizes) {
+    const modes: Mode[] = ['disabled', 'enabled', 'single.range', 'ranges']
+    if (!(run & 1)) modes.reverse()
+    for (const mode of modes) {
+      resetRuntime()
+      const before = measureRuntimeMemory().bytes,
+        p = fixture(size, mode)
+      const estimatedBytes = measureRuntimeMemory().bytes - before
+      const snapshot = p.sequence(true, true),
+        bytes = encode(snapshot)
+      const copy = new Projection<string, number>(2, snapshot, undefined, true)
+      assert.deepEqual(copy.values(), p.values())
+      assert.deepEqual(copy.attachments(), p.attachments())
+      copy.destroy()
+      const update =
+        mode === 'single.range' || mode === 'ranges'
+          ? p.attach(0, size - 1, 2, true)
+          : p.insert('y', size, true)
+      report.space.push({
+        run,
+        size,
+        mode,
+        estimatedBytes,
+        snapshotBytes: bytes.length,
+        snapshotGzipBytes: gzipSync(bytes, { level: 9 }).length,
+        updateBytes: encode(update).length,
+      })
+      p.destroy()
+      for (const operation of [
+        'insert',
+        'replace',
+        'remove',
+        'attach',
+        'apply',
+        'sequence',
+        'create',
+        'create.empty',
+        'attachments',
+      ] as const) {
+        if (mode === 'disabled' && operation === 'attach') continue
+        globalThis.gc?.()
+        measure(size, mode, operation, 5)
+        globalThis.gc?.()
+        report.samples.push({
+          run,
+          size,
+          mode,
+          operation,
+          ...measure(size, mode, operation, 15),
+        })
+      }
+      console.log(`Attachments: run ${run}/${runs}, ${size} Frames, ${mode}`)
+    }
+  }
+const paths = await writeReportFiles(output, report, render(report))
+if (paths) {
+  await updateReadme(
+    'attachments:benchmarks',
+    render(report, true) +
+      `\n[Full attachment results](${reportLink(paths.markdownPath)}).\n`
+  )
+  console.log(paths.markdownPath)
+}

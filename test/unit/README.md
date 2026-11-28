@@ -26,3 +26,6 @@ replay, hydration and malformed input.
 
 [Batch](batch/README.md) covers grouped local edits, packed replay, Footage,
 acknowledgements and editor lifetime.
+
+[Attachments](attachments/README.md) cover inherited range assignments, concurrent
+replacement, deletion, compaction and replication.

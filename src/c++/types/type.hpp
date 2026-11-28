@@ -145,7 +145,11 @@ struct Result {
   Gossip gossip;
 };
 /** Retained numeric history and ordered Footage spans for snapshot export. */
+struct SnapshotDeletions;
 struct Sequence {
+  /** Optional range observer consumed by the next snapshot export. */
+  void *observer{};
+  void (*observe_root)(void *, const Coordinates &, const SnapshotDeletions *, bool){};
   /** Plain or compact metadata, including retained Acknowledgements. */
   std::vector<Word> words;
   /** Optional byte metadata; ordinary exports retain numeric words. */

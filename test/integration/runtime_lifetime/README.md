@@ -16,3 +16,5 @@ the instance usable when native history has not been changed.
 A controlled FinalizationRegistry delivers owner cleanup without relying on JS
 process garbage collection timing. Cleanup must release a handle once; reusing
 it must preserve independent history in surviving and newly created Projections.
+Attachment bindings must also be released, whether their collector runs before
+or after the content collector, including values that reference their owner.

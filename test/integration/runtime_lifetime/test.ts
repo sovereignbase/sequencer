@@ -4,11 +4,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 /** Controlled collector delivery avoids depending on when the JS process collects an owner. */
 class Collector {
   static instance: Collector
-  readonly owners = new Map<object, number>()
-  constructor(readonly cleanup: (handle: number) => void) {
+  readonly owners = new Map<object, unknown>()
+  constructor(readonly cleanup: (handle: unknown) => void) {
     Collector.instance = this
   }
-  register(owner: object, handle: number, token: object): void {
+  register(owner: object, handle: unknown, token: object): void {
     expect(token).toBe(owner)
     this.owners.set(token, handle)
   }
@@ -173,5 +173,37 @@ describe('runtime lifetime', () => {
       survivor.destroy()
     }
     expect(collector.owners.size).toBe(0)
+  })
+
+  it('releases attachment state in either collector order', async () => {
+    const core = Collector.instance
+    const { runtime } =
+      await import('../../../src/typescript/runtime/client.ts')
+    for (const attachmentsFirst of [false, true]) {
+      const before = runtime.memory().javascriptBytes
+      const collected = new Projection<string, object>(
+        1,
+        undefined,
+        undefined,
+        true,
+        { enabled: true }
+      )
+      collected.insert('a', 0, true, { owner: collected })
+      const attachments = Collector.instance
+      const history = core.owners.get(collected)
+      const ranges = attachments.owners.get(collected)
+      core.owners.delete(collected)
+      attachments.owners.delete(collected)
+      if (attachmentsFirst) {
+        attachments.cleanup(ranges)
+        core.cleanup(history)
+      } else {
+        core.cleanup(history)
+        attachments.cleanup(ranges)
+      }
+      expect(runtime.memory().javascriptBytes).toBe(before)
+      expect(core.owners.size).toBe(0)
+      expect(attachments.owners.size).toBe(0)
+    }
   })
 })

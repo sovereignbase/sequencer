@@ -3,6 +3,7 @@
  * Synchronous wasm32 ABI: numeric input, borrowed output views and opaque Footage tokens.
  */
 #include "class.hpp"
+#include "components/Attachments/words.hpp"
 #include "components/Batch/class.hpp"
 #include "components/Words/reader.hpp"
 #include "components/Words/writer.hpp"
@@ -159,6 +160,7 @@ static_assert(sizeof(Span) == 12 && sizeof(EntryView) == 16 && sizeof(Splice) ==
 Output out;
 std::vector<Word> decoded_acknowledgement;
 WordTable session_ids;
+std::unique_ptr<AttachmentPacket> cached_attachment_input;
 // Last-seen caching avoids repeated hash inserts in same-Session document runs.
 Word registered_session{}, registered_anchor{};
 void register_sessions(const Coordinates &c) {
@@ -208,7 +210,7 @@ struct Reader {
     position += std::size_t(words);
     WordsReader<> header(bytes);
     const auto marker = header.byte(), format = header.byte();
-    if (marker != 255 || (format != 4 && format != 5)) {
+    if (marker != 255 || format < 4 || format > 7) {
       valid = false;
       return;
     }
@@ -220,7 +222,9 @@ struct Reader {
         if (!authors[sign])
           header.valid = false;
       }
-    const auto reports = header.uint();
+    const auto implicit = format >= 6;
+    const auto author = implicit ? header.uint() : 0;
+    const auto reports = implicit ? 0 : header.uint();
     if (!header.valid || reports > header.remaining()) {
       valid = false;
       return;
@@ -243,23 +247,28 @@ struct Reader {
       }
       projection.frontier.observe(decoded_acknowledgement);
     }
+    if (implicit) {
+      const std::array admission{author};
+      projection.frontier.observe(admission);
+    }
     BatchReader reader(bytes.subspan(header.position), authors);
     const auto records = reader.records();
     if (!reader.valid || positives > records || (positives && !(used & 1)) ||
-        (records > positives && !(used & 2)) || records > std::vector<Insertion>{}.max_size()) {
+        (records > positives && !(used & 2)) || (implicit && records == positives) ||
+        records > std::vector<Insertion>{}.max_size()) {
       valid = false;
       return;
     }
-    Word offset = 0, bindings = 0, positive = 0;
+    Word offset = 0, bindings = 0, positive = 0, negative_end = 0;
     for (Word i = 0; i < records; ++i) {
       const auto c = reader.coordinates(records - i);
-      if (!reader.valid || (format == 5 && c.diff > 0 && c.diff != 1) ||
+      if (!reader.valid || ((format & 1) && c.diff > 0 && c.diff != 1) ||
           (c.diff > 0 && (positive == positives || Word(c.diff) > UINT32_MAX - offset)) ||
           (projection.tuple && !projection.tuple->valid(c, projection.containment))) {
         valid = false;
         return;
       }
-      Insertion insertion{c, 0, format == 5 && tag == 8 ? 0 : offset};
+      Insertion insertion{c, 0, (format & 1) && tag == 8 ? 0 : offset};
       insertion.footage_state = FootageState::Retained;
       insertion.string_content = tag == 8;
       if (c.diff > 0) {
@@ -269,11 +278,16 @@ struct Reader {
           consumed = std::max(consumed, insertion.content);
         }
         offset += Word(c.diff);
-      }
+      } else
+        negative_end = c.start - c.diff;
       register_sessions(c);
       projection.apply(insertion, result, binary);
     }
     valid = reader.valid && !reader.remaining() && positive == positives;
+    if (valid && implicit) {
+      const std::array frontier{author, authors[1], negative_end};
+      projection.frontier.observe(frontier);
+    }
     if (valid)
       for (Word at = bindings; at < std::min(positives, extent); ++at)
         released.push_back({content + at, 0, 0});
@@ -636,15 +650,26 @@ void runtime_destroy(std::uint32_t id) {
     sequencer::projections[id].reset();
 }
 
-/** Opens temporary replication output for one Projection. */
-EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_begin(std::uint32_t id) {
+/** Opens temporary replication output; a required tuple leaves sequences unallocated. */
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_begin(std::uint32_t id,
+                                                       std::uint32_t require_tuple) {
   using namespace sequencer;
   try {
     const auto &p = *projections[id];
+    if (require_tuple && !p.tuple)
+      return 0;
     return address(new Batch(id, p.increase_clock[0], p.decrease_clock[0]));
   } catch (...) {
     return UINT32_MAX;
   }
+}
+/** Collects a previously authored Insertion without applying its Footage twice. */
+EMSCRIPTEN_KEEPALIVE void runtime_batch_append(std::uint32_t handle, std::uint32_t pointer,
+                                               std::uint32_t size) {
+  // A second edit promotes the first ordinary Insertion into the shared stream.
+  // This input was authored by this runtime; no content is applied a second time.
+  sequencer::WordsReader<> reader({reinterpret_cast<const std::uint8_t *>(pointer), size});
+  reinterpret_cast<sequencer::Batch *>(handle)->append(reader.coordinates());
 }
 /** Authors one edit; returns one when no Footage updates need consumption. */
 EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_edit(std::uint32_t handle, std::uint32_t operation,
@@ -1097,6 +1122,150 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_values(std::uint32_t id, std::
     static std::array<Word, 2> values;
     values = {address(out.values.data()), Word(out.values.size())};
     return values.data();
+  } catch (...) {
+    return nullptr;
+  }
+}
+}
+
+extern "C" {
+/** Executes range assignments against an existing Projection's canonical coordinates. */
+EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_attachment(std::uint32_t handle,
+                                                             std::uint32_t operation,
+                                                             std::uint32_t a, std::uint32_t b,
+                                                             std::uint32_t d) {
+  using namespace sequencer;
+  using namespace sequencer::attachment_words;
+  try {
+    out.header = {1};
+    if (!operation) {
+      out.header[9] = address(new Attachments(*projections.at(handle), bool(a)));
+      return out.header.data();
+    }
+    auto &s = *reinterpret_cast<Attachments *>(std::uintptr_t(handle));
+    if (operation == 1) {
+      delete &s;
+      return out.header.data();
+    }
+    s.released_values.clear();
+    bool collect = true;
+    switch (operation) {
+    case 2:
+      if (a & 128)
+        out.header[9] = s.mark();
+      s.prepare(a & 127, b, d, s.inherited);
+      collect = false;
+      break;
+    case 3:
+      s.finish(a, b);
+      break;
+    case 4:
+      out.header[9] = s.mark();
+      s.attach(a, b, d);
+      break;
+    case 5:
+      s.query(a, b);
+      break;
+    case 6: {
+      if (b) {
+        out.bytes.clear();
+        WordsWriter<true> writer(out.bytes);
+        write_packet(s, writer, decoded_acknowledgement, a, d);
+      } else {
+        out.sequence.words.clear();
+        NumericWriter writer{out.sequence.words};
+        write_packet(s, writer, decoded_acknowledgement, a, d);
+      }
+      out.header[1] = b ? address(out.bytes.data()) : address(out.sequence.words.data());
+      out.header[2] = Word(b ? out.bytes.size() : out.sequence.words.size());
+      out.header[3] = address(decoded_acknowledgement.data());
+      out.header[4] = Word(decoded_acknowledgement.size());
+      s.discard_from(a);
+      break;
+    }
+    case 7: {
+      s.incoming = std::move(cached_attachment_input);
+      if (!s.incoming)
+        s.incoming = std::make_unique<AttachmentPacket>();
+      bool valid;
+      if (a) {
+        if (std::uint64_t(b) > std::uint64_t(input_capacity) * 4)
+          return nullptr;
+        WordsReader<true> reader({reinterpret_cast<const std::uint8_t *>(input_buffer.get()), b});
+        reader.compact = true;
+        valid = read_packet(reader, *s.incoming, d);
+      } else {
+        if (b > input_capacity)
+          return nullptr;
+        NumericReader reader{{input_buffer.get(), b}};
+        valid = read_packet(reader, *s.incoming, d);
+      }
+      out.header[0] = valid;
+      if (!valid)
+        cached_attachment_input = std::move(s.incoming);
+      collect = false;
+      break;
+    }
+    case 8:
+      if (!s.incoming || a != s.incoming->values.size() || a > input_capacity)
+        return nullptr;
+      for (const auto &stamp : s.incoming->values)
+        if (stamp.session)
+          session_ids.set({.session = stamp.session}, 1);
+      for (const auto &range : s.incoming->ranges)
+        if (range.session)
+          session_ids.set({.session = range.session}, 1);
+      s.apply(*s.incoming, {input_buffer.get(), a}, d);
+      if (b && s.incoming->snapshot)
+        s.inherited = s.incoming->inherited;
+      s.incoming->values.clear();
+      s.incoming->ranges.clear();
+      s.incoming->originals.clear();
+      cached_attachment_input = std::move(s.incoming);
+      break;
+    case 9:
+      s.events();
+      break;
+    case 10:
+      out.header[9] = s.mark();
+      collect = false;
+      break;
+    case 11:
+      s.discard_from(a);
+      if (b && out.sequence.observer == &s) {
+        out.sequence.observer = nullptr;
+        out.sequence.observe_root = nullptr;
+      }
+      break;
+    case 12: {
+      out.sequence.observer = &s;
+      out.sequence.observe_root = [](void *state, const Coordinates &c,
+                                     const SnapshotDeletions *removed, bool visible) {
+        static_cast<Attachments *>(state)->snapshot_root(c, removed, visible);
+      };
+      collect = false;
+      break;
+    }
+    case 14:
+      s.touched.clear();
+      collect = false;
+      break;
+    default:
+      return nullptr;
+    }
+    if (operation == 5 || operation == 9) {
+      out.values.clear();
+      for (const auto &r : s.changes)
+        out.values.push_back({r.start, r.end, s.values[r.value].token});
+      out.header[5] = address(out.values.data());
+      out.header[6] = Word(out.values.size());
+    }
+    if (collect)
+      s.collect();
+    out.header[7] = address(s.released_values.data());
+    out.header[8] = Word(s.released_values.size());
+    out.header[10] = Word(s.outgoing.size());
+    return out.header.data();
   } catch (...) {
     return nullptr;
   }

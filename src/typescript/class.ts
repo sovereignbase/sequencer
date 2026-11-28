@@ -1,4 +1,6 @@
 import type {
+  AttachmentOptions,
+  AttachmentRange,
   Batch,
   Gossip,
   Result,
@@ -21,7 +23,7 @@ import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
 
 /** Visible Projection of a replicated Sequence. */
-export class Projection<T> {
+export class Projection<T, A = never> {
   /** Native instance handle; a negative value marks explicit destruction. */
   private id: number
 
@@ -32,13 +34,15 @@ export class Projection<T> {
    * @param trustedSequence Optional trusted Sequence in Structural Order; string Footage uses UTF-16 code units.
    * @param tupleParams Enables stable indices, optionally bounded by a fixed length. Tuple Sequences retain this configuration.
    * @param stringFootage Whether to retain string snapshot Footage without splitting. Defaults to `false`.
+   * @param attachmentOptions Enables range attachments and optional inheritance from the preceding Frame.
    * @throws {@link SequencerError} if native initialization fails.
    */
   constructor(
     public readonly actorID: number,
     trustedSequence?: unknown,
     tupleParams?: TupleParams,
-    stringFootage?: boolean
+    stringFootage?: boolean,
+    attachmentOptions?: AttachmentOptions
   ) {
     try {
       this.id = create(
@@ -46,7 +50,8 @@ export class Projection<T> {
         actorID,
         trustedSequence,
         tupleParams,
-        stringFootage
+        stringFootage,
+        attachmentOptions
       )
     } catch (cause) {
       throw unknownError(cause, 'constructor')
@@ -71,7 +76,7 @@ export class Projection<T> {
     gossip: unknown,
     stringEncode?: StringEncoded,
     binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Result<T, StringEncoded, BinaryEncoded> | undefined {
+  ): Result<T, StringEncoded, BinaryEncoded, A> | undefined {
     try {
       return apply(this.id, gossip, stringEncode, binaryEncode)
     } catch (cause) {
@@ -87,9 +92,12 @@ export class Projection<T> {
    * @remarks Completed edits remain applied if the callback throws.
    * @throws {@link SequencerError} if destroyed, the editor has closed, or a native operation fails.
    */
-  batch(edit: (batch: Batch<T>) => void): Gossip<T, boolean, true> {
+  batch(edit: (batch: Batch<T, A>) => void): Gossip<T, boolean, true, A> {
     try {
-      return batch<T>(() => this.id, edit)
+      return batch<T>(
+        () => this.id,
+        edit as (batch: Batch<T>) => void
+      ) as Gossip<T, boolean, true, A>
     } catch (cause) {
       throw unknownError(cause, 'batch')
     }
@@ -101,6 +109,7 @@ export class Projection<T> {
    * @param values Nonempty array of values, or a string of UTF-16 code units.
    * @param at Insertion position in `0..length()`, inclusive. In tuple mode, the first stable index to write; each value creates a competing version.
    * @param binaryEncode Whether Gossip words use `Uint8Array`. Defaults to `false`.
+   * @param attachment Attachment for the inserted Footage; omitted values may inherit.
    * @returns Gossip retaining the supplied array or string Footage.
    * @throws {@link SequencerError} with code `PROJECTION_DESTROYED` after destruction.
    */
@@ -110,13 +119,15 @@ export class Projection<T> {
   >(
     values: Values,
     at: number,
-    binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Gossip<T, Values extends string ? true : false, BinaryEncoded> {
+    binaryEncode: BinaryEncoded = false as BinaryEncoded,
+    attachment?: A
+  ): Gossip<T, Values extends string ? true : false, BinaryEncoded, A> {
     try {
       return insert(this.id, values, at, binaryEncode) as Gossip<
         T,
         Values extends string ? true : false,
-        BinaryEncoded
+        BinaryEncoded,
+        A
       >
     } catch (cause) {
       throw unknownError(cause, 'insert')
@@ -155,7 +166,7 @@ export class Projection<T> {
     sequence: unknown,
     stringEncode?: StringEncoded,
     binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Result<T, StringEncoded, BinaryEncoded> | undefined {
+  ): Result<T, StringEncoded, BinaryEncoded, A> | undefined {
     try {
       return call(
         Operation.Merge,
@@ -184,7 +195,7 @@ export class Projection<T> {
     startAt?: number,
     endWith?: number,
     binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Gossip<T, false, BinaryEncoded> {
+  ): Gossip<T, false, BinaryEncoded, A> {
     try {
       return call(
         Operation.Remove,
@@ -207,6 +218,7 @@ export class Projection<T> {
    * @param startAt First position to replace; defaults to 0.
    * @param endWith Last position to replace; defaults to `length() - 1`.
    * @param binaryEncode Whether Gossip words use `Uint8Array`. Defaults to `false`.
+   * @param attachment Attachment for the replacement Footage; omitted values may inherit.
    * @returns Removal and insertion Gossip, in that order. Tuple replacement removes known versions and writes consecutive stable indices.
    * @throws {@link SequencerError} if destroyed or the native runtime reports an operation failure.
    */
@@ -217,8 +229,9 @@ export class Projection<T> {
     withValues: Values,
     startAt?: number,
     endWith?: number,
-    binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Gossip<T, Values extends string ? true : false, BinaryEncoded> {
+    binaryEncode: BinaryEncoded = false as BinaryEncoded,
+    attachment?: A
+  ): Gossip<T, Values extends string ? true : false, BinaryEncoded, A> {
     try {
       return call(
         Operation.Replace,
@@ -272,7 +285,7 @@ export class Projection<T> {
   >(
     stringEncode?: StringEncoded,
     binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Sequence<T, StringEncoded, BinaryEncoded> {
+  ): Sequence<T, StringEncoded, BinaryEncoded, A> {
     try {
       return sequence(this.id, stringEncode, binaryEncode)
     } catch (cause) {
@@ -320,6 +333,37 @@ export class Projection<T> {
     } catch (cause) {
       throw unknownError(cause, 'values')
     }
+  }
+
+  /** Assigns an attachment to an inclusive range without changing its Footage. */
+  attach<BinaryEncoded extends boolean = false>(
+    start: number,
+    end: number,
+    attachment: A,
+    binaryEncode: BinaryEncoded = false as BinaryEncoded
+  ): Gossip<T, false, BinaryEncoded, A> {
+    if (this.id < 0)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+    throw new SequencerError(
+      'ATTACHMENTS_DISABLED',
+      'Projection attachments are disabled.'
+    )
+  }
+
+  /** Returns attachments as half-open visible ranges. */
+  attachments(
+    startAt?: number,
+    endWith?: number
+  ): ReadonlyArray<AttachmentRange<A>> {
+    if (this.id < 0)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+    return []
   }
 
   /** Destroys the Projection. Repeated calls have no effect. */

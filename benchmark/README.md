@@ -12,6 +12,8 @@
   encoding and complete loading; use `npm run bench:words`.
 - [Batch](batch/README.md) compares individual binary outputs with batched editing,
   transport and compact checkpoints; use `npm run bench:batch`.
+- [Attachments](attachments/README.md) measures optional range assignments,
+  replication, snapshots and retained memory; use `npm run bench:attachments`.
 
 ```powershell
 npm run bench

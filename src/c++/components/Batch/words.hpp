@@ -18,6 +18,8 @@ class BatchWriter : public WordsWriter<true> {
 public:
   Word positives{}, used{};
   bool single_frames = true;
+  /** Frontier already implied by the last authored reducing coordinate. */
+  Word negative_end() const { return next[1] - 1; }
   BatchWriter(std::vector<std::uint8_t> &bytes, const std::array<Word, 2> &sessions)
       : WordsWriter<true>(bytes), output(bytes), authors(sessions) {}
   void append(const Coordinates &c) {

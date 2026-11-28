@@ -75,6 +75,27 @@ it('retains a single input array and releases its editor scope', () => {
   }
 })
 
+it('retains one array when subsequent removal promotes its batch', () => {
+  const source = new Projection<number>(1),
+    receiver = new Projection<number>(2)
+  const input = [1, 2]
+  try {
+    receiver.apply(source.insert([3, 4], 0))
+    const gossip = source.batch((edit) => {
+      edit.insert(input, 2)
+      edit.remove(0, 0)
+    })
+    expect(gossip[0][1]).toBe(input)
+    expect(receiver.apply(gossip)).toBeDefined()
+    expect(receiver.values()).toEqual([4, 1, 2])
+    expect(source.values()).toEqual(receiver.values())
+    expect(input).toEqual([1, 2])
+  } finally {
+    source.destroy()
+    receiver.destroy()
+  }
+})
+
 it('closes the editor before collecting returned array Footage', () => {
   const source = new Projection<string>(1),
     receiver = new Projection<string>(2)
@@ -220,7 +241,12 @@ it.each(['begin', 'begin-signed', 'edit', 'end'] as const)(
             return 0
           })
       }
-      expect(() => source.batch((edit) => edit.insert('a', 0))).toThrowError(
+      expect(() =>
+        source.batch((edit) => {
+          edit.insert('a', 0)
+          edit.insert('b', 1)
+        })
+      ).toThrowError(
         expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
       )
       fault.mockRestore()

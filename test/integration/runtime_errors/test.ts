@@ -10,7 +10,7 @@ const operations = [
   [
     'batch',
     '_runtime_batch_begin',
-    (p: Projection<string>) => p.batch(() => {}),
+    (p: Projection<string>) => p.batch((edit) => edit.remove(0, 0)),
   ],
   ['insert', '_runtime_insert', (p: Projection<string>) => p.insert(['b'], 1)],
   ['length', '_runtime_length', (p: Projection<string>) => p.length()],

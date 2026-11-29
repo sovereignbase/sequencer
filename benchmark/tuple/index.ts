@@ -42,6 +42,7 @@ export type Report = RunSource & {
 const operations = [
   'create.empty',
   'create.sequence',
+  'batch.insert',
   'replace.random',
   'apply.replace',
   'apply.duplicate',
@@ -74,8 +75,29 @@ function fixture(mode: Mode, size: number) {
   return snapshot
 }
 
+/** Inserts all fields once per fresh instance; construction and checks stay outside API timing. */
+function batchBurst(mode: Mode, size: number) {
+  const config =
+    mode === 'tuple' ? { enabled: true, maxLength: size } : undefined
+  const instances = Array.from(
+    { length: 512 },
+    () => new Projection<number>(1, undefined, config)
+  )
+  const input = Array.from({ length: size }, (_, i) => i)
+  const start = performance.now()
+  for (const instance of instances)
+    retained = instance.batch((edit) => edit.insert(input, 0))
+  const milliseconds = performance.now() - start
+  for (const instance of instances) {
+    assert.deepEqual(instance.values(), input)
+    instance.destroy()
+  }
+  return { calls: instances.length, milliseconds }
+}
+
 /** Times whole bursts; construction, peer authoring and result checks remain outside the interval. */
 function burst(mode: Mode, size: number, operation: string) {
+  if (operation === 'batch.insert') return batchBurst(mode, size)
   const snapshot = fixture(mode, size)
   const projection = new Projection<number>(1, snapshot)
   const config =

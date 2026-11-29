@@ -4,13 +4,37 @@ import { Projection, SequencerError } from '../../../src/typescript/class.ts'
 import module from '../../../src/typescript/wasm/index.ts'
 
 /** Faults enter at the native call used by a valid public operation. */
+it('reports a failed native snapshot through the public sequence call', () => {
+  const p = new Projection<string>(1)
+  const pointer = module._runtime_reserve(15)
+  const header = pointer >>> 2
+  module.HEAPU32.fill(0, header, header + 15)
+  module.HEAPU32[header] = 7
+  module.HEAPU32[header + 3] = 2
+  const fault = vi
+    .spyOn(module, '_runtime_dispatch')
+    .mockReturnValueOnce(pointer)
+  try {
+    expect(() => p.sequence()).toThrowError(
+      expect.objectContaining({
+        code: 'NATIVE_OPERATION_FAILED',
+        message:
+          '{@sovereignbase/sequencer} Projection.sequence() failed in the native runtime.',
+      })
+    )
+  } finally {
+    fault.mockRestore()
+    p.destroy()
+  }
+})
+
 const operations = [
   ['constructor', '_runtime_create', () => new Projection<string>(2)],
   ['apply', '_runtime_dispatch', (p: Projection<string>) => p.apply([])],
   [
     'batch',
     '_runtime_batch_begin',
-    (p: Projection<string>) => p.batch(() => {}),
+    (p: Projection<string>) => p.batch((edit) => edit.remove(0, 0)),
   ],
   ['insert', '_runtime_insert', (p: Projection<string>) => p.insert(['b'], 1)],
   ['length', '_runtime_length', (p: Projection<string>) => p.length()],

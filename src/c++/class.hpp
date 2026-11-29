@@ -203,6 +203,7 @@ public:
 private:
   template <bool Binary, typename Removed>
   void sequence_into(Sequence &output, const WordTable &compactable,
-                     const ContainmentTable &removed, std::vector<Removed> &deletions) const;
+                     const ContainmentTable &removed, std::vector<Removed> &deletions,
+                     Index survivor) const;
 };
 } // namespace sequencer

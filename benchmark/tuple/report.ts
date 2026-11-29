@@ -29,6 +29,7 @@ export function render(report: Report, summary = false): string {
         summary &&
         ![
           'create.sequence',
+          'batch.insert',
           'replace.random',
           'apply.replace',
           'value.random',
@@ -75,7 +76,7 @@ export function render(report: Report, summary = false): string {
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates are the increase in live native allocator bytes plus retained JS array slots for one instance, including exercised runtime buffers. Unused WASM capacity, JS object headers and referenced payload objects are excluded.`,
+    `Measured on ${report.environment}. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Batch insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates are the increase in live native allocator bytes plus retained JS array slots for one instance, including exercised runtime buffers. Unused WASM capacity, JS object headers and referenced payload objects are excluded.`,
     ''
   )
   return lines.join('\n')

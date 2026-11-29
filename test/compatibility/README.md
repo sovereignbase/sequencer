@@ -10,6 +10,8 @@ against the exports of each package format separately.
 
 Text checks include UTF-16 string Gossip, text Splices and retained string snapshot hydration.
 Binary checks cover byte Gossip, batched edits, ACK exchange and byte snapshot hydration.
+Attachment checks cover inherited inserts, replacement attachments, acknowledged
+deletion, snapshot hydration and batch edits with numeric and binary words.
 
 JSON transport omits absent optional Footage fields, keeping masks as six-field tuples. Active receivers are registered before removals so compaction follows the acknowledgement model.
 

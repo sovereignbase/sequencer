@@ -130,6 +130,8 @@ extern std::vector<ContentCopy> copied;
 extern std::vector<ContentAppend> appended;
 /** First unused JavaScript binding token for the current synchronous call. */
 extern Word next_content;
+/** Current ABI call carries Footage attachments. Ordinary calls leave this false. */
+extern bool attachments_enabled;
 /** Consumer-visible mutation; the removal end is exclusive. */
 struct Splice {
   Word start{} /**< First affected Projection position. */,
@@ -146,6 +148,8 @@ struct Result {
 };
 /** Retained numeric history and ordered Footage spans for snapshot export. */
 struct Sequence {
+  /** Footage binding of each exported positive root, present only in attachment mode. */
+  std::vector<Word> attachments;
   /** Plain or compact metadata, including retained Acknowledgements. */
   std::vector<Word> words;
   /** Optional byte metadata; ordinary exports retain numeric words. */

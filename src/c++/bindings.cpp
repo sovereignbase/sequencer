@@ -25,6 +25,7 @@ std::vector<Span> released;
 std::vector<ContentCopy> copied;
 std::vector<ContentAppend> appended;
 Word next_content{};
+bool attachments_enabled{};
 namespace {
 // Native handles match JavaScript binding-table indices. Reused handles receive new history.
 std::vector<std::unique_ptr<Projection>> projections;
@@ -42,9 +43,11 @@ struct EntryView {
 };
 struct Output {
   // [kind, releasePtr, releaseCount, primaryPtr, primaryCount, secondaryPtr,
-  // secondaryCount, appendPtr, appendCount, copyPtr, copyCount, bindings].
-  // The final lane is hydration's positive-root count or apply's highest consumed token.
-  std::array<Word, 12> header{};
+  // secondaryCount, appendPtr, appendCount, copyPtr, copyCount, bindings,
+  // attachmentPtr, attachmentCount, attachmentFlags].
+  // Bindings holds hydration's positive-root count or apply's highest consumed token.
+  std::array<Word, 15> header{};
+  std::vector<std::array<Word, 2>> attachments;
   Gossip entries;
   Result result;
   Sequence sequence;
@@ -159,6 +162,10 @@ static_assert(sizeof(Span) == 12 && sizeof(EntryView) == 16 && sizeof(Splice) ==
 Output out;
 std::vector<Word> decoded_acknowledgement;
 WordTable session_ids;
+std::vector<Word> snapshot_attachments;
+std::span<const std::uint8_t> snapshot_bytes;
+Word snapshot_flags{};
+Word snapshot_attachment{};
 // Last-seen caching avoids repeated hash inserts in same-Session document runs.
 Word registered_session{}, registered_anchor{};
 void register_sessions(const Coordinates &c) {
@@ -199,6 +206,9 @@ struct Reader {
   [[gnu::noinline]] void edit_batch(Projection &projection, Result &result, bool binary,
                                     Word &consumed) {
     const auto tag = word(), size = word(), content = word(), extent = word();
+    const auto annotated = tag >= 11;
+    const auto attachment_base = annotated ? word() : 0;
+    const auto attachment_count = annotated ? word() : 0;
     const auto words = (std::uint64_t(size) + 3) / 4;
     if (!valid || size < 3 || words > input.size() - position) {
       valid = false;
@@ -208,7 +218,7 @@ struct Reader {
     position += std::size_t(words);
     WordsReader<> header(bytes);
     const auto marker = header.byte(), format = header.byte();
-    if (marker != 255 || (format != 4 && format != 5)) {
+    if (marker != 255 || format < 4 || format > 9 || (format >= 8) != annotated) {
       valid = false;
       return;
     }
@@ -220,7 +230,9 @@ struct Reader {
         if (!authors[sign])
           header.valid = false;
       }
-    const auto reports = header.uint();
+    const auto implicit = format == 6 || format == 7;
+    const auto author = implicit ? header.uint() : 0;
+    const auto reports = implicit ? 0 : header.uint();
     if (!header.valid || reports > header.remaining()) {
       valid = false;
       return;
@@ -243,39 +255,71 @@ struct Reader {
       }
       projection.frontier.observe(decoded_acknowledgement);
     }
+    if (implicit) {
+      const std::array admission{author};
+      projection.frontier.observe(admission);
+    }
+    std::vector<Word> attachments;
+    if (annotated) {
+      if (positives > header.remaining()) {
+        valid = false;
+        return;
+      }
+      attachments.reserve(positives);
+      for (Word i = 0; i < positives; ++i) {
+        const auto value = header.uint();
+        if (value > attachment_count) {
+          valid = false;
+          return;
+        }
+        attachments.push_back(value ? attachment_base + value : 0);
+      }
+      if (!header.valid) {
+        valid = false;
+        return;
+      }
+    }
     BatchReader reader(bytes.subspan(header.position), authors);
     const auto records = reader.records();
     if (!reader.valid || positives > records || (positives && !(used & 1)) ||
-        (records > positives && !(used & 2)) || records > std::vector<Insertion>{}.max_size()) {
+        (records > positives && !(used & 2)) || (implicit && records == positives) ||
+        records > std::vector<Insertion>{}.max_size()) {
       valid = false;
       return;
     }
-    Word offset = 0, bindings = 0, positive = 0;
+    Word offset = 0, bindings = 0, positive = 0, negative_end = 0;
     for (Word i = 0; i < records; ++i) {
       const auto c = reader.coordinates(records - i);
-      if (!reader.valid || (format == 5 && c.diff > 0 && c.diff != 1) ||
+      if (!reader.valid || ((format & 1) && c.diff > 0 && c.diff != 1) ||
           (c.diff > 0 && (positive == positives || Word(c.diff) > UINT32_MAX - offset)) ||
           (projection.tuple && !projection.tuple->valid(c, projection.containment))) {
         valid = false;
         return;
       }
-      Insertion insertion{c, 0, format == 5 && tag == 8 ? 0 : offset};
+      Insertion insertion{c, 0, (format & 1) && (tag == 8 || tag == 12) ? 0 : offset};
       insertion.footage_state = FootageState::Retained;
-      insertion.string_content = tag == 8;
+      insertion.string_content = tag == 8 || tag == 12;
       if (c.diff > 0) {
         ++positive;
-        if (offset < extent) {
+        if (offset < extent || annotated) {
           insertion.content = content + bindings++;
           consumed = std::max(consumed, insertion.content);
+          if (annotated && attachments[positive - 1])
+            out.attachments.push_back({insertion.content, attachments[positive - 1]});
         }
         offset += Word(c.diff);
-      }
+      } else
+        negative_end = c.start - c.diff;
       register_sessions(c);
       projection.apply(insertion, result, binary);
     }
     valid = reader.valid && !reader.remaining() && positive == positives;
+    if (valid && implicit) {
+      const std::array frontier{author, authors[1], negative_end};
+      projection.frontier.observe(frontier);
+    }
     if (valid)
-      for (Word at = bindings; at < std::min(positives, extent); ++at)
+      for (Word at = bindings; at < (annotated ? positives : std::min(positives, extent)); ++at)
         released.push_back({content + at, 0, 0});
   }
   /** Applies one byte packet containing only masks and their author's final frontier. */
@@ -437,7 +481,17 @@ struct Reader {
       return false;
     }
     register_sessions(c);
+    if (c.diff > 0 && !snapshot_attachments.empty() && bindings >= snapshot_attachments.size()) {
+      valid = false;
+      return false;
+    }
+    const auto annotation =
+        c.diff > 0
+            ? snapshot_attachments.empty() ? snapshot_attachment : snapshot_attachments[bindings]
+            : 0;
     insertions.push_back({c, c.diff > 0 ? content + bindings++ : 0, offset});
+    if (annotation)
+      out.attachments.push_back({insertions.back().content, annotation});
     insertions.back().footage_state = FootageState::Retained;
     if (c.diff > 0)
       offset += Word(c.diff);
@@ -452,7 +506,12 @@ struct Reader {
     }
     if (!input[0])
       return {};
-    WordsReader<true> reader({reinterpret_cast<const std::uint8_t *>(input.data() + 1), input[0]});
+    WordsReader<true> reader(
+        snapshot_bytes.empty()
+            ? std::span<const std::uint8_t>{reinterpret_cast<const std::uint8_t *>(input.data() +
+                                                                                   1),
+                                            input[0]}
+            : snapshot_bytes);
     const auto records = reader.records();
     const auto header = reader.byte();
     tuple = header & 128;
@@ -587,6 +646,56 @@ struct Reader {
     return {std::move(insertions), std::move(frontiers)};
   }
 };
+bool read_attachment_header(bool binary, Word values) {
+  snapshot_attachments.clear();
+  snapshot_bytes = {};
+  snapshot_flags = 0;
+  snapshot_attachment = 0;
+  if (binary) {
+    if (input.empty() || input[0] > (input.size() - 1) * 4)
+      return !values;
+    const std::span bytes(reinterpret_cast<const std::uint8_t *>(input.data() + 1), input[0]);
+    if (bytes.size() < 2 || bytes[0] != 255 || bytes[1] != 3)
+      return !values;
+    WordsReader<true> reader(bytes);
+    reader.position = 2;
+    snapshot_flags = reader.uint();
+    const auto payloads = reader.uint(), count = reader.uint();
+    if (!attachments_enabled || snapshot_flags > 1 || payloads != values ||
+        count > reader.remaining())
+      return false;
+    snapshot_attachments.reserve(count);
+    for (Word i = 0; i < count; ++i) {
+      const auto index = reader.uint();
+      if (index > values)
+        return false;
+      snapshot_attachments.push_back(index);
+    }
+    if (!reader.valid || !reader.remaining())
+      return false;
+    snapshot_bytes = bytes.subspan(reader.position);
+  } else {
+    if (input.size() < 2 || input[0] != 0 || input[1] != 0)
+      return !values;
+    if (!attachments_enabled || input.size() < 5 || input[2] > 1 || input[3] != values ||
+        input[4] > input.size() - 5)
+      return false;
+    snapshot_flags = input[2];
+    const auto count = input[4];
+    snapshot_attachments.assign(input.begin() + 5, input.begin() + 5 + count);
+    for (auto index : snapshot_attachments)
+      if (index > values)
+        return false;
+    input = input.subspan(5 + count);
+  }
+  if (snapshot_attachments.empty()) {
+    if (values > 1)
+      return false;
+    snapshot_attachment = values;
+  }
+  snapshot_flags |= 2;
+  return true;
+}
 } // namespace
 } // namespace sequencer
 
@@ -636,22 +745,56 @@ void runtime_destroy(std::uint32_t id) {
     sequencer::projections[id].reset();
 }
 
-/** Opens temporary replication output for one Projection. */
-EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_begin(std::uint32_t id) {
+/** Opens temporary replication output.
+ * @param id Live Projection handle.
+ * @param require_tuple Bit 0 excludes ordinary sequence Projections.
+ * @return Collector handle, zero when excluded, or UINT32_MAX on failure.
+ */
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_begin(std::uint32_t id,
+                                                       std::uint32_t require_tuple) {
   using namespace sequencer;
   try {
     const auto &p = *projections[id];
+    if ((require_tuple & 1) && !p.tuple)
+      return 0;
     return address(new Batch(id, p.increase_clock[0], p.decrease_clock[0]));
   } catch (...) {
     return UINT32_MAX;
   }
 }
-/** Authors one edit; returns one when no Footage updates need consumption. */
+/** Collects a previously authored Insertion without applying its Footage twice.
+ * @param handle Open collector handle.
+ * @param pointer Borrowed coordinates encoded by this runtime.
+ * @param size Encoded byte count.
+ * @param attachment Outgoing payload index, or zero when absent.
+ */
+EMSCRIPTEN_KEEPALIVE void runtime_batch_append(std::uint32_t handle, std::uint32_t pointer,
+                                               std::uint32_t size, std::uint32_t attachment) {
+  // A second edit promotes the first ordinary Insertion into the shared stream.
+  // This input was authored by this runtime; no content is applied a second time.
+  sequencer::WordsReader<> reader({reinterpret_cast<const std::uint8_t *>(pointer), size});
+  reinterpret_cast<sequencer::Batch *>(handle)->append(reader.coordinates(), attachment);
+}
+/** Authors one edit in an open batch.
+ * @param handle Open collector handle.
+ * @param operation Opcode and Footage flags.
+ * @param count Frame count; its high bit marks immutable UTF-16 input.
+ * @param content Incoming JavaScript Footage token.
+ * @param start First affected position, or UINT32_MAX for the default.
+ * @param end Inclusive removal end, or UINT32_MAX for the visible end.
+ * @param bindings First unused JavaScript Footage token.
+ * @param attachment Outgoing payload index, or zero when absent.
+ * @return One when no effects need consumption, a borrowed effect header, or zero on failure.
+ */
 EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_edit(std::uint32_t handle, std::uint32_t operation,
                                                       std::uint32_t count, std::uint32_t content,
                                                       std::uint32_t start, std::uint32_t end,
-                                                      std::uint32_t bindings) {
+                                                      std::uint32_t bindings,
+                                                      std::uint32_t attachment) {
   using namespace sequencer;
+  attachments_enabled = operation & 64;
+  const auto separate = operation & 32;
+  operation &= 31;
   next_content = bindings;
   released.clear();
   copied.clear();
@@ -659,19 +802,22 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_edit(std::uint32_t handle, std:
   try {
     auto &batch = *reinterpret_cast<Batch *>(handle);
     auto &p = *projections[batch.projection];
+    if (separate)
+      p.last_insert = none;
     const auto text = bool(count & 0x80000000u);
     count &= 0x7fffffffu;
     if (operation == 2) {
       if (p.tuple && count > 1)
-        batch.append(p.insert_batch(count, content, start, text));
+        batch.append(p.insert_batch(count, content, start, text), attachment);
       else
-        batch.append(p.insert(count, content, start, text).coordinates);
+        batch.append(p.insert(count, content, start, text).coordinates, attachment);
     } else if (operation == 5)
       batch.append(p.remove(start == UINT32_MAX ? 0 : start,
                             end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end));
     else
       batch.append(p.replace(count, content, start == UINT32_MAX ? 0 : start,
-                             end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end, text));
+                             end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end, text),
+                   attachment);
     if (released.empty() && copied.empty() && appended.empty())
       return 1;
     out.header = {6};
@@ -681,7 +827,11 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_edit(std::uint32_t handle, std:
     return 0;
   }
 }
-/** Returns two borrowed byte spans, or discards output after a callback failure. */
+/** Finishes replication output or discards it after a callback failure.
+ * @param handle Collector to finish and release.
+ * @param commit Whether to return Gossip; completed edits remain applied either way.
+ * @return Borrowed prefix/body pointer-count pairs, or nullptr on discard or failure.
+ */
 EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_batch_end(std::uint32_t handle, bool commit) {
   using namespace sequencer;
   const std::unique_ptr<Batch> batch(reinterpret_cast<Batch *>(handle));
@@ -701,12 +851,21 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_batch_end(std::uint32_t handle
   }
 }
 
-/** Applies one staged batch packet without entering general operation dispatch. */
-EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_apply_batch(std::uint32_t id,
-                                                              std::uint32_t pointer,
-                                                              std::uint32_t count, bool binary,
-                                                              std::uint32_t bindings) {
+/** Applies one staged batch packet without entering general operation dispatch.
+ * @param id Live Projection handle.
+ * @param pointer Staged numeric input address.
+ * @param count Input word count.
+ * @param options Bit 0 requests byte Gossip; bit 6 enables Footage attachments.
+ * @param bindings First unused JavaScript Footage token.
+ * @return Borrowed result header; kind zero reports rejected input.
+ */
+EMSCRIPTEN_KEEPALIVE const std::uint32_t *
+runtime_apply_batch(std::uint32_t id, std::uint32_t pointer, std::uint32_t count,
+                    std::uint32_t options, std::uint32_t bindings) {
   using namespace sequencer;
+  attachments_enabled = options & 64;
+  const auto binary = bool(options & 1);
+  out.attachments.clear();
   next_content = bindings;
   input = {reinterpret_cast<const Word *>(pointer), count};
   auto &p = *projections[id];
@@ -728,18 +887,20 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_apply_batch(std::uint32_t id,
     out.header[0] = 0;
   }
   out.expose_effects();
+  out.header[12] = address(out.attachments.data());
+  out.header[13] = Word(out.attachments.size());
   return out.header.data();
 }
 
 /** Executes a general operation and exposes output until the next native call.
- * @param operation Dispatch opcode; bit 7 requests byte metadata output.
+ * @param operation Opcode; bits 5, 6 and 7 select a separate root, attachments and byte output.
  * @param id Live Projection handle, or the handle to create or destroy.
  * @param arg0 First operation-specific scalar.
  * @param arg1 Second scalar, including the first content token for snapshot input.
  * @param arg2 Third scalar, including snapshot shape, text and byte-input flags.
  * @param input_or_end Numeric input address, or the inclusive replacement end.
  * @param count Input word count.
- * @return Twelve-word output header with byte pointers and element counts.
+ * @return Fifteen-word output header with byte pointers and element counts.
  */
 EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, std::uint32_t id,
                                                      std::uint32_t arg0, std::uint32_t arg1,
@@ -747,7 +908,10 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
                                                      std::uint32_t count) {
   using namespace sequencer;
   const auto binary = bool(operation & 128);
-  operation &= 127;
+  attachments_enabled = operation & 64;
+  const auto separate = operation & 32;
+  operation &= 31;
+  out.attachments.clear();
   if (operation == 1)
     next_content = arg0;
   else if (operation == 5)
@@ -762,20 +926,45 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     runtime_destroy(id);
     return out.header.data();
   }
+  Word annotation_values = 0;
+  if (operation == 0 || operation == 4) {
+    if (attachments_enabled) {
+      if (input.empty()) {
+        out.header[0] = operation == 0 ? 7 : 0;
+        return out.header.data();
+      }
+      annotation_values = input.front();
+      input = input.subspan(1);
+    }
+  }
   bool configured = false, tuple_enabled = false;
   Word tuple_capacity = UINT32_MAX;
+  if (operation == 0 && (arg2 & 2)) {
+    if (input.size() < 2) {
+      out.header[0] = 7;
+      return out.header.data();
+    }
+    configured = true;
+    tuple_enabled = input[0] != 0;
+    tuple_capacity = input[1];
+    input = input.subspan(2);
+  }
+  if ((operation == 0 || operation == 4) && !read_attachment_header(arg2 & 8, annotation_values)) {
+    out.header[0] = operation == 0 ? 7 : 0;
+    return out.header.data();
+  }
   if (operation == 0) {
-    if (arg2 & 2) {
-      configured = true;
-      tuple_enabled = input[0] != 0;
-      tuple_capacity = input[1];
-      input = input.subspan(2);
-    } else if (input.size() >= 4 && input[0] == UINT32_MAX) {
+    if (!configured && input.size() >= 4 && input[0] == UINT32_MAX) {
       tuple_enabled = true;
       tuple_capacity = input[2];
-    } else if ((arg2 & 8) && input.size() >= 2 && input[0] &&
+    } else if (!configured && (arg2 & 8) && input.size() >= 2 && input[0] &&
                input[0] <= (input.size() - 1) * sizeof(Word)) {
-      WordsReader<> reader({reinterpret_cast<const std::uint8_t *>(input.data() + 1), input[0]});
+      WordsReader<> reader(
+          snapshot_bytes.empty()
+              ? std::span<const std::uint8_t>{reinterpret_cast<const std::uint8_t *>(input.data() +
+                                                                                     1),
+                                              input[0]}
+              : snapshot_bytes);
       const auto header = reader.byte();
       tuple_enabled = header & 128;
       if (tuple_enabled && (header & 64))
@@ -788,6 +977,8 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     return out.header.data();
   }
   auto &p = *projections[id];
+  if (separate)
+    p.last_insert = none;
   released.clear();
   appended.clear();
   copied.clear();
@@ -805,7 +996,14 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
         out.header[3] = 2;
         break;
       }
-      const auto shared = !p.tuple && r.bindings >= 64;
+      if (!snapshot_attachments.empty() && r.bindings != snapshot_attachments.size()) {
+        kind = 7;
+        break;
+      }
+      const auto shared =
+          (!annotation_values || snapshot_attachment) && !p.tuple && r.bindings >= 64;
+      if (shared && snapshot_attachment)
+        out.attachments = {{arg1, snapshot_attachment}};
       p.shared_content_count = shared ? r.bindings : 0;
       out.header[11] = r.bindings | (shared ? 0x80000000u : 0);
       next_content = arg1 + (shared ? 1 : r.bindings);
@@ -837,7 +1035,8 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       out.result.gossip.clear();
       kind = 4;
       for (Word i = 0; i < n; ++i) {
-        if (r.position < input.size() && (input[r.position] == 7 || input[r.position] == 8)) {
+        if (r.position < input.size() && (input[r.position] == 7 || input[r.position] == 8 ||
+                                          input[r.position] == 11 || input[r.position] == 12)) {
           r.edit_batch(p, out.result, binary, out.header[11]);
           if (!r.valid) {
             kind = 0;
@@ -874,8 +1073,9 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     case 4: {
       Reader r;
       auto [g, f] = r.sequence(arg1, arg2 & 8);
-      if (((arg2 & ~8u) != 1 && (arg2 & ~8u) != 5) || !r.valid || r.tuple != bool(p.tuple) ||
-          (r.tuple && r.capacity != p.tuple->capacity)) {
+      if (((arg2 & ~8u) != 1 && (arg2 & ~8u) != 5) || !r.valid ||
+          (!snapshot_attachments.empty() && r.bindings != snapshot_attachments.size()) ||
+          r.tuple != bool(p.tuple) || (r.tuple && r.capacity != p.tuple->capacity)) {
         kind = 0;
         break;
       }
@@ -960,8 +1160,8 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
         auto &source = p.strips.identity[root];
         if (span.content == source.content && !source.string_content) {
           out.header[11] = address(&source.footage_state);
-          // JS may expose a full array only at offset zero. Revoke write ownership
-          // before it marks the binding shared, including compacted root spans.
+          // Revoke existing write ownership before JavaScript may share this binding.
+          // A short input can still share a span shorter than its canonical extent.
           if (!span.start)
             for (auto i = root; i; i = p.strips.fragment[i])
               p.strips.identity[i].content_owned = false;
@@ -971,9 +1171,16 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     out.header[3] =
         binary ? address(out.sequence.bytes.data()) : address(out.sequence.words.data());
     out.header[4] = binary ? Word(out.sequence.bytes.size()) : Word(out.sequence.words.size());
+    out.header[12] = address(out.sequence.attachments.data());
+    out.header[13] = Word(out.sequence.attachments.size());
     out.header[5] = address(out.sequence.footage.data());
     out.header[6] = Word(out.sequence.footage.size());
     break;
+  }
+  if (kind != 5) {
+    out.header[12] = address(out.attachments.data());
+    out.header[13] = Word(out.attachments.size());
+    out.header[14] = snapshot_flags;
   }
   return out.header.data();
 }
@@ -991,13 +1198,17 @@ namespace {
  * @param count Positive Frame count; its high bit marks immutable UTF-16 input.
  * @param content JavaScript token for the incoming Footage.
  * @param at Visible insertion boundary.
+ * @param options Bit 5 prevents extension; bit 6 enables Footage attachment handling.
  * @return Coordinates or a byte pointer/count, plus append target, endpoint and content origin.
  */
 template <bool Binary>
 const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::uint32_t content,
-                                   std::uint32_t at) {
+                                   std::uint32_t at, std::uint32_t options) {
   using namespace sequencer;
+  attachments_enabled = options & 64;
   auto &p = *projections[id];
+  if (options & 32)
+    p.last_insert = none;
   appended.clear();
   released.clear();
   copied.clear();
@@ -1051,16 +1262,31 @@ const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::u
 }
 } // namespace
 extern "C" {
+/** Authors local Frames through the direct Insertion path.
+ * @param id Live Projection handle.
+ * @param count Frame count; its high bit marks immutable UTF-16 input.
+ * @param content Incoming JavaScript Footage token.
+ * @param at Visible insertion boundary.
+ * @param options Bit 5 prevents extension; bit 6 enables Footage attachments.
+ * @return Borrowed coordinates and extension effects.
+ */
 EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_insert(std::uint32_t id, std::uint32_t count,
-                                                         std::uint32_t content, std::uint32_t at) {
-  return insert_result<false>(id, count, content, at);
+                                                         std::uint32_t content, std::uint32_t at,
+                                                         std::uint32_t options) {
+  return insert_result<false>(id, count, content, at, options);
 }
-/** Authors the same local Insertion with byte metadata in its borrowed result. */
-EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_insert_binary(std::uint32_t id,
-                                                                std::uint32_t count,
-                                                                std::uint32_t content,
-                                                                std::uint32_t at) {
-  return insert_result<true>(id, count, content, at);
+/** Authors local Frames with byte metadata.
+ * @param id Live Projection handle.
+ * @param count Frame count; its high bit marks immutable UTF-16 input.
+ * @param content Incoming JavaScript Footage token.
+ * @param at Visible insertion boundary.
+ * @param options Bit 5 prevents extension; bit 6 enables Footage attachments.
+ * @return Borrowed byte pointer/count and extension effects.
+ */
+EMSCRIPTEN_KEEPALIVE const std::uint32_t *
+runtime_insert_binary(std::uint32_t id, std::uint32_t count, std::uint32_t content,
+                      std::uint32_t at, std::uint32_t options) {
+  return insert_result<true>(id, count, content, at, options);
 }
 /** Resolves one visible Frame without materializing a span vector.
  * @param id Live Projection handle.
@@ -1100,5 +1326,50 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_values(std::uint32_t id, std::
   } catch (...) {
     return nullptr;
   }
+}
+}
+
+extern "C" {
+/** Prepends snapshot attachment positions to the existing metadata output.
+ * @param flags Whether local edits inherit the preceding Frame's attachment.
+ * @param count Staged reference count; zero selects a uniform or absent attachment.
+ * @param values Number of payloads in the JavaScript attachment array.
+ * @param binary Whether the snapshot uses byte words.
+ * @return Updated borrowed output header.
+ */
+EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_snapshot_attachments(std::uint32_t flags,
+                                                                       std::uint32_t count,
+                                                                       std::uint32_t values,
+                                                                       bool binary) {
+  using namespace sequencer;
+  if (binary) {
+    out.bytes.clear();
+    WordsWriter<> writer(out.bytes);
+    writer.byte(255);
+    writer.byte(3);
+    writer.uint(flags);
+    writer.uint(values);
+    writer.uint(count);
+    for (Word i = 0; i < count; ++i)
+      writer.uint(input_buffer[i]);
+    if (out.sequence.bytes.empty())
+      out.bytes.insert(out.bytes.end(), {3, 0, 0});
+    else
+      out.bytes.insert(out.bytes.end(), out.sequence.bytes.begin(), out.sequence.bytes.end());
+    out.sequence.bytes.swap(out.bytes);
+    out.header[3] = address(out.sequence.bytes.data());
+    out.header[4] = Word(out.sequence.bytes.size());
+  } else {
+    decoded_acknowledgement = {0, 0, flags, values, count};
+    if (count)
+      decoded_acknowledgement.insert(decoded_acknowledgement.end(), input_buffer.get(),
+                                     input_buffer.get() + count);
+    decoded_acknowledgement.insert(decoded_acknowledgement.end(), out.sequence.words.begin(),
+                                   out.sequence.words.end());
+    out.sequence.words.swap(decoded_acknowledgement);
+    out.header[3] = address(out.sequence.words.data());
+    out.header[4] = Word(out.sequence.words.size());
+  }
+  return out.header.data();
 }
 }

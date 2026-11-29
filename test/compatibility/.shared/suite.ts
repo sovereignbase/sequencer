@@ -42,6 +42,71 @@ export function runSuite(
   ErrorConstructor: typeof SequencerError = SequencerError
 ): Outcome[] {
   const cases: Array<[string, () => void]> = [
+    ...([false, true] as const).map((binary): [string, () => void] => [
+      `range attachments with ${binary ? 'binary' : 'numeric'} words`,
+      () => {
+        const author = new Constructor<string, string>(
+            1,
+            undefined,
+            undefined,
+            true,
+            { enabled: true, inherited: true }
+          ),
+          peer = new Constructor<string, string>(
+            2,
+            undefined,
+            undefined,
+            true,
+            { enabled: true }
+          )
+        let restored: Projection<string, string> | undefined
+        try {
+          author.apply([[1], [2]])
+          peer.apply([[1], [2]])
+          peer.apply(author.insert('ab', 0, binary, 'A'))
+          peer.apply(author.insert('c', 2, binary))
+          peer.apply(author.replace('b', 1, 1, binary, 'B'))
+          const acknowledgement = peer.apply(author.remove(0, 0, binary))![1]
+          if (acknowledgement) author.apply(acknowledgement)
+          const expected = JSON.stringify([
+            [0, 1, 'B'],
+            [1, 2, 'A'],
+          ])
+          equal(JSON.stringify(author.attachments()), expected)
+          equal(JSON.stringify(peer.attachments()), expected)
+          equal(JSON.stringify(peer.value(0, true)), '["b","B"]')
+          equal(
+            JSON.stringify(peer.values(0, 1, true, true)),
+            '[["b","B"],["c","A"]]'
+          )
+          const sequence = author.sequence(true, binary)
+          restored = new Constructor<string, string>(
+            3,
+            binary ? sequence : JSON.parse(JSON.stringify(sequence)),
+            undefined,
+            true
+          )
+          equal(restored.values(undefined, undefined, true), 'bc')
+          equal(JSON.stringify(restored.attachments()), expected)
+          restored.batch((edit) => {
+            edit.replace('x', 0, 0, 'C')
+            edit.replace('c', 1, 1, 'D')
+          })
+          equal(restored.values(undefined, undefined, true), 'xc')
+          equal(
+            JSON.stringify(restored.attachments()),
+            JSON.stringify([
+              [0, 1, 'C'],
+              [1, 2, 'D'],
+            ])
+          )
+        } finally {
+          restored?.destroy()
+          peer.destroy()
+          author.destroy()
+        }
+      },
+    ]),
     [
       'structured errors and destruction',
       () => {

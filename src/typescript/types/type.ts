@@ -27,12 +27,14 @@ export type Insertion<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
   [
     /** Stable anchor, identity and signed Frame effect. */
     words: InsertionWords<BinaryEncoded>,
     /** Values of a positive Insertion, in original Frame order. */
     footage?: Footage<T, StringEncoded>,
+    ...attachments: [A] extends [never] ? [] : [attachment?: A],
   ]
 >
 
@@ -51,8 +53,21 @@ export type Gossip<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = ReadonlyArray<
-  Acknowledgement<BinaryEncoded> | Insertion<T, StringEncoded, BinaryEncoded>
+  | Acknowledgement<BinaryEncoded>
+  | Insertion<T, StringEncoded, BinaryEncoded, A>
+  | (BinaryEncoded extends true
+      ? Readonly<
+          [
+            words: Uint8Array,
+            footage?: Footage<T, StringEncoded>,
+            ...attachments: [A] extends [never]
+              ? []
+              : [attachments?: ReadonlyArray<A>],
+          ]
+        >
+      : never)
 >
 
 /**
@@ -77,21 +92,29 @@ export type Sequence<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
   [
     /** Acknowledgements followed by canonical Insertions in Structural Order. */
     words: InsertionWords<BinaryEncoded>,
     /** Consecutive positive Insertion spans, including missing Footage slots. */
     footage: Footage<T, StringEncoded>,
+    ...attachments: [A] extends [never] ? [] : [attachments?: ReadonlyArray<A>],
   ]
 >
 
 /**
- * Visible mutation: insertion uses `[at, at, values]`; removal ends exclusively.
+ * Visible mutation: `[start, end]`, `[start, end, footage]`, or
+ * `[start, end, footage, attachment]`. The removal end is exclusive.
+ * The conditional `[]` rest omits the attachment field; it creates no payload array.
  * Tuple changes assign one stable index using `[index, index + 1, [value]]`;
  * an empty register supplies `undefined`, without shifting other indices.
  */
-export type Splice<T, StringEncoded extends boolean = false> = Readonly<
+export type Splice<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+> = Readonly<
   [
     /** First affected position in the Projection after preceding Splices. */
     startAt: number,
@@ -99,20 +122,28 @@ export type Splice<T, StringEncoded extends boolean = false> = Readonly<
     endWith: number,
     /** Inserted Footage; omitted for removal. */
     values?: Footage<T, StringEncoded>,
+    /** Attachment of the inserted Footage; omitted when absent. */
+    ...attachment: [A] extends [never] ? [] : [attachment?: A],
   ]
 >
 
 /** Splices applied in order to reproduce the remote operation's visible effect. */
-export type Change<T, StringEncoded extends boolean = false> = ReadonlyArray<
-  Splice<T, StringEncoded>
->
-/** Visible changes and optional Gossip returned by `apply()` or `merge()`. */
+export type Change<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+> = ReadonlyArray<Splice<T, StringEncoded, A>>
+/** Visible Splices and optional acknowledgement Gossip. */
 export type Result<
   T,
   StringEncoded extends boolean = false,
   BinaryEncoded extends boolean = false,
+  A = never,
 > = Readonly<
-  [change: Change<T, StringEncoded>, gossip?: Gossip<T, false, BinaryEncoded>]
+  [
+    change: Change<T, StringEncoded, A>,
+    gossip?: Gossip<T, false, BinaryEncoded, A>,
+  ]
 >
 
 /** Stable-index register configuration; omitting maxLength permits dynamic growth. */
@@ -124,11 +155,12 @@ export type TupleParams = {
 }
 
 /** Local edits collected by `Projection.batch()`. */
-export type Batch<T> = {
+export type Batch<T, A = never> = {
   /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */
   insert<Values extends Array<T> | (string extends T ? string : never)>(
     values: Values,
-    at: number
+    at: number,
+    attachment?: A
   ): void
   /** Removes an inclusive range; omitted bounds select the whole Projection. */
   remove(startAt?: number, endWith?: number): void
@@ -136,6 +168,48 @@ export type Batch<T> = {
   replace<Values extends Array<T> | (string extends T ? string : never)>(
     values: Values,
     startAt?: number,
-    endWith?: number
+    endWith?: number,
+    attachment?: A
   ): void
 }
+
+/** Attachment covering a half-open range of visible positions. */
+export type AttachmentRange<A> = readonly [
+  start: number,
+  end: number,
+  attachment: A,
+]
+
+/** Attachment behavior shared by all local edits of a Projection. */
+export type AttachmentOptions = {
+  /** Enables attachment assignments and their replication. */
+  enabled: boolean | 0 | 1
+  /** Inherits the preceding Frame's attachment, or the current first Frame at index 0. */
+  inherited?: boolean | 0 | 1
+}
+
+/** Scalar read; the tuple is returned only when attachments are requested. */
+export type ValueResult<
+  T,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? readonly [value: T | undefined, attachment?: A]
+  : T | undefined
+
+/** Range read; requested segments pair consecutive values with their shared attachment. */
+export type ValuesResult<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? ReadonlyArray<
+      readonly [
+        values: StringEncoded extends true ? string : Array<T>,
+        attachment?: A,
+      ]
+    >
+  : StringEncoded extends true
+    ? string
+    : Array<T>

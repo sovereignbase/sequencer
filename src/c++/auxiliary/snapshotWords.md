@@ -49,3 +49,15 @@ Only positive insertions allocate JavaScript content bindings during hydration o
 merge. WASM reports the exact binding count; JS attaches the original Footage after
 native dispatch, before consuming spans, copies or appends. No coordinate parsing
 is needed in the JavaScript runtime.
+
+Attachment snapshots prepend `[0, 0, inherited, payloadCount, referenceCount,
+...references]` to either numeric layout. References are one-based positions in
+the snapshot's flat attachment array; zero means absent. A single attachment used
+by every positive insertion omits the references and implicitly uses position 1.
+An empty payload pool also omits references. The reserved `[0, 0]` prefix preserves
+compact words' signed 31-bit representation. Binary snapshots use
+`255, 3` followed by the same header fields and references as varuints.
+
+Packed batch byte formats 8 and 9 likewise carry attachment references before
+their insertion coordinates. Payloads remain in JavaScript; neither format
+introduces separate attachment operations or clocks.

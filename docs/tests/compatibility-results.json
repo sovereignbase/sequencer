@@ -1,5 +1,5 @@
 {
-  "passed": 153,
+  "passed": 152,
   "failed": 0,
   "skipped": 0,
   "runtimes": {
@@ -24,13 +24,9 @@
     "chromium": {
       "status": "passed"
     },
-    "firefox": {
-      "status": "passed"
-    },
     "webkit": {
       "status": "passed"
     }
   },
-  "generatedAt": "2026-11-27T22:03:54.244Z",
-  "run": "https://github.com/sovereignbase/sequencer/actions/runs/46073953475"
+  "generatedAt": "2026-11-29T08:44:52.490Z"
 }

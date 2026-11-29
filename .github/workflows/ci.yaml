@@ -117,6 +117,7 @@ jobs:
       - run: npm run bench:text
       - run: npm run bench:words
       - run: npm run bench:batch
+      - run: npm run bench:attachments
 
       - name: Format generated README
         if: always()

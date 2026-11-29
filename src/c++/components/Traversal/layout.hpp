@@ -9,11 +9,17 @@ namespace sequencer {
 struct TraversalLayout {
   static constexpr std::uint32_t header = 4;
   static constexpr std::uint32_t columns = 6;
-  /** Bounds local walks while limiting directory movement in larger histories. */
+  /** Bounds local walks while limiting directory movement in larger histories.
+   * @param count Number of linked Strips.
+   * @return Target Strips per directory block.
+   */
   static constexpr std::uint32_t width(std::uint32_t count) {
     return count > 4096 ? 64 : count > 1024 ? 32 : count > 256 ? 16 : 8;
   }
-  /** Reserves room for half-full blocks after splitting. */
+  /** Reserves room for half-full blocks after splitting.
+   * @param nodes Reserved arena slots.
+   * @return Power-of-two row capacity, or zero for small arenas.
+   */
   static constexpr std::uint32_t capacity(std::uint32_t nodes) {
     return nodes <= 8
                ? 0

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/sovereignbase/sequencer/compare/v1.2.12...v1.3.0) (2026-11-29)
+
+
+### Features
+
+* add footage attachments and grouped reads ([2c8010e](https://github.com/sovereignbase/sequencer/commit/2c8010e9bd028eebd2150fd4038b46262902d924))
+* add optional range attachments ([1fcdcc9](https://github.com/sovereignbase/sequencer/commit/1fcdcc903fd4fc2dbafca782891bcc8495a98b1c))
+* simplify footage attachments and add grouped reads ([7883354](https://github.com/sovereignbase/sequencer/commit/7883354a7de0d44a4598feb110e031a61d0e0eed))
+
 ## [1.2.12](https://github.com/sovereignbase/sequencer/compare/v1.2.11...v1.2.12) (2026-11-27)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/sovereignbase/sequencer/compare/v1.3.0...v1.4.0) (2026-11-29)
+
+
+### Features
+
+* add optional application validation ([fc00668](https://github.com/sovereignbase/sequencer/commit/fc00668c9b05bfcfc325cdded538da3a18f4f101))
+* add optional application validation ([4560215](https://github.com/sovereignbase/sequencer/commit/456021585b1d08938f186f1a0a86891e601e692e)), closes [#23](https://github.com/sovereignbase/sequencer/issues/23)
+
 ## [1.3.0](https://github.com/sovereignbase/sequencer/compare/v1.2.12...v1.3.0) (2026-11-29)
 
 

@@ -22,12 +22,14 @@ type Operation =
   | 'insert'
   | 'replace'
   | 'remove'
-  | 'attach'
   | 'apply'
   | 'sequence'
   | 'create'
   | 'create.empty'
   | 'attachments'
+  | 'value.attached'
+  | 'values.attached'
+  | 'values.attached.text'
 export type Report = RunSource & {
   environment: string
   runs: number
@@ -55,12 +57,17 @@ let observed: unknown
 function fixture(size: number, mode: Mode) {
   const p = new Projection<string, number>(1, undefined, undefined, true, {
     enabled: mode !== 'disabled',
-    inherited: true,
+    inherited: false,
   })
-  p.insert('x'.repeat(size), 0, true, mode === 'single.range' ? 1 : undefined)
-  if (mode === 'ranges')
-    for (let start = 0; start < size; start += 64)
-      p.attach(start, Math.min(size - 1, start + 31), 1, true)
+  for (let start = 0; start < size; start += 32)
+    p.insert(
+      'x'.repeat(Math.min(32, size - start)),
+      start,
+      true,
+      mode === 'single.range' || (mode === 'ranges' && start % 64 === 0)
+        ? 1
+        : undefined
+    )
   return p
 }
 
@@ -78,10 +85,14 @@ function measure(
       ? undefined
       : mode === 'disabled' || mode === 'enabled'
         ? source.insert('y', size, true)
-        : source.attach(0, size - 1, 2, true)
+        : source.insert('y', size, true, 2)
   let calls = 0,
     milliseconds = 0
-  const readonly = operation === 'sequence' || operation === 'attachments'
+  const readonly =
+    operation === 'sequence' ||
+    operation === 'attachments' ||
+    operation === 'value.attached' ||
+    operation.startsWith('values.attached')
   do {
     const p = readonly
       ? source
@@ -111,9 +122,6 @@ function measure(
       case 'remove':
         observed = p.remove(size >>> 1, size >>> 1, true)
         break
-      case 'attach':
-        observed = p.attach(0, size - 1, 3, true)
-        break
       case 'apply':
         observed = p.apply(update, true, true)
         break
@@ -134,6 +142,15 @@ function measure(
         break
       case 'attachments':
         observed = p.attachments()
+        break
+      case 'value.attached':
+        observed = p.value(size >>> 1, true)
+        break
+      case 'values.attached':
+        observed = p.values(undefined, undefined, false, true)
+        break
+      case 'values.attached.text':
+        observed = p.values(undefined, undefined, true, true)
         break
     }
     milliseconds += performance.now() - start
@@ -190,7 +207,7 @@ for (let run = 1; run <= runs; ++run)
       copy.destroy()
       const update =
         mode === 'single.range' || mode === 'ranges'
-          ? p.attach(0, size - 1, 2, true)
+          ? p.insert('y', size, true, 2)
           : p.insert('y', size, true)
       report.space.push({
         run,
@@ -206,14 +223,15 @@ for (let run = 1; run <= runs; ++run)
         'insert',
         'replace',
         'remove',
-        'attach',
         'apply',
         'sequence',
         'create',
         'create.empty',
         'attachments',
+        'value.attached',
+        'values.attached',
+        'values.attached.text',
       ] as const) {
-        if (mode === 'disabled' && operation === 'attach') continue
         globalThis.gc?.()
         measure(size, mode, operation, 5)
         globalThis.gc?.()

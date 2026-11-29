@@ -29,6 +29,20 @@ Index Projection::split_strip(Index a, Word point, std::int32_t incoming_diff, b
   strips.identity[a].fragmented = true;
   strips.fragment_diff[a] = left_diff;
   if (!right_diff) {
+    if (attachments_enabled && incoming_diff < 0 && effect > 0 && !left_diff && original.content) {
+      const auto root = containment.get(original.coordinates.session, original.coordinates.start);
+      auto visible = root;
+      while (visible && strips.fragment_diff[visible] <= 0)
+        visible = strips.fragment[visible];
+      if (!visible) {
+        if (!original.shared_content || !--shared_content_count)
+          released.push_back({original.content, 0, 0});
+        for (auto fragment = root; fragment; fragment = strips.fragment[fragment]) {
+          strips.identity[fragment].content = 0;
+          strips.identity[fragment].shared_content = false;
+        }
+      }
+    }
     if (indexed)
       traversal.update(strips, a, effect);
     return old_right;

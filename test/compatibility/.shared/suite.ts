@@ -65,7 +65,7 @@ export function runSuite(
           peer.apply([[1], [2]])
           peer.apply(author.insert('ab', 0, binary, 'A'))
           peer.apply(author.insert('c', 2, binary))
-          peer.apply(author.attach(1, 1, 'B', binary))
+          peer.apply(author.replace('b', 1, 1, binary, 'B'))
           const acknowledgement = peer.apply(author.remove(0, 0, binary))![1]
           if (acknowledgement) author.apply(acknowledgement)
           const expected = JSON.stringify([
@@ -74,6 +74,11 @@ export function runSuite(
           ])
           equal(JSON.stringify(author.attachments()), expected)
           equal(JSON.stringify(peer.attachments()), expected)
+          equal(JSON.stringify(peer.value(0, true)), '["b","B"]')
+          equal(
+            JSON.stringify(peer.values(0, 1, true, true)),
+            '[["b","B"],["c","A"]]'
+          )
           const sequence = author.sequence(true, binary)
           restored = new Constructor<string, string>(
             3,
@@ -85,7 +90,7 @@ export function runSuite(
           equal(JSON.stringify(restored.attachments()), expected)
           restored.batch((edit) => {
             edit.replace('x', 0, 0, 'C')
-            edit.attach(1, 1, 'D')
+            edit.replace('c', 1, 1, 'D')
           })
           equal(restored.values(undefined, undefined, true), 'xc')
           equal(

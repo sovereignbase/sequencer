@@ -18,7 +18,9 @@ public:
   explicit WordsWriter(std::vector<std::uint8_t> &output) : bytes(output) {}
 
   void byte(std::uint8_t value) { bytes.push_back(value); }
-  /** Unsigned base-128 integer, bounded to five bytes. */
+  /** Writes an unsigned base-128 integer, bounded to five bytes.
+   * @param value Exact unsigned word.
+   */
   void uint(Word value) {
     while (value >= 128) {
       byte(std::uint8_t(value) | 0x80);
@@ -26,7 +28,9 @@ public:
     }
     byte(std::uint8_t(value));
   }
-  /** Session entropy stays in four little-endian bytes. */
+  /** Writes Session entropy in four little-endian bytes.
+   * @param value Session identity; dictionary mode reuses earlier admissions.
+   */
   void session(Word value) {
     if constexpr (Dictionary) {
       if (!value) {
@@ -60,7 +64,9 @@ public:
       repetitions = 0;
     }
   }
-  /** Flags omit predictable fields; signed start deltas retain modular uint32 arithmetic. */
+  /** Flags omit predictable fields; signed start deltas retain modular uint32 arithmetic.
+   * @param c Canonical coordinates to preserve in the byte stream.
+   */
   void append(const Coordinates &c) {
     const auto birth = c.birth();
     const auto zero_anchor = c.anchor_session == 0;

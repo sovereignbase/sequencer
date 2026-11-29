@@ -6,9 +6,12 @@ import type {
   Result,
   Sequence,
   TupleParams,
+  ValueResult,
+  ValuesResult,
 } from './types/type.js'
 import {
   apply,
+  attachments,
   batch,
   call,
   create,
@@ -123,7 +126,7 @@ export class Projection<T, A = never> {
     attachment?: A
   ): Gossip<T, Values extends string ? true : false, BinaryEncoded, A> {
     try {
-      return insert(this.id, values, at, binaryEncode) as Gossip<
+      return insert(this.id, values, at, binaryEncode, attachment) as Gossip<
         T,
         Values extends string ? true : false,
         BinaryEncoded,
@@ -240,7 +243,8 @@ export class Projection<T, A = never> {
         startAt,
         endWith,
         undefined,
-        binaryEncode
+        binaryEncode,
+        attachment
       )
     } catch (cause) {
       throw unknownError(cause, 'replace')
@@ -297,12 +301,20 @@ export class Projection<T, A = never> {
    * Returns the value at a Projection position.
    *
    * @param at Valid visible position in `0..length() - 1`.
-   * @returns The corresponding Footage value.
+   * @param withAttachments Whether to return `[value, attachment?]`. Defaults to `false`.
+   * @returns The Footage value, optionally paired with its attachment.
    * @throws {@link SequencerError} with code `PROJECTION_DESTROYED` after destruction.
    */
-  value(at: number): T | undefined {
+  value<WithAttachments extends boolean = false>(
+    at: number,
+    withAttachments?: WithAttachments
+  ): ValueResult<T, A, WithAttachments> {
     try {
-      return value(this.id, at)
+      return value(this.id, at, withAttachments) as ValueResult<
+        T,
+        A,
+        WithAttachments
+      >
     } catch (cause) {
       throw unknownError(cause, 'value')
     }
@@ -314,43 +326,31 @@ export class Projection<T, A = never> {
    * @param startAt First included position; defaults to 0.
    * @param endWith Last included position; defaults to `length() - 1`.
    * @param stringEncode Whether to return UTF-16 text instead of an array. Defaults to `false`.
-   * @returns A new array of values, or UTF-16 text when requested.
+   * @param withAttachments Whether to return consecutive `[values, attachment?]` segments. Defaults to `false`.
+   * @returns Values or UTF-16 text, grouped by attachment when requested.
    * @throws {@link SequencerError} if destroyed or the native runtime reports an operation failure.
    * @throws {@link SequencerError} with code `STRING_ENCODING_FAILED` if requested text concatenation fails.
    */
-  values<StringEncoded extends boolean = false>(
+  values<
+    StringEncoded extends boolean = false,
+    WithAttachments extends boolean = false,
+  >(
     startAt?: number,
     endWith?: number,
-    stringEncode?: StringEncoded
-  ): StringEncoded extends true ? string : Array<T> {
+    stringEncode?: StringEncoded,
+    withAttachments?: WithAttachments
+  ): ValuesResult<T, StringEncoded, A, WithAttachments> {
     try {
       return values(
         this.id,
         startAt,
         endWith,
-        stringEncode
-      ) as StringEncoded extends true ? string : Array<T>
+        stringEncode,
+        withAttachments
+      ) as ValuesResult<T, StringEncoded, A, WithAttachments>
     } catch (cause) {
       throw unknownError(cause, 'values')
     }
-  }
-
-  /** Assigns an attachment to an inclusive range without changing its Footage. */
-  attach<BinaryEncoded extends boolean = false>(
-    start: number,
-    end: number,
-    attachment: A,
-    binaryEncode: BinaryEncoded = false as BinaryEncoded
-  ): Gossip<T, false, BinaryEncoded, A> {
-    if (this.id < 0)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
-    throw new SequencerError(
-      'ATTACHMENTS_DISABLED',
-      'Projection attachments are disabled.'
-    )
   }
 
   /** Returns attachments as half-open visible ranges. */
@@ -358,12 +358,13 @@ export class Projection<T, A = never> {
     startAt?: number,
     endWith?: number
   ): ReadonlyArray<AttachmentRange<A>> {
-    if (this.id < 0)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
-    return []
+    try {
+      return attachments(this.id, startAt, endWith) as ReadonlyArray<
+        AttachmentRange<A>
+      >
+    } catch (cause) {
+      throw unknownError(cause, 'attachments')
+    }
   }
 
   /** Destroys the Projection. Repeated calls have no effect. */

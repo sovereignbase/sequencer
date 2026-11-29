@@ -93,11 +93,18 @@ public:
     }
     return result;
   }
-  /** Counts active Actors in the exported membership. */
+  /** Counts active Actors in the exported membership.
+   * @return Active Actor count; retired Actors are excluded.
+   */
   Word size() const { return active; }
-  /** Counts removal Sessions observed in retained history. */
+  /** Counts removal Sessions observed in retained history.
+   * @return Number of retained removal Sessions.
+   */
   Word session_count() const { return Word(sessions.size()); }
-  /** Visits active Actors and their Session claims in admission order. */
+  /** Visits active Actors and their Session claims in admission order.
+   * @tparam Function Callback accepting an Actor ID and retained Session claims.
+   * @param function Invoked once for each active Actor.
+   */
   template <typename Function> void for_each(Function function) const {
     for (const auto actor : actors)
       if (membership.get(actor) == 1)

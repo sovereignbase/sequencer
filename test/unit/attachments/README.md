@@ -1,16 +1,21 @@
 # Attachments
 
-`test.ts` checks range assignments, inherited inserts, explicit overrides,
-causal replacement and deterministic concurrent winners. Assignments target the
-selected original Footage; later concurrent inserts remain independent.
+`test.ts` checks attachments carried by inserted and replaced Footage, inherited
+inserts and concurrent content ordering. Insertions keep their own attachment;
+fragments retain it through existing Footage bindings.
 
-Both numeric and binary cases cover duplicate and reordered delivery, pending
-extensions, partial deletion, tuple versions, batch edits and final-position
-change ranges. Acknowledged snapshots translate surviving ranges and omit deleted
-values. Hydration and merge preserve assignments through JSON or MessagePack.
+Numeric and binary cases cover duplicate and reordered delivery, pending
+extensions, partial deletion, tuple candidates and packed batches. Splices retain
+their two-, three- or four-field shape. Acknowledged snapshots store a flat
+attachment array and omit it when empty; hydration and merge preserve values
+through JSON or MessagePack.
 
 Default wire shapes, disabled mode, malformed metadata and editor lifetime remain
 part of the public contract.
-Enabled but empty instances keep plain editing on the content path, including
-after a snapshot has preserved their attachment configuration.
-Nested snapshots during Footage string conversion retain only their own assignments.
+Binding reuse, destruction and the existing owner collector release attachment
+values with their Footage. Nested snapshots during string conversion remain
+independent.
+
+Opt-in reads group consecutive values with their attachment in one native read.
+Segments need no indices. Ordinary reads retain their return types; absent
+attachments omit the tuple field.

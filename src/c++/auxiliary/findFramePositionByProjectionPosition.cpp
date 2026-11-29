@@ -1,4 +1,7 @@
-/** @file Resolves visible ownership and original-coordinate insertion boundaries. */
+/**
+ * @file
+ * Resolves visible ownership and original-coordinate insertion boundaries.
+ */
 #include "../class.hpp"
 #include "magnitude.hpp"
 #include <algorithm>

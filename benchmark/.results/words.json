@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T15:21:33.837Z",
+  "generatedAt": "2026-11-29T08:36:05.531Z",
   "environment": "Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
   "runs": 5,
   "edits": 6000,
@@ -10,23 +10,23 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 9.018999999998528
+      "milliseconds": 9.20740000000103
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 1532,
-      "milliseconds": 50.01310000000319
+      "calls": 1326,
+      "milliseconds": 50.014399999999796
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 10000,
-      "milliseconds": 30.243100000006734
+      "calls": 362,
+      "milliseconds": 68.80589999999904
     },
     {
       "run": 1,
@@ -34,383 +34,383 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 17.436499999999
+      "milliseconds": 35.970900000008214
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "numeric",
       "operation": "load",
-      "calls": 7467,
-      "milliseconds": 50.00029999999731
+      "calls": 2856,
+      "milliseconds": 50.004200000003266
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 11,
-      "milliseconds": 52.33660000000009
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "numeric",
-      "operation": "receive",
-      "calls": 9,
-      "milliseconds": 52.89339999999993
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "sequence",
-      "calls": 10000,
-      "milliseconds": 4.776399999997466
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "encode",
-      "calls": 1269,
-      "milliseconds": 50.004100000002154
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "decode",
-      "calls": 10000,
-      "milliseconds": 28.140400000004547
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "create",
-      "calls": 10000,
-      "milliseconds": 19.21479999999474
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "load",
-      "calls": 7816,
-      "milliseconds": 50.003500000003896
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "apply",
-      "calls": 25,
-      "milliseconds": 50.823699999999235
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "receive",
-      "calls": 15,
-      "milliseconds": 51.07210000000009
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "sequence",
-      "calls": 67,
-      "milliseconds": 50.2947000000006
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "encode",
-      "calls": 82,
-      "milliseconds": 50.41899999999896
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "decode",
-      "calls": 288,
-      "milliseconds": 50.0724999999934
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "create",
-      "calls": 81,
-      "milliseconds": 50.451099999997496
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "load",
-      "calls": 40,
-      "milliseconds": 50.617699999999786
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "apply",
-      "calls": 22,
-      "milliseconds": 51.95410000000038
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "receive",
-      "calls": 12,
-      "milliseconds": 52.5599000000002
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "sequence",
-      "calls": 141,
-      "milliseconds": 50.35629999999492
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "encode",
-      "calls": 1607,
-      "milliseconds": 50.02319999999918
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "decode",
-      "calls": 10000,
-      "milliseconds": 25.109199999985776
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "create",
-      "calls": 89,
-      "milliseconds": 50.46799999999894
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "load",
-      "calls": 89,
-      "milliseconds": 50.53060000000278
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "apply",
-      "calls": 21,
-      "milliseconds": 51.9733999999994
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "receive",
-      "calls": 12,
-      "milliseconds": 50.78269999999975
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "sequence",
-      "calls": 52,
-      "milliseconds": 50.82100000000128
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "encode",
-      "calls": 24,
-      "milliseconds": 50.55669999999873
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "decode",
-      "calls": 46,
-      "milliseconds": 50.65570000000116
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "create",
-      "calls": 27,
-      "milliseconds": 50.53349999999955
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "load",
-      "calls": 13,
-      "milliseconds": 50.58669999999893
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "apply",
-      "calls": 7,
-      "milliseconds": 55.55120000000079
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "numeric",
-      "operation": "receive",
       "calls": 4,
-      "milliseconds": 51.718700000000354
+      "milliseconds": 50.38879999999972
     },
     {
       "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "sequence",
-      "calls": 53,
-      "milliseconds": 50.113899999998466
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "encode",
-      "calls": 597,
-      "milliseconds": 50.021000000011554
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "decode",
-      "calls": 10000,
-      "milliseconds": 17.893600000000333
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "create",
-      "calls": 25,
-      "milliseconds": 50.0508000000018
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "load",
-      "calls": 26,
-      "milliseconds": 50.82589999999891
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "apply",
-      "calls": 8,
-      "milliseconds": 51.5027999999993
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "binary",
-      "operation": "receive",
-      "calls": 7,
-      "milliseconds": 54.611399999999776
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "sequence",
-      "calls": 65,
-      "milliseconds": 50.67319999999927
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "encode",
-      "calls": 30,
-      "milliseconds": 51.13470000000143
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "decode",
-      "calls": 62,
-      "milliseconds": 50.249900000004345
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "create",
-      "calls": 20,
-      "milliseconds": 50.60159999999814
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "load",
-      "calls": 11,
-      "milliseconds": 52.521499999998014
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "numeric",
-      "operation": "apply",
-      "calls": 9,
-      "milliseconds": 53.511100000000624
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
+      "workload": "append",
       "mode": "numeric",
       "operation": "receive",
       "calls": 6,
-      "milliseconds": 57.30699999999979
+      "milliseconds": 55.233799999999974
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "sequence",
+      "calls": 10000,
+      "milliseconds": 10.042700000003833
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "encode",
+      "calls": 1320,
+      "milliseconds": 50.009399999998095
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "decode",
+      "calls": 10000,
+      "milliseconds": 38.2108999999889
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "create",
+      "calls": 10000,
+      "milliseconds": 29.987899999994397
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "load",
+      "calls": 5261,
+      "milliseconds": 50.00510000000463
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "apply",
+      "calls": 25,
+      "milliseconds": 50.96419999999944
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 6,
+      "milliseconds": 53.88560000000098
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "sequence",
+      "calls": 71,
+      "milliseconds": 50.06320000000005
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "encode",
+      "calls": 81,
+      "milliseconds": 50.40010000000166
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "decode",
+      "calls": 254,
+      "milliseconds": 50.007100000000264
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "create",
+      "calls": 67,
+      "milliseconds": 50.06949999999915
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "load",
+      "calls": 34,
+      "milliseconds": 50.33440000000064
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "apply",
+      "calls": 20,
+      "milliseconds": 50.811899999999696
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "receive",
+      "calls": 10,
+      "milliseconds": 50.61169999999947
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "sequence",
+      "calls": 117,
+      "milliseconds": 50.05270000000246
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "encode",
+      "calls": 1329,
+      "milliseconds": 50.00319999998965
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "decode",
+      "calls": 10000,
+      "milliseconds": 44.14630000004081
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "create",
+      "calls": 65,
+      "milliseconds": 50.90890000000309
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "load",
+      "calls": 34,
+      "milliseconds": 50.357800000000225
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "apply",
+      "calls": 14,
+      "milliseconds": 51.48460000000068
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 11,
+      "milliseconds": 52.995400000001155
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "sequence",
+      "calls": 39,
+      "milliseconds": 50.2541999999994
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "encode",
+      "calls": 19,
+      "milliseconds": 50.39440000000286
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "decode",
+      "calls": 55,
+      "milliseconds": 50.9571999999971
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "create",
+      "calls": 20,
+      "milliseconds": 51.32840000000124
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "load",
+      "calls": 10,
+      "milliseconds": 52.995600000001104
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "apply",
+      "calls": 6,
+      "milliseconds": 57.58899999999812
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "numeric",
+      "operation": "receive",
+      "calls": 4,
+      "milliseconds": 61.99589999999989
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "sequence",
+      "calls": 46,
+      "milliseconds": 50.34160000000702
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "encode",
+      "calls": 612,
+      "milliseconds": 50.03250000000844
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "decode",
+      "calls": 10000,
+      "milliseconds": 20.5328999999565
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "create",
+      "calls": 17,
+      "milliseconds": 51.73100000000068
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "load",
+      "calls": 18,
+      "milliseconds": 50.733799999999064
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "apply",
+      "calls": 5,
+      "milliseconds": 59.1350999999986
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 5,
+      "milliseconds": 56.91870000000108
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "sequence",
+      "calls": 42,
+      "milliseconds": 50.57979999999952
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "encode",
+      "calls": 28,
+      "milliseconds": 50.488100000002305
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "decode",
+      "calls": 70,
+      "milliseconds": 50.030800000000454
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "create",
+      "calls": 17,
+      "milliseconds": 50.509500000001026
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 56.442399999999
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "apply",
+      "calls": 7,
+      "milliseconds": 50.388199999999415
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "numeric",
+      "operation": "receive",
+      "calls": 4,
+      "milliseconds": 55.40970000000016
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 67,
-      "milliseconds": 50.306699999991906
+      "calls": 56,
+      "milliseconds": 50.21819999999934
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "encode",
-      "calls": 867,
-      "milliseconds": 50.02250000001732
+      "calls": 723,
+      "milliseconds": 50.006299999992734
     },
     {
       "run": 1,
@@ -418,23 +418,23 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 28.079900000003363
+      "milliseconds": 36.94709999998031
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "create",
-      "calls": 22,
-      "milliseconds": 52.387800000000425
+      "calls": 16,
+      "milliseconds": 50.370100000001
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "load",
-      "calls": 21,
-      "milliseconds": 50.31369999999879
+      "calls": 18,
+      "milliseconds": 50.32060000000001
     },
     {
       "run": 1,
@@ -442,15 +442,15 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 9,
-      "milliseconds": 54.967899999999645
+      "milliseconds": 55.06550000000061
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "receive",
-      "calls": 7,
-      "milliseconds": 54.97109999999975
+      "calls": 5,
+      "milliseconds": 51.588700000001154
     },
     {
       "run": 2,
@@ -458,15 +458,15 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 5.981399999997052
+      "milliseconds": 6.941400000001806
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 1598,
-      "milliseconds": 50.02039999999948
+      "calls": 1600,
+      "milliseconds": 50.009599999997306
     },
     {
       "run": 2,
@@ -474,7 +474,7 @@
       "mode": "numeric",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 26.801099999997405
+      "milliseconds": 27.32999999999663
     },
     {
       "run": 2,
@@ -482,31 +482,31 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 18.248100000000022
+      "milliseconds": 23.18919999999673
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "numeric",
       "operation": "load",
-      "calls": 7416,
-      "milliseconds": 50.00010000000191
+      "calls": 6346,
+      "milliseconds": 50.002299999999536
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 11,
-      "milliseconds": 51.69560000000013
+      "calls": 13,
+      "milliseconds": 51.71580000000006
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 5,
-      "milliseconds": 51.56339999999989
+      "calls": 10,
+      "milliseconds": 51.43280000000016
     },
     {
       "run": 2,
@@ -514,15 +514,15 @@
       "mode": "binary",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 6.356099999992011
+      "milliseconds": 7.447999999992362
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1220,
-      "milliseconds": 50.00269999999773
+      "calls": 1270,
+      "milliseconds": 50.01629999999682
     },
     {
       "run": 2,
@@ -530,7 +530,7 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 30.938400000002503
+      "milliseconds": 26.621899999996003
     },
     {
       "run": 2,
@@ -538,15 +538,15 @@
       "mode": "binary",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 22.318999999995185
+      "milliseconds": 24.106799999989562
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "binary",
       "operation": "load",
-      "calls": 10000,
-      "milliseconds": 49.73590000000195
+      "calls": 9082,
+      "milliseconds": 50.00499999999761
     },
     {
       "run": 2,
@@ -554,87 +554,87 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 28,
-      "milliseconds": 51.44510000000059
+      "milliseconds": 50.85189999999943
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "binary",
       "operation": "receive",
-      "calls": 15,
-      "milliseconds": 52.945700000000215
+      "calls": 19,
+      "milliseconds": 51.81790000000046
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 102,
-      "milliseconds": 50.39159999999947
+      "calls": 90,
+      "milliseconds": 50.725800000000845
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 84,
-      "milliseconds": 50.174099999999044
+      "calls": 85,
+      "milliseconds": 50.334500000001526
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 231,
-      "milliseconds": 50.08820000000151
+      "calls": 245,
+      "milliseconds": 50.07960000000094
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "create",
-      "calls": 81,
-      "milliseconds": 50.437700000001314
+      "calls": 77,
+      "milliseconds": 50.25989999999956
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "load",
-      "calls": 46,
-      "milliseconds": 50.05359999999928
+      "calls": 35,
+      "milliseconds": 51.04750000000149
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 22,
-      "milliseconds": 51.292600000000675
+      "calls": 21,
+      "milliseconds": 51.39820000000009
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 13,
-      "milliseconds": 52.447400000000016
+      "calls": 11,
+      "milliseconds": 51.57449999999926
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 142,
-      "milliseconds": 50.15930000000253
+      "calls": 136,
+      "milliseconds": 50.018900000000485
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1598,
-      "milliseconds": 50.026200000009794
+      "calls": 1560,
+      "milliseconds": 50.01429999999891
     },
     {
       "run": 2,
@@ -642,23 +642,23 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 17.220599999969636
+      "milliseconds": 17.02689999997756
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "binary",
       "operation": "create",
-      "calls": 82,
-      "milliseconds": 50.460900000003676
+      "calls": 85,
+      "milliseconds": 50.54650000000083
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "binary",
       "operation": "load",
-      "calls": 79,
-      "milliseconds": 50.18600000000015
+      "calls": 81,
+      "milliseconds": 50.09189999999944
     },
     {
       "run": 2,
@@ -666,23 +666,23 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 20,
-      "milliseconds": 50.01560000000063
+      "milliseconds": 51.43410000000085
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "binary",
       "operation": "receive",
-      "calls": 13,
-      "milliseconds": 51.122299999999996
+      "calls": 12,
+      "milliseconds": 53.94260000000031
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 51,
-      "milliseconds": 50.27969999999914
+      "calls": 53,
+      "milliseconds": 50.85789999999997
     },
     {
       "run": 2,
@@ -690,39 +690,39 @@
       "mode": "numeric",
       "operation": "encode",
       "calls": 24,
-      "milliseconds": 50.104700000000776
+      "milliseconds": 51.782699999998385
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 45,
-      "milliseconds": 50.07519999999886
+      "calls": 46,
+      "milliseconds": 50.42559999999958
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "numeric",
       "operation": "create",
-      "calls": 30,
-      "milliseconds": 51.16120000000046
+      "calls": 26,
+      "milliseconds": 50.182100000000446
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "numeric",
       "operation": "load",
-      "calls": 13,
-      "milliseconds": 50.11269999999968
+      "calls": 12,
+      "milliseconds": 52.7838999999999
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 7,
-      "milliseconds": 56.91670000000158
+      "calls": 6,
+      "milliseconds": 51.57680000000073
     },
     {
       "run": 2,
@@ -730,23 +730,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 4,
-      "milliseconds": 50.194800000000214
+      "milliseconds": 51.492699999999786
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 56,
-      "milliseconds": 50.44630000000143
+      "calls": 50,
+      "milliseconds": 50.21790000000328
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "binary",
       "operation": "encode",
-      "calls": 711,
-      "milliseconds": 50.04879999998775
+      "calls": 754,
+      "milliseconds": 50.06489999999303
     },
     {
       "run": 2,
@@ -754,31 +754,31 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 15.378500000008898
+      "milliseconds": 17.887300000016694
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "binary",
       "operation": "create",
-      "calls": 28,
-      "milliseconds": 51.51869999999781
+      "calls": 25,
+      "milliseconds": 51.46940000000177
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "binary",
       "operation": "load",
-      "calls": 28,
-      "milliseconds": 50.64970000000176
+      "calls": 24,
+      "milliseconds": 50.78689999999733
     },
     {
       "run": 2,
       "workload": "random",
       "mode": "binary",
       "operation": "apply",
-      "calls": 8,
-      "milliseconds": 51.56679999999869
+      "calls": 7,
+      "milliseconds": 55.18249999999989
     },
     {
       "run": 2,
@@ -786,55 +786,55 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 7,
-      "milliseconds": 56.4385999999995
+      "milliseconds": 55.73270000000048
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 61,
-      "milliseconds": 50.47140000000036
+      "calls": 45,
+      "milliseconds": 50.307699999999386
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 29,
-      "milliseconds": 50.06220000000212
+      "calls": 36,
+      "milliseconds": 51.24659999999858
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 94,
-      "milliseconds": 50.08080000001155
+      "calls": 54,
+      "milliseconds": 50.0015999999996
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "create",
-      "calls": 21,
-      "milliseconds": 50.70199999999659
+      "calls": 20,
+      "milliseconds": 51.20369999999639
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "load",
-      "calls": 11,
-      "milliseconds": 50.643199999998615
+      "calls": 9,
+      "milliseconds": 50.038400000000365
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 8,
-      "milliseconds": 55.86530000000039
+      "calls": 9,
+      "milliseconds": 54.75149999999849
     },
     {
       "run": 2,
@@ -842,7 +842,7 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 5,
-      "milliseconds": 52.87580000000162
+      "milliseconds": 52.407900000000154
     },
     {
       "run": 2,
@@ -850,15 +850,15 @@
       "mode": "binary",
       "operation": "sequence",
       "calls": 66,
-      "milliseconds": 50.05290000000059
+      "milliseconds": 50.39879999999994
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "encode",
-      "calls": 831,
-      "milliseconds": 50.01920000000064
+      "calls": 778,
+      "milliseconds": 50.041700000014316
     },
     {
       "run": 2,
@@ -866,7 +866,7 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 29.10330000001977
+      "milliseconds": 34.03660000001673
     },
     {
       "run": 2,
@@ -874,7 +874,7 @@
       "mode": "binary",
       "operation": "create",
       "calls": 22,
-      "milliseconds": 51.499900000002526
+      "milliseconds": 51.67619999999897
     },
     {
       "run": 2,
@@ -882,23 +882,23 @@
       "mode": "binary",
       "operation": "load",
       "calls": 21,
-      "milliseconds": 51.150900000003276
+      "milliseconds": 51.39040000000114
     },
     {
       "run": 2,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "apply",
-      "calls": 10,
-      "milliseconds": 52.560599999999795
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "binary",
-      "operation": "receive",
       "calls": 8,
-      "milliseconds": 55.983900000001086
+      "milliseconds": 55.39139999999952
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 7,
+      "milliseconds": 51.46889999999985
     },
     {
       "run": 3,
@@ -906,15 +906,15 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 6.109300000001724
+      "milliseconds": 8.03070000000207
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 1484,
-      "milliseconds": 50.012299999996685
+      "calls": 1359,
+      "milliseconds": 50.00359999999819
     },
     {
       "run": 3,
@@ -922,7 +922,7 @@
       "mode": "numeric",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 29.281099999996854
+      "milliseconds": 29.319800000003397
     },
     {
       "run": 3,
@@ -930,31 +930,31 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 18.144600000001333
+      "milliseconds": 24.03469999999288
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "numeric",
       "operation": "load",
-      "calls": 9642,
-      "milliseconds": 50.00299999999527
+      "calls": 5721,
+      "milliseconds": 50.00180000000341
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 15,
-      "milliseconds": 50.15340000000003
+      "calls": 12,
+      "milliseconds": 50.05790000000002
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 13,
-      "milliseconds": 50.4563000000004
+      "calls": 11,
+      "milliseconds": 52.738000000000284
     },
     {
       "run": 3,
@@ -962,15 +962,15 @@
       "mode": "binary",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 5.109999999997854
+      "milliseconds": 6.470200000004979
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1608,
-      "milliseconds": 50.019800000001624
+      "calls": 1532,
+      "milliseconds": 50.023500000001604
     },
     {
       "run": 3,
@@ -978,7 +978,7 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 19.046200000006365
+      "milliseconds": 19.556000000005042
     },
     {
       "run": 3,
@@ -986,79 +986,79 @@
       "mode": "binary",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 29.77579999999898
+      "milliseconds": 27.36100000001943
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "binary",
       "operation": "load",
-      "calls": 10000,
-      "milliseconds": 44.50570000000539
+      "calls": 7103,
+      "milliseconds": 50.02720000000272
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "binary",
       "operation": "apply",
-      "calls": 30,
-      "milliseconds": 50.627900000000636
+      "calls": 27,
+      "milliseconds": 50.88360000000034
     },
     {
       "run": 3,
       "workload": "append",
       "mode": "binary",
       "operation": "receive",
-      "calls": 15,
-      "milliseconds": 50.682500000000346
+      "calls": 14,
+      "milliseconds": 50.5939000000003
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 95,
-      "milliseconds": 50.10629999999878
+      "calls": 98,
+      "milliseconds": 50.262100000000146
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 91,
-      "milliseconds": 50.5679000000016
+      "calls": 81,
+      "milliseconds": 50.121200000000044
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 356,
-      "milliseconds": 50.092899999997826
+      "calls": 227,
+      "milliseconds": 50.046799999999166
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "create",
-      "calls": 86,
-      "milliseconds": 50.50160000000233
+      "calls": 77,
+      "milliseconds": 50.170500000001084
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "load",
-      "calls": 41,
-      "milliseconds": 50.40669999999818
+      "calls": 34,
+      "milliseconds": 50.33300000000054
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 22,
-      "milliseconds": 51.53099999999904
+      "calls": 20,
+      "milliseconds": 52.11459999999988
     },
     {
       "run": 3,
@@ -1066,23 +1066,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 14,
-      "milliseconds": 51.054300000000694
+      "milliseconds": 50.76720000000114
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 134,
-      "milliseconds": 50.3733000000002
+      "calls": 141,
+      "milliseconds": 50.34160000000247
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1537,
-      "milliseconds": 50.0200000000159
+      "calls": 1542,
+      "milliseconds": 50.0163999999977
     },
     {
       "run": 3,
@@ -1090,31 +1090,31 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 19.57420000000502
+      "milliseconds": 17.288199999956305
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "binary",
       "operation": "create",
-      "calls": 81,
-      "milliseconds": 50.13860000000204
+      "calls": 83,
+      "milliseconds": 50.4329000000007
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "binary",
       "operation": "load",
-      "calls": 84,
-      "milliseconds": 50.190500000000156
+      "calls": 82,
+      "milliseconds": 50.39300000000139
     },
     {
       "run": 3,
       "workload": "prepend",
       "mode": "binary",
       "operation": "apply",
-      "calls": 21,
-      "milliseconds": 51.59549999999899
+      "calls": 19,
+      "milliseconds": 51.05229999999938
     },
     {
       "run": 3,
@@ -1122,15 +1122,15 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 13,
-      "milliseconds": 51.92959999999948
+      "milliseconds": 53.03600000000006
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 52,
-      "milliseconds": 50.58859999999959
+      "calls": 53,
+      "milliseconds": 50.047799999999825
     },
     {
       "run": 3,
@@ -1138,31 +1138,31 @@
       "mode": "numeric",
       "operation": "encode",
       "calls": 23,
-      "milliseconds": 50.10420000000113
+      "milliseconds": 50.62349999999833
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 46,
-      "milliseconds": 50.07210000000077
+      "calls": 42,
+      "milliseconds": 50.47999999999911
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "numeric",
       "operation": "create",
-      "calls": 26,
-      "milliseconds": 50.46299999999974
+      "calls": 27,
+      "milliseconds": 50.36689999999908
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "numeric",
       "operation": "load",
-      "calls": 13,
-      "milliseconds": 52.91580000000022
+      "calls": 10,
+      "milliseconds": 50.873100000000704
     },
     {
       "run": 3,
@@ -1170,31 +1170,31 @@
       "mode": "numeric",
       "operation": "apply",
       "calls": 6,
-      "milliseconds": 50.664999999999964
+      "milliseconds": 55.37580000000162
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 5,
-      "milliseconds": 58.78069999999934
+      "calls": 4,
+      "milliseconds": 54.75470000000041
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 54,
-      "milliseconds": 50.216199999996206
+      "calls": 40,
+      "milliseconds": 50.73979999999938
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "binary",
       "operation": "encode",
-      "calls": 727,
-      "milliseconds": 50.08780000000115
+      "calls": 716,
+      "milliseconds": 50.07589999999436
     },
     {
       "run": 3,
@@ -1202,23 +1202,23 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 22.12969999991674
+      "milliseconds": 18.05380000006062
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "binary",
       "operation": "create",
-      "calls": 24,
-      "milliseconds": 50.501600000003236
+      "calls": 22,
+      "milliseconds": 50.431500000003325
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "binary",
       "operation": "load",
-      "calls": 26,
-      "milliseconds": 51.79959999999937
+      "calls": 19,
+      "milliseconds": 51.07299999999941
     },
     {
       "run": 3,
@@ -1226,23 +1226,23 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 7,
-      "milliseconds": 50.051400000001195
+      "milliseconds": 55.6312999999991
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "binary",
       "operation": "receive",
-      "calls": 6,
-      "milliseconds": 51.94750000000022
+      "calls": 5,
+      "milliseconds": 51.19959999999992
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 66,
-      "milliseconds": 50.559400000001915
+      "calls": 45,
+      "milliseconds": 50.68489999999838
     },
     {
       "run": 3,
@@ -1250,31 +1250,31 @@
       "mode": "numeric",
       "operation": "encode",
       "calls": 32,
-      "milliseconds": 50.57560000000012
+      "milliseconds": 50.46139999999832
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 70,
-      "milliseconds": 50.16229999999632
+      "calls": 92,
+      "milliseconds": 50.173299999993105
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "create",
-      "calls": 22,
-      "milliseconds": 51.56910000000062
+      "calls": 20,
+      "milliseconds": 50.34109999999964
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "load",
-      "calls": 11,
-      "milliseconds": 53.48119999999926
+      "calls": 13,
+      "milliseconds": 52.66319999999996
     },
     {
       "run": 3,
@@ -1282,7 +1282,7 @@
       "mode": "numeric",
       "operation": "apply",
       "calls": 8,
-      "milliseconds": 51.63130000000183
+      "milliseconds": 51.65570000000025
     },
     {
       "run": 3,
@@ -1290,23 +1290,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 5,
-      "milliseconds": 54.07470000000103
+      "milliseconds": 55.60660000000007
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 69,
-      "milliseconds": 50.54329999999936
+      "calls": 65,
+      "milliseconds": 50.139899999999216
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "encode",
-      "calls": 813,
-      "milliseconds": 50.03680000000713
+      "calls": 856,
+      "milliseconds": 50.05910000001131
     },
     {
       "run": 3,
@@ -1314,23 +1314,23 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 22.979499999994914
+      "milliseconds": 27.463300000017625
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "create",
-      "calls": 23,
-      "milliseconds": 51.0107999999982
+      "calls": 21,
+      "milliseconds": 51.10789999999815
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "load",
-      "calls": 22,
-      "milliseconds": 50.436899999998786
+      "calls": 21,
+      "milliseconds": 50.27170000000115
     },
     {
       "run": 3,
@@ -1338,7 +1338,7 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 8,
-      "milliseconds": 50.0012999999999
+      "milliseconds": 52.33190000000013
     },
     {
       "run": 3,
@@ -1346,7 +1346,7 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 7,
-      "milliseconds": 52.84740000000056
+      "milliseconds": 51.50890000000163
     },
     {
       "run": 4,
@@ -1354,15 +1354,15 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 7.751000000001113
+      "milliseconds": 5.599899999998627
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 1324,
-      "milliseconds": 50.04740000000311
+      "calls": 1532,
+      "milliseconds": 50.01930000000033
     },
     {
       "run": 4,
@@ -1370,7 +1370,7 @@
       "mode": "numeric",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 46.90449999999419
+      "milliseconds": 28.45949999999698
     },
     {
       "run": 4,
@@ -1378,31 +1378,31 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 23.81739999999877
+      "milliseconds": 23.65259999999637
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "numeric",
       "operation": "load",
-      "calls": 7604,
-      "milliseconds": 50.00049999999783
+      "calls": 9249,
+      "milliseconds": 50.00230000000147
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 7,
-      "milliseconds": 51.83349999999996
+      "calls": 10,
+      "milliseconds": 53.827400000000125
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 7,
-      "milliseconds": 53.25000000000023
+      "calls": 10,
+      "milliseconds": 50.815099999999916
     },
     {
       "run": 4,
@@ -1410,15 +1410,15 @@
       "mode": "binary",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 6.600999999990563
+      "milliseconds": 6.1988999999960015
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1138,
-      "milliseconds": 50.023699999997916
+      "calls": 1556,
+      "milliseconds": 50.009599999999864
     },
     {
       "run": 4,
@@ -1426,7 +1426,7 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 24.654800000005253
+      "milliseconds": 26.032200000016246
     },
     {
       "run": 4,
@@ -1434,103 +1434,103 @@
       "mode": "binary",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 26.15190000000075
+      "milliseconds": 21.976800000003323
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "binary",
       "operation": "load",
-      "calls": 8270,
-      "milliseconds": 50.03860000000509
+      "calls": 7798,
+      "milliseconds": 50.002300000000105
     },
     {
       "run": 4,
       "workload": "append",
       "mode": "binary",
       "operation": "apply",
+      "calls": 32,
+      "milliseconds": 50.27969999999959
+    },
+    {
+      "run": 4,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 15,
+      "milliseconds": 50.94040000000018
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "sequence",
+      "calls": 109,
+      "milliseconds": 50.02239999999961
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "encode",
+      "calls": 78,
+      "milliseconds": 50.09820000000059
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "decode",
+      "calls": 253,
+      "milliseconds": 50.07050000000163
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "create",
+      "calls": 78,
+      "milliseconds": 50.16770000000133
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "load",
+      "calls": 36,
+      "milliseconds": 50.63810000000058
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "apply",
+      "calls": 18,
+      "milliseconds": 52.724700000001576
+    },
+    {
+      "run": 4,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "receive",
       "calls": 14,
-      "milliseconds": 50.461800000000494
-    },
-    {
-      "run": 4,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "receive",
-      "calls": 14,
-      "milliseconds": 50.17229999999972
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "sequence",
-      "calls": 88,
-      "milliseconds": 50.29699999999775
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "encode",
-      "calls": 76,
-      "milliseconds": 50.400200000002314
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "decode",
-      "calls": 165,
-      "milliseconds": 50.00509999999986
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "create",
-      "calls": 76,
-      "milliseconds": 50.5123999999978
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "load",
-      "calls": 39,
-      "milliseconds": 50.30340000000115
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "apply",
-      "calls": 21,
-      "milliseconds": 51.75500000000011
-    },
-    {
-      "run": 4,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "receive",
-      "calls": 12,
-      "milliseconds": 53.19909999999891
+      "milliseconds": 51.05549999999948
     },
     {
       "run": 4,
       "workload": "prepend",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 133,
-      "milliseconds": 50.003200000002835
+      "calls": 137,
+      "milliseconds": 50.051099999999224
     },
     {
       "run": 4,
       "workload": "prepend",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1507,
-      "milliseconds": 50.021399999993264
+      "calls": 1421,
+      "milliseconds": 50.01929999999902
     },
     {
       "run": 4,
@@ -1538,23 +1538,23 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 17.821599999975206
+      "milliseconds": 17.294099999996433
     },
     {
       "run": 4,
       "workload": "prepend",
       "mode": "binary",
       "operation": "create",
-      "calls": 82,
-      "milliseconds": 50.19160000000193
+      "calls": 68,
+      "milliseconds": 50.59209999999939
     },
     {
       "run": 4,
       "workload": "prepend",
       "mode": "binary",
       "operation": "load",
-      "calls": 79,
-      "milliseconds": 50.294499999999516
+      "calls": 76,
+      "milliseconds": 50.33009999999922
     },
     {
       "run": 4,
@@ -1562,15 +1562,15 @@
       "mode": "binary",
       "operation": "apply",
       "calls": 19,
-      "milliseconds": 50.77550000000247
+      "milliseconds": 51.48009999999931
     },
     {
       "run": 4,
       "workload": "prepend",
       "mode": "binary",
       "operation": "receive",
-      "calls": 12,
-      "milliseconds": 52.882799999999406
+      "calls": 13,
+      "milliseconds": 51.306800000000294
     },
     {
       "run": 4,
@@ -1578,23 +1578,23 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 53,
-      "milliseconds": 51.09649999999965
+      "milliseconds": 50.477999999999156
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 25,
-      "milliseconds": 50.43700000000081
+      "calls": 23,
+      "milliseconds": 50.820500000000266
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 43,
-      "milliseconds": 50.322000000000116
+      "calls": 45,
+      "milliseconds": 50.21519999999782
     },
     {
       "run": 4,
@@ -1602,15 +1602,15 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 28,
-      "milliseconds": 50.46479999999792
+      "milliseconds": 51.33670000000075
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "numeric",
       "operation": "load",
-      "calls": 12,
-      "milliseconds": 52.45979999999872
+      "calls": 8,
+      "milliseconds": 54.79970000000003
     },
     {
       "run": 4,
@@ -1618,15 +1618,15 @@
       "mode": "numeric",
       "operation": "apply",
       "calls": 6,
-      "milliseconds": 50.40700000000015
+      "milliseconds": 51.3795999999993
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 5,
-      "milliseconds": 59.67999999999938
+      "calls": 4,
+      "milliseconds": 50.71570000000065
     },
     {
       "run": 4,
@@ -1634,15 +1634,15 @@
       "mode": "binary",
       "operation": "sequence",
       "calls": 57,
-      "milliseconds": 50.66819999999825
+      "milliseconds": 50.237600000000384
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "binary",
       "operation": "encode",
-      "calls": 679,
-      "milliseconds": 50.02679999999964
+      "calls": 608,
+      "milliseconds": 50.227700000004916
     },
     {
       "run": 4,
@@ -1650,31 +1650,31 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 16.983999999988555
+      "milliseconds": 16.551499999948646
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "binary",
       "operation": "create",
-      "calls": 28,
-      "milliseconds": 51.68970000000081
+      "calls": 26,
+      "milliseconds": 52.298399999999674
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "binary",
       "operation": "load",
-      "calls": 27,
-      "milliseconds": 51.377700000000914
+      "calls": 25,
+      "milliseconds": 51.51119999999901
     },
     {
       "run": 4,
       "workload": "random",
       "mode": "binary",
       "operation": "apply",
-      "calls": 8,
-      "milliseconds": 53.37049999999908
+      "calls": 7,
+      "milliseconds": 53.82849999999962
     },
     {
       "run": 4,
@@ -1682,31 +1682,31 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 6,
-      "milliseconds": 50.36769999999797
+      "milliseconds": 51.22999999999956
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 61,
-      "milliseconds": 50.31560000000081
+      "calls": 46,
+      "milliseconds": 50.73240000000624
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 31,
-      "milliseconds": 50.836999999995896
+      "calls": 34,
+      "milliseconds": 50.28140000000076
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 65,
-      "milliseconds": 50.25770000000102
+      "calls": 57,
+      "milliseconds": 50.4262000000017
     },
     {
       "run": 4,
@@ -1714,23 +1714,23 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 21,
-      "milliseconds": 50.359300000000076
+      "milliseconds": 50.183899999999085
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "load",
-      "calls": 11,
-      "milliseconds": 50.68379999999979
+      "calls": 12,
+      "milliseconds": 50.334899999998015
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 9,
-      "milliseconds": 55.68760000000111
+      "calls": 8,
+      "milliseconds": 51.98329999999896
     },
     {
       "run": 4,
@@ -1738,23 +1738,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 5,
-      "milliseconds": 54.17399999999998
+      "milliseconds": 52.23610000000008
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 68,
-      "milliseconds": 50.48029999999471
+      "calls": 67,
+      "milliseconds": 50.82420000000184
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "encode",
-      "calls": 846,
-      "milliseconds": 50.12739999998939
+      "calls": 709,
+      "milliseconds": 50.03979999999592
     },
     {
       "run": 4,
@@ -1762,39 +1762,39 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 34.34469999993598
+      "milliseconds": 30.482399999978952
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "create",
-      "calls": 22,
-      "milliseconds": 51.59869999999955
+      "calls": 21,
+      "milliseconds": 52.03729999999723
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "load",
-      "calls": 22,
-      "milliseconds": 50.97560000000249
+      "calls": 21,
+      "milliseconds": 50.75319999999829
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "apply",
-      "calls": 10,
-      "milliseconds": 55.60559999999896
+      "calls": 9,
+      "milliseconds": 51.47230000000218
     },
     {
       "run": 4,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "receive",
-      "calls": 8,
-      "milliseconds": 55.762699999997494
+      "calls": 7,
+      "milliseconds": 52.598799999999756
     },
     {
       "run": 5,
@@ -1802,15 +1802,15 @@
       "mode": "numeric",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 6.054099999998073
+      "milliseconds": 6.231400000002566
     },
     {
       "run": 5,
       "workload": "append",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 1528,
-      "milliseconds": 50.43539999999621
+      "calls": 1506,
+      "milliseconds": 50.01409999999993
     },
     {
       "run": 5,
@@ -1818,7 +1818,7 @@
       "mode": "numeric",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 31.06320000000551
+      "milliseconds": 29.834499999995614
     },
     {
       "run": 5,
@@ -1826,159 +1826,159 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 10000,
-      "milliseconds": 18.377899999999954
+      "milliseconds": 21.595200000003274
     },
     {
       "run": 5,
       "workload": "append",
       "mode": "numeric",
       "operation": "load",
-      "calls": 10000,
-      "milliseconds": 49.515299999999456
+      "calls": 8049,
+      "milliseconds": 50.001399999993396
     },
     {
       "run": 5,
       "workload": "append",
+      "mode": "numeric",
+      "operation": "apply",
+      "calls": 11,
+      "milliseconds": 50.036000000000286
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "numeric",
+      "operation": "receive",
+      "calls": 11,
+      "milliseconds": 51.84510000000046
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "sequence",
+      "calls": 10000,
+      "milliseconds": 9.96499999999537
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "encode",
+      "calls": 1319,
+      "milliseconds": 50.00109999999427
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "decode",
+      "calls": 10000,
+      "milliseconds": 21.674399999996467
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "create",
+      "calls": 10000,
+      "milliseconds": 30.502399999993713
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "load",
+      "calls": 8293,
+      "milliseconds": 50.00000000000591
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "apply",
+      "calls": 30,
+      "milliseconds": 51.24869999999987
+    },
+    {
+      "run": 5,
+      "workload": "append",
+      "mode": "binary",
+      "operation": "receive",
+      "calls": 11,
+      "milliseconds": 52.06960000000004
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "sequence",
+      "calls": 102,
+      "milliseconds": 50.1517000000008
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "encode",
+      "calls": 89,
+      "milliseconds": 50.467000000000326
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "decode",
+      "calls": 280,
+      "milliseconds": 50.02660000000128
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "create",
+      "calls": 77,
+      "milliseconds": 50.46239999999989
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "numeric",
+      "operation": "load",
+      "calls": 38,
+      "milliseconds": 50.41379999999981
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
       "mode": "numeric",
       "operation": "apply",
       "calls": 20,
-      "milliseconds": 51.05419999999992
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "numeric",
-      "operation": "receive",
-      "calls": 10,
-      "milliseconds": 54.491899999999646
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "sequence",
-      "calls": 10000,
-      "milliseconds": 5.460500000004686
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "encode",
-      "calls": 1224,
-      "milliseconds": 50.001699999994344
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "decode",
-      "calls": 10000,
-      "milliseconds": 17.130600000004733
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "create",
-      "calls": 10000,
-      "milliseconds": 18.851400000008198
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "load",
-      "calls": 10000,
-      "milliseconds": 47.12480000001551
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "apply",
-      "calls": 26,
-      "milliseconds": 50.67639999999915
-    },
-    {
-      "run": 5,
-      "workload": "append",
-      "mode": "binary",
-      "operation": "receive",
-      "calls": 14,
-      "milliseconds": 51.0636999999997
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "sequence",
-      "calls": 103,
-      "milliseconds": 50.12579999999912
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "encode",
-      "calls": 80,
-      "milliseconds": 50.02979999999934
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "decode",
-      "calls": 297,
-      "milliseconds": 50.12110000000007
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "create",
-      "calls": 82,
-      "milliseconds": 50.43109999999842
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "load",
-      "calls": 40,
-      "milliseconds": 50.921599999999216
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "numeric",
-      "operation": "apply",
-      "calls": 22,
-      "milliseconds": 51.4004000000009
+      "milliseconds": 50.758000000000266
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "numeric",
       "operation": "receive",
-      "calls": 14,
-      "milliseconds": 52.07719999999972
+      "calls": 11,
+      "milliseconds": 50.93690000000106
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 135,
-      "milliseconds": 50.34320000000025
+      "calls": 142,
+      "milliseconds": 50.104200000000674
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "binary",
       "operation": "encode",
-      "calls": 1417,
-      "milliseconds": 50.01359999999295
+      "calls": 1560,
+      "milliseconds": 50.0122000000074
     },
     {
       "run": 5,
@@ -1986,63 +1986,63 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 17.753399999990506
+      "milliseconds": 22.493399999975736
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "binary",
       "operation": "create",
-      "calls": 84,
-      "milliseconds": 50.57439999999997
-    },
-    {
-      "run": 5,
-      "workload": "prepend",
-      "mode": "binary",
-      "operation": "load",
       "calls": 81,
-      "milliseconds": 50.06439999999884
+      "milliseconds": 50.525400000002264
+    },
+    {
+      "run": 5,
+      "workload": "prepend",
+      "mode": "binary",
+      "operation": "load",
+      "calls": 79,
+      "milliseconds": 50.02520000000095
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "binary",
       "operation": "apply",
-      "calls": 20,
-      "milliseconds": 50.35529999999926
+      "calls": 19,
+      "milliseconds": 50.52349999999933
     },
     {
       "run": 5,
       "workload": "prepend",
       "mode": "binary",
       "operation": "receive",
-      "calls": 13,
-      "milliseconds": 50.55379999999923
+      "calls": 12,
+      "milliseconds": 50.930299999999534
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 46,
-      "milliseconds": 50.19389999999839
+      "calls": 50,
+      "milliseconds": 50.11899999999741
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "numeric",
       "operation": "encode",
-      "calls": 23,
-      "milliseconds": 50.64880000000039
+      "calls": 25,
+      "milliseconds": 51.88879999999972
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 42,
-      "milliseconds": 50.03690000000097
+      "calls": 45,
+      "milliseconds": 50.6679999999983
     },
     {
       "run": 5,
@@ -2050,23 +2050,23 @@
       "mode": "numeric",
       "operation": "create",
       "calls": 27,
-      "milliseconds": 51.297799999998006
+      "milliseconds": 50.02510000000166
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "numeric",
       "operation": "load",
-      "calls": 13,
-      "milliseconds": 50.958700000001045
+      "calls": 10,
+      "milliseconds": 52.33239999999978
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "numeric",
       "operation": "apply",
-      "calls": 7,
-      "milliseconds": 54.254799999998795
+      "calls": 6,
+      "milliseconds": 52.03330000000096
     },
     {
       "run": 5,
@@ -2074,23 +2074,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 4,
-      "milliseconds": 50.89140000000043
+      "milliseconds": 50.348799999999756
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 57,
-      "milliseconds": 50.90549999999985
+      "calls": 52,
+      "milliseconds": 50.87880000000314
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "binary",
       "operation": "encode",
-      "calls": 760,
-      "milliseconds": 50.10719999999583
+      "calls": 726,
+      "milliseconds": 51.354599999996026
     },
     {
       "run": 5,
@@ -2098,31 +2098,31 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 16.213400000057845
+      "milliseconds": 16.318399999987378
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "binary",
       "operation": "create",
-      "calls": 26,
-      "milliseconds": 51.525000000002365
+      "calls": 25,
+      "milliseconds": 51.666699999998855
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "binary",
       "operation": "load",
-      "calls": 26,
-      "milliseconds": 50.48159999999825
+      "calls": 25,
+      "milliseconds": 51.70400000000154
     },
     {
       "run": 5,
       "workload": "random",
       "mode": "binary",
       "operation": "apply",
-      "calls": 8,
-      "milliseconds": 50.66610000000128
+      "calls": 7,
+      "milliseconds": 53.05330000000049
     },
     {
       "run": 5,
@@ -2130,15 +2130,15 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 7,
-      "milliseconds": 54.468700000000354
+      "milliseconds": 56.610499999998865
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "sequence",
-      "calls": 62,
-      "milliseconds": 50.04280000000199
+      "calls": 48,
+      "milliseconds": 50.23490000000129
     },
     {
       "run": 5,
@@ -2146,31 +2146,31 @@
       "mode": "numeric",
       "operation": "encode",
       "calls": 34,
-      "milliseconds": 51.354300000000876
+      "milliseconds": 50.7015999999976
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "decode",
-      "calls": 66,
-      "milliseconds": 50.10780000000523
+      "calls": 93,
+      "milliseconds": 50.200400000006994
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "create",
-      "calls": 21,
-      "milliseconds": 50.38799999999719
+      "calls": 16,
+      "milliseconds": 50.27180000000226
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "numeric",
       "operation": "load",
-      "calls": 10,
-      "milliseconds": 50.37589999999909
+      "calls": 13,
+      "milliseconds": 52.91900000000078
     },
     {
       "run": 5,
@@ -2178,7 +2178,7 @@
       "mode": "numeric",
       "operation": "apply",
       "calls": 8,
-      "milliseconds": 52.88810000000103
+      "milliseconds": 50.34220000000096
     },
     {
       "run": 5,
@@ -2186,23 +2186,23 @@
       "mode": "numeric",
       "operation": "receive",
       "calls": 5,
-      "milliseconds": 52.681399999998575
+      "milliseconds": 56.84430000000066
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "sequence",
-      "calls": 61,
-      "milliseconds": 50.364699999998265
+      "calls": 69,
+      "milliseconds": 50.662600000001476
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "encode",
-      "calls": 770,
-      "milliseconds": 50.04909999998017
+      "calls": 878,
+      "milliseconds": 50.04780000001665
     },
     {
       "run": 5,
@@ -2210,31 +2210,31 @@
       "mode": "binary",
       "operation": "decode",
       "calls": 10000,
-      "milliseconds": 27.942699999982324
+      "milliseconds": 30.347100000020873
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "create",
-      "calls": 22,
-      "milliseconds": 50.47279999999773
+      "calls": 21,
+      "milliseconds": 50.843400000000656
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "load",
-      "calls": 22,
-      "milliseconds": 50.77070000000003
+      "calls": 20,
+      "milliseconds": 51.44520000000102
     },
     {
       "run": 5,
       "workload": "concurrent",
       "mode": "binary",
       "operation": "apply",
-      "calls": 9,
-      "milliseconds": 50.961199999999735
+      "calls": 10,
+      "milliseconds": 54.163800000000265
     },
     {
       "run": 5,
@@ -2242,7 +2242,7 @@
       "mode": "binary",
       "operation": "receive",
       "calls": 7,
-      "milliseconds": 51.12089999999898
+      "milliseconds": 50.84400000000005
     }
   ],
   "space": [
@@ -2607,5 +2607,5 @@
       "averageUpdateBytes": 20.713
     }
   ],
-  "measuredBuild": "attachments13"
+  "measuredBuild": "immutable4"
 }

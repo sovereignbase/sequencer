@@ -34,9 +34,7 @@ export type Insertion<
     words: InsertionWords<BinaryEncoded>,
     /** Values of a positive Insertion, in original Frame order. */
     footage?: Footage<T, StringEncoded>,
-    ...attachments: [A] extends [never]
-      ? []
-      : [attachments?: AttachmentPacket<A, BinaryEncoded>],
+    ...attachments: [A] extends [never] ? [] : [attachment?: A],
   ]
 >
 
@@ -57,7 +55,19 @@ export type Gossip<
   BinaryEncoded extends boolean = false,
   A = never,
 > = ReadonlyArray<
-  Acknowledgement<BinaryEncoded> | Insertion<T, StringEncoded, BinaryEncoded, A>
+  | Acknowledgement<BinaryEncoded>
+  | Insertion<T, StringEncoded, BinaryEncoded, A>
+  | (BinaryEncoded extends true
+      ? Readonly<
+          [
+            words: Uint8Array,
+            footage?: Footage<T, StringEncoded>,
+            ...attachments: [A] extends [never]
+              ? []
+              : [attachments?: ReadonlyArray<A>],
+          ]
+        >
+      : never)
 >
 
 /**
@@ -89,18 +99,22 @@ export type Sequence<
     words: InsertionWords<BinaryEncoded>,
     /** Consecutive positive Insertion spans, including missing Footage slots. */
     footage: Footage<T, StringEncoded>,
-    ...attachments: [A] extends [never]
-      ? []
-      : [attachments?: AttachmentPacket<A, BinaryEncoded>],
+    ...attachments: [A] extends [never] ? [] : [attachments?: ReadonlyArray<A>],
   ]
 >
 
 /**
- * Visible mutation: insertion uses `[at, at, values]`; removal ends exclusively.
+ * Visible mutation: `[start, end]`, `[start, end, footage]`, or
+ * `[start, end, footage, attachment]`. The removal end is exclusive.
+ * The conditional `[]` rest omits the attachment field; it creates no payload array.
  * Tuple changes assign one stable index using `[index, index + 1, [value]]`;
  * an empty register supplies `undefined`, without shifting other indices.
  */
-export type Splice<T, StringEncoded extends boolean = false> = Readonly<
+export type Splice<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+> = Readonly<
   [
     /** First affected position in the Projection after preceding Splices. */
     startAt: number,
@@ -108,14 +122,18 @@ export type Splice<T, StringEncoded extends boolean = false> = Readonly<
     endWith: number,
     /** Inserted Footage; omitted for removal. */
     values?: Footage<T, StringEncoded>,
+    /** Attachment of the inserted Footage; omitted when absent. */
+    ...attachment: [A] extends [never] ? [] : [attachment?: A],
   ]
 >
 
 /** Splices applied in order to reproduce the remote operation's visible effect. */
-export type Change<T, StringEncoded extends boolean = false> = ReadonlyArray<
-  Splice<T, StringEncoded>
->
-/** Visible Splices, optional acknowledgement Gossip and changed attachment ranges. */
+export type Change<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+> = ReadonlyArray<Splice<T, StringEncoded, A>>
+/** Visible Splices and optional acknowledgement Gossip. */
 export type Result<
   T,
   StringEncoded extends boolean = false,
@@ -123,11 +141,8 @@ export type Result<
   A = never,
 > = Readonly<
   [
-    change: Change<T, StringEncoded>,
+    change: Change<T, StringEncoded, A>,
     gossip?: Gossip<T, false, BinaryEncoded, A>,
-    ...attachments: [A] extends [never]
-      ? []
-      : [attachments?: ReadonlyArray<AttachmentRange<A>>],
   ]
 >
 
@@ -156,18 +171,7 @@ export type Batch<T, A = never> = {
     endWith?: number,
     attachment?: A
   ): void
-} & ([A] extends [never]
-  ? {}
-  : {
-      /** Assigns an attachment to the inclusive visible range. */
-      attach(start: number, end: number, attachment: A): void
-    })
-
-/** Optional range metadata, encoded alongside its Footage. Snapshot ranges are disjoint and ordered within each root. */
-export type AttachmentPacket<
-  A,
-  BinaryEncoded extends boolean = false,
-> = readonly [words: InsertionWords<BinaryEncoded>, values: ReadonlyArray<A>]
+}
 
 /** Attachment covering a half-open range of visible positions. */
 export type AttachmentRange<A> = readonly [
@@ -180,6 +184,32 @@ export type AttachmentRange<A> = readonly [
 export type AttachmentOptions = {
   /** Enables attachment assignments and their replication. */
   enabled: boolean | 0 | 1
-  /** Inherits the preceding Frame’s attachment when no explicit value is supplied. */
+  /** Inherits the preceding Frame's attachment, or the current first Frame at index 0. */
   inherited?: boolean | 0 | 1
 }
+
+/** Scalar read; the tuple is returned only when attachments are requested. */
+export type ValueResult<
+  T,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? readonly [value: T | undefined, attachment?: A]
+  : T | undefined
+
+/** Range read; requested segments pair consecutive values with their shared attachment. */
+export type ValuesResult<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? ReadonlyArray<
+      readonly [
+        values: StringEncoded extends true ? string : Array<T>,
+        attachment?: A,
+      ]
+    >
+  : StringEncoded extends true
+    ? string
+    : Array<T>

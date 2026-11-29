@@ -1,4 +1,7 @@
-/** @file Resolves linked boundaries without changing the retained local gate. */
+/**
+ * @file
+ * Resolves linked boundaries without changing the retained local gate.
+ */
 #include "../class.hpp"
 #include <algorithm>
 

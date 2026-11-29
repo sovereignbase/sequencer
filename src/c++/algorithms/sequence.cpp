@@ -17,8 +17,7 @@ namespace sequencer {
 template <bool Binary, typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
-                               Index survivor, void *observer,
-                               decltype(Sequence::observe_root) observe_root) const {
+                               Index survivor) const {
   const auto removed_frames = [&](Word session, Word start) -> Removed * {
     const auto index = removed.get(session, start);
     return index ? &deletions[index - 1] : nullptr;
@@ -40,6 +39,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   output.bytes.clear();
   output.footage.clear();
   output.shared_root = none;
+  output.attachments.clear();
   // Reuse capacity established by the previous encoded result, not its estimate.
   if constexpr (Binary) {
     if (!output.bytes.capacity())
@@ -112,8 +112,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         if (output.footage.empty())
           output.shared_root = index + 1;
         append_footage(output.footage, {insertion.content, insertion.content_start, 1});
-        if (observe_root)
-          observe_root(observer, c, nullptr, false);
+        if (attachments_enabled)
+          output.attachments.push_back(insertion.content);
       }
       writer.append(c);
     }
@@ -134,8 +134,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                         Word(count)});
     }
     writer.append(exported);
-    if (observe_root)
-      observe_root(observer, strips.identity[survivor].coordinates, nullptr, true);
+    if (attachments_enabled)
+      output.attachments.push_back(strips.identity[survivor].content);
   }
   for (auto i = cleared || survivor ? none : structural_head; i; i = strips.right[i]) {
     const auto s = i;
@@ -215,8 +215,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         else
           insertion = Word(output.words.size());
         writer.append(exported);
-        if (c.diff > 0 && observe_root)
-          observe_root(observer, c, frames, false);
+        if (c.diff > 0 && attachments_enabled)
+          output.attachments.push_back(strips.identity[s].content);
       }
     } else if (c.diff > 0) {
       if (!frames || before(frames, Word(c.diff)) < Word(c.diff))
@@ -256,8 +256,6 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   }
 }
 [[gnu::noinline]] void Projection::sequence(Sequence &output, bool binary) const {
-  auto *observer = std::exchange(output.observer, nullptr);
-  const auto observe_root = std::exchange(output.observe_root, nullptr);
   const auto compactable = frontier.compactable();
   const auto complete = compactable.size() == frontier.session_count();
   const auto cleared = !tuple && !frame_count && complete;
@@ -314,9 +312,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     }
   }
   if (binary)
-    sequence_into<true>(output, compactable, removed, deletions, survivor, observer, observe_root);
+    sequence_into<true>(output, compactable, removed, deletions, survivor);
   else
-    sequence_into<false>(output, compactable, removed, deletions, survivor, observer, observe_root);
+    sequence_into<false>(output, compactable, removed, deletions, survivor);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())

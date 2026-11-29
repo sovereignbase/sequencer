@@ -9,6 +9,7 @@ package-prefixed messages, standard `cause`, and rejection by every operational
 method after destruction. Repeated `destroy()` calls remain safe.
 Range reads also cover sparse Footage beyond the signed 32-bit index boundary.
 Omitted suffix Footage retains its Frames after snapshot hydration.
+Later edits preserve exported snapshots, including partially provided Footage.
 
 Convergence, integration, stress, and runtime compatibility remain separate suites.
 

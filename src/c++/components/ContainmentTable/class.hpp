@@ -5,16 +5,16 @@
 
 namespace sequencer {
 /** Maps exact coordinate pairs or individual identifiers to nonzero values. */
-template <bool Paired = true, typename Value = Word> class IdentityTable {
+template <bool Paired = true> class IdentityTable {
   struct NoStart {};
   /** Open-addressed identity slot; value zero marks unused storage. */
   struct Slot {
     Word session{};
     [[no_unique_address]] std::conditional_t<Paired, Word, NoStart> start{};
-    Value value{};
+    Word value{};
   };
-  static_assert(!std::is_same_v<Value, Word> || sizeof(Slot) == (Paired ? 12 : 8));
-  // Canonical history retains keys; secondary indexes can erase reclaimed bindings.
+  static_assert(sizeof(Slot) == (Paired ? 12 : 8));
+  // Power-of-two capacity permits masked probing; entries are never erased from live history.
   std::unique_ptr<Slot[]> slots;
   Word count{};
   std::size_t mask{}; /**< Slot count minus one; zero denotes empty storage. */
@@ -69,7 +69,7 @@ public:
    * @param start Logical Insertion start for paired keys.
    * @return Nonzero mapped value, or zero when absent.
    */
-  Value get(Word session, Word start = 0) const {
+  Word get(Word session, Word start = 0) const {
     if (!mask)
       return none;
     for (auto at = hash(session, Paired ? start : 0) & mask; slots[at].value; at = (at + 1) & mask)
@@ -81,7 +81,7 @@ public:
    * @param c Coordinates supplying the identifier and optional start.
    * @param value Nonzero mapped value.
    */
-  void set(const Coordinates &c, Value value) {
+  void set(const Coordinates &c, Word value) {
     // Retain an empty probe slot by growing before the table exceeds 75% occupancy.
     if ((count + 1) * 4 > (mask + 1) * 3 && !get(c.session, c.start))
       reserve(count + 1);
@@ -94,32 +94,6 @@ public:
     if constexpr (Paired)
       slots[at].start = c.start;
     slots[at].value = value;
-  }
-  /** Removes a secondary key while preserving every displaced probe chain. */
-  void erase(Word session, Word start = 0) {
-    if (!mask)
-      return;
-    auto hole = hash(session, Paired ? start : 0) & mask;
-    while (slots[hole].value &&
-           (slots[hole].session != session || start_of(slots[hole]) != (Paired ? start : 0)))
-      hole = (hole + 1) & mask;
-    if (!slots[hole].value)
-      return;
-    for (auto at = (hole + 1) & mask; slots[at].value; at = (at + 1) & mask) {
-      const auto home = hash(slots[at].session, start_of(slots[at])) & mask;
-      if (((at - home) & mask) >= ((at - hole) & mask)) {
-        slots[hole] = slots[at];
-        hole = at;
-      }
-    }
-    slots[hole].value = 0;
-    --count;
-  }
-  /** Visits occupied keys; the callback must not change this table. */
-  template <typename Function> void for_each(Function function) const {
-    for (const auto &slot : std::span(slots.get(), mask ? mask + 1 : 0))
-      if (slot.value)
-        function(slot.session, start_of(slot), slot.value);
   }
 };
 /** Canonical identities map to roots; fragments do not have separate identities. */

@@ -145,7 +145,9 @@ public:
     previous_size = size;
     return c;
   }
-  /** Reads the reversed footer and excludes it from subsequent field bounds. */
+  /** Reads the reversed footer and excludes it from subsequent field bounds.
+   * @return Declared record count; malformed input also clears valid.
+   */
   Word records() {
     Word value = 0;
     for (Word shift = 0; shift <= 28; shift += 7) {

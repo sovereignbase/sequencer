@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T15:22:07.205Z",
-  "runs": 3,
+  "generatedAt": "2026-11-29T08:36:27.017Z",
+  "runs": 5,
   "environment": "Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
   "samples": [
     {
@@ -9,1679 +9,3519 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 8.916600000002973
+      "milliseconds": 14.238499999997202
     },
     {
       "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "replace",
-      "calls": 6172,
-      "milliseconds": 15.001600000000565
+      "calls": 2748,
+      "milliseconds": 15.380200000003242
     },
     {
       "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 10.420600000000263
+      "calls": 5541,
+      "milliseconds": 15.002099999995721
     },
     {
       "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 10.234400000005053
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 5.502000000006774
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 8.143199999993953
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 5.508299999991664
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 2.1131999999970503
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 11.779900000000794
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "replace",
-      "calls": 5488,
-      "milliseconds": 15.002000000004386
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 13.250200000007567
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 5983,
-      "milliseconds": 15.000200000000632
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "apply",
-      "calls": 7063,
-      "milliseconds": 15.000300000007087
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 11.143100000000913
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "create",
-      "calls": 2977,
-      "milliseconds": 15.002399999996669
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "create.empty",
-      "calls": 5460,
-      "milliseconds": 19.991600000007566
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 2.4878000000012435
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "insert",
-      "calls": 2824,
-      "milliseconds": 15.004199999997809
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "replace",
-      "calls": 2500,
-      "milliseconds": 15.00740000000701
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "remove",
-      "calls": 5444,
-      "milliseconds": 15.001499999998714
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 6506,
-      "milliseconds": 15.000800000011395
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 13.825099999999338
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "sequence",
-      "calls": 6675,
-      "milliseconds": 15.000500000006468
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "create",
-      "calls": 3907,
-      "milliseconds": 15.000399999993306
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "create.empty",
-      "calls": 5562,
-      "milliseconds": 15.00030000000993
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 3.4422000000026856
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "insert",
-      "calls": 4391,
-      "milliseconds": 15.001999999997452
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "replace",
-      "calls": 2991,
-      "milliseconds": 15.00389999999743
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "remove",
-      "calls": 6937,
-      "milliseconds": 15.000999999993383
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 5916,
-      "milliseconds": 15.001500000005535
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "apply",
-      "calls": 6751,
-      "milliseconds": 15.001299999996718
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "sequence",
-      "calls": 7366,
-      "milliseconds": 15.000700000014604
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "create",
-      "calls": 3755,
-      "milliseconds": 15.003100000001268
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "create.empty",
-      "calls": 5977,
-      "milliseconds": 15.000299999991057
-    },
-    {
-      "run": 1,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 3.038599999998951
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 4.580400000005284
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 12.795499999986077
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 8.282199999998738
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.470900000006168
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 3.2511000000099557
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 7.217199999977765
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 3.833899999991445
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 1.2665999999881024
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 8.823200000007091
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "replace",
-      "calls": 6667,
-      "milliseconds": 15.006999999988693
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 13.440699999986464
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 7173,
-      "milliseconds": 15.001599999983682
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 7.109499999967284
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 12.918300000005729
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "create",
-      "calls": 5073,
-      "milliseconds": 15.001099999959024
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "create.empty",
-      "calls": 6585,
-      "milliseconds": 15.008299999999963
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 3.3058999999861953
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "insert",
-      "calls": 4897,
-      "milliseconds": 15.000900000001366
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "replace",
-      "calls": 2947,
-      "milliseconds": 15.0024999999996
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 14.236099999993257
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 7172,
-      "milliseconds": 15.00169999999298
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "apply",
-      "calls": 8184,
-      "milliseconds": 15.001100000031784
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 12.938000000010106
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "create",
-      "calls": 4508,
-      "milliseconds": 15.000199999990855
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "create.empty",
-      "calls": 5788,
-      "milliseconds": 15.00089999999409
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 5.268599999993057
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "insert",
-      "calls": 4845,
-      "milliseconds": 15.000799999984338
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "replace",
-      "calls": 2250,
-      "milliseconds": 15.003200000007382
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "remove",
-      "calls": 3966,
-      "milliseconds": 15.000299999985145
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 1660,
-      "milliseconds": 15.007400000006783
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "apply",
-      "calls": 1696,
-      "milliseconds": 15.00540000003275
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "sequence",
-      "calls": 763,
-      "milliseconds": 15.004799999993338
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "create",
-      "calls": 879,
-      "milliseconds": 15.01200000001154
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 13.493700000027275
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "attachments",
-      "calls": 4949,
-      "milliseconds": 15.00030000003244
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "insert",
-      "calls": 5321,
-      "milliseconds": 15.002199999958975
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "replace",
-      "calls": 3378,
-      "milliseconds": 15.000499999997373
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 13.36430000000837
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 7396,
-      "milliseconds": 17.975900000014917
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 13.300800000012714
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "sequence",
-      "calls": 7667,
-      "milliseconds": 15.001300000003539
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "create",
-      "calls": 4351,
-      "milliseconds": 15.000400000018999
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "create.empty",
-      "calls": 5460,
-      "milliseconds": 16.17659999999978
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 2.6248999999679654
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "insert",
-      "calls": 4353,
-      "milliseconds": 15.00039999998171
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "replace",
-      "calls": 2601,
-      "milliseconds": 15.00119999999788
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "remove",
-      "calls": 6224,
-      "milliseconds": 15.002900000019508
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 4198,
-      "milliseconds": 15.002000000045882
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "apply",
-      "calls": 7068,
-      "milliseconds": 15.001400000013746
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 13.774699999990844
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "create",
-      "calls": 4259,
-      "milliseconds": 15.002200000007178
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "create.empty",
-      "calls": 6236,
-      "milliseconds": 15.00069999999414
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 2.4104000000206725
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 6.94499999999789
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "replace",
-      "calls": 7590,
-      "milliseconds": 15.001199999941491
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 10.73169999998936
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 7924,
-      "milliseconds": 18.789200000067467
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 14.90909999997075
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 12.206100000051265
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "create",
-      "calls": 4907,
-      "milliseconds": 15.000800000000709
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "create.empty",
-      "calls": 6118,
-      "milliseconds": 15.000299999983326
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 3.5121000000326603
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 5.302300000043033
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 14.166699999964294
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 8.745200000007571
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 7.296500000001288
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 3.711800000041876
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 8.080699999984063
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 3.7925000000350337
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 1.1678000000592874
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "insert",
-      "calls": 4799,
-      "milliseconds": 15.00269999997272
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "replace",
-      "calls": 2300,
-      "milliseconds": 15.000499999991916
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "remove",
-      "calls": 4713,
-      "milliseconds": 15.002399999955742
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 1845,
-      "milliseconds": 15.00210000000152
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "apply",
-      "calls": 1729,
-      "milliseconds": 15.002399999990303
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "sequence",
-      "calls": 800,
-      "milliseconds": 15.010599999988699
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "create",
-      "calls": 876,
-      "milliseconds": 15.002100000006067
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "create.empty",
-      "calls": 6519,
-      "milliseconds": 15.00079999999889
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "attachments",
-      "calls": 4449,
-      "milliseconds": 15.00240000006579
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "insert",
-      "calls": 3798,
-      "milliseconds": 15.020500000005086
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "replace",
-      "calls": 2389,
-      "milliseconds": 15.002799999985655
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "remove",
-      "calls": 8142,
+      "calls": 5327,
       "milliseconds": 15.000900000000001
     },
     {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 7090,
-      "milliseconds": 15.000000000025466
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 12.937500000004547
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 14.220399999974688
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "create",
-      "calls": 4566,
-      "milliseconds": 15.000100000008388
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "create.empty",
-      "calls": 5975,
-      "milliseconds": 15.002199999977165
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 2.949700000046505
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 7.388300000008712
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "replace",
-      "calls": 7525,
-      "milliseconds": 15.00049999996645
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 11.270399999987603
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 7875,
-      "milliseconds": 15.001199999986056
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 9.51919999995971
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 10.745600000140257
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "create",
-      "calls": 5460,
-      "milliseconds": 18.858400000037363
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 13.465899999953763
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 1.7470999999914056
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 4.9159000000909145
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "replace",
-      "calls": 7444,
-      "milliseconds": 15.000999999992928
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 8.16940000006798
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.651299999979528
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 3.045100000255843
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 7.736499999957232
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 3.630399999956353
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "disabled",
-      "operation": "attachments",
-      "calls": 8192,
-      "milliseconds": 1.1363999999502994
-    },
-    {
-      "run": 3,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 4.753600000009101
-    },
-    {
-      "run": 3,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 10.575499999988097
-    },
-    {
-      "run": 3,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 7.277300000059768
-    },
-    {
-      "run": 3,
-      "size": 100,
-      "mode": "disabled",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 5.015900000040347
-    },
-    {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 5.688200000009601
+      "calls": 5870,
+      "milliseconds": 15.000100000006796
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "create",
-      "calls": 8192,
-      "milliseconds": 7.26650000002337
+      "calls": 6614,
+      "milliseconds": 15.000000000002046
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.594199999968623
+      "milliseconds": 8.543499999994765
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.216000000029453
+      "milliseconds": 3.195900000006077
     },
     {
-      "run": 3,
+      "run": 1,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.6180000000026666
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.835699999999406
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.115000000000919
+    },
+    {
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 7.159099999940736
+      "calls": 7459,
+      "milliseconds": 15.000399999992851
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7290,
-      "milliseconds": 15.00019999998949
+      "calls": 2399,
+      "milliseconds": 19.55100000000084
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 10.534699999956501
+      "calls": 4153,
+      "milliseconds": 15.002799999995432
     },
     {
-      "run": 3,
-      "size": 100,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 7928,
-      "milliseconds": 17.074899999950503
-    },
-    {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 9.342999999978929
+      "calls": 5936,
+      "milliseconds": 15.003099999996948
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 10.873399999927642
+      "calls": 5960,
+      "milliseconds": 15.000200000006316
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "create",
-      "calls": 5460,
-      "milliseconds": 19.425700000150755
+      "calls": 2481,
+      "milliseconds": 15.000000000005912
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 12.712899999982255
+      "calls": 7665,
+      "milliseconds": 15.000099999999293
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.7615000000041618
+      "milliseconds": 3.49830000000361
     },
     {
-      "run": 3,
+      "run": 1,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.0291999999969903
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 6.151499999996759
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 5.845499999988988
+    },
+    {
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "insert",
-      "calls": 4893,
-      "milliseconds": 15.002600000043458
+      "calls": 4351,
+      "milliseconds": 15.002499999996417
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "replace",
-      "calls": 2883,
-      "milliseconds": 15.003600000000006
+      "calls": 3080,
+      "milliseconds": 15.000499999990097
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 14.39510000007067
+      "calls": 4247,
+      "milliseconds": 15.00270000000728
     },
     {
-      "run": 3,
-      "size": 100,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 7243,
-      "milliseconds": 15.000100000048405
-    },
-    {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 13.481299999992189
+      "calls": 4277,
+      "milliseconds": 15.002000000006774
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "sequence",
-      "calls": 8192,
-      "milliseconds": 13.39390000005369
+      "calls": 4930,
+      "milliseconds": 15.000100000001567
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "create",
-      "calls": 4675,
-      "milliseconds": 15.000699999991411
+      "calls": 2531,
+      "milliseconds": 15.003999999988991
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "create.empty",
-      "calls": 6864,
-      "milliseconds": 15.00109999999404
+      "calls": 4944,
+      "milliseconds": 15.000400000022182
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.5113000000037573
+      "milliseconds": 7.63089999999238
     },
     {
-      "run": 3,
+      "run": 1,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 4.359100000026501
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 3445,
+      "milliseconds": 15.002300000005562
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 6.16810000004898
+    },
+    {
+      "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "insert",
-      "calls": 5652,
-      "milliseconds": 15.00079999990885
+      "calls": 7739,
+      "milliseconds": 15.000500000015109
     },
     {
-      "run": 3,
+      "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "replace",
+      "calls": 4365,
+      "milliseconds": 15.00159999998914
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 4087,
+      "milliseconds": 15.001400000001922
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 2928,
+      "milliseconds": 15.001599999987775
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 5391,
+      "milliseconds": 15.001200000007884
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 1814,
+      "milliseconds": 15.004600000006576
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 3378,
+      "milliseconds": 20.791700000005676
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 8.511300000040592
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 6.941200000005665
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 3939,
+      "milliseconds": 15.00029999999606
+    },
+    {
+      "run": 1,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 8.950699999973494
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 8.34710000000996
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 4399,
+      "milliseconds": 15.000399999985802
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 7892,
+      "milliseconds": 15.000700000015513
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 4621,
+      "milliseconds": 15.00119999999606
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 12.27919999998494
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 7248,
+      "milliseconds": 15.000999999983833
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 6.28250000004482
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 3.282600000007733
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 1.9095999999753985
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 785,
+      "milliseconds": 15.006300000007286
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 6.4222000000445405
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 12.931099999965227
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 2504,
+      "milliseconds": 15.194600000026185
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 5547,
+      "milliseconds": 15.000600000019404
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 3299,
+      "milliseconds": 15.003300000061245
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 11.406900000023597
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create",
       "calls": 3298,
-      "milliseconds": 15.002799999969284
+      "milliseconds": 15.01119999997536
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 6498,
+      "milliseconds": 15.000699999990502
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.722800000006828
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 4.621899999990092
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 1166,
+      "milliseconds": 15.019799999987299
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 5.409899999995105
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 14.093400000021575
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 2912,
+      "milliseconds": 15.002500000008695
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 4725,
+      "milliseconds": 15.001000000014756
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 5861,
+      "milliseconds": 15.000800000057097
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 14.25379999996585
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3030,
+      "milliseconds": 15.002099999994243
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 6024,
+      "milliseconds": 15.01959999999417
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 7.271700000008423
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.8181000000058702
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 111,
+      "milliseconds": 15.089200000000346
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 6.446500000036394
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 4013,
+      "milliseconds": 15.001099999984035
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 2351,
+      "milliseconds": 15.00239999999576
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 3731,
+      "milliseconds": 15.00050000002284
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 3478,
+      "milliseconds": 15.00350000000708
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 400,
+      "milliseconds": 15.001800000009098
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 689,
+      "milliseconds": 15.001499999996668
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 1564,
+      "milliseconds": 17.079499999979816
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 2045,
+      "milliseconds": 15.001000000015665
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.4052999999512394
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 166,
+      "milliseconds": 15.04510000000846
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 628,
+      "milliseconds": 15.007800000004863
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 8.76729999999975
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 4787,
+      "milliseconds": 15.000599999999224
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 12.816100000002791
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 8.308400000004326
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 6.553100000000654
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 13.736899999997945
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.760000000003629
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 1.3316000000005488
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 1.8259999999987713
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 3.8637999999987187
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.1886999999958334
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 10.967199999998343
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 4826,
+      "milliseconds": 15.001399999997261
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 7575,
+      "milliseconds": 15.000199999999495
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 5605,
+      "milliseconds": 15.000800000005825
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 8.24089999999319
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 3746,
+      "milliseconds": 15.0041999999969
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 14.458099999991646
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.576700000001438
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.2316000000064378
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.279299999998102
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.112100000001192
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 13.814499999998816
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 4100,
+      "milliseconds": 15.002899999989495
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 14.215600000011591
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 7064,
+      "milliseconds": 15.000800000005711
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 6.826499999998987
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 5129,
+      "milliseconds": 15.001600000007556
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 14.323900000003277
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 3.877499999999145
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 5.585300000007237
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 12.921199999993178
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 5.767699999992601
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.670500000030643
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 4172,
+      "milliseconds": 15.00139999998828
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 5296,
+      "milliseconds": 15.000500000006468
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 4040,
+      "milliseconds": 15.000599999985297
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 6871,
+      "milliseconds": 15.00150000002941
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 4143,
+      "milliseconds": 15.003400000013244
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 6855,
+      "milliseconds": 15.001400000000103
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 7.388999999996486
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.931200000001354
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 5012,
+      "milliseconds": 15.001100000003134
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 12.873099999992974
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 8.875500000016018
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 3788,
+      "milliseconds": 15.001300000010815
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 5637,
+      "milliseconds": 15.00149999999985
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 2954,
+      "milliseconds": 15.002399999978934
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.675200000005589
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 6558,
+      "milliseconds": 15.001099999972212
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 8.160500000006323
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.548300000022209
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.645400000004429
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 679,
+      "milliseconds": 15.007899999996425
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.985300000021198
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.683600000014849
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 3552,
+      "milliseconds": 15.00400000000991
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 6252,
+      "milliseconds": 15.000299999987874
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 7437,
+      "milliseconds": 15.001200000008794
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 5.163599999994403
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 3266,
+      "milliseconds": 15.000300000009702
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 5780,
+      "milliseconds": 15.002200000013545
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.5132999999541425
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.9437999999936437
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 1029,
+      "milliseconds": 15.000699999996868
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.225099999983286
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.689900000022135
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 5036,
+      "milliseconds": 15.001100000025872
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 6102,
+      "milliseconds": 15.001499999995758
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 3794,
+      "milliseconds": 15.001499999986663
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.506000000074891
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3360,
+      "milliseconds": 15.002500000013242
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 7211,
+      "milliseconds": 15.000199999984943
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 6.976899999976013
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.1164000000062515
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 149,
+      "milliseconds": 15.069900000000416
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 2.9220000000086657
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 6005,
+      "milliseconds": 15.000299999968775
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 2903,
+      "milliseconds": 15.00489999999536
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 4967,
+      "milliseconds": 15.001999999969485
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 4426,
+      "milliseconds": 15.000199999996767
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 517,
+      "milliseconds": 15.010299999985364
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 691,
+      "milliseconds": 15.004500000008193
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 6928,
+      "milliseconds": 15.000900000008187
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 1828,
+      "milliseconds": 15.003300000010313
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 4.0027999999374515
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 127,
+      "milliseconds": 15.028700000005301
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 1375,
+      "milliseconds": 15.013800000004267
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 9.625399999998194
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 5140,
+      "milliseconds": 15.000800000000368
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 10.600200000000541
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 8.22789999999577
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 4.108600000003662
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 14.03379999999595
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.563099999995984
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 1.957599999998365
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.342600000003017
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.158500000000231
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 2.948399999997605
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.964400000000865
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 4710,
+      "milliseconds": 15.002800000000661
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 8160,
+      "milliseconds": 15.000500000003058
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 3676,
+      "milliseconds": 15.002799999997137
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 8.726799999999002
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 5786,
+      "milliseconds": 15.000099999997019
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 6857,
+      "milliseconds": 15.001199999996516
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.3262999999999465
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.5921999999904983
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.858800000003612
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.8936000000012427
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.809200000003557
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 3986,
+      "milliseconds": 15.000700000002325
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 6953,
+      "milliseconds": 15.000100000003386
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 6598,
+      "milliseconds": 15.000399999997626
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.757799999995768
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3834,
+      "milliseconds": 15.004500000004782
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 6996,
+      "milliseconds": 16.570799999986775
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.512200000008079
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.8531999999886466
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 6237,
+      "milliseconds": 15.000100000000202
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.30650000001242
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.688999999999169
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 3657,
+      "milliseconds": 15.001500000001215
     },
     {
       "run": 3,
       "size": 100,
       "mode": "ranges",
       "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 13.89169999998012
-    },
-    {
-      "run": 3,
-      "size": 100,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 7388,
-      "milliseconds": 18.020999999958804
+      "calls": 6352,
+      "milliseconds": 15.00059999998939
     },
     {
       "run": 3,
       "size": 100,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 12.567000000088228
+      "calls": 3986,
+      "milliseconds": 15.000500000007833
     },
     {
       "run": 3,
       "size": 100,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 8168,
-      "milliseconds": 15.000999999956548
+      "calls": 6862,
+      "milliseconds": 15.000699999980043
     },
     {
       "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 2602,
+      "milliseconds": 15.001800000009553
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 6610,
+      "milliseconds": 15.000200000024506
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 6.7630999999960295
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 5.33219999998164
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 5587,
+      "milliseconds": 15.000300000010157
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 7.983900000001086
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 6.7398999999959415
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 6059,
+      "milliseconds": 15.002599999983431
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 5112,
+      "milliseconds": 15.00119999997969
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 10.126499999993484
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 8.207499999979973
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 11.822200000000976
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.399399999954767
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.009300000006533
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.7163000000105058
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 796,
+      "milliseconds": 15.001800000003641
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.589400000003479
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 7.954100000007202
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 5988,
+      "milliseconds": 15.001600000001872
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 13.89530000001605
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 6505,
+      "milliseconds": 15.00010000000475
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 9.600200000024415
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 4254,
+      "milliseconds": 15.001999999984946
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 6497,
+      "milliseconds": 15.000599999996666
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 3.1137000000035187
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.7866000000431086
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 986,
+      "milliseconds": 15.00739999999496
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.2302000000445332
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.007500000023356
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 5061,
+      "milliseconds": 15.001699999975244
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 7309,
+      "milliseconds": 15.00110000001223
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 3697,
+      "milliseconds": 15.001699999997072
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 14.560099999937847
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3204,
+      "milliseconds": 15.000899999989088
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 6996,
+      "milliseconds": 15.000299999988783
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 6.622200000049816
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.6107000000101834
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 152,
+      "milliseconds": 15.034099999998034
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 2.537199999987024
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 4985,
+      "milliseconds": 15.00160000004962
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 2964,
+      "milliseconds": 15.003100000032646
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 4405,
+      "milliseconds": 15.002100000027895
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 2674,
+      "milliseconds": 15.003999999980806
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 403,
+      "milliseconds": 15.012999999988097
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 569,
+      "milliseconds": 15.022600000011153
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 6333,
+      "milliseconds": 15.002099999937855
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 1614,
+      "milliseconds": 15.001400000000103
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.9169999999794527
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 50,
+      "milliseconds": 15.051599999997052
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 512,
+      "milliseconds": 15.010200000000623
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 8.830300000000364
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 7110,
+      "milliseconds": 15.000199999996994
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 10.493600000003255
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 4423,
+      "milliseconds": 15.000900000002957
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 7.721800000005942
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 10.712299999992297
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.707299999999805
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.729100000005019
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.7309000000011565
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.550999999993678
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.486300000003212
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 14.201200000005997
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 3476,
+      "milliseconds": 15.008300000000418
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 5743,
+      "milliseconds": 15.001799999996024
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 3847,
+      "milliseconds": 15.00089999999227
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 12.224100000005137
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 6248,
+      "milliseconds": 15.001199999995379
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 13.293100000014647
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.7160999999950945
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.663699999978917
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.712799999996832
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.983900000017684
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 12.464199999990115
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 4025,
+      "milliseconds": 15.000500000001011
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 7565,
+      "milliseconds": 15.00090000000364
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 5951,
+      "milliseconds": 15.000699999992094
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.540699999993194
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3096,
+      "milliseconds": 15.002800000004981
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 13.409699999996974
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.763400000010279
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.1192999999962012
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 14.705799999998817
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.340500000002294
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 13.264800000020387
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 4370,
+      "milliseconds": 15.001299999999446
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 6193,
+      "milliseconds": 15.00089999999227
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 7403,
+      "milliseconds": 15.001199999994242
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 14.70830000001206
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 4337,
+      "milliseconds": 15.000799999994797
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 7904,
+      "milliseconds": 15.000300000007428
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 7.428199999993467
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.534500000035223
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 7495,
+      "milliseconds": 15.001099999998132
+    },
+    {
+      "run": 4,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 8.24639999999772
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 7.387999999983094
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 6074,
+      "milliseconds": 15.001199999995151
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 12.002000000004045
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 5477,
+      "milliseconds": 15.000199999991764
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 9.66740000002028
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 9.587199999989025
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.1200999999759915
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.824199999996381
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.9681999999788786
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 792,
+      "milliseconds": 15.013500000002296
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.819600000017999
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 9.965099999998074
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 5612,
+      "milliseconds": 15.000399999970341
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 6494,
+      "milliseconds": 15.000999999973828
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 4051,
+      "milliseconds": 15.003300000004856
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 7.039399999955094
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 3897,
+      "milliseconds": 15.00590000003558
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 6577,
+      "milliseconds": 15.000199999976758
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 3.833399999987705
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 4.3273999999473745
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 872,
+      "milliseconds": 15.03729999997904
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 8.04799999999068
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 10.75479999998879
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 4730,
+      "milliseconds": 15.000900000025467
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 6073,
+      "milliseconds": 15.000499999982821
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 3572,
+      "milliseconds": 15.001599999988684
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 11.377500000014152
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3175,
+      "milliseconds": 15.00459999998202
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 7313,
+      "milliseconds": 15.00089999998545
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 4.560600000006161
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.2298000000255342
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 96,
+      "milliseconds": 15.012699999998404
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 7.351099999950748
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 5572,
+      "milliseconds": 15.002699999999095
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 3160,
+      "milliseconds": 15.00120000001698
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 4887,
+      "milliseconds": 15.000000000029104
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 4647,
+      "milliseconds": 15.001800000020012
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 565,
+      "milliseconds": 15.012799999998606
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create",
+      "calls": 740,
+      "milliseconds": 15.007599999993545
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "create.empty",
+      "calls": 6005,
+      "milliseconds": 15.00270000002729
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "attachments",
+      "calls": 1718,
+      "milliseconds": 15.00099999998929
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.378100000086306
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 160,
+      "milliseconds": 15.009200000001329
+    },
+    {
+      "run": 4,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 393,
+      "milliseconds": 15.01129999999921
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 8.970200000003274
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "replace",
+      "calls": 4964,
+      "milliseconds": 15.116800000000694
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 11.586499999997272
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 13.446999999995569
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 7.627299999995898
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 10.5745000000029
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 4.152799999996773
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 1.577599999998597
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 1.7369999999945094
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 4.440600000006839
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 2.980600000004756
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.699999999997999
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "replace",
+      "calls": 4780,
+      "milliseconds": 15.001500000002011
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 14.759999999997603
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "apply",
+      "calls": 6335,
+      "milliseconds": 15.000299999994354
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 8.94099999999844
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create",
+      "calls": 5780,
+      "milliseconds": 15.003400000009606
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "create.empty",
+      "calls": 8192,
+      "milliseconds": 13.635099999999056
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 2.2593000000060783
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.6796999999949094
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 5.6287999999956355
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.698999999988928
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 12.9766000000036
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "replace",
+      "calls": 3441,
+      "milliseconds": 15.00279999999384
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "remove",
+      "calls": 7551,
+      "milliseconds": 15.000599999983251
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "apply",
+      "calls": 5294,
+      "milliseconds": 15.000099999992017
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.721099999999524
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create",
+      "calls": 3943,
+      "milliseconds": 15.000100000000657
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "create.empty",
+      "calls": 6366,
+      "milliseconds": 17.422899999994343
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "attachments",
+      "calls": 8192,
+      "milliseconds": 5.152499999998781
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 4.777499999999463
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 8192,
+      "milliseconds": 12.981900000003861
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.2295999999994365
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.449200000029123
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "replace",
+      "calls": 4744,
+      "milliseconds": 15.001299999994899
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 13.52440000002889
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "apply",
+      "calls": 7407,
+      "milliseconds": 15.001099999989037
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 12.582899999986694
+    },
+    {
+      "run": 5,
       "size": 100,
       "mode": "ranges",
       "operation": "create",
       "calls": 4096,
-      "milliseconds": 15.041500000028464
+      "milliseconds": 15.002299999999195
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 100,
       "mode": "ranges",
       "operation": "create.empty",
-      "calls": 6195,
-      "milliseconds": 15.00119999997878
+      "calls": 7080,
+      "milliseconds": 15.001899999986563
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 100,
       "mode": "ranges",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.893900000013673
+      "milliseconds": 6.725100000019211
     },
     {
-      "run": 3,
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.4916000000043823
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 5598,
+      "milliseconds": 15.001800000003641
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 6.356899999971574
+    },
+    {
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.809299999980794
+      "milliseconds": 6.812899999955334
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 12.213500000043496
+      "calls": 7375,
+      "milliseconds": 15.00150000001895
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 8.48690000006718
+      "milliseconds": 9.999800000000505
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 6.92759999997179
+      "calls": 4874,
+      "milliseconds": 15.000300000007428
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 3.6465999998599727
+      "milliseconds": 10.096400000023095
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 8.836899999929301
+      "milliseconds": 10.021099999994476
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.5833999999958905
+      "milliseconds": 4.185900000005404
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.4249000000072556
+      "milliseconds": 2.8045000000033724
     },
     {
-      "run": 3,
+      "run": 5,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 1.7186999999930777
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached",
+      "calls": 804,
+      "milliseconds": 15.004199999995308
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "disabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 3.2253000000032443
+    },
+    {
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 7.660999999965497
+      "milliseconds": 10.457199999975728
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7573,
-      "milliseconds": 15.00049999994917
+      "calls": 5355,
+      "milliseconds": 15.001199999981509
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 11.506199999967066
+      "milliseconds": 13.232999999979711
     },
     {
-      "run": 3,
-      "size": 6000,
-      "mode": "enabled",
-      "operation": "attach",
-      "calls": 7924,
-      "milliseconds": 17.709399999977904
-    },
-    {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 9.634599999941202
+      "calls": 3697,
+      "milliseconds": 15.003399999989597
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 11.096800000017538
+      "milliseconds": 8.223000000015418
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "create",
-      "calls": 4646,
-      "milliseconds": 15.000899999960893
+      "calls": 4292,
+      "milliseconds": 15.000899999991816
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "create.empty",
-      "calls": 6280,
-      "milliseconds": 15.000099999951999
+      "calls": 5818,
+      "milliseconds": 24.195899999993344
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.7625999999963824
+      "milliseconds": 3.394300000034491
     },
     {
-      "run": 3,
+      "run": 5,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.104800000013711
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached",
+      "calls": 1151,
+      "milliseconds": 15.009699999996883
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "enabled",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 4.041199999980563
+    },
+    {
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "insert",
-      "calls": 5416,
-      "milliseconds": 15.0019000000284
+      "calls": 8192,
+      "milliseconds": 9.581599999933132
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "replace",
-      "calls": 3246,
-      "milliseconds": 15.002599999996164
+      "calls": 4314,
+      "milliseconds": 15.00059999997029
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 13.985900000130641
+      "calls": 5207,
+      "milliseconds": 15.001499999987573
     },
     {
-      "run": 3,
-      "size": 6000,
-      "mode": "single.range",
-      "operation": "attach",
-      "calls": 6229,
-      "milliseconds": 15.001700000057099
-    },
-    {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 14.502999999933309
+      "calls": 5188,
+      "milliseconds": 15.001999999992222
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 14.437299999957759
+      "milliseconds": 14.725600000037048
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "create",
-      "calls": 4280,
-      "milliseconds": 15.001300000003539
+      "calls": 2763,
+      "milliseconds": 15.001299999974435
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "create.empty",
-      "calls": 6150,
-      "milliseconds": 15.0005999999903
+      "calls": 6484,
+      "milliseconds": 15.001300000034462
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.8404000000300584
+      "milliseconds": 3.446599999996579
     },
     {
-      "run": 3,
+      "run": 5,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 2.0604999999923166
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached",
+      "calls": 102,
+      "milliseconds": 15.038800000001174
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "single.range",
+      "operation": "values.attached.text",
+      "calls": 8192,
+      "milliseconds": 6.381500000001324
+    },
+    {
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "insert",
-      "calls": 4358,
-      "milliseconds": 15.0008999999136
+      "calls": 4756,
+      "milliseconds": 15.00750000001517
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "replace",
-      "calls": 2482,
-      "milliseconds": 15.001100000054066
+      "calls": 2888,
+      "milliseconds": 15.000199999993129
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "remove",
-      "calls": 4805,
-      "milliseconds": 15.00219999994988
+      "calls": 4563,
+      "milliseconds": 15.001499999972111
     },
     {
-      "run": 3,
-      "size": 6000,
-      "mode": "ranges",
-      "operation": "attach",
-      "calls": 1789,
-      "milliseconds": 15.015099999987797
-    },
-    {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 1702,
-      "milliseconds": 15.001400000084686
+      "calls": 4412,
+      "milliseconds": 15.001300000058109
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 744,
-      "milliseconds": 15.023199999985081
+      "calls": 492,
+      "milliseconds": 15.007299999992938
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "create",
-      "calls": 856,
-      "milliseconds": 15.065600000030827
+      "calls": 746,
+      "milliseconds": 15.010600000003251
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "create.empty",
-      "calls": 8192,
-      "milliseconds": 14.838799999979528
+      "calls": 5551,
+      "milliseconds": 15.001300000009905
     },
     {
-      "run": 3,
+      "run": 5,
       "size": 6000,
       "mode": "ranges",
       "operation": "attachments",
-      "calls": 5040,
-      "milliseconds": 15.001299999999901
+      "calls": 2238,
+      "milliseconds": 15.000800000010713
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "value.attached",
+      "calls": 8192,
+      "milliseconds": 3.534800000012183
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached",
+      "calls": 157,
+      "milliseconds": 15.037299999992683
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "ranges",
+      "operation": "values.attached.text",
+      "calls": 1581,
+      "milliseconds": 15.00100000000748
     }
   ],
   "space": [
@@ -1689,7 +3529,7 @@
       "run": 1,
       "size": 100,
       "mode": "disabled",
-      "estimatedBytes": 632,
+      "estimatedBytes": 680,
       "snapshotBytes": 115,
       "snapshotGzipBytes": 38,
       "updateBytes": 13
@@ -1698,208 +3538,353 @@
       "run": 1,
       "size": 100,
       "mode": "enabled",
-      "estimatedBytes": 632,
-      "snapshotBytes": 125,
-      "snapshotGzipBytes": 49,
+      "estimatedBytes": 680,
+      "snapshotBytes": 120,
+      "snapshotGzipBytes": 44,
       "updateBytes": 13
     },
     {
       "run": 1,
       "size": 100,
       "mode": "single.range",
-      "estimatedBytes": 1064,
-      "snapshotBytes": 140,
-      "snapshotGzipBytes": 60,
-      "updateBytes": 28
+      "estimatedBytes": 696,
+      "snapshotBytes": 122,
+      "snapshotGzipBytes": 46,
+      "updateBytes": 13
     },
     {
       "run": 1,
       "size": 100,
       "mode": "ranges",
-      "estimatedBytes": 1152,
-      "snapshotBytes": 151,
-      "snapshotGzipBytes": 72,
-      "updateBytes": 28
+      "estimatedBytes": 1048,
+      "snapshotBytes": 134,
+      "snapshotGzipBytes": 58,
+      "updateBytes": 14
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "disabled",
-      "estimatedBytes": 12432,
+      "estimatedBytes": 12480,
       "snapshotBytes": 6017,
-      "snapshotGzipBytes": 69,
+      "snapshotGzipBytes": 68,
       "updateBytes": 14
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "enabled",
-      "estimatedBytes": 12432,
-      "snapshotBytes": 6027,
-      "snapshotGzipBytes": 78,
-      "updateBytes": 14
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "single.range",
-      "estimatedBytes": 12864,
-      "snapshotBytes": 6044,
-      "snapshotGzipBytes": 89,
-      "updateBytes": 29
-    },
-    {
-      "run": 1,
-      "size": 6000,
-      "mode": "ranges",
-      "estimatedBytes": 19760,
-      "snapshotBytes": 7346,
-      "snapshotGzipBytes": 724,
-      "updateBytes": 29
-    },
-    {
-      "run": 2,
-      "size": 100,
-      "mode": "ranges",
-      "estimatedBytes": 1152,
-      "snapshotBytes": 151,
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6022,
       "snapshotGzipBytes": 72,
-      "updateBytes": 28
+      "updateBytes": 14
     },
     {
-      "run": 2,
-      "size": 100,
+      "run": 1,
+      "size": 6000,
       "mode": "single.range",
-      "estimatedBytes": 1064,
-      "snapshotBytes": 140,
-      "snapshotGzipBytes": 61,
-      "updateBytes": 28
+      "estimatedBytes": 12496,
+      "snapshotBytes": 6024,
+      "snapshotGzipBytes": 74,
+      "updateBytes": 14
     },
     {
-      "run": 2,
-      "size": 100,
-      "mode": "enabled",
-      "estimatedBytes": 632,
-      "snapshotBytes": 125,
-      "snapshotGzipBytes": 49,
-      "updateBytes": 13
+      "run": 1,
+      "size": 6000,
+      "mode": "ranges",
+      "estimatedBytes": 25424,
+      "snapshotBytes": 6222,
+      "snapshotGzipBytes": 90,
+      "updateBytes": 15
     },
     {
       "run": 2,
       "size": 100,
       "mode": "disabled",
-      "estimatedBytes": 632,
+      "estimatedBytes": 680,
       "snapshotBytes": 115,
       "snapshotGzipBytes": 38,
       "updateBytes": 13
     },
     {
       "run": 2,
-      "size": 6000,
-      "mode": "ranges",
-      "estimatedBytes": 19760,
-      "snapshotBytes": 7346,
-      "snapshotGzipBytes": 723,
-      "updateBytes": 29
-    },
-    {
-      "run": 2,
-      "size": 6000,
-      "mode": "single.range",
-      "estimatedBytes": 12864,
-      "snapshotBytes": 6044,
-      "snapshotGzipBytes": 85,
-      "updateBytes": 29
-    },
-    {
-      "run": 2,
-      "size": 6000,
+      "size": 100,
       "mode": "enabled",
-      "estimatedBytes": 12432,
-      "snapshotBytes": 6027,
-      "snapshotGzipBytes": 79,
+      "estimatedBytes": 680,
+      "snapshotBytes": 120,
+      "snapshotGzipBytes": 44,
+      "updateBytes": 13
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "single.range",
+      "estimatedBytes": 696,
+      "snapshotBytes": 122,
+      "snapshotGzipBytes": 46,
+      "updateBytes": 13
+    },
+    {
+      "run": 2,
+      "size": 100,
+      "mode": "ranges",
+      "estimatedBytes": 1048,
+      "snapshotBytes": 134,
+      "snapshotGzipBytes": 58,
       "updateBytes": 14
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "disabled",
-      "estimatedBytes": 12432,
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6017,
+      "snapshotGzipBytes": 68,
+      "updateBytes": 14
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "enabled",
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6022,
+      "snapshotGzipBytes": 72,
+      "updateBytes": 14
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "single.range",
+      "estimatedBytes": 12496,
+      "snapshotBytes": 6024,
+      "snapshotGzipBytes": 74,
+      "updateBytes": 14
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "mode": "ranges",
+      "estimatedBytes": 25424,
+      "snapshotBytes": 6222,
+      "snapshotGzipBytes": 90,
+      "updateBytes": 15
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "disabled",
+      "estimatedBytes": 680,
+      "snapshotBytes": 115,
+      "snapshotGzipBytes": 38,
+      "updateBytes": 13
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "enabled",
+      "estimatedBytes": 680,
+      "snapshotBytes": 120,
+      "snapshotGzipBytes": 44,
+      "updateBytes": 13
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "single.range",
+      "estimatedBytes": 696,
+      "snapshotBytes": 122,
+      "snapshotGzipBytes": 46,
+      "updateBytes": 13
+    },
+    {
+      "run": 3,
+      "size": 100,
+      "mode": "ranges",
+      "estimatedBytes": 1048,
+      "snapshotBytes": 134,
+      "snapshotGzipBytes": 58,
+      "updateBytes": 14
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "disabled",
+      "estimatedBytes": 12480,
       "snapshotBytes": 6017,
       "snapshotGzipBytes": 68,
       "updateBytes": 14
     },
     {
       "run": 3,
+      "size": 6000,
+      "mode": "enabled",
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6022,
+      "snapshotGzipBytes": 72,
+      "updateBytes": 14
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "single.range",
+      "estimatedBytes": 12496,
+      "snapshotBytes": 6024,
+      "snapshotGzipBytes": 74,
+      "updateBytes": 14
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "mode": "ranges",
+      "estimatedBytes": 25424,
+      "snapshotBytes": 6222,
+      "snapshotGzipBytes": 90,
+      "updateBytes": 15
+    },
+    {
+      "run": 4,
       "size": 100,
       "mode": "disabled",
-      "estimatedBytes": 632,
+      "estimatedBytes": 680,
       "snapshotBytes": 115,
       "snapshotGzipBytes": 38,
       "updateBytes": 13
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 100,
       "mode": "enabled",
-      "estimatedBytes": 632,
-      "snapshotBytes": 125,
-      "snapshotGzipBytes": 49,
+      "estimatedBytes": 680,
+      "snapshotBytes": 120,
+      "snapshotGzipBytes": 44,
       "updateBytes": 13
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 100,
       "mode": "single.range",
-      "estimatedBytes": 1064,
-      "snapshotBytes": 140,
-      "snapshotGzipBytes": 61,
-      "updateBytes": 28
+      "estimatedBytes": 696,
+      "snapshotBytes": 122,
+      "snapshotGzipBytes": 46,
+      "updateBytes": 13
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 100,
       "mode": "ranges",
-      "estimatedBytes": 1152,
-      "snapshotBytes": 151,
-      "snapshotGzipBytes": 72,
-      "updateBytes": 28
+      "estimatedBytes": 1048,
+      "snapshotBytes": 134,
+      "snapshotGzipBytes": 58,
+      "updateBytes": 14
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 6000,
       "mode": "disabled",
-      "estimatedBytes": 12432,
+      "estimatedBytes": 12480,
       "snapshotBytes": 6017,
-      "snapshotGzipBytes": 69,
+      "snapshotGzipBytes": 68,
       "updateBytes": 14
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 6000,
       "mode": "enabled",
-      "estimatedBytes": 12432,
-      "snapshotBytes": 6027,
-      "snapshotGzipBytes": 78,
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6022,
+      "snapshotGzipBytes": 72,
       "updateBytes": 14
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 6000,
       "mode": "single.range",
-      "estimatedBytes": 12864,
-      "snapshotBytes": 6044,
-      "snapshotGzipBytes": 89,
-      "updateBytes": 29
+      "estimatedBytes": 12496,
+      "snapshotBytes": 6024,
+      "snapshotGzipBytes": 74,
+      "updateBytes": 14
     },
     {
-      "run": 3,
+      "run": 4,
       "size": 6000,
       "mode": "ranges",
-      "estimatedBytes": 19760,
-      "snapshotBytes": 7346,
-      "snapshotGzipBytes": 723,
-      "updateBytes": 29
+      "estimatedBytes": 25424,
+      "snapshotBytes": 6222,
+      "snapshotGzipBytes": 90,
+      "updateBytes": 15
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "disabled",
+      "estimatedBytes": 680,
+      "snapshotBytes": 115,
+      "snapshotGzipBytes": 38,
+      "updateBytes": 13
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "enabled",
+      "estimatedBytes": 680,
+      "snapshotBytes": 120,
+      "snapshotGzipBytes": 44,
+      "updateBytes": 13
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "single.range",
+      "estimatedBytes": 696,
+      "snapshotBytes": 122,
+      "snapshotGzipBytes": 46,
+      "updateBytes": 13
+    },
+    {
+      "run": 5,
+      "size": 100,
+      "mode": "ranges",
+      "estimatedBytes": 1048,
+      "snapshotBytes": 134,
+      "snapshotGzipBytes": 58,
+      "updateBytes": 14
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "disabled",
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6017,
+      "snapshotGzipBytes": 68,
+      "updateBytes": 14
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "enabled",
+      "estimatedBytes": 12480,
+      "snapshotBytes": 6022,
+      "snapshotGzipBytes": 72,
+      "updateBytes": 14
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "single.range",
+      "estimatedBytes": 12496,
+      "snapshotBytes": 6024,
+      "snapshotGzipBytes": 74,
+      "updateBytes": 14
+    },
+    {
+      "run": 5,
+      "size": 6000,
+      "mode": "ranges",
+      "estimatedBytes": 25424,
+      "snapshotBytes": 6222,
+      "snapshotGzipBytes": 90,
+      "updateBytes": 15
     }
-  ]
+  ],
+  "measuredBuild": "immutable4"
 }

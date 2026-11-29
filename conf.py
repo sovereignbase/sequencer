@@ -30,8 +30,8 @@ breathe_domain_by_extension = {
 breathe_default_members = ("members",)
 
 templates_path = []
-# Temporary checkouts are independent documentation projects, not pages in this reference.
-exclude_patterns = [".doxygen", ".sphinx", "temp/**"]
+# Dependency and temporary trees are not C++ reference pages.
+exclude_patterns = [".doxygen", ".sphinx", "temp/**", "node_modules/**"]
 
 html_theme = "alabaster"
 html_title = project

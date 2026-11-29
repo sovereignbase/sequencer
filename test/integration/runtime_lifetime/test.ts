@@ -175,35 +175,23 @@ describe('runtime lifetime', () => {
     expect(collector.owners.size).toBe(0)
   })
 
-  it('releases attachment state in either collector order', async () => {
+  it('releases attachment bindings through the existing owner collector', async () => {
     const core = Collector.instance
     const { runtime } =
       await import('../../../src/typescript/runtime/client.ts')
-    for (const attachmentsFirst of [false, true]) {
-      const before = runtime.memory().javascriptBytes
-      const collected = new Projection<string, object>(
-        1,
-        undefined,
-        undefined,
-        true,
-        { enabled: true }
-      )
-      collected.insert('a', 0, true, { owner: collected })
-      const attachments = Collector.instance
-      const history = core.owners.get(collected)
-      const ranges = attachments.owners.get(collected)
-      core.owners.delete(collected)
-      attachments.owners.delete(collected)
-      if (attachmentsFirst) {
-        attachments.cleanup(ranges)
-        core.cleanup(history)
-      } else {
-        core.cleanup(history)
-        attachments.cleanup(ranges)
-      }
-      expect(runtime.memory().javascriptBytes).toBe(before)
-      expect(core.owners.size).toBe(0)
-      expect(attachments.owners.size).toBe(0)
-    }
+    const before = runtime.memory().javascriptBytes
+    const collected = new Projection<string, object>(
+      1,
+      undefined,
+      undefined,
+      true,
+      { enabled: true }
+    )
+    collected.insert('a', 0, true, { owner: collected })
+    const history = core.owners.get(collected)
+    core.owners.delete(collected)
+    core.cleanup(history)
+    expect(runtime.memory().javascriptBytes).toBe(before)
+    expect(core.owners.size).toBe(0)
   })
 })

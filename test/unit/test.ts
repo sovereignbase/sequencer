@@ -560,6 +560,43 @@ describe('Projection public API', () => {
       expect(previous[1]).toEqual(['a'])
       expect(p.sequence()[1]).toEqual(['b'])
     })
+    it.each([false, true])(
+      'preserves full and shortened snapshots through later edits (binary: %s)',
+      (binary) => {
+        const p = new Projection<number>(1)
+        p.insert([0, 1, 2, 3], 0)
+        p.insert([4], 4)
+        const whole = p.sequence(false, binary)
+        p.remove(4, 4)
+        const shortened = p.sequence(false, binary)
+        expect(p.sequence(false, binary)).toEqual(shortened)
+        p.remove(0, 0)
+        p.insert([5], 3)
+        expect(p.values()).toEqual([1, 2, 3, 5])
+        expect(whole[1]).toEqual([0, 1, 2, 3, 4])
+        expect(shortened[1]).toEqual([0, 1, 2, 3])
+        p.destroy()
+      }
+    )
+    it.each([false, true])(
+      'preserves a shortened snapshot when trailing Footage was omitted (binary: %s)',
+      (binary) => {
+        const original = new Projection<number>(1)
+        original.insert([0, 1, 2, 3], 0)
+        const p = new Projection<number>(2, [
+          original.sequence(false, binary)[0],
+          [0, 1, 2],
+        ])
+        original.destroy()
+        p.retire(1)
+        p.remove(3, 3)
+        const snapshot = p.sequence(false, binary)
+        p.remove(0, 0)
+        expect(snapshot[1]).toEqual([0, 1, 2])
+        expect(p.values()).toEqual([1, 2])
+        p.destroy()
+      }
+    )
     it('exports an empty Sequence', () => {
       expect(new Projection<string>(1).sequence()).toEqual([[], []])
     })

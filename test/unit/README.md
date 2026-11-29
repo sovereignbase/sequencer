@@ -30,3 +30,6 @@ acknowledgements and editor lifetime.
 
 [Attachments](attachments/README.md) cover inherited range assignments, concurrent
 replacement, deletion, compaction and replication.
+
+[Application validation](validation/README.md) covers constructor predicates,
+stable tuple indices, local rejection and complete external operation rejection.

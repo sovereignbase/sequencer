@@ -6,6 +6,8 @@ import type {
   Result,
   Sequence,
   TupleParams,
+  TupleValidation,
+  Validation,
   ValueResult,
   ValuesResult,
 } from './types/type.js'
@@ -24,11 +26,13 @@ import {
 } from './runtime/client.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
+import { configureValidation, type Validators } from './runtime/validation.js'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<T, A = never> {
   /** Native instance handle; a negative value marks explicit destruction. */
   private id: number
+  declare private validation?: Validators
 
   /**
    * Prepares to sequence a projection, optionally hydrating from a trusted sequence stored by the application.
@@ -38,17 +42,38 @@ export class Projection<T, A = never> {
    * @param tupleParams Enables stable indices, optionally bounded by a fixed length. Tuple Sequences retain this configuration.
    * @param stringFootage Whether to retain string snapshot Footage without splitting. Defaults to `false`.
    * @param attachmentOptions Enables range attachments and optional inheritance from the preceding Frame.
+   * @param validation Optional application predicates; tuple predicates receive stable indices. Trusted input and undefined values are not checked.
    * @throws {@link SequencerError} if native initialization fails.
    */
   constructor(
+    actorID: number,
+    trustedSequence: unknown,
+    tupleParams: TupleParams & { enabled: true | 1 },
+    stringFootage?: boolean,
+    attachmentOptions?: AttachmentOptions,
+    validation?: TupleValidation<T, A>
+  )
+  constructor(
+    actorID: number,
+    trustedSequence?: unknown,
+    tupleParams?: TupleParams,
+    stringFootage?: boolean,
+    attachmentOptions?: AttachmentOptions,
+    validation?: Validation<T, A>
+  )
+
+  constructor(
+    /** Actor identifier used in acknowledgements. */
     public readonly actorID: number,
     trustedSequence?: unknown,
     tupleParams?: TupleParams,
     stringFootage?: boolean,
-    attachmentOptions?: AttachmentOptions
+    attachmentOptions?: AttachmentOptions,
+    validation?: Validation<T, A> | TupleValidation<T, A>
   ) {
+    let id: number | undefined
     try {
-      this.id = create(
+      this.id = id = create(
         this,
         actorID,
         trustedSequence,
@@ -56,7 +81,10 @@ export class Projection<T, A = never> {
         stringFootage,
         attachmentOptions
       )
+      if (validation?.footage || validation?.attachment)
+        this.validation = configureValidation(id, validation as Validators)
     } catch (cause) {
+      if (id !== undefined) destroy(this, id)
       throw unknownError(cause, 'constructor')
     }
   }
@@ -69,6 +97,7 @@ export class Projection<T, A = never> {
    * @param binaryEncode Whether returned Gossip words use `Uint8Array`. Defaults to `false`.
    * @returns Visible changes and optional acknowledgement Gossip, or
    * `undefined` for invalid input. Earlier entries may already have been applied.
+   * Operations rejected by application predicates are skipped in full, including packed batches.
    * @throws {@link SequencerError} with code `PROJECTION_DESTROYED` after destruction.
    * @throws {@link SequencerError} with code `STRING_ENCODING_FAILED` if requested text concatenation fails.
    */
@@ -81,7 +110,7 @@ export class Projection<T, A = never> {
     binaryEncode: BinaryEncoded = false as BinaryEncoded
   ): Result<T, StringEncoded, BinaryEncoded, A> | undefined {
     try {
-      return apply(this.id, gossip, stringEncode, binaryEncode)
+      return apply(this.id, gossip, stringEncode, binaryEncode, this.validation)
     } catch (cause) {
       throw unknownError(cause, 'apply')
     }
@@ -93,13 +122,15 @@ export class Projection<T, A = never> {
    * @param edit Receives local mutators; changes are immediately visible in this Projection.
    * @returns Byte metadata and combined Footage; string-only edits retain a string.
    * @remarks Completed edits remain applied if the callback throws.
+   * @throws {@link SequencerError} if Footage or attachment validation fails.
    * @throws {@link SequencerError} if destroyed, the editor has closed, or a native operation fails.
    */
   batch(edit: (batch: Batch<T, A>) => void): Gossip<T, boolean, true, A> {
     try {
       return batch<T>(
         () => this.id,
-        edit as (batch: Batch<T>) => void
+        edit as (batch: Batch<T>) => void,
+        this.validation
       ) as Gossip<T, boolean, true, A>
     } catch (cause) {
       throw unknownError(cause, 'batch')
@@ -114,6 +145,7 @@ export class Projection<T, A = never> {
    * @param binaryEncode Whether Gossip words use `Uint8Array`. Defaults to `false`.
    * @param attachment Attachment for the inserted Footage; omitted values may inherit.
    * @returns Gossip retaining the supplied array or string Footage.
+   * @throws {@link SequencerError} if Footage or attachment validation fails.
    * @throws {@link SequencerError} with code `PROJECTION_DESTROYED` after destruction.
    */
   insert<
@@ -126,12 +158,15 @@ export class Projection<T, A = never> {
     attachment?: A
   ): Gossip<T, Values extends string ? true : false, BinaryEncoded, A> {
     try {
-      return insert(this.id, values, at, binaryEncode, attachment) as Gossip<
-        T,
-        Values extends string ? true : false,
-        BinaryEncoded,
-        A
-      >
+      return insert(
+        this.id,
+        values,
+        at,
+        binaryEncode,
+        attachment,
+        false,
+        this.validation
+      ) as Gossip<T, Values extends string ? true : false, BinaryEncoded, A>
     } catch (cause) {
       throw unknownError(cause, 'insert')
     }
@@ -159,6 +194,7 @@ export class Projection<T, A = never> {
    * @param binaryEncode Whether returned Gossip words use `Uint8Array`. Defaults to `false`.
    * @returns Visible changes and optional acknowledgement Gossip, or
    * `undefined` if the Sequence has an invalid runtime shape.
+   * Application predicate rejection leaves the Projection unchanged and returns an empty Change.
    * @throws {@link SequencerError} with code `PROJECTION_DESTROYED` after destruction.
    * @throws {@link SequencerError} with code `STRING_ENCODING_FAILED` if requested text concatenation fails.
    */
@@ -178,7 +214,9 @@ export class Projection<T, A = never> {
         undefined,
         undefined,
         stringEncode,
-        binaryEncode
+        binaryEncode,
+        undefined,
+        this.validation
       )
     } catch (cause) {
       throw unknownError(cause, 'merge')
@@ -223,6 +261,7 @@ export class Projection<T, A = never> {
    * @param binaryEncode Whether Gossip words use `Uint8Array`. Defaults to `false`.
    * @param attachment Attachment for the replacement Footage; omitted values may inherit.
    * @returns Removal and insertion Gossip, in that order. Tuple replacement removes known versions and writes consecutive stable indices.
+   * @throws {@link SequencerError} if Footage or attachment validation fails.
    * @throws {@link SequencerError} if destroyed or the native runtime reports an operation failure.
    */
   replace<
@@ -244,7 +283,8 @@ export class Projection<T, A = never> {
         endWith,
         undefined,
         binaryEncode,
-        attachment
+        attachment,
+        this.validation
       )
     } catch (cause) {
       throw unknownError(cause, 'replace')
@@ -373,6 +413,7 @@ export class Projection<T, A = never> {
       if (this.id < 0) return
       destroy(this, this.id)
       this.id = -1
+      delete this.validation
     } catch (cause) {
       throw unknownError(cause, 'destroy')
     }

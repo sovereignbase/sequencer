@@ -197,6 +197,7 @@ struct Reader {
   Word bindings{};
   bool valid = true;
   bool tuple = false;
+  bool importing = true;
   Word capacity = UINT32_MAX, extent = 0;
   std::pair<Insertion, std::span<const Word>> invalid() {
     valid = false;
@@ -480,7 +481,8 @@ struct Reader {
       valid = false;
       return false;
     }
-    register_sessions(c);
+    if (importing)
+      register_sessions(c);
     if (c.diff > 0 && !snapshot_attachments.empty() && bindings >= snapshot_attachments.size()) {
       valid = false;
       return false;
@@ -490,8 +492,9 @@ struct Reader {
             ? snapshot_attachments.empty() ? snapshot_attachment : snapshot_attachments[bindings]
             : 0;
     insertions.push_back({c, c.diff > 0 ? content + bindings++ : 0, offset});
-    if (annotation)
-      out.attachments.push_back({insertions.back().content, annotation});
+    if (importing)
+      if (annotation)
+        out.attachments.push_back({insertions.back().content, annotation});
     insertions.back().footage_state = FootageState::Retained;
     if (c.diff > 0)
       offset += Word(c.diff);
@@ -722,6 +725,134 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_reserve(std::uint32_t count) {
     input_capacity = capacity;
   }
   return input_buffer.get();
+}
+/** Inspects stable indices without applying external data.
+ * @param id Live Projection handle.
+ * @param kind Zero queries tuple mode; 1/2 inspect numeric/byte Insertions, 4/5 snapshots.
+ * @param pointer Input byte address, using the dispatch buffer layout.
+ * @param count Input word count.
+ * @param payloads Number of attachment values accompanying the input.
+ * @return Tuple mode for kind zero; otherwise a borrowed [rows pointer, row count], or null.
+ */
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_validation(std::uint32_t id, std::uint32_t kind,
+                                                      std::uint32_t pointer, std::uint32_t count,
+                                                      std::uint32_t payloads) {
+  using namespace sequencer;
+  if (id >= projections.size() || !projections[id])
+    return 0;
+  const auto &projection = *projections[id];
+  if (!kind)
+    return bool(projection.tuple);
+  if (!projection.tuple)
+    return 0;
+  // Rows contain stable index, flat Footage offset and one-based attachment reference.
+  static std::vector<std::array<Word, 3>> rows;
+  static std::array<Word, 2> view;
+  rows.clear();
+  input = {reinterpret_cast<const Word *>(std::uintptr_t(pointer)), count};
+  try {
+    if (kind >= 4) {
+      attachments_enabled = true;
+      if (!read_attachment_header(kind == 5, payloads))
+        return 0;
+      Reader reader;
+      reader.importing = false;
+      const auto [insertions, frontiers] = reader.sequence(1, kind == 5);
+      if (!reader.valid || !reader.tuple || reader.capacity != projection.tuple->capacity)
+        return 0;
+      Word positive = 0;
+      for (const auto &insertion : insertions)
+        if (insertion.coordinates.diff > 0) {
+          const auto annotation =
+              snapshot_attachments.empty() ? snapshot_attachment : snapshot_attachments[positive];
+          rows.push_back({insertion.coordinates.anchor_diff, insertion.content_start, annotation});
+          ++positive;
+        }
+    } else if (kind == 1) {
+      if (input.size() != 6)
+        return 0;
+      const Coordinates c{input[0], input[1], input[2],
+                          input[3], input[4], std::bit_cast<std::int32_t>(input[5])};
+      if (c.diff > 0) {
+        if (!projection.tuple->valid(c, projection.containment))
+          return 0;
+        rows.push_back({c.anchor_diff, 0, 0});
+      }
+    } else {
+      if (input.empty() || input[0] > (input.size() - 1) * 4)
+        return 0;
+      const std::span bytes(reinterpret_cast<const std::uint8_t *>(input.data() + 1), input[0]);
+      WordsReader<> header(bytes);
+      if (bytes.size() >= 2 && bytes[0] == 255 && bytes[1] >= 4 && bytes[1] <= 9) {
+        header.position = 2;
+        const auto format = bytes[1];
+        const auto packed = header.uint(), positives = packed >> 2;
+        std::array<Word, 2> authors{};
+        for (Word sign = 0; sign < 2; ++sign)
+          if (packed & (Word(1) << sign))
+            authors[sign] = header.session();
+        const auto implicit = format == 6 || format == 7;
+        const auto reports = implicit ? (header.uint(), 0) : header.uint();
+        if (!header.valid || reports > header.remaining())
+          return 0;
+        for (Word i = 0; i < reports; ++i) {
+          const auto size = header.uint();
+          if (!size || !(size & 1) || size > header.remaining())
+            return 0;
+          header.uint();
+          for (Word at = 1; at < size; at += 2) {
+            header.session();
+            header.uint();
+          }
+        }
+        std::vector<Word> annotations;
+        if (format >= 8) {
+          if (positives > header.remaining())
+            return 0;
+          for (Word i = 0; i < positives; ++i) {
+            const auto annotation = header.uint();
+            if (annotation > payloads)
+              return 0;
+            annotations.push_back(annotation);
+          }
+        }
+        if (!header.valid)
+          return 0;
+        BatchReader reader(bytes.subspan(header.position), authors);
+        const auto records = reader.records();
+        if (!reader.valid || positives > records)
+          return 0;
+        Word offset = 0;
+        for (Word i = 0; i < records; ++i) {
+          const auto c = reader.coordinates(records - i);
+          if (!reader.valid)
+            return 0;
+          if (c.diff > 0) {
+            if (offset >= positives || !projection.tuple->valid(c, projection.containment))
+              return 0;
+            rows.push_back({c.anchor_diff, offset, annotations.empty() ? 0 : annotations[offset]});
+            ++offset;
+          }
+        }
+        if (reader.remaining() || offset != positives)
+          return 0;
+      } else {
+        header.position = !bytes.empty() && bytes[0] == 255;
+        const auto c = header.coordinates();
+        if (!header.valid)
+          return 0;
+        if (c.diff > 0) {
+          if (header.remaining() || !projection.tuple->valid(c, projection.containment))
+            return 0;
+          rows.push_back({c.anchor_diff, 0, 0});
+        }
+      }
+    }
+    view = {address(rows.data()), Word(rows.size())};
+    return address(view.data());
+  } catch (...) {
+    return 0;
+  }
 }
 /** Allocates independent native history in the shared module.
  * @param id JavaScript-assigned Projection handle.

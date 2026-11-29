@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T09:10:53.894Z",
-  "run": "https://github.com/sovereignbase/sequencer/actions/runs/46245647538",
-  "environment": "Node 24.22.3, V8 13.6.233.17-node.63, linux x64, Intel(R) Xeon(R) 6975P-C",
+  "generatedAt": "2026-11-29T09:22:59.663Z",
+  "run": "https://github.com/sovereignbase/sequencer/actions/runs/46246631278",
+  "environment": "Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor",
   "runs": 3,
   "samples": [
     {
@@ -10,15 +10,15 @@
       "representation": "array",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 8.44849300000115
+      "milliseconds": 11.92728000000102
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "insert.append",
-      "calls": 3758,
-      "milliseconds": 25.004931999998945
+      "calls": 3355,
+      "milliseconds": 25.003719000000217
     },
     {
       "run": 1,
@@ -26,7 +26,7 @@
       "representation": "array",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 12.59743499999746
+      "milliseconds": 19.335589000000766
     },
     {
       "run": 1,
@@ -34,7 +34,7 @@
       "representation": "array",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.828184000001045
+      "milliseconds": 6.816389000000584
     },
     {
       "run": 1,
@@ -42,7 +42,7 @@
       "representation": "array",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 7.998142999999914
+      "milliseconds": 10.543763999999896
     },
     {
       "run": 1,
@@ -50,7 +50,7 @@
       "representation": "array",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 9.44902600000006
+      "milliseconds": 13.055821999997136
     },
     {
       "run": 1,
@@ -58,7 +58,7 @@
       "representation": "array",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 4.077667000000702
+      "milliseconds": 6.683110999999371
     },
     {
       "run": 1,
@@ -66,15 +66,15 @@
       "representation": "array",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 2.7691389999999387
+      "milliseconds": 3.666646000004107
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "concurrent.apply",
-      "calls": 824,
-      "milliseconds": 25.010256999999
+      "calls": 769,
+      "milliseconds": 25.009055999999873
     },
     {
       "run": 1,
@@ -82,7 +82,7 @@
       "representation": "array",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 14.348740999994106
+      "milliseconds": 18.47437099999786
     },
     {
       "run": 1,
@@ -90,7 +90,7 @@
       "representation": "array",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 14.814666000002262
+      "milliseconds": 21.535593999999378
     },
     {
       "run": 1,
@@ -98,7 +98,7 @@
       "representation": "array",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 3.1511749999986023
+      "milliseconds": 4.845298999999045
     },
     {
       "run": 1,
@@ -106,55 +106,55 @@
       "representation": "array",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 7.5713590000021895
+      "milliseconds": 9.299790000001394
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "values.array",
-      "calls": 55798,
-      "milliseconds": 25.000006999989182
+      "calls": 48026,
+      "milliseconds": 25.000252000000387
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "values.text",
-      "calls": 3974,
-      "milliseconds": 25.001084999999648
+      "calls": 3606,
+      "milliseconds": 25.002257999993844
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.array",
-      "calls": 36948,
-      "milliseconds": 25.000134999992156
+      "calls": 25074,
+      "milliseconds": 25.000665000003437
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.text",
-      "calls": 6155,
-      "milliseconds": 25.002808000000982
+      "calls": 4248,
+      "milliseconds": 25.00069299999882
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.edited.text",
-      "calls": 6552,
-      "milliseconds": 25.04968300000303
+      "calls": 4418,
+      "milliseconds": 25.003580999999485
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.masked.text",
-      "calls": 4877,
-      "milliseconds": 25.001047999999628
+      "calls": 3771,
+      "milliseconds": 25.00173400000631
     },
     {
       "run": 1,
@@ -162,7 +162,7 @@
       "representation": "string",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 2.2069740000064257
+      "milliseconds": 2.8682839999892167
     },
     {
       "run": 1,
@@ -170,7 +170,7 @@
       "representation": "string",
       "operation": "insert.append",
       "calls": 8192,
-      "milliseconds": 16.27174199999297
+      "milliseconds": 20.046821999989334
     },
     {
       "run": 1,
@@ -178,7 +178,7 @@
       "representation": "string",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 7.7344729999954325
+      "milliseconds": 10.513821000005237
     },
     {
       "run": 1,
@@ -186,7 +186,7 @@
       "representation": "string",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.7940820000078475
+      "milliseconds": 5.7514709999852585
     },
     {
       "run": 1,
@@ -194,7 +194,7 @@
       "representation": "string",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 4.6104889999880925
+      "milliseconds": 6.08553300000267
     },
     {
       "run": 1,
@@ -202,7 +202,7 @@
       "representation": "string",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 6.594420999996828
+      "milliseconds": 10.300801000001911
     },
     {
       "run": 1,
@@ -210,7 +210,7 @@
       "representation": "string",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 5.480940000008104
+      "milliseconds": 6.776558999991948
     },
     {
       "run": 1,
@@ -218,7 +218,7 @@
       "representation": "string",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 11.560977999992474
+      "milliseconds": 13.569370999994817
     },
     {
       "run": 1,
@@ -226,7 +226,7 @@
       "representation": "string",
       "operation": "concurrent.apply",
       "calls": 8192,
-      "milliseconds": 14.347435000012865
+      "milliseconds": 21.59356299999331
     },
     {
       "run": 1,
@@ -234,7 +234,7 @@
       "representation": "string",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 8.20962499999132
+      "milliseconds": 8.76921600002106
     },
     {
       "run": 1,
@@ -242,7 +242,7 @@
       "representation": "string",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.550071000013531
+      "milliseconds": 9.335401999997202
     },
     {
       "run": 1,
@@ -250,7 +250,7 @@
       "representation": "string",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 4.904316000000108
+      "milliseconds": 4.400233999999955
     },
     {
       "run": 1,
@@ -258,15 +258,15 @@
       "representation": "string",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 10.802033999998685
+      "milliseconds": 12.188389999998662
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "string",
       "operation": "values.array",
-      "calls": 37492,
-      "milliseconds": 25.000449999976354
+      "calls": 20124,
+      "milliseconds": 25.00056299997823
     },
     {
       "run": 1,
@@ -274,15 +274,15 @@
       "representation": "string",
       "operation": "values.text",
       "calls": 131072,
-      "milliseconds": 5.208579999997937
+      "milliseconds": 5.636158000000933
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "string",
       "operation": "sequence.array",
-      "calls": 26676,
-      "milliseconds": 25.000650000006544
+      "calls": 21044,
+      "milliseconds": 25.000636000030227
     },
     {
       "run": 1,
@@ -290,47 +290,47 @@
       "representation": "string",
       "operation": "sequence.text",
       "calls": 131072,
-      "milliseconds": 16.27944000000207
+      "milliseconds": 16.16725000000497
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "string",
       "operation": "sequence.edited.text",
-      "calls": 126649,
-      "milliseconds": 25.000010999957567
+      "calls": 105035,
+      "milliseconds": 25.000086000004103
     },
     {
       "run": 1,
       "size": 1024,
       "representation": "string",
       "operation": "sequence.masked.text",
-      "calls": 13440,
-      "milliseconds": 25.08221699999899
+      "calls": 10624,
+      "milliseconds": 25.075759000001426
     },
     {
       "run": 1,
       "size": 65536,
       "representation": "array",
       "operation": "insert",
-      "calls": 136,
-      "milliseconds": 25.04321500000151
+      "calls": 94,
+      "milliseconds": 25.69148199999995
     },
     {
       "run": 1,
       "size": 65536,
       "representation": "array",
       "operation": "insert.append",
-      "calls": 33,
-      "milliseconds": 25.029823999999508
+      "calls": 25,
+      "milliseconds": 26.666060999999218
     },
     {
       "run": 1,
       "size": 65536,
       "representation": "array",
       "operation": "replace",
-      "calls": 140,
-      "milliseconds": 25.07642799999917
+      "calls": 90,
+      "milliseconds": 25.064328999998907
     },
     {
       "run": 1,
@@ -338,23 +338,23 @@
       "representation": "array",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.201479999976982
+      "milliseconds": 17.96568400000251
     },
     {
       "run": 1,
       "size": 65536,
       "representation": "array",
       "operation": "remove.middle",
-      "calls": 132,
-      "milliseconds": 25.044075999997403
+      "calls": 98,
+      "milliseconds": 25.1480549999942
     },
     {
       "run": 1,
       "size": 65536,
       "representation": "array",
       "operation": "replace.middle",
-      "calls": 126,
-      "milliseconds": 25.151256000001013
+      "calls": 97,
+      "milliseconds": 25.145939999999428
     },
     {
       "run": 1,
@@ -362,7 +362,7 @@
       "representation": "array",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 3.8356100000191873
+      "milliseconds": 7.301278000033562
     },
     {
       "run": 1,
@@ -370,1095 +370,1095 @@
       "representation": "array",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 3.2128359999869645
+      "milliseconds": 4.093736999971043
     },
     {
       "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "concurrent.apply",
+      "calls": 9,
+      "milliseconds": 26.175786999999218
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "merge",
+      "calls": 89,
+      "milliseconds": 25.23030099999596
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "create",
+      "calls": 91,
+      "milliseconds": 25.074054000001524
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.049818999993477
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 18.657960999963507
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.array",
+      "calls": 100,
+      "milliseconds": 25.205800000004274
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.text",
+      "calls": 43,
+      "milliseconds": 25.278509000002487
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.array",
+      "calls": 101,
+      "milliseconds": 25.161684999999125
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.text",
+      "calls": 54,
+      "milliseconds": 25.132614999997713
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.edited.text",
+      "calls": 37,
+      "milliseconds": 25.160369999998693
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.masked.text",
+      "calls": 56,
+      "milliseconds": 25.811945999999807
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 2.5313650000862253
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "insert.append",
+      "calls": 2429,
+      "milliseconds": 25.000546000012946
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "replace",
+      "calls": 8192,
+      "milliseconds": 9.718828000004578
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 5.587630999934845
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "remove.middle",
+      "calls": 8192,
+      "milliseconds": 6.1977269999715645
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 8.567931999999018
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 5.216376000007585
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "apply.array",
+      "calls": 105,
+      "milliseconds": 25.19003099999918
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "concurrent.apply",
+      "calls": 206,
+      "milliseconds": 25.07411099998808
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "merge",
+      "calls": 8192,
+      "milliseconds": 7.665145000017219
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 8.613473999974303
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 5.632074000018292
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 12.648127999985263
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.array",
+      "calls": 101,
+      "milliseconds": 25.076078999994024
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.text",
+      "calls": 131072,
+      "milliseconds": 6.669246000011299
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.array",
+      "calls": 107,
+      "milliseconds": 25.198350999992726
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.text",
+      "calls": 131072,
+      "milliseconds": 17.414605000001757
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.edited.text",
+      "calls": 120372,
+      "milliseconds": 25.000181000153134
+    },
+    {
+      "run": 1,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.masked.text",
+      "calls": 10496,
+      "milliseconds": 25.1566499999999
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "insert",
+      "calls": 7,
+      "milliseconds": 26.39579699999922
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "insert.append",
+      "calls": 2,
+      "milliseconds": 41.09993299999951
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "replace",
+      "calls": 6,
+      "milliseconds": 25.684303
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "remove",
+      "calls": 3284,
+      "milliseconds": 25.00725599990983
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "remove.middle",
+      "calls": 7,
+      "milliseconds": 27.85088999999789
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "replace.middle",
+      "calls": 7,
+      "milliseconds": 25.53709599999638
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 6.23771200011106
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "apply.array",
+      "calls": 8192,
+      "milliseconds": 3.9886210001131985
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "concurrent.apply",
+      "calls": 1,
+      "milliseconds": 46.249925999996776
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "merge",
+      "calls": 8,
+      "milliseconds": 30.3380139999972
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "create",
+      "calls": 8,
+      "milliseconds": 30.273886000006314
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.209662000001117
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 8.857323999913206
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "values.array",
+      "calls": 7,
+      "milliseconds": 26.51102300000275
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "values.text",
+      "calls": 3,
+      "milliseconds": 28.48725700000068
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "sequence.array",
+      "calls": 7,
+      "milliseconds": 26.99544700000115
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "sequence.text",
+      "calls": 2,
+      "milliseconds": 47.26360299999578
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "sequence.edited.text",
+      "calls": 2,
+      "milliseconds": 47.84072799999558
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "array",
+      "operation": "sequence.masked.text",
+      "calls": 2,
+      "milliseconds": 55.050889000001916
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 3.591980999979569
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "insert.append",
+      "calls": 57,
+      "milliseconds": 25.208590000016557
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "replace",
+      "calls": 8192,
+      "milliseconds": 10.815953000234003
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 6.281599000078131
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "remove.middle",
+      "calls": 8192,
+      "milliseconds": 5.915675000262127
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 8.371968000123161
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 6.720694999879925
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "apply.array",
+      "calls": 7,
+      "milliseconds": 25.920349000007263
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "concurrent.apply",
+      "calls": 16,
+      "milliseconds": 28.743488000010984
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "merge",
+      "calls": 8192,
+      "milliseconds": 7.4041939999806345
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 7.59562799997002
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 5.150269000001572
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 15.656307999972341
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "values.array",
+      "calls": 8,
+      "milliseconds": 31.030722000003152
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "values.text",
+      "calls": 131072,
+      "milliseconds": 5.257190000018454
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "sequence.array",
+      "calls": 8,
+      "milliseconds": 30.88390000000436
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "sequence.text",
+      "calls": 131072,
+      "milliseconds": 15.682613000109995
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "sequence.edited.text",
+      "calls": 125178,
+      "milliseconds": 25.000105999602965
+    },
+    {
+      "run": 1,
+      "size": 1048576,
+      "representation": "string",
+      "operation": "sequence.masked.text",
+      "calls": 11008,
+      "milliseconds": 25.165289000000485
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 2.9442260000832903
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "insert.append",
+      "calls": 8192,
+      "milliseconds": 20.460226000042894
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "replace",
+      "calls": 8192,
+      "milliseconds": 9.790578999996796
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 5.543027000112488
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "remove.middle",
+      "calls": 8192,
+      "milliseconds": 6.246866999994381
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 7.759430999729375
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 5.198885000205337
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "apply.array",
+      "calls": 8192,
+      "milliseconds": 12.758997000029922
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "concurrent.apply",
+      "calls": 8192,
+      "milliseconds": 19.326598999963608
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "merge",
+      "calls": 8192,
+      "milliseconds": 7.277426000258856
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 8.822368000091956
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.387220999975398
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 11.126905000022816
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "values.array",
+      "calls": 23475,
+      "milliseconds": 25.000693000289175
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "values.text",
+      "calls": 131072,
+      "milliseconds": 5.122917000007874
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "sequence.array",
+      "calls": 16855,
+      "milliseconds": 25.00125600062529
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "sequence.text",
+      "calls": 131072,
+      "milliseconds": 15.292153000056715
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "sequence.edited.text",
+      "calls": 115635,
+      "milliseconds": 25.000018000540877
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "string",
+      "operation": "sequence.masked.text",
+      "calls": 11520,
+      "milliseconds": 25.252180000017688
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 11.042728000393254
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "insert.append",
+      "calls": 2199,
+      "milliseconds": 25.003195999979653
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "replace",
+      "calls": 8192,
+      "milliseconds": 19.159982000022865
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 6.715079999852605
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "remove.middle",
+      "calls": 8192,
+      "milliseconds": 10.803563000092254
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 13.869929999844317
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 5.468726999897626
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "apply.array",
+      "calls": 8192,
+      "milliseconds": 3.732640999962314
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "concurrent.apply",
+      "calls": 797,
+      "milliseconds": 25.029304000028787
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "merge",
+      "calls": 8192,
+      "milliseconds": 15.303814000144484
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 19.527893999857042
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.136592999977438
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 10.094075000004523
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "values.array",
+      "calls": 31747,
+      "milliseconds": 25.000487999914185
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "values.text",
+      "calls": 2872,
+      "milliseconds": 25.003484999906505
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "sequence.array",
+      "calls": 22603,
+      "milliseconds": 25.000014999943232
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "sequence.text",
+      "calls": 4407,
+      "milliseconds": 25.00338900018687
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "sequence.edited.text",
+      "calls": 4727,
+      "milliseconds": 25.002890000079788
+    },
+    {
+      "run": 2,
+      "size": 1024,
+      "representation": "array",
+      "operation": "sequence.masked.text",
+      "calls": 3999,
+      "milliseconds": 25.002081999904476
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "insert",
+      "calls": 8192,
+      "milliseconds": 3.011914999849978
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "insert.append",
+      "calls": 2805,
+      "milliseconds": 25.000711999942723
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "replace",
+      "calls": 8192,
+      "milliseconds": 9.933915000150591
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 6.100866999982827
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "remove.middle",
+      "calls": 8192,
+      "milliseconds": 6.092379999998229
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 8.359402000383852
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 5.729163999749289
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "apply.array",
+      "calls": 105,
+      "milliseconds": 25.130497999998624
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "concurrent.apply",
+      "calls": 234,
+      "milliseconds": 25.08563600001071
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "merge",
+      "calls": 8192,
+      "milliseconds": 7.68507999974463
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "create",
+      "calls": 8192,
+      "milliseconds": 7.9003430001976085
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.392680999972072
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 13.049181999969733
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.array",
+      "calls": 110,
+      "milliseconds": 25.099940000010974
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "values.text",
+      "calls": 131072,
+      "milliseconds": 6.609599999999773
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.array",
+      "calls": 114,
+      "milliseconds": 25.187758999993093
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.text",
+      "calls": 131072,
+      "milliseconds": 19.66618000003291
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.edited.text",
+      "calls": 113869,
+      "milliseconds": 25.00016099966888
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "string",
+      "operation": "sequence.masked.text",
+      "calls": 11008,
+      "milliseconds": 25.10305800001879
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "insert",
+      "calls": 108,
+      "milliseconds": 25.042671000002883
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "insert.append",
+      "calls": 25,
+      "milliseconds": 25.406245999998646
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "replace",
+      "calls": 89,
+      "milliseconds": 25.06151199998567
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 16.767949999706616
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "remove.middle",
+      "calls": 93,
+      "milliseconds": 25.05276100001356
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "replace.middle",
+      "calls": 92,
+      "milliseconds": 25.02243400002044
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 7.99873699946329
+    },
+    {
+      "run": 2,
+      "size": 65536,
+      "representation": "array",
+      "operation": "apply.array",
+      "calls": 8192,
+      "milliseconds": 3.9802089999284362
+    },
+    {
+      "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "concurrent.apply",
       "calls": 10,
-      "milliseconds": 25.690134999999827
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "merge",
-      "calls": 127,
-      "milliseconds": 25.6524240000017
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "create",
-      "calls": 130,
-      "milliseconds": 25.023344000002908
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.653762999996616
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 15.810879000000568
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.array",
-      "calls": 126,
-      "milliseconds": 26.289282999993702
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.text",
-      "calls": 49,
-      "milliseconds": 25.50725599999987
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.array",
-      "calls": 127,
-      "milliseconds": 25.028417999993508
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.text",
-      "calls": 75,
-      "milliseconds": 25.606731999998374
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.edited.text",
-      "calls": 61,
-      "milliseconds": 25.620546999999533
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.masked.text",
-      "calls": 95,
-      "milliseconds": 25.046448000000964
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 2.8435220000101253
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "insert.append",
-      "calls": 3073,
-      "milliseconds": 25.114687000007507
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 7.950590000072225
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 4.326203000031455
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "remove.middle",
-      "calls": 8192,
-      "milliseconds": 4.633937000028709
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "replace.middle",
-      "calls": 8192,
-      "milliseconds": 6.525311000051261
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 3.966824999977689
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "apply.array",
-      "calls": 128,
-      "milliseconds": 26.77488299999459
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "concurrent.apply",
-      "calls": 252,
-      "milliseconds": 25.03998000000047
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "merge",
-      "calls": 8192,
-      "milliseconds": 5.960459000008996
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 5.4980580000428745
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 6.321358999991389
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 11.093245000000024
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.array",
-      "calls": 128,
-      "milliseconds": 26.431026999995993
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.text",
-      "calls": 131072,
-      "milliseconds": 5.113270999976521
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.array",
-      "calls": 128,
-      "milliseconds": 26.299131999993733
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.text",
-      "calls": 131072,
-      "milliseconds": 16.761456000009275
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 24.5649760000897
-    },
-    {
-      "run": 1,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.masked.text",
-      "calls": 12672,
-      "milliseconds": 25.182239999994636
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "insert",
-      "calls": 8,
-      "milliseconds": 27.107585000001563
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "insert.append",
-      "calls": 2,
-      "milliseconds": 38.90013700000054
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "replace",
-      "calls": 8,
-      "milliseconds": 27.061174000000392
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "remove",
-      "calls": 3518,
-      "milliseconds": 25.003732000026503
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "remove.middle",
-      "calls": 6,
-      "milliseconds": 26.23366200000237
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "replace.middle",
-      "calls": 7,
-      "milliseconds": 25.516339999991033
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.846438000040507
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "apply.array",
-      "calls": 8192,
-      "milliseconds": 2.759979000013118
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "concurrent.apply",
-      "calls": 1,
-      "milliseconds": 50.81429399999979
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "merge",
-      "calls": 8,
-      "milliseconds": 25.779113000000507
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "create",
-      "calls": 9,
-      "milliseconds": 26.39867100000629
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.470237999987148
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 7.550293999905989
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "values.array",
-      "calls": 8,
-      "milliseconds": 26.879527999997663
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "values.text",
-      "calls": 3,
-      "milliseconds": 25.24174399999538
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "sequence.array",
-      "calls": 8,
-      "milliseconds": 26.99051000000327
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "sequence.text",
-      "calls": 2,
-      "milliseconds": 58.558876999999484
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "sequence.edited.text",
-      "calls": 2,
-      "milliseconds": 56.75755600000048
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "array",
-      "operation": "sequence.masked.text",
-      "calls": 2,
-      "milliseconds": 57.32346599999801
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 2.265534000009211
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "insert.append",
-      "calls": 63,
-      "milliseconds": 25.044725000003382
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 8.315740000165533
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 4.9530469999226625
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "remove.middle",
-      "calls": 8192,
-      "milliseconds": 5.164197999918542
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "replace.middle",
-      "calls": 8192,
-      "milliseconds": 7.224515000056272
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 5.08926700021766
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "apply.array",
-      "calls": 8,
-      "milliseconds": 26.93959499999619
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "concurrent.apply",
-      "calls": 16,
-      "milliseconds": 25.94291500001418
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "merge",
-      "calls": 8192,
-      "milliseconds": 6.045745000010356
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 6.723162999849592
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.632465999973647
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 12.043418999979622
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "values.array",
-      "calls": 8,
-      "milliseconds": 26.048373000001448
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "values.text",
-      "calls": 131072,
-      "milliseconds": 4.779050999917672
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "sequence.array",
-      "calls": 8,
-      "milliseconds": 25.483971000001475
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "sequence.text",
-      "calls": 131072,
-      "milliseconds": 15.034305000088352
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 24.443157000041538
-    },
-    {
-      "run": 1,
-      "size": 1048576,
-      "representation": "string",
-      "operation": "sequence.masked.text",
-      "calls": 12416,
-      "milliseconds": 25.105122999979358
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 2.3895129997508775
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "insert.append",
-      "calls": 8192,
-      "milliseconds": 15.32146100015234
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 7.251053999843862
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 4.3456940001779
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "remove.middle",
-      "calls": 8192,
-      "milliseconds": 4.5789309999890975
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "replace.middle",
-      "calls": 8192,
-      "milliseconds": 6.79895199981911
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 3.7336550000654825
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "apply.array",
-      "calls": 8192,
-      "milliseconds": 9.355580999814265
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "concurrent.apply",
-      "calls": 8192,
-      "milliseconds": 15.178158999915468
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "merge",
-      "calls": 8192,
-      "milliseconds": 6.196310000112135
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 7.338600000235601
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.559190000010858
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 11.034564999965369
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "values.array",
-      "calls": 33013,
-      "milliseconds": 25.000008999661077
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "values.text",
-      "calls": 131072,
-      "milliseconds": 5.030316000033054
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "sequence.array",
-      "calls": 27045,
-      "milliseconds": 25.000078999804828
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "sequence.text",
-      "calls": 131072,
-      "milliseconds": 12.578631000069436
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 22.210201999463607
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "string",
-      "operation": "sequence.masked.text",
-      "calls": 11776,
-      "milliseconds": 25.223165000013978
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 8.217923000192968
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "insert.append",
-      "calls": 2453,
-      "milliseconds": 25.003741000051377
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 13.856171000170434
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 4.706411000108346
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "remove.middle",
-      "calls": 8192,
-      "milliseconds": 10.47354200009795
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "replace.middle",
-      "calls": 8192,
-      "milliseconds": 11.88105099990571
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.313778999749047
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "apply.array",
-      "calls": 8192,
-      "milliseconds": 3.155059000077017
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "concurrent.apply",
-      "calls": 801,
-      "milliseconds": 25.02434399999038
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "merge",
-      "calls": 8192,
-      "milliseconds": 12.05238599997756
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 14.432550999961677
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.5147320000469335
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 7.330683000072895
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "values.array",
-      "calls": 38324,
-      "milliseconds": 25.000071999864304
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "values.text",
-      "calls": 3702,
-      "milliseconds": 25.005213000018557
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "sequence.array",
-      "calls": 27308,
-      "milliseconds": 25.00082400008978
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "sequence.text",
-      "calls": 6473,
-      "milliseconds": 25.00284100000499
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "sequence.edited.text",
-      "calls": 6221,
-      "milliseconds": 25.000476999899547
-    },
-    {
-      "run": 2,
-      "size": 1024,
-      "representation": "array",
-      "operation": "sequence.masked.text",
-      "calls": 4650,
-      "milliseconds": 25.001090999972803
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "insert",
-      "calls": 8192,
-      "milliseconds": 1.9000039999227738
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "insert.append",
-      "calls": 3310,
-      "milliseconds": 25.000071000005846
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "replace",
-      "calls": 8192,
-      "milliseconds": 6.122329999987414
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 4.3243909997727314
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "remove.middle",
-      "calls": 8192,
-      "milliseconds": 4.613356999940152
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "replace.middle",
-      "calls": 8192,
-      "milliseconds": 6.143067000128212
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.415960999856907
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "apply.array",
-      "calls": 128,
-      "milliseconds": 25.511801000011474
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "concurrent.apply",
-      "calls": 256,
-      "milliseconds": 27.538328000024194
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "merge",
-      "calls": 8192,
-      "milliseconds": 5.678297999758797
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "create",
-      "calls": 8192,
-      "milliseconds": 6.916065999921557
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 4.6912419999389385
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 11.584519999934855
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.array",
-      "calls": 128,
-      "milliseconds": 25.444962999987183
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "values.text",
-      "calls": 131072,
-      "milliseconds": 5.679702000026737
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.array",
-      "calls": 128,
-      "milliseconds": 25.52439499996035
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.text",
-      "calls": 131072,
-      "milliseconds": 11.96089800005575
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 24.06582499968863
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "string",
-      "operation": "sequence.masked.text",
-      "calls": 12288,
-      "milliseconds": 25.1939190000121
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "insert",
-      "calls": 128,
-      "milliseconds": 25.12422599999627
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "insert.append",
-      "calls": 30,
-      "milliseconds": 25.56506700001046
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "replace",
-      "calls": 125,
-      "milliseconds": 25.049905000010767
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 8.578062000033242
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "remove.middle",
-      "calls": 116,
-      "milliseconds": 25.13271700000041
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "replace.middle",
-      "calls": 115,
-      "milliseconds": 25.10329300000012
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 3.925630000037927
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "apply.array",
-      "calls": 8192,
-      "milliseconds": 2.6709490000903315
-    },
-    {
-      "run": 2,
-      "size": 65536,
-      "representation": "array",
-      "operation": "concurrent.apply",
-      "calls": 11,
-      "milliseconds": 26.314482000008866
+      "milliseconds": 26.616879000001063
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "merge",
-      "calls": 128,
-      "milliseconds": 26.162414000002173
+      "calls": 111,
+      "milliseconds": 25.008743000013055
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "create",
-      "calls": 128,
-      "milliseconds": 26.452250000002095
+      "calls": 110,
+      "milliseconds": 25.083692999985942
     },
     {
       "run": 2,
@@ -1466,7 +1466,7 @@
       "representation": "array",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 3.5974000000460364
+      "milliseconds": 6.4419500000731205
     },
     {
       "run": 2,
@@ -1474,55 +1474,55 @@
       "representation": "array",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 8.508598999986134
+      "milliseconds": 9.354708999941067
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "values.array",
-      "calls": 127,
-      "milliseconds": 26.488926000009087
+      "calls": 114,
+      "milliseconds": 25.19076199996198
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "values.text",
-      "calls": 48,
-      "milliseconds": 25.273195000008855
+      "calls": 43,
+      "milliseconds": 25.03796999999031
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "sequence.array",
-      "calls": 127,
-      "milliseconds": 26.402193000027182
+      "calls": 79,
+      "milliseconds": 25.086777999989863
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "sequence.text",
-      "calls": 90,
-      "milliseconds": 25.083043000006
+      "calls": 81,
+      "milliseconds": 25.273465000020224
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "sequence.edited.text",
-      "calls": 87,
-      "milliseconds": 25.019366000000446
+      "calls": 81,
+      "milliseconds": 25.102352999987488
     },
     {
       "run": 2,
       "size": 65536,
       "representation": "array",
       "operation": "sequence.masked.text",
-      "calls": 91,
-      "milliseconds": 25.08535100001245
+      "calls": 77,
+      "milliseconds": 25.129463999961445
     },
     {
       "run": 2,
@@ -1530,15 +1530,15 @@
       "representation": "string",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 2.279895999970904
+      "milliseconds": 3.058308999927249
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "string",
       "operation": "insert.append",
-      "calls": 64,
-      "milliseconds": 27.219246000000567
+      "calls": 56,
+      "milliseconds": 25.20931300000666
     },
     {
       "run": 2,
@@ -1546,7 +1546,7 @@
       "representation": "string",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 9.052582999906008
+      "milliseconds": 9.247821999771986
     },
     {
       "run": 2,
@@ -1554,7 +1554,7 @@
       "representation": "string",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 6.144477000048937
+      "milliseconds": 6.036388000269653
     },
     {
       "run": 2,
@@ -1562,7 +1562,7 @@
       "representation": "string",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 5.0845089998838375
+      "milliseconds": 6.672711999555759
     },
     {
       "run": 2,
@@ -1570,7 +1570,7 @@
       "representation": "string",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 7.203153000078601
+      "milliseconds": 8.334939000087616
     },
     {
       "run": 2,
@@ -1578,7 +1578,7 @@
       "representation": "string",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 4.766690000175004
+      "milliseconds": 5.621849999661208
     },
     {
       "run": 2,
@@ -1586,7 +1586,7 @@
       "representation": "string",
       "operation": "apply.array",
       "calls": 8,
-      "milliseconds": 28.004564999999275
+      "milliseconds": 31.652759000004153
     },
     {
       "run": 2,
@@ -1594,7 +1594,7 @@
       "representation": "string",
       "operation": "concurrent.apply",
       "calls": 16,
-      "milliseconds": 26.25876199999402
+      "milliseconds": 29.78890900000988
     },
     {
       "run": 2,
@@ -1602,7 +1602,7 @@
       "representation": "string",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 5.667337999864685
+      "milliseconds": 7.367424999632931
     },
     {
       "run": 2,
@@ -1610,7 +1610,7 @@
       "representation": "string",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 5.9439249998977175
+      "milliseconds": 8.968056000157958
     },
     {
       "run": 2,
@@ -1618,7 +1618,7 @@
       "representation": "string",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 5.7666860000827
+      "milliseconds": 5.11938400001236
     },
     {
       "run": 2,
@@ -1626,7 +1626,7 @@
       "representation": "string",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 11.112743000023329
+      "milliseconds": 11.661969999993744
     },
     {
       "run": 2,
@@ -1634,7 +1634,7 @@
       "representation": "string",
       "operation": "values.array",
       "calls": 8,
-      "milliseconds": 25.75960799999666
+      "milliseconds": 31.754683999999543
     },
     {
       "run": 2,
@@ -1642,7 +1642,7 @@
       "representation": "string",
       "operation": "values.text",
       "calls": 131072,
-      "milliseconds": 4.970603000048868
+      "milliseconds": 6.295629000065674
     },
     {
       "run": 2,
@@ -1650,7 +1650,7 @@
       "representation": "string",
       "operation": "sequence.array",
       "calls": 8,
-      "milliseconds": 25.758067999995546
+      "milliseconds": 30.903655999994953
     },
     {
       "run": 2,
@@ -1658,31 +1658,31 @@
       "representation": "string",
       "operation": "sequence.text",
       "calls": 131072,
-      "milliseconds": 13.65060500002437
+      "milliseconds": 18.11827099983202
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "string",
       "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 24.533209000139323
+      "calls": 120509,
+      "milliseconds": 25.000130999454996
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "string",
       "operation": "sequence.masked.text",
-      "calls": 12800,
-      "milliseconds": 25.225764000020718
+      "calls": 11008,
+      "milliseconds": 25.229673999951046
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "insert",
-      "calls": 8,
-      "milliseconds": 27.154061999997793
+      "calls": 7,
+      "milliseconds": 25.504533999992418
     },
     {
       "run": 2,
@@ -1690,23 +1690,23 @@
       "representation": "array",
       "operation": "insert.append",
       "calls": 2,
-      "milliseconds": 40.1843000000008
+      "milliseconds": 45.37699699999939
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "replace",
-      "calls": 8,
-      "milliseconds": 27.4180520000009
+      "calls": 7,
+      "milliseconds": 27.433546000014758
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "remove",
-      "calls": 3657,
-      "milliseconds": 25.003580000033253
+      "calls": 3684,
+      "milliseconds": 25.00297700001829
     },
     {
       "run": 2,
@@ -1714,7 +1714,7 @@
       "representation": "array",
       "operation": "remove.middle",
       "calls": 6,
-      "milliseconds": 27.681980000001204
+      "milliseconds": 26.426306999979715
     },
     {
       "run": 2,
@@ -1722,7 +1722,7 @@
       "representation": "array",
       "operation": "replace.middle",
       "calls": 7,
-      "milliseconds": 26.13789500000712
+      "milliseconds": 26.74747699999716
     },
     {
       "run": 2,
@@ -1730,7 +1730,7 @@
       "representation": "array",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 5.232009000021208
+      "milliseconds": 6.6514060001209145
     },
     {
       "run": 2,
@@ -1738,7 +1738,7 @@
       "representation": "array",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 3.60972399993625
+      "milliseconds": 3.785632999984955
     },
     {
       "run": 2,
@@ -1746,7 +1746,7 @@
       "representation": "array",
       "operation": "concurrent.apply",
       "calls": 1,
-      "milliseconds": 50.099160999998276
+      "milliseconds": 46.19064899999648
     },
     {
       "run": 2,
@@ -1754,15 +1754,15 @@
       "representation": "array",
       "operation": "merge",
       "calls": 8,
-      "milliseconds": 26.260790000007546
+      "milliseconds": 31.67950099999871
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "create",
-      "calls": 9,
-      "milliseconds": 26.8007329999964
+      "calls": 8,
+      "milliseconds": 30.147097999994003
     },
     {
       "run": 2,
@@ -1770,7 +1770,7 @@
       "representation": "array",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 3.7855959998705657
+      "milliseconds": 3.921979999926407
     },
     {
       "run": 2,
@@ -1778,15 +1778,15 @@
       "representation": "array",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 8.15831099996285
+      "milliseconds": 8.5570830000579
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "values.array",
-      "calls": 8,
-      "milliseconds": 27.457685999994283
+      "calls": 7,
+      "milliseconds": 27.548055999992357
     },
     {
       "run": 2,
@@ -1794,15 +1794,15 @@
       "representation": "array",
       "operation": "values.text",
       "calls": 3,
-      "milliseconds": 26.376648000004934
+      "milliseconds": 28.22685300000012
     },
     {
       "run": 2,
       "size": 1048576,
       "representation": "array",
       "operation": "sequence.array",
-      "calls": 8,
-      "milliseconds": 27.8641650000136
+      "calls": 7,
+      "milliseconds": 27.436100999999326
     },
     {
       "run": 2,
@@ -1810,7 +1810,7 @@
       "representation": "array",
       "operation": "sequence.text",
       "calls": 2,
-      "milliseconds": 55.98173300000053
+      "milliseconds": 51.808130000004894
     },
     {
       "run": 2,
@@ -1818,7 +1818,7 @@
       "representation": "array",
       "operation": "sequence.edited.text",
       "calls": 2,
-      "milliseconds": 59.842586999999185
+      "milliseconds": 47.82976300000155
     },
     {
       "run": 2,
@@ -1826,7 +1826,7 @@
       "representation": "array",
       "operation": "sequence.masked.text",
       "calls": 2,
-      "milliseconds": 58.84186300000147
+      "milliseconds": 48.02524599999742
     },
     {
       "run": 3,
@@ -1834,15 +1834,15 @@
       "representation": "array",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 9.428410000124131
+      "milliseconds": 10.75518599969655
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "insert.append",
-      "calls": 2349,
-      "milliseconds": 25.01078400008555
+      "calls": 1802,
+      "milliseconds": 25.005929000180913
     },
     {
       "run": 3,
@@ -1850,7 +1850,7 @@
       "representation": "array",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.507687999823247
+      "milliseconds": 16.346714000108477
     },
     {
       "run": 3,
@@ -1858,7 +1858,7 @@
       "representation": "array",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.29791700043279
+      "milliseconds": 5.817865000164602
     },
     {
       "run": 3,
@@ -1866,7 +1866,7 @@
       "representation": "array",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 10.742916999806766
+      "milliseconds": 11.894986000610515
     },
     {
       "run": 3,
@@ -1874,7 +1874,7 @@
       "representation": "array",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 12.40945700051816
+      "milliseconds": 13.847943000022497
     },
     {
       "run": 3,
@@ -1882,7 +1882,7 @@
       "representation": "array",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 3.708209000316856
+      "milliseconds": 5.8765210002384265
     },
     {
       "run": 3,
@@ -1890,15 +1890,15 @@
       "representation": "array",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 2.4502660002181074
+      "milliseconds": 3.912985000111803
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "concurrent.apply",
-      "calls": 788,
-      "milliseconds": 25.023938999969687
+      "calls": 796,
+      "milliseconds": 25.005119000037666
     },
     {
       "run": 3,
@@ -1906,7 +1906,7 @@
       "representation": "array",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 11.392712999913783
+      "milliseconds": 15.352373000030639
     },
     {
       "run": 3,
@@ -1914,7 +1914,7 @@
       "representation": "array",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 13.354885000298964
+      "milliseconds": 19.414575999566296
     },
     {
       "run": 3,
@@ -1922,7 +1922,7 @@
       "representation": "array",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 3.347366999820224
+      "milliseconds": 5.157685000129277
     },
     {
       "run": 3,
@@ -1930,55 +1930,55 @@
       "representation": "array",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 11.445754999964265
+      "milliseconds": 9.24194200005877
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "values.array",
-      "calls": 29958,
-      "milliseconds": 25.000209999903745
+      "calls": 32711,
+      "milliseconds": 25.00058300031378
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "values.text",
-      "calls": 3699,
-      "milliseconds": 25.004597999999532
+      "calls": 3410,
+      "milliseconds": 25.002340999941225
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.array",
-      "calls": 34180,
-      "milliseconds": 25.000410999113228
+      "calls": 20820,
+      "milliseconds": 25.00082300099166
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.text",
-      "calls": 6360,
-      "milliseconds": 25.00066100017284
+      "calls": 4494,
+      "milliseconds": 25.00335700019059
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.edited.text",
-      "calls": 6281,
-      "milliseconds": 25.00343800036353
+      "calls": 4799,
+      "milliseconds": 25.00177100035944
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "array",
       "operation": "sequence.masked.text",
-      "calls": 4710,
-      "milliseconds": 25.003874999674736
+      "calls": 4028,
+      "milliseconds": 25.002943999832496
     },
     {
       "run": 3,
@@ -1986,7 +1986,7 @@
       "representation": "string",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 1.8394409999091295
+      "milliseconds": 2.9754440000324394
     },
     {
       "run": 3,
@@ -1994,7 +1994,7 @@
       "representation": "string",
       "operation": "insert.append",
       "calls": 8192,
-      "milliseconds": 18.721047000057297
+      "milliseconds": 18.862485000281595
     },
     {
       "run": 3,
@@ -2002,7 +2002,7 @@
       "representation": "string",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 6.078741000019363
+      "milliseconds": 8.70499500000733
     },
     {
       "run": 3,
@@ -2010,7 +2010,7 @@
       "representation": "string",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.473938999915845
+      "milliseconds": 5.950063999487611
     },
     {
       "run": 3,
@@ -2018,7 +2018,7 @@
       "representation": "string",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 4.542623999819625
+      "milliseconds": 6.056125000068278
     },
     {
       "run": 3,
@@ -2026,7 +2026,7 @@
       "representation": "string",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 6.330954000171914
+      "milliseconds": 7.961248000341584
     },
     {
       "run": 3,
@@ -2034,7 +2034,7 @@
       "representation": "string",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 3.814346999846748
+      "milliseconds": 6.077851999973063
     },
     {
       "run": 3,
@@ -2042,7 +2042,7 @@
       "representation": "string",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 9.05226400007814
+      "milliseconds": 12.097224999917671
     },
     {
       "run": 3,
@@ -2050,7 +2050,7 @@
       "representation": "string",
       "operation": "concurrent.apply",
       "calls": 8192,
-      "milliseconds": 16.40957200000412
+      "milliseconds": 19.889126999507425
     },
     {
       "run": 3,
@@ -2058,7 +2058,7 @@
       "representation": "string",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 5.54790400024649
+      "milliseconds": 7.515221000816382
     },
     {
       "run": 3,
@@ -2066,7 +2066,7 @@
       "representation": "string",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.270116000065173
+      "milliseconds": 9.101777000163565
     },
     {
       "run": 3,
@@ -2074,7 +2074,7 @@
       "representation": "string",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 4.896805000076711
+      "milliseconds": 5.541797000005317
     },
     {
       "run": 3,
@@ -2082,15 +2082,15 @@
       "representation": "string",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 10.624443999906362
+      "milliseconds": 12.47620199987432
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "string",
       "operation": "values.array",
-      "calls": 26976,
-      "milliseconds": 25.000142999917443
+      "calls": 24011,
+      "milliseconds": 25.004116000134673
     },
     {
       "run": 3,
@@ -2098,15 +2098,15 @@
       "representation": "string",
       "operation": "values.text",
       "calls": 131072,
-      "milliseconds": 5.112122000056843
+      "milliseconds": 5.62175699997897
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "string",
       "operation": "sequence.array",
-      "calls": 23355,
-      "milliseconds": 25.09843599976739
+      "calls": 18992,
+      "milliseconds": 25.001399999600835
     },
     {
       "run": 3,
@@ -2114,15 +2114,15 @@
       "representation": "string",
       "operation": "sequence.text",
       "calls": 131072,
-      "milliseconds": 13.139309000027424
+      "milliseconds": 15.676164999917091
     },
     {
       "run": 3,
       "size": 1024,
       "representation": "string",
       "operation": "sequence.edited.text",
-      "calls": 129941,
-      "milliseconds": 25.000096999378002
+      "calls": 125278,
+      "milliseconds": 25.000060999453126
     },
     {
       "run": 3,
@@ -2130,159 +2130,159 @@
       "representation": "string",
       "operation": "sequence.masked.text",
       "calls": 11264,
-      "milliseconds": 25.120459000005212
+      "milliseconds": 25.087881000006746
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "array",
       "operation": "insert",
-      "calls": 128,
-      "milliseconds": 26.7687069999738
+      "calls": 108,
+      "milliseconds": 25.165330999996513
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "array",
       "operation": "insert.append",
-      "calls": 29,
-      "milliseconds": 25.00410300000658
+      "calls": 25,
+      "milliseconds": 25.44169600000896
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "array",
       "operation": "replace",
-      "calls": 122,
-      "milliseconds": 25.136130999999295
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "remove",
-      "calls": 8192,
-      "milliseconds": 9.373125000362052
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "remove.middle",
-      "calls": 119,
-      "milliseconds": 25.07561100001476
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "replace.middle",
-      "calls": 121,
-      "milliseconds": 25.179740999970818
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "apply",
-      "calls": 8192,
-      "milliseconds": 4.562813000222377
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "apply.array",
-      "calls": 8192,
-      "milliseconds": 3.0058380001501064
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "concurrent.apply",
-      "calls": 11,
-      "milliseconds": 25.680096999989473
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "merge",
-      "calls": 129,
-      "milliseconds": 25.107933000013873
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "create",
-      "calls": 128,
-      "milliseconds": 25.69990999998845
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "value.random",
-      "calls": 131072,
-      "milliseconds": 3.3459160000347765
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.range",
-      "calls": 131072,
-      "milliseconds": 11.937851000053342
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.array",
-      "calls": 127,
-      "milliseconds": 26.268475000018952
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "values.text",
-      "calls": 49,
-      "milliseconds": 25.49379200002295
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.array",
-      "calls": 112,
-      "milliseconds": 25.016757000004873
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.text",
-      "calls": 84,
-      "milliseconds": 25.08922799996799
-    },
-    {
-      "run": 3,
-      "size": 65536,
-      "representation": "array",
-      "operation": "sequence.edited.text",
       "calls": 90,
-      "milliseconds": 25.011586999979045
+      "milliseconds": 25.12562599998637
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "remove",
+      "calls": 8192,
+      "milliseconds": 16.292071999669133
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "remove.middle",
+      "calls": 94,
+      "milliseconds": 25.218335000005027
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "replace.middle",
+      "calls": 92,
+      "milliseconds": 25.03626099999383
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "apply",
+      "calls": 8192,
+      "milliseconds": 6.4048609999154
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "apply.array",
+      "calls": 8192,
+      "milliseconds": 4.6353599998983555
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "concurrent.apply",
+      "calls": 10,
+      "milliseconds": 26.68346300002304
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "merge",
+      "calls": 109,
+      "milliseconds": 25.199756000038178
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "create",
+      "calls": 109,
+      "milliseconds": 25.206359000047087
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "value.random",
+      "calls": 131072,
+      "milliseconds": 4.2668939999784925
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.range",
+      "calls": 131072,
+      "milliseconds": 9.090017999929842
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.array",
+      "calls": 115,
+      "milliseconds": 25.126376999978675
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "values.text",
+      "calls": 44,
+      "milliseconds": 25.10804800000915
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.array",
+      "calls": 114,
+      "milliseconds": 25.12937700004113
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.text",
+      "calls": 74,
+      "milliseconds": 25.063154999996186
+    },
+    {
+      "run": 3,
+      "size": 65536,
+      "representation": "array",
+      "operation": "sequence.edited.text",
+      "calls": 80,
+      "milliseconds": 25.15156799999386
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "array",
       "operation": "sequence.masked.text",
-      "calls": 89,
-      "milliseconds": 25.051646999956574
+      "calls": 78,
+      "milliseconds": 25.006180999938806
     },
     {
       "run": 3,
@@ -2290,15 +2290,15 @@
       "representation": "string",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 1.857425999827683
+      "milliseconds": 3.326662000079523
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "insert.append",
-      "calls": 3104,
-      "milliseconds": 25.003250999943702
+      "calls": 2603,
+      "milliseconds": 25.00336000014795
     },
     {
       "run": 3,
@@ -2306,7 +2306,7 @@
       "representation": "string",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 8.033893999818247
+      "milliseconds": 9.449275999737438
     },
     {
       "run": 3,
@@ -2314,7 +2314,7 @@
       "representation": "string",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.548512999775994
+      "milliseconds": 6.1182959994039265
     },
     {
       "run": 3,
@@ -2322,7 +2322,7 @@
       "representation": "string",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 4.603195999727177
+      "milliseconds": 5.672090000552998
     },
     {
       "run": 3,
@@ -2330,7 +2330,7 @@
       "representation": "string",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 6.577525000022433
+      "milliseconds": 7.992988000391051
     },
     {
       "run": 3,
@@ -2338,23 +2338,23 @@
       "representation": "string",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 3.640971000037098
+      "milliseconds": 6.341341000035754
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "apply.array",
-      "calls": 128,
-      "milliseconds": 25.45365799999854
+      "calls": 107,
+      "milliseconds": 25.112476000045717
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "concurrent.apply",
-      "calls": 256,
-      "milliseconds": 28.133280000030936
+      "calls": 238,
+      "milliseconds": 25.18678400002682
     },
     {
       "run": 3,
@@ -2362,7 +2362,7 @@
       "representation": "string",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 5.560233999764023
+      "milliseconds": 7.880916000416619
     },
     {
       "run": 3,
@@ -2370,7 +2370,7 @@
       "representation": "string",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.62199400026293
+      "milliseconds": 7.043441999951028
     },
     {
       "run": 3,
@@ -2378,7 +2378,7 @@
       "representation": "string",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 3.5818479999798
+      "milliseconds": 5.286763000076462
     },
     {
       "run": 3,
@@ -2386,15 +2386,15 @@
       "representation": "string",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 10.657169000078284
+      "milliseconds": 12.491142000071704
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "values.array",
-      "calls": 128,
-      "milliseconds": 25.67211900006805
+      "calls": 110,
+      "milliseconds": 25.06843399995705
     },
     {
       "run": 3,
@@ -2402,15 +2402,15 @@
       "representation": "string",
       "operation": "values.text",
       "calls": 131072,
-      "milliseconds": 5.197794000036083
+      "milliseconds": 6.48458599991136
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "sequence.array",
-      "calls": 128,
-      "milliseconds": 25.42440099999658
+      "calls": 104,
+      "milliseconds": 25.06819599994924
     },
     {
       "run": 3,
@@ -2418,23 +2418,23 @@
       "representation": "string",
       "operation": "sequence.text",
       "calls": 131072,
-      "milliseconds": 13.981590000046708
+      "milliseconds": 17.067334000101255
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "sequence.edited.text",
-      "calls": 131072,
-      "milliseconds": 24.77508499895339
+      "calls": 114034,
+      "milliseconds": 25.000064999818278
     },
     {
       "run": 3,
       "size": 65536,
       "representation": "string",
       "operation": "sequence.masked.text",
-      "calls": 11648,
-      "milliseconds": 25.018696999977692
+      "calls": 10880,
+      "milliseconds": 25.085082999969018
     },
     {
       "run": 3,
@@ -2442,7 +2442,7 @@
       "representation": "array",
       "operation": "insert",
       "calls": 8,
-      "milliseconds": 27.20257200000924
+      "milliseconds": 31.51500899999519
     },
     {
       "run": 3,
@@ -2450,23 +2450,23 @@
       "representation": "array",
       "operation": "insert.append",
       "calls": 2,
-      "milliseconds": 40.13953700000275
+      "milliseconds": 45.84414000000834
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "array",
       "operation": "replace",
-      "calls": 8,
-      "milliseconds": 27.070521999994526
+      "calls": 6,
+      "milliseconds": 25.306435000005877
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "array",
       "operation": "remove",
-      "calls": 3563,
-      "milliseconds": 25.002965999978187
+      "calls": 3544,
+      "milliseconds": 25.000606999426964
     },
     {
       "run": 3,
@@ -2474,7 +2474,7 @@
       "representation": "array",
       "operation": "remove.middle",
       "calls": 6,
-      "milliseconds": 26.547456000007514
+      "milliseconds": 25.1358590000018
     },
     {
       "run": 3,
@@ -2482,7 +2482,7 @@
       "representation": "array",
       "operation": "replace.middle",
       "calls": 7,
-      "milliseconds": 25.525362000000314
+      "milliseconds": 26.211501000012504
     },
     {
       "run": 3,
@@ -2490,7 +2490,7 @@
       "representation": "array",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 5.158559000279638
+      "milliseconds": 5.610099999335944
     },
     {
       "run": 3,
@@ -2498,7 +2498,7 @@
       "representation": "array",
       "operation": "apply.array",
       "calls": 8192,
-      "milliseconds": 2.893568000246887
+      "milliseconds": 3.5731529998010956
     },
     {
       "run": 3,
@@ -2506,7 +2506,7 @@
       "representation": "array",
       "operation": "concurrent.apply",
       "calls": 1,
-      "milliseconds": 51.550992999997106
+      "milliseconds": 45.975766000003205
     },
     {
       "run": 3,
@@ -2514,15 +2514,15 @@
       "representation": "array",
       "operation": "merge",
       "calls": 8,
-      "milliseconds": 25.95749299999443
+      "milliseconds": 30.994981999974698
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "array",
       "operation": "create",
-      "calls": 9,
-      "milliseconds": 26.78411999999662
+      "calls": 8,
+      "milliseconds": 31.177645999996457
     },
     {
       "run": 3,
@@ -2530,7 +2530,7 @@
       "representation": "array",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 4.542682000086643
+      "milliseconds": 3.751436999766156
     },
     {
       "run": 3,
@@ -2538,7 +2538,7 @@
       "representation": "array",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 7.324616000048991
+      "milliseconds": 8.922872999755782
     },
     {
       "run": 3,
@@ -2546,7 +2546,7 @@
       "representation": "array",
       "operation": "values.array",
       "calls": 7,
-      "milliseconds": 25.041192999990017
+      "milliseconds": 26.48025300001609
     },
     {
       "run": 3,
@@ -2554,7 +2554,7 @@
       "representation": "array",
       "operation": "values.text",
       "calls": 3,
-      "milliseconds": 26.764482000005955
+      "milliseconds": 28.10506700001133
     },
     {
       "run": 3,
@@ -2562,7 +2562,7 @@
       "representation": "array",
       "operation": "sequence.array",
       "calls": 7,
-      "milliseconds": 25.42213300000003
+      "milliseconds": 28.24913200001174
     },
     {
       "run": 3,
@@ -2570,7 +2570,7 @@
       "representation": "array",
       "operation": "sequence.text",
       "calls": 2,
-      "milliseconds": 77.61968999999954
+      "milliseconds": 53.18188599999121
     },
     {
       "run": 3,
@@ -2578,7 +2578,7 @@
       "representation": "array",
       "operation": "sequence.edited.text",
       "calls": 2,
-      "milliseconds": 79.21008999999322
+      "milliseconds": 48.17995599999267
     },
     {
       "run": 3,
@@ -2586,7 +2586,7 @@
       "representation": "array",
       "operation": "sequence.masked.text",
       "calls": 2,
-      "milliseconds": 77.66615300000558
+      "milliseconds": 48.06666700000642
     },
     {
       "run": 3,
@@ -2594,15 +2594,15 @@
       "representation": "string",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 2.416502000000037
+      "milliseconds": 3.1879830005782424
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "string",
       "operation": "insert.append",
-      "calls": 64,
-      "milliseconds": 28.11013799997454
+      "calls": 55,
+      "milliseconds": 25.04560200002743
     },
     {
       "run": 3,
@@ -2610,7 +2610,7 @@
       "representation": "string",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 6.795491000426409
+      "milliseconds": 10.828907999937655
     },
     {
       "run": 3,
@@ -2618,7 +2618,7 @@
       "representation": "string",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 4.976687000198581
+      "milliseconds": 6.904252001142595
     },
     {
       "run": 3,
@@ -2626,7 +2626,7 @@
       "representation": "string",
       "operation": "remove.middle",
       "calls": 8192,
-      "milliseconds": 5.098939999974391
+      "milliseconds": 6.058217000274453
     },
     {
       "run": 3,
@@ -2634,7 +2634,7 @@
       "representation": "string",
       "operation": "replace.middle",
       "calls": 8192,
-      "milliseconds": 7.200099000459886
+      "milliseconds": 8.899588000160293
     },
     {
       "run": 3,
@@ -2642,15 +2642,15 @@
       "representation": "string",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 4.641059000197856
+      "milliseconds": 6.184558000109973
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "string",
       "operation": "apply.array",
-      "calls": 8,
-      "milliseconds": 27.257749999989755
+      "calls": 7,
+      "milliseconds": 25.168690999984392
     },
     {
       "run": 3,
@@ -2658,7 +2658,7 @@
       "representation": "string",
       "operation": "concurrent.apply",
       "calls": 16,
-      "milliseconds": 27.07539299999189
+      "milliseconds": 29.587066999985836
     },
     {
       "run": 3,
@@ -2666,7 +2666,7 @@
       "representation": "string",
       "operation": "merge",
       "calls": 8192,
-      "milliseconds": 5.386268999893218
+      "milliseconds": 7.71039800082508
     },
     {
       "run": 3,
@@ -2674,7 +2674,7 @@
       "representation": "string",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.571515000003274
+      "milliseconds": 7.882020999924862
     },
     {
       "run": 3,
@@ -2682,7 +2682,7 @@
       "representation": "string",
       "operation": "value.random",
       "calls": 131072,
-      "milliseconds": 4.597657000005711
+      "milliseconds": 5.314954000146827
     },
     {
       "run": 3,
@@ -2690,15 +2690,15 @@
       "representation": "string",
       "operation": "values.range",
       "calls": 131072,
-      "milliseconds": 12.028781999833882
+      "milliseconds": 12.667722000085632
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "string",
       "operation": "values.array",
-      "calls": 8,
-      "milliseconds": 26.02483599995321
+      "calls": 7,
+      "milliseconds": 26.01943600003142
     },
     {
       "run": 3,
@@ -2706,7 +2706,7 @@
       "representation": "string",
       "operation": "values.text",
       "calls": 131072,
-      "milliseconds": 4.824940999867977
+      "milliseconds": 6.371983999910299
     },
     {
       "run": 3,
@@ -2714,7 +2714,7 @@
       "representation": "string",
       "operation": "sequence.array",
       "calls": 8,
-      "milliseconds": 26.265843999965
+      "milliseconds": 31.76691900003061
     },
     {
       "run": 3,
@@ -2722,23 +2722,23 @@
       "representation": "string",
       "operation": "sequence.text",
       "calls": 131072,
-      "milliseconds": 12.471922999859089
+      "milliseconds": 18.06226199984667
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "string",
       "operation": "sequence.edited.text",
-      "calls": 129997,
-      "milliseconds": 25.00005999871064
+      "calls": 107449,
+      "milliseconds": 25.000053998446674
     },
     {
       "run": 3,
       "size": 1048576,
       "representation": "string",
       "operation": "sequence.masked.text",
-      "calls": 12288,
-      "milliseconds": 25.022847000000183
+      "calls": 10624,
+      "milliseconds": 25.25047800008906
     }
   ],
   "space": [
@@ -2750,7 +2750,7 @@
       "messagePackBytes": 1042,
       "gzipBytes": 47,
       "updateMessagePackBytes": 2066,
-      "updateGzipBytes": 55
+      "updateGzipBytes": 54
     },
     {
       "run": 1,
@@ -2768,9 +2768,9 @@
       "representation": "array",
       "estimatedBytes": 524672,
       "messagePackBytes": 65558,
-      "gzipBytes": 121,
+      "gzipBytes": 119,
       "updateMessagePackBytes": 131094,
-      "updateGzipBytes": 189
+      "updateGzipBytes": 187
     },
     {
       "run": 1,
@@ -2778,9 +2778,9 @@
       "representation": "string",
       "estimatedBytes": 131456,
       "messagePackBytes": 65558,
-      "gzipBytes": 119,
+      "gzipBytes": 120,
       "updateMessagePackBytes": 65558,
-      "updateGzipBytes": 120
+      "updateGzipBytes": 122
     },
     {
       "run": 1,
@@ -2788,9 +2788,9 @@
       "representation": "array",
       "estimatedBytes": 8388992,
       "messagePackBytes": 1048598,
-      "gzipBytes": 1077,
+      "gzipBytes": 1076,
       "updateMessagePackBytes": 2097174,
-      "updateGzipBytes": 2096
+      "updateGzipBytes": 2094
     },
     {
       "run": 1,
@@ -2798,7 +2798,7 @@
       "representation": "string",
       "estimatedBytes": 2097536,
       "messagePackBytes": 1048598,
-      "gzipBytes": 1076,
+      "gzipBytes": 1077,
       "updateMessagePackBytes": 1048598,
       "updateGzipBytes": 1077
     },
@@ -2828,9 +2828,9 @@
       "representation": "string",
       "estimatedBytes": 131456,
       "messagePackBytes": 65558,
-      "gzipBytes": 120,
+      "gzipBytes": 121,
       "updateMessagePackBytes": 65558,
-      "updateGzipBytes": 121
+      "updateGzipBytes": 122
     },
     {
       "run": 2,
@@ -2838,7 +2838,7 @@
       "representation": "array",
       "estimatedBytes": 524672,
       "messagePackBytes": 65558,
-      "gzipBytes": 121,
+      "gzipBytes": 120,
       "updateMessagePackBytes": 131094,
       "updateGzipBytes": 188
     },
@@ -2888,9 +2888,9 @@
       "representation": "array",
       "estimatedBytes": 524672,
       "messagePackBytes": 65558,
-      "gzipBytes": 121,
+      "gzipBytes": 117,
       "updateMessagePackBytes": 131094,
-      "updateGzipBytes": 189
+      "updateGzipBytes": 186
     },
     {
       "run": 3,
@@ -2898,9 +2898,9 @@
       "representation": "string",
       "estimatedBytes": 131456,
       "messagePackBytes": 65558,
-      "gzipBytes": 121,
+      "gzipBytes": 120,
       "updateMessagePackBytes": 65558,
-      "updateGzipBytes": 122
+      "updateGzipBytes": 121
     },
     {
       "run": 3,
@@ -2908,9 +2908,9 @@
       "representation": "array",
       "estimatedBytes": 8388992,
       "messagePackBytes": 1048598,
-      "gzipBytes": 1075,
+      "gzipBytes": 1076,
       "updateMessagePackBytes": 2097174,
-      "updateGzipBytes": 2094
+      "updateGzipBytes": 2095
     },
     {
       "run": 3,

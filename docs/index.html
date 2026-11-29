@@ -26,7 +26,7 @@ A major update simplifying the public API is coming soon, once all planned featu
 <li><a href="#packed-words">Packed words</a> · <a href="#packed-words-usage">Usage</a> · <a href="#packed-words-benchmarks">Benchmarks</a></li>
 <li><a href="#batch">Batch</a> · <a href="#batch-usage">Usage</a> · <a href="#batch-benchmarks">Benchmarks</a></li>
 <li><a href="#attachments">Attachments</a> · <a href="#attachment-usage">Usage</a> · <a href="#attachment-benchmarks">Benchmarks</a></li>
-<li><a href="#errors">Errors</a> · <a href="#tests">Tests</a></li>
+<li><a href="#validation">Validation</a> · <a href="#errors">Errors</a> · <a href="#tests">Tests</a></li>
 <li><a href="#credits">Credits</a> · <a href="#license">License</a></li>
 </ul>
 <h2 id="projection" class="tsd-anchor-link">Projection<a href="#projection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -38,7 +38,7 @@ A major update simplifying the public API is coming soon, once all planned featu
 <p><a id="projection-benchmarks"></a></p>
 <h3 id="benchmarks" class="tsd-anchor-link">Benchmarks<a href="#benchmarks" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:projection:benchmarks -->
-<p>2026-11-29T08:33:08.521Z · local run</p>
+<p>2026-11-29T18:56:30.865Z · local run</p>
 <h4 id="moderate-bundle-size" class="tsd-anchor-link">Moderate bundle size<a href="#moderate-bundle-size" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4>
 <table>
 <thead>
@@ -52,71 +52,71 @@ A major update simplifying the public API is coming soon, once all planned featu
 <tbody>
 <tr>
 <td>ESM</td>
-<td style="text-align:right">225.32</td>
-<td style="text-align:right">181.17</td>
-<td style="text-align:right">62.85</td>
+<td style="text-align:right">234.05</td>
+<td style="text-align:right">186.97</td>
+<td style="text-align:right">65.06</td>
 </tr>
 <tr>
 <td>CommonJS</td>
-<td style="text-align:right">225.52</td>
-<td style="text-align:right">183.58</td>
-<td style="text-align:right">63.14</td>
+<td style="text-align:right">234.27</td>
+<td style="text-align:right">189.77</td>
+<td style="text-align:right">65.38</td>
 </tr>
 </tbody>
 </table>
 <p>Both bundles include WASM. Terser uses three compression passes; gzip uses level 9.</p>
 <h4 id="average-throughput-during-editing-to-checkpoint" class="tsd-anchor-link">Average throughput during editing to checkpoint<a href="#average-throughput-during-editing-to-checkpoint" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4>
-<p>Arithmetic means of 5 runs, in ops/s, from each phase's start to checkpoint.
+<p>Arithmetic means of 3 runs, in ops/s, from each phase's start to checkpoint.
 Strips contain 1–100 Frames (visible entries). Headers show Strip counts and mean Frame counts.</p>
 <p><strong>↑ Scale up (0 → 25,000 Strips)</strong></p>
 <table>
 <thead>
 <tr>
 <th>Method / case</th>
-<th style="text-align:right">1,000 Strips<br>50,378 Frames</th>
-<th style="text-align:right">5,000 Strips<br>253,466 Frames</th>
-<th style="text-align:right">10,000 Strips<br>507,223 Frames</th>
-<th style="text-align:right">15,000 Strips<br>759,425 Frames</th>
-<th style="text-align:right">20,000 Strips<br>1,010,222 Frames</th>
-<th style="text-align:right">25,000 Strips<br>1,259,630 Frames</th>
+<th style="text-align:right">1,000 Strips<br>50,871 Frames</th>
+<th style="text-align:right">5,000 Strips<br>252,214 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,871 Frames</th>
+<th style="text-align:right">15,000 Strips<br>758,280 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,010,749 Frames</th>
+<th style="text-align:right">25,000 Strips<br>1,264,003 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>apply.random</td>
-<td style="text-align:right">240,408</td>
-<td style="text-align:right">287,648</td>
-<td style="text-align:right">287,467</td>
-<td style="text-align:right">299,549</td>
-<td style="text-align:right">300,649</td>
-<td style="text-align:right">302,880</td>
+<td style="text-align:right">195,286</td>
+<td style="text-align:right">272,351</td>
+<td style="text-align:right">295,400</td>
+<td style="text-align:right">310,504</td>
+<td style="text-align:right">305,462</td>
+<td style="text-align:right">305,144</td>
 </tr>
 <tr>
 <td>insert.head</td>
-<td style="text-align:right">841,493</td>
-<td style="text-align:right">967,357</td>
-<td style="text-align:right">984,976</td>
-<td style="text-align:right">1,032,201</td>
-<td style="text-align:right">1,080,543</td>
-<td style="text-align:right">1,123,072</td>
+<td style="text-align:right">793,415</td>
+<td style="text-align:right">1,038,152</td>
+<td style="text-align:right">1,139,156</td>
+<td style="text-align:right">1,196,631</td>
+<td style="text-align:right">1,230,171</td>
+<td style="text-align:right">1,235,579</td>
 </tr>
 <tr>
 <td>insert.random</td>
-<td style="text-align:right">470,805</td>
-<td style="text-align:right">465,576</td>
-<td style="text-align:right">494,916</td>
-<td style="text-align:right">534,271</td>
-<td style="text-align:right">538,480</td>
-<td style="text-align:right">544,580</td>
+<td style="text-align:right">462,678</td>
+<td style="text-align:right">550,575</td>
+<td style="text-align:right">588,727</td>
+<td style="text-align:right">591,613</td>
+<td style="text-align:right">582,228</td>
+<td style="text-align:right">581,443</td>
 </tr>
 <tr>
 <td>insert.tail</td>
-<td style="text-align:right">939,035</td>
-<td style="text-align:right">1,134,382</td>
-<td style="text-align:right">1,235,330</td>
-<td style="text-align:right">1,282,218</td>
-<td style="text-align:right">1,311,563</td>
-<td style="text-align:right">1,305,405</td>
+<td style="text-align:right">906,059</td>
+<td style="text-align:right">1,133,968</td>
+<td style="text-align:right">1,257,411</td>
+<td style="text-align:right">1,235,753</td>
+<td style="text-align:right">1,288,736</td>
+<td style="text-align:right">1,261,946</td>
 </tr>
 <tr>
 <td>remove.head</td>
@@ -129,12 +129,12 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 </tr>
 <tr>
 <td>remove.random</td>
-<td style="text-align:right">369,819</td>
-<td style="text-align:right">440,030</td>
-<td style="text-align:right">436,430</td>
-<td style="text-align:right">447,671</td>
-<td style="text-align:right">446,997</td>
-<td style="text-align:right">441,384</td>
+<td style="text-align:right">346,844</td>
+<td style="text-align:right">410,374</td>
+<td style="text-align:right">452,779</td>
+<td style="text-align:right">468,644</td>
+<td style="text-align:right">481,302</td>
+<td style="text-align:right">482,113</td>
 </tr>
 <tr>
 <td>remove.tail</td>
@@ -147,57 +147,57 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 </tr>
 <tr>
 <td>replace.head</td>
-<td style="text-align:right">333,210</td>
-<td style="text-align:right">424,877</td>
-<td style="text-align:right">460,866</td>
-<td style="text-align:right">483,072</td>
-<td style="text-align:right">488,830</td>
-<td style="text-align:right">477,748</td>
+<td style="text-align:right">346,460</td>
+<td style="text-align:right">413,363</td>
+<td style="text-align:right">476,718</td>
+<td style="text-align:right">496,695</td>
+<td style="text-align:right">514,188</td>
+<td style="text-align:right">505,143</td>
 </tr>
 <tr>
 <td>replace.random</td>
-<td style="text-align:right">311,352</td>
-<td style="text-align:right">331,397</td>
-<td style="text-align:right">333,700</td>
-<td style="text-align:right">335,776</td>
-<td style="text-align:right">336,059</td>
-<td style="text-align:right">336,648</td>
+<td style="text-align:right">312,966</td>
+<td style="text-align:right">326,787</td>
+<td style="text-align:right">357,506</td>
+<td style="text-align:right">363,979</td>
+<td style="text-align:right">369,581</td>
+<td style="text-align:right">368,900</td>
 </tr>
 <tr>
 <td>replace.tail</td>
-<td style="text-align:right">402,564</td>
-<td style="text-align:right">464,628</td>
-<td style="text-align:right">464,704</td>
-<td style="text-align:right">491,855</td>
-<td style="text-align:right">475,686</td>
-<td style="text-align:right">475,276</td>
+<td style="text-align:right">301,388</td>
+<td style="text-align:right">429,154</td>
+<td style="text-align:right">487,319</td>
+<td style="text-align:right">503,650</td>
+<td style="text-align:right">513,071</td>
+<td style="text-align:right">520,438</td>
 </tr>
 <tr>
 <td>value.head</td>
-<td style="text-align:right">1,393,761</td>
-<td style="text-align:right">2,365,572</td>
-<td style="text-align:right">2,661,185</td>
-<td style="text-align:right">2,882,849</td>
-<td style="text-align:right">2,984,273</td>
-<td style="text-align:right">3,055,624</td>
+<td style="text-align:right">1,579,616</td>
+<td style="text-align:right">2,487,112</td>
+<td style="text-align:right">2,828,211</td>
+<td style="text-align:right">3,044,860</td>
+<td style="text-align:right">3,175,373</td>
+<td style="text-align:right">3,212,459</td>
 </tr>
 <tr>
 <td>value.random</td>
-<td style="text-align:right">1,065,372</td>
-<td style="text-align:right">955,088</td>
-<td style="text-align:right">891,842</td>
-<td style="text-align:right">894,882</td>
-<td style="text-align:right">890,873</td>
-<td style="text-align:right">883,712</td>
+<td style="text-align:right">1,137,406</td>
+<td style="text-align:right">985,394</td>
+<td style="text-align:right">994,013</td>
+<td style="text-align:right">996,362</td>
+<td style="text-align:right">996,999</td>
+<td style="text-align:right">975,124</td>
 </tr>
 <tr>
 <td>value.tail</td>
-<td style="text-align:right">4,532,789</td>
-<td style="text-align:right">5,067,169</td>
-<td style="text-align:right">5,207,530</td>
-<td style="text-align:right">5,646,869</td>
-<td style="text-align:right">5,890,839</td>
-<td style="text-align:right">6,020,160</td>
+<td style="text-align:right">3,777,594</td>
+<td style="text-align:right">5,084,811</td>
+<td style="text-align:right">5,612,970</td>
+<td style="text-align:right">5,998,465</td>
+<td style="text-align:right">6,290,846</td>
+<td style="text-align:right">6,443,733</td>
 </tr>
 </tbody>
 </table>
@@ -206,23 +206,23 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Method / case</th>
-<th style="text-align:right">20,000 Strips<br>1,010,259 Frames</th>
-<th style="text-align:right">15,000 Strips<br>757,489 Frames</th>
-<th style="text-align:right">10,000 Strips<br>505,651 Frames</th>
-<th style="text-align:right">5,000 Strips<br>251,976 Frames</th>
-<th style="text-align:right">1,000 Strips<br>50,090 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,012,742 Frames</th>
+<th style="text-align:right">15,000 Strips<br>755,860 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,103 Frames</th>
+<th style="text-align:right">5,000 Strips<br>251,203 Frames</th>
+<th style="text-align:right">1,000 Strips<br>51,057 Frames</th>
 <th style="text-align:right">0 Strips<br>0 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>apply.random</td>
-<td style="text-align:right">311,382</td>
-<td style="text-align:right">316,520</td>
-<td style="text-align:right">319,671</td>
-<td style="text-align:right">322,555</td>
-<td style="text-align:right">332,193</td>
-<td style="text-align:right">335,887</td>
+<td style="text-align:right">332,842</td>
+<td style="text-align:right">329,697</td>
+<td style="text-align:right">324,242</td>
+<td style="text-align:right">325,568</td>
+<td style="text-align:right">329,264</td>
+<td style="text-align:right">330,560</td>
 </tr>
 <tr>
 <td>insert.head</td>
@@ -235,12 +235,12 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 </tr>
 <tr>
 <td>insert.random</td>
-<td style="text-align:right">492,270</td>
-<td style="text-align:right">494,382</td>
-<td style="text-align:right">529,725</td>
-<td style="text-align:right">548,240</td>
-<td style="text-align:right">571,907</td>
-<td style="text-align:right">582,075</td>
+<td style="text-align:right">534,484</td>
+<td style="text-align:right">546,045</td>
+<td style="text-align:right">547,722</td>
+<td style="text-align:right">554,401</td>
+<td style="text-align:right">560,584</td>
+<td style="text-align:right">566,699</td>
 </tr>
 <tr>
 <td>insert.tail</td>
@@ -253,84 +253,84 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 </tr>
 <tr>
 <td>remove.head</td>
-<td style="text-align:right">690,519</td>
-<td style="text-align:right">690,270</td>
-<td style="text-align:right">658,881</td>
-<td style="text-align:right">680,051</td>
-<td style="text-align:right">697,631</td>
-<td style="text-align:right">702,619</td>
+<td style="text-align:right">739,221</td>
+<td style="text-align:right">738,246</td>
+<td style="text-align:right">699,233</td>
+<td style="text-align:right">714,503</td>
+<td style="text-align:right">722,154</td>
+<td style="text-align:right">723,362</td>
 </tr>
 <tr>
 <td>remove.random</td>
-<td style="text-align:right">660,427</td>
-<td style="text-align:right">524,794</td>
-<td style="text-align:right">504,574</td>
-<td style="text-align:right">510,189</td>
-<td style="text-align:right">522,245</td>
-<td style="text-align:right">528,920</td>
+<td style="text-align:right">427,599</td>
+<td style="text-align:right">469,917</td>
+<td style="text-align:right">486,591</td>
+<td style="text-align:right">499,529</td>
+<td style="text-align:right">509,823</td>
+<td style="text-align:right">514,676</td>
 </tr>
 <tr>
 <td>remove.tail</td>
-<td style="text-align:right">742,231</td>
-<td style="text-align:right">736,762</td>
-<td style="text-align:right">746,843</td>
-<td style="text-align:right">757,391</td>
-<td style="text-align:right">773,331</td>
-<td style="text-align:right">779,047</td>
+<td style="text-align:right">781,297</td>
+<td style="text-align:right">785,204</td>
+<td style="text-align:right">784,706</td>
+<td style="text-align:right">752,937</td>
+<td style="text-align:right">761,039</td>
+<td style="text-align:right">763,866</td>
 </tr>
 <tr>
 <td>replace.head</td>
-<td style="text-align:right">759,799</td>
-<td style="text-align:right">549,424</td>
-<td style="text-align:right">512,156</td>
-<td style="text-align:right">503,776</td>
-<td style="text-align:right">509,278</td>
-<td style="text-align:right">512,812</td>
+<td style="text-align:right">510,618</td>
+<td style="text-align:right">488,704</td>
+<td style="text-align:right">492,637</td>
+<td style="text-align:right">486,634</td>
+<td style="text-align:right">486,491</td>
+<td style="text-align:right">488,115</td>
 </tr>
 <tr>
 <td>replace.random</td>
-<td style="text-align:right">382,424</td>
-<td style="text-align:right">353,005</td>
-<td style="text-align:right">358,922</td>
-<td style="text-align:right">362,770</td>
-<td style="text-align:right">375,991</td>
-<td style="text-align:right">382,037</td>
+<td style="text-align:right">344,896</td>
+<td style="text-align:right">331,532</td>
+<td style="text-align:right">351,709</td>
+<td style="text-align:right">355,882</td>
+<td style="text-align:right">363,375</td>
+<td style="text-align:right">367,687</td>
 </tr>
 <tr>
 <td>replace.tail</td>
-<td style="text-align:right">449,182</td>
-<td style="text-align:right">150,822</td>
-<td style="text-align:right">187,332</td>
-<td style="text-align:right">183,613</td>
-<td style="text-align:right">197,667</td>
-<td style="text-align:right">203,064</td>
+<td style="text-align:right">255,012</td>
+<td style="text-align:right">205,919</td>
+<td style="text-align:right">168,923</td>
+<td style="text-align:right">192,439</td>
+<td style="text-align:right">208,906</td>
+<td style="text-align:right">213,825</td>
 </tr>
 <tr>
 <td>value.head</td>
-<td style="text-align:right">2,876,822</td>
-<td style="text-align:right">2,560,520</td>
-<td style="text-align:right">2,518,878</td>
-<td style="text-align:right">2,487,547</td>
-<td style="text-align:right">2,496,807</td>
-<td style="text-align:right">2,510,141</td>
+<td style="text-align:right">2,489,418</td>
+<td style="text-align:right">2,488,684</td>
+<td style="text-align:right">2,460,873</td>
+<td style="text-align:right">2,424,883</td>
+<td style="text-align:right">2,394,284</td>
+<td style="text-align:right">2,393,181</td>
 </tr>
 <tr>
 <td>value.random</td>
-<td style="text-align:right">1,172,175</td>
-<td style="text-align:right">983,989</td>
-<td style="text-align:right">972,336</td>
-<td style="text-align:right">970,370</td>
-<td style="text-align:right">998,361</td>
-<td style="text-align:right">1,015,730</td>
+<td style="text-align:right">973,966</td>
+<td style="text-align:right">944,911</td>
+<td style="text-align:right">953,340</td>
+<td style="text-align:right">955,436</td>
+<td style="text-align:right">968,859</td>
+<td style="text-align:right">981,284</td>
 </tr>
 <tr>
 <td>value.tail</td>
-<td style="text-align:right">3,777,006</td>
-<td style="text-align:right">3,994,449</td>
-<td style="text-align:right">4,079,157</td>
-<td style="text-align:right">4,108,495</td>
-<td style="text-align:right">4,139,376</td>
-<td style="text-align:right">4,179,000</td>
+<td style="text-align:right">4,501,283</td>
+<td style="text-align:right">4,409,579</td>
+<td style="text-align:right">4,372,927</td>
+<td style="text-align:right">4,328,596</td>
+<td style="text-align:right">4,325,698</td>
+<td style="text-align:right">4,281,038</td>
 </tr>
 </tbody>
 </table>
@@ -341,41 +341,41 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Method</th>
-<th style="text-align:right">1,000 Strips<br>50,378 Frames</th>
-<th style="text-align:right">5,000 Strips<br>253,466 Frames</th>
-<th style="text-align:right">10,000 Strips<br>507,223 Frames</th>
-<th style="text-align:right">15,000 Strips<br>759,425 Frames</th>
-<th style="text-align:right">20,000 Strips<br>1,010,222 Frames</th>
-<th style="text-align:right">25,000 Strips<br>1,259,630 Frames</th>
+<th style="text-align:right">1,000 Strips<br>50,871 Frames</th>
+<th style="text-align:right">5,000 Strips<br>252,214 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,871 Frames</th>
+<th style="text-align:right">15,000 Strips<br>758,280 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,010,749 Frames</th>
+<th style="text-align:right">25,000 Strips<br>1,264,003 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>new Projection(actorID, sequence)</td>
-<td style="text-align:right">2,092</td>
-<td style="text-align:right">979</td>
-<td style="text-align:right">570</td>
-<td style="text-align:right">407</td>
-<td style="text-align:right">296</td>
-<td style="text-align:right">250</td>
+<td style="text-align:right">2,539</td>
+<td style="text-align:right">1,288</td>
+<td style="text-align:right">640</td>
+<td style="text-align:right">428</td>
+<td style="text-align:right">290</td>
+<td style="text-align:right">216</td>
 </tr>
 <tr>
 <td>sequence()</td>
-<td style="text-align:right">388</td>
-<td style="text-align:right">111</td>
-<td style="text-align:right">73</td>
-<td style="text-align:right">68</td>
-<td style="text-align:right">48</td>
-<td style="text-align:right">43</td>
+<td style="text-align:right">532</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">86</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">45</td>
 </tr>
 <tr>
 <td>values()</td>
-<td style="text-align:right">541</td>
-<td style="text-align:right">224</td>
-<td style="text-align:right">155</td>
-<td style="text-align:right">139</td>
-<td style="text-align:right">108</td>
-<td style="text-align:right">91</td>
+<td style="text-align:right">569</td>
+<td style="text-align:right">191</td>
+<td style="text-align:right">179</td>
+<td style="text-align:right">146</td>
+<td style="text-align:right">119</td>
+<td style="text-align:right">92</td>
 </tr>
 </tbody>
 </table>
@@ -384,41 +384,41 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Method</th>
-<th style="text-align:right">20,000 Strips<br>1,010,259 Frames</th>
-<th style="text-align:right">15,000 Strips<br>757,489 Frames</th>
-<th style="text-align:right">10,000 Strips<br>505,651 Frames</th>
-<th style="text-align:right">5,000 Strips<br>251,976 Frames</th>
-<th style="text-align:right">1,000 Strips<br>50,090 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,012,742 Frames</th>
+<th style="text-align:right">15,000 Strips<br>755,860 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,103 Frames</th>
+<th style="text-align:right">5,000 Strips<br>251,203 Frames</th>
+<th style="text-align:right">1,000 Strips<br>51,057 Frames</th>
 <th style="text-align:right">0 Strips<br>0 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>new Projection(actorID, sequence)</td>
-<td style="text-align:right">281</td>
-<td style="text-align:right">370</td>
-<td style="text-align:right">502</td>
-<td style="text-align:right">1,177</td>
-<td style="text-align:right">6,448</td>
-<td style="text-align:right">27,552</td>
+<td style="text-align:right">283</td>
+<td style="text-align:right">313</td>
+<td style="text-align:right">566</td>
+<td style="text-align:right">1,064</td>
+<td style="text-align:right">5,067</td>
+<td style="text-align:right">33,104</td>
 </tr>
 <tr>
 <td>sequence()</td>
-<td style="text-align:right">53</td>
-<td style="text-align:right">63</td>
-<td style="text-align:right">78</td>
-<td style="text-align:right">106</td>
-<td style="text-align:right">158</td>
-<td style="text-align:right">12,951</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">55,151</td>
 </tr>
 <tr>
 <td>values()</td>
-<td style="text-align:right">113</td>
-<td style="text-align:right">159</td>
-<td style="text-align:right">216</td>
-<td style="text-align:right">417</td>
-<td style="text-align:right">2,169</td>
-<td style="text-align:right">66,160</td>
+<td style="text-align:right">124</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">205</td>
+<td style="text-align:right">361</td>
+<td style="text-align:right">1,987</td>
+<td style="text-align:right">135,429</td>
 </tr>
 </tbody>
 </table>
@@ -429,50 +429,50 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Encoding</th>
-<th style="text-align:right">1,000 Strips<br>50,378 Frames</th>
-<th style="text-align:right">5,000 Strips<br>253,466 Frames</th>
-<th style="text-align:right">10,000 Strips<br>507,223 Frames</th>
-<th style="text-align:right">15,000 Strips<br>759,425 Frames</th>
-<th style="text-align:right">20,000 Strips<br>1,010,222 Frames</th>
-<th style="text-align:right">25,000 Strips<br>1,259,630 Frames</th>
+<th style="text-align:right">1,000 Strips<br>50,871 Frames</th>
+<th style="text-align:right">5,000 Strips<br>252,214 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,871 Frames</th>
+<th style="text-align:right">15,000 Strips<br>758,280 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,010,749 Frames</th>
+<th style="text-align:right">25,000 Strips<br>1,264,003 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>JSON</td>
-<td style="text-align:right">273.81</td>
-<td style="text-align:right">1,628.82</td>
-<td style="text-align:right">3,271.29</td>
-<td style="text-align:right">4,935.41</td>
-<td style="text-align:right">7,102.38</td>
-<td style="text-align:right">9,232.99</td>
+<td style="text-align:right">277.19</td>
+<td style="text-align:right">1,621.52</td>
+<td style="text-align:right">3,266.33</td>
+<td style="text-align:right">4,932.75</td>
+<td style="text-align:right">7,107.99</td>
+<td style="text-align:right">9,266.52</td>
 </tr>
 <tr>
 <td>JSON + gzip</td>
-<td style="text-align:right">14.54</td>
-<td style="text-align:right">73.39</td>
-<td style="text-align:right">148.76</td>
-<td style="text-align:right">226.03</td>
-<td style="text-align:right">311.09</td>
-<td style="text-align:right">392.33</td>
+<td style="text-align:right">14.58</td>
+<td style="text-align:right">73.44</td>
+<td style="text-align:right">148.93</td>
+<td style="text-align:right">225.88</td>
+<td style="text-align:right">310.79</td>
+<td style="text-align:right">392.58</td>
 </tr>
 <tr>
 <td>MessagePack</td>
-<td style="text-align:right">163.16</td>
-<td style="text-align:right">822.71</td>
-<td style="text-align:right">1,652.78</td>
-<td style="text-align:right">3,555.65</td>
-<td style="text-align:right">5,124.99</td>
-<td style="text-align:right">6,530.68</td>
+<td style="text-align:right">164.81</td>
+<td style="text-align:right">818.92</td>
+<td style="text-align:right">1,646.03</td>
+<td style="text-align:right">3,553.60</td>
+<td style="text-align:right">5,126.26</td>
+<td style="text-align:right">6,551.31</td>
 </tr>
 <tr>
 <td>MessagePack + gzip</td>
-<td style="text-align:right">12.35</td>
-<td style="text-align:right">61.62</td>
-<td style="text-align:right">124.74</td>
-<td style="text-align:right">200.13</td>
-<td style="text-align:right">263.48</td>
-<td style="text-align:right">334.92</td>
+<td style="text-align:right">12.38</td>
+<td style="text-align:right">61.63</td>
+<td style="text-align:right">124.81</td>
+<td style="text-align:right">200.05</td>
+<td style="text-align:right">263.47</td>
+<td style="text-align:right">335.09</td>
 </tr>
 </tbody>
 </table>
@@ -481,49 +481,49 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Encoding</th>
-<th style="text-align:right">20,000 Strips<br>1,010,259 Frames</th>
-<th style="text-align:right">15,000 Strips<br>757,489 Frames</th>
-<th style="text-align:right">10,000 Strips<br>505,651 Frames</th>
-<th style="text-align:right">5,000 Strips<br>251,976 Frames</th>
-<th style="text-align:right">1,000 Strips<br>50,090 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,012,742 Frames</th>
+<th style="text-align:right">15,000 Strips<br>755,860 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,103 Frames</th>
+<th style="text-align:right">5,000 Strips<br>251,203 Frames</th>
+<th style="text-align:right">1,000 Strips<br>51,057 Frames</th>
 <th style="text-align:right">0 Strips<br>0 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>JSON</td>
-<td style="text-align:right">7,559.55</td>
-<td style="text-align:right">5,714.04</td>
-<td style="text-align:right">3,822.43</td>
-<td style="text-align:right">1,894.47</td>
-<td style="text-align:right">373.91</td>
+<td style="text-align:right">7,576.55</td>
+<td style="text-align:right">5,709.13</td>
+<td style="text-align:right">3,810.58</td>
+<td style="text-align:right">1,886.26</td>
+<td style="text-align:right">381.05</td>
 <td style="text-align:right">0.02</td>
 </tr>
 <tr>
 <td>JSON + gzip</td>
-<td style="text-align:right">326.54</td>
-<td style="text-align:right">247.27</td>
-<td style="text-align:right">164.92</td>
-<td style="text-align:right">79.70</td>
-<td style="text-align:right">15.96</td>
+<td style="text-align:right">326.62</td>
+<td style="text-align:right">247.44</td>
+<td style="text-align:right">164.63</td>
+<td style="text-align:right">79.52</td>
+<td style="text-align:right">15.97</td>
 <td style="text-align:right">0.03</td>
 </tr>
 <tr>
 <td>MessagePack</td>
-<td style="text-align:right">5,305.92</td>
-<td style="text-align:right">3,994.26</td>
-<td style="text-align:right">2,666.42</td>
-<td style="text-align:right">1,324.12</td>
-<td style="text-align:right">262.08</td>
+<td style="text-align:right">5,314.83</td>
+<td style="text-align:right">3,986.78</td>
+<td style="text-align:right">2,658.67</td>
+<td style="text-align:right">1,318.44</td>
+<td style="text-align:right">266.79</td>
 <td style="text-align:right">0.01</td>
 </tr>
 <tr>
 <td>MessagePack + gzip</td>
-<td style="text-align:right">278.16</td>
-<td style="text-align:right">209.81</td>
-<td style="text-align:right">139.86</td>
-<td style="text-align:right">67.83</td>
-<td style="text-align:right">13.63</td>
+<td style="text-align:right">278.08</td>
+<td style="text-align:right">209.77</td>
+<td style="text-align:right">139.95</td>
+<td style="text-align:right">67.75</td>
+<td style="text-align:right">13.66</td>
 <td style="text-align:right">0.03</td>
 </tr>
 </tbody>
@@ -535,23 +535,23 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Measurement</th>
-<th style="text-align:right">1,000 Strips<br>50,378 Frames</th>
-<th style="text-align:right">5,000 Strips<br>253,466 Frames</th>
-<th style="text-align:right">10,000 Strips<br>507,223 Frames</th>
-<th style="text-align:right">15,000 Strips<br>759,425 Frames</th>
-<th style="text-align:right">20,000 Strips<br>1,010,222 Frames</th>
-<th style="text-align:right">25,000 Strips<br>1,259,630 Frames</th>
+<th style="text-align:right">1,000 Strips<br>50,871 Frames</th>
+<th style="text-align:right">5,000 Strips<br>252,214 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,871 Frames</th>
+<th style="text-align:right">15,000 Strips<br>758,280 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,010,749 Frames</th>
+<th style="text-align:right">25,000 Strips<br>1,264,003 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Estimated memory (MiB)</td>
 <td style="text-align:right">0.62</td>
-<td style="text-align:right">3.10</td>
-<td style="text-align:right">6.21</td>
-<td style="text-align:right">9.44</td>
+<td style="text-align:right">3.09</td>
+<td style="text-align:right">6.19</td>
+<td style="text-align:right">9.43</td>
 <td style="text-align:right">12.82</td>
-<td style="text-align:right">16.24</td>
+<td style="text-align:right">16.28</td>
 </tr>
 </tbody>
 </table>
@@ -560,22 +560,22 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 <thead>
 <tr>
 <th>Measurement</th>
-<th style="text-align:right">20,000 Strips<br>1,010,259 Frames</th>
-<th style="text-align:right">15,000 Strips<br>757,489 Frames</th>
-<th style="text-align:right">10,000 Strips<br>505,651 Frames</th>
-<th style="text-align:right">5,000 Strips<br>251,976 Frames</th>
-<th style="text-align:right">1,000 Strips<br>50,090 Frames</th>
+<th style="text-align:right">20,000 Strips<br>1,012,742 Frames</th>
+<th style="text-align:right">15,000 Strips<br>755,860 Frames</th>
+<th style="text-align:right">10,000 Strips<br>504,103 Frames</th>
+<th style="text-align:right">5,000 Strips<br>251,203 Frames</th>
+<th style="text-align:right">1,000 Strips<br>51,057 Frames</th>
 <th style="text-align:right">0 Strips<br>0 Frames</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Estimated memory (MiB)</td>
-<td style="text-align:right">13.32</td>
-<td style="text-align:right">9.91</td>
-<td style="text-align:right">7.15</td>
+<td style="text-align:right">13.34</td>
+<td style="text-align:right">9.90</td>
+<td style="text-align:right">7.14</td>
 <td style="text-align:right">4.08</td>
-<td style="text-align:right">1.80</td>
+<td style="text-align:right">1.81</td>
 <td style="text-align:right">1.23</td>
 </tr>
 </tbody>
@@ -597,8 +597,8 @@ never shifts other values. Empty slots return <code>undefined</code>.</p>
 <p><a id="tuple-benchmarks"></a></p>
 <h3 id="benchmarks-1" class="tsd-anchor-link">Benchmarks<a href="#benchmarks-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:tuple:benchmarks -->
-<p>2026-11-29T08:34:51.797Z · local run</p>
-<p>Arithmetic means of 5 runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.</p>
+<p>2026-11-29T09:22:14.066Z · <a href="https://github.com/sovereignbase/sequencer/actions/runs/46246631278">CI run</a></p>
+<p>Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.</p>
 <h4 id="throughput-opss" class="tsd-anchor-link">Throughput (ops/s)<a href="#throughput-opss" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4>
 <table>
 <thead>
@@ -614,142 +614,142 @@ never shifts other values. Empty slots return <code>undefined</code>.</p>
 <tr>
 <td style="text-align:right">2</td>
 <td>create.sequence</td>
-<td style="text-align:right">712,454</td>
-<td style="text-align:right">721,585</td>
-<td style="text-align:right">1.01×</td>
+<td style="text-align:right">948,538</td>
+<td style="text-align:right">790,082</td>
+<td style="text-align:right">0.83×</td>
 </tr>
 <tr>
 <td style="text-align:right">2</td>
 <td>batch.insert</td>
-<td style="text-align:right">1,942,615</td>
-<td style="text-align:right">846,403</td>
-<td style="text-align:right">0.44×</td>
-</tr>
-<tr>
-<td style="text-align:right">2</td>
-<td>replace.random</td>
-<td style="text-align:right">1,056,229</td>
-<td style="text-align:right">1,162,887</td>
-<td style="text-align:right">1.10×</td>
-</tr>
-<tr>
-<td style="text-align:right">2</td>
-<td>apply.replace</td>
-<td style="text-align:right">624,453</td>
-<td style="text-align:right">578,211</td>
-<td style="text-align:right">0.93×</td>
-</tr>
-<tr>
-<td style="text-align:right">2</td>
-<td>value.random</td>
-<td style="text-align:right">31,131,834</td>
-<td style="text-align:right">50,807,067</td>
-<td style="text-align:right">1.63×</td>
-</tr>
-<tr>
-<td style="text-align:right">4</td>
-<td>create.sequence</td>
-<td style="text-align:right">621,153</td>
-<td style="text-align:right">502,241</td>
-<td style="text-align:right">0.81×</td>
-</tr>
-<tr>
-<td style="text-align:right">4</td>
-<td>batch.insert</td>
-<td style="text-align:right">2,101,084</td>
-<td style="text-align:right">714,159</td>
+<td style="text-align:right">3,838,997</td>
+<td style="text-align:right">1,318,183</td>
 <td style="text-align:right">0.34×</td>
 </tr>
 <tr>
-<td style="text-align:right">4</td>
+<td style="text-align:right">2</td>
 <td>replace.random</td>
-<td style="text-align:right">890,098</td>
-<td style="text-align:right">1,068,212</td>
-<td style="text-align:right">1.20×</td>
-</tr>
-<tr>
-<td style="text-align:right">4</td>
-<td>apply.replace</td>
-<td style="text-align:right">552,643</td>
-<td style="text-align:right">635,779</td>
-<td style="text-align:right">1.15×</td>
-</tr>
-<tr>
-<td style="text-align:right">4</td>
-<td>value.random</td>
-<td style="text-align:right">21,387,330</td>
-<td style="text-align:right">47,758,792</td>
-<td style="text-align:right">2.23×</td>
-</tr>
-<tr>
-<td style="text-align:right">8</td>
-<td>create.sequence</td>
-<td style="text-align:right">381,906</td>
-<td style="text-align:right">397,711</td>
-<td style="text-align:right">1.04×</td>
-</tr>
-<tr>
-<td style="text-align:right">8</td>
-<td>batch.insert</td>
-<td style="text-align:right">2,118,057</td>
-<td style="text-align:right">519,992</td>
-<td style="text-align:right">0.25×</td>
-</tr>
-<tr>
-<td style="text-align:right">8</td>
-<td>replace.random</td>
-<td style="text-align:right">901,866</td>
-<td style="text-align:right">1,108,952</td>
-<td style="text-align:right">1.23×</td>
-</tr>
-<tr>
-<td style="text-align:right">8</td>
-<td>apply.replace</td>
-<td style="text-align:right">518,706</td>
-<td style="text-align:right">555,004</td>
-<td style="text-align:right">1.07×</td>
-</tr>
-<tr>
-<td style="text-align:right">8</td>
-<td>value.random</td>
-<td style="text-align:right">16,202,755</td>
-<td style="text-align:right">43,484,352</td>
-<td style="text-align:right">2.68×</td>
-</tr>
-<tr>
-<td style="text-align:right">100</td>
-<td>create.sequence</td>
-<td style="text-align:right">59,252</td>
-<td style="text-align:right">74,805</td>
+<td style="text-align:right">1,605,489</td>
+<td style="text-align:right">2,019,706</td>
 <td style="text-align:right">1.26×</td>
 </tr>
 <tr>
+<td style="text-align:right">2</td>
+<td>apply.replace</td>
+<td style="text-align:right">790,974</td>
+<td style="text-align:right">1,075,463</td>
+<td style="text-align:right">1.36×</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>value.random</td>
+<td style="text-align:right">39,521,293</td>
+<td style="text-align:right">69,895,718</td>
+<td style="text-align:right">1.77×</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>create.sequence</td>
+<td style="text-align:right">679,432</td>
+<td style="text-align:right">672,034</td>
+<td style="text-align:right">0.99×</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>batch.insert</td>
+<td style="text-align:right">3,887,540</td>
+<td style="text-align:right">1,135,367</td>
+<td style="text-align:right">0.29×</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>replace.random</td>
+<td style="text-align:right">1,170,478</td>
+<td style="text-align:right">1,896,122</td>
+<td style="text-align:right">1.62×</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>apply.replace</td>
+<td style="text-align:right">810,443</td>
+<td style="text-align:right">1,146,076</td>
+<td style="text-align:right">1.41×</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>value.random</td>
+<td style="text-align:right">31,075,808</td>
+<td style="text-align:right">70,294,011</td>
+<td style="text-align:right">2.26×</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>create.sequence</td>
+<td style="text-align:right">485,849</td>
+<td style="text-align:right">551,138</td>
+<td style="text-align:right">1.13×</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>batch.insert</td>
+<td style="text-align:right">3,761,365</td>
+<td style="text-align:right">840,519</td>
+<td style="text-align:right">0.22×</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>replace.random</td>
+<td style="text-align:right">1,139,873</td>
+<td style="text-align:right">2,132,626</td>
+<td style="text-align:right">1.87×</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>apply.replace</td>
+<td style="text-align:right">796,187</td>
+<td style="text-align:right">1,002,289</td>
+<td style="text-align:right">1.26×</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>value.random</td>
+<td style="text-align:right">25,632,476</td>
+<td style="text-align:right">71,241,240</td>
+<td style="text-align:right">2.78×</td>
+</tr>
+<tr>
+<td style="text-align:right">100</td>
+<td>create.sequence</td>
+<td style="text-align:right">91,276</td>
+<td style="text-align:right">101,516</td>
+<td style="text-align:right">1.11×</td>
+</tr>
+<tr>
 <td style="text-align:right">100</td>
 <td>batch.insert</td>
-<td style="text-align:right">1,951,072</td>
-<td style="text-align:right">95,840</td>
-<td style="text-align:right">0.05×</td>
+<td style="text-align:right">3,957,988</td>
+<td style="text-align:right">134,466</td>
+<td style="text-align:right">0.03×</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>replace.random</td>
-<td style="text-align:right">810,958</td>
-<td style="text-align:right">1,146,848</td>
-<td style="text-align:right">1.41×</td>
+<td style="text-align:right">1,146,622</td>
+<td style="text-align:right">2,004,796</td>
+<td style="text-align:right">1.75×</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>apply.replace</td>
-<td style="text-align:right">548,931</td>
-<td style="text-align:right">591,828</td>
-<td style="text-align:right">1.08×</td>
+<td style="text-align:right">799,898</td>
+<td style="text-align:right">1,017,548</td>
+<td style="text-align:right">1.27×</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>value.random</td>
-<td style="text-align:right">11,405,805</td>
-<td style="text-align:right">45,725,173</td>
-<td style="text-align:right">4.01×</td>
+<td style="text-align:right">16,775,973</td>
+<td style="text-align:right">70,865,632</td>
+<td style="text-align:right">4.22×</td>
 </tr>
 </tbody>
 </table>
@@ -823,7 +823,7 @@ never shifts other values. Empty slots return <code>undefined</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Batch insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates are the increase in live native allocator bytes plus retained JS array slots for one instance, including exercised runtime buffers. Unused WASM capacity, JS object headers and referenced payload objects are excluded.</p>
+<p>Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Batch insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates are the increase in live native allocator bytes plus retained JS array slots for one instance, including exercised runtime buffers. Unused WASM capacity, JS object headers and referenced payload objects are excluded.</p>
 <p><a href="media/tuple.md">Full tuple results</a>.</p>
 <!-- END GENERATED:tuple:benchmarks -->
 <h2 id="text-mode" class="tsd-anchor-link">Text mode<a href="#text-mode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -837,8 +837,8 @@ Array results remain the default; <code>true</code> requests string Footage.</p>
 <p><a id="text-benchmarks"></a></p>
 <h3 id="benchmarks-2" class="tsd-anchor-link">Benchmarks<a href="#benchmarks-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:text:benchmarks -->
-<p>2026-11-29T08:35:23.447Z · local run</p>
-<p>5 runs; median throughput in ops/s. Sizes are UTF-16 code units.</p>
+<p>2026-11-29T09:22:59.663Z · <a href="https://github.com/sovereignbase/sequencer/actions/runs/46246631278">CI run</a></p>
+<p>3 runs; median throughput in ops/s. Sizes are UTF-16 code units.</p>
 <table>
 <thead>
 <tr>
@@ -854,174 +854,174 @@ Array results remain the default; <code>true</code> requests string Footage.</p>
 <tbody>
 <tr>
 <td>insert</td>
-<td style="text-align:right">402,852</td>
-<td style="text-align:right">2,219,994</td>
-<td style="text-align:right">3,422</td>
-<td style="text-align:right">2,289,035</td>
-<td style="text-align:right">287</td>
-<td style="text-align:right">2,542,915</td>
+<td style="text-align:right">741,846</td>
+<td style="text-align:right">2,782,395</td>
+<td style="text-align:right">4,292</td>
+<td style="text-align:right">2,719,864</td>
+<td style="text-align:right">265</td>
+<td style="text-align:right">2,569,650</td>
 </tr>
 <tr>
 <td>insert.append</td>
-<td style="text-align:right">79,936</td>
-<td style="text-align:right">227,568</td>
-<td style="text-align:right">883</td>
-<td style="text-align:right">45,982</td>
-<td style="text-align:right">38</td>
-<td style="text-align:right">1,697</td>
+<td style="text-align:right">87,949</td>
+<td style="text-align:right">408,643</td>
+<td style="text-align:right">983</td>
+<td style="text-align:right">104,106</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">2,221</td>
 </tr>
 <tr>
 <td>replace</td>
-<td style="text-align:right">284,260</td>
-<td style="text-align:right">794,985</td>
-<td style="text-align:right">3,542</td>
-<td style="text-align:right">789,362</td>
-<td style="text-align:right">261</td>
-<td style="text-align:right">651,265</td>
+<td style="text-align:right">427,558</td>
+<td style="text-align:right">836,723</td>
+<td style="text-align:right">3,582</td>
+<td style="text-align:right">842,900</td>
+<td style="text-align:right">237</td>
+<td style="text-align:right">757,400</td>
 </tr>
 <tr>
 <td>remove</td>
-<td style="text-align:right">850,631</td>
-<td style="text-align:right">1,015,898</td>
-<td style="text-align:right">350,644</td>
-<td style="text-align:right">1,046,580</td>
-<td style="text-align:right">76,621</td>
-<td style="text-align:right">957,860</td>
+<td style="text-align:right">1,219,941</td>
+<td style="text-align:right">1,424,331</td>
+<td style="text-align:right">488,551</td>
+<td style="text-align:right">1,342,760</td>
+<td style="text-align:right">141,757</td>
+<td style="text-align:right">1,304,127</td>
 </tr>
 <tr>
 <td>remove.middle</td>
-<td style="text-align:right">455,040</td>
-<td style="text-align:right">932,902</td>
-<td style="text-align:right">4,156</td>
-<td style="text-align:right">1,001,137</td>
-<td style="text-align:right">311</td>
-<td style="text-align:right">882,911</td>
+<td style="text-align:right">758,268</td>
+<td style="text-align:right">1,346,143</td>
+<td style="text-align:right">3,727</td>
+<td style="text-align:right">1,344,631</td>
+<td style="text-align:right">239</td>
+<td style="text-align:right">1,352,213</td>
 </tr>
 <tr>
 <td>replace.middle</td>
-<td style="text-align:right">380,411</td>
-<td style="text-align:right">657,654</td>
-<td style="text-align:right">4,213</td>
-<td style="text-align:right">759,003</td>
-<td style="text-align:right">329</td>
-<td style="text-align:right">727,111</td>
+<td style="text-align:right">591,568</td>
+<td style="text-align:right">1,028,984</td>
+<td style="text-align:right">3,677</td>
+<td style="text-align:right">979,974</td>
+<td style="text-align:right">267</td>
+<td style="text-align:right">978,504</td>
 </tr>
 <tr>
 <td>apply</td>
-<td style="text-align:right">1,057,332</td>
-<td style="text-align:right">903,626</td>
-<td style="text-align:right">1,014,426</td>
-<td style="text-align:right">1,099,199</td>
-<td style="text-align:right">620,277</td>
-<td style="text-align:right">898,059</td>
+<td style="text-align:right">1,394,022</td>
+<td style="text-align:right">1,347,845</td>
+<td style="text-align:right">1,121,995</td>
+<td style="text-align:right">1,429,877</td>
+<td style="text-align:right">1,313,302</td>
+<td style="text-align:right">1,324,589</td>
 </tr>
 <tr>
 <td>apply.array</td>
-<td style="text-align:right">1,569,710</td>
-<td style="text-align:right">364,273</td>
-<td style="text-align:right">1,626,268</td>
-<td style="text-align:right">3,822</td>
-<td style="text-align:right">1,420,693</td>
-<td style="text-align:right">276</td>
+<td style="text-align:right">2,194,693</td>
+<td style="text-align:right">642,057</td>
+<td style="text-align:right">2,001,106</td>
+<td style="text-align:right">4,178</td>
+<td style="text-align:right">2,163,971</td>
+<td style="text-align:right">270</td>
 </tr>
 <tr>
 <td>concurrent.apply</td>
-<td style="text-align:right">15,539</td>
-<td style="text-align:right">241,912</td>
-<td style="text-align:right">244</td>
-<td style="text-align:right">7,067</td>
-<td style="text-align:right">14</td>
-<td style="text-align:right">578</td>
+<td style="text-align:right">31,833</td>
+<td style="text-align:right">411,883</td>
+<td style="text-align:right">375</td>
+<td style="text-align:right">9,328</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">541</td>
 </tr>
 <tr>
 <td>merge</td>
-<td style="text-align:right">308,008</td>
-<td style="text-align:right">632,387</td>
-<td style="text-align:right">4,630</td>
-<td style="text-align:right">855,642</td>
-<td style="text-align:right">303</td>
-<td style="text-align:right">746,832</td>
+<td style="text-align:right">533,598</td>
+<td style="text-align:right">1,090,054</td>
+<td style="text-align:right">4,325</td>
+<td style="text-align:right">1,065,962</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">1,106,400</td>
 </tr>
 <tr>
 <td>create</td>
-<td style="text-align:right">271,744</td>
-<td style="text-align:right">615,671</td>
-<td style="text-align:right">4,676</td>
-<td style="text-align:right">646,332</td>
-<td style="text-align:right">309</td>
-<td style="text-align:right">536,874</td>
+<td style="text-align:right">419,502</td>
+<td style="text-align:right">900,044</td>
+<td style="text-align:right">4,324</td>
+<td style="text-align:right">1,036,917</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">1,039,327</td>
 </tr>
 <tr>
 <td>value.random</td>
-<td style="text-align:right">16,123,405</td>
-<td style="text-align:right">16,082,454</td>
-<td style="text-align:right">19,699,411</td>
-<td style="text-align:right">20,671,209</td>
-<td style="text-align:right">23,972,054</td>
-<td style="text-align:right">21,072,330</td>
+<td style="text-align:right">27,051,375</td>
+<td style="text-align:right">29,787,507</td>
+<td style="text-align:right">30,718,363</td>
+<td style="text-align:right">24,792,486</td>
+<td style="text-align:right">33,419,854</td>
+<td style="text-align:right">25,449,544</td>
 </tr>
 <tr>
 <td>values.range</td>
-<td style="text-align:right">8,802,686</td>
-<td style="text-align:right">6,151,824</td>
-<td style="text-align:right">7,084,743</td>
-<td style="text-align:right">6,568,906</td>
-<td style="text-align:right">8,507,191</td>
-<td style="text-align:right">6,431,372</td>
+<td style="text-align:right">14,094,082</td>
+<td style="text-align:right">10,753,840</td>
+<td style="text-align:right">14,011,339</td>
+<td style="text-align:right">10,362,956</td>
+<td style="text-align:right">14,798,149</td>
+<td style="text-align:right">10,346,927</td>
 </tr>
 <tr>
 <td>values.array</td>
-<td style="text-align:right">669,273</td>
-<td style="text-align:right">514,232</td>
-<td style="text-align:right">4,725</td>
-<td style="text-align:right">4,723</td>
-<td style="text-align:right">419</td>
-<td style="text-align:right">283</td>
+<td style="text-align:right">1,308,409</td>
+<td style="text-align:right">938,974</td>
+<td style="text-align:right">4,525</td>
+<td style="text-align:right">4,382</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">258</td>
 </tr>
 <tr>
 <td>values.text</td>
-<td style="text-align:right">72,942</td>
-<td style="text-align:right">14,745,582</td>
-<td style="text-align:right">1,269</td>
-<td style="text-align:right">15,206,098</td>
-<td style="text-align:right">77</td>
-<td style="text-align:right">14,695,488</td>
+<td style="text-align:right">136,387</td>
+<td style="text-align:right">23,315,131</td>
+<td style="text-align:right">1,717</td>
+<td style="text-align:right">19,830,550</td>
+<td style="text-align:right">106</td>
+<td style="text-align:right">20,819,524</td>
 </tr>
 <tr>
 <td>sequence.array</td>
-<td style="text-align:right">313,757</td>
-<td style="text-align:right">433,697</td>
-<td style="text-align:right">4,525</td>
-<td style="text-align:right">3,892</td>
-<td style="text-align:right">417</td>
-<td style="text-align:right">277</td>
+<td style="text-align:right">904,119</td>
+<td style="text-align:right">759,637</td>
+<td style="text-align:right">4,014</td>
+<td style="text-align:right">4,246</td>
+<td style="text-align:right">255</td>
+<td style="text-align:right">259</td>
 </tr>
 <tr>
 <td>sequence.text</td>
-<td style="text-align:right">97,445</td>
-<td style="text-align:right">4,184,729</td>
-<td style="text-align:right">1,295</td>
-<td style="text-align:right">4,116,414</td>
-<td style="text-align:right">17</td>
-<td style="text-align:right">3,355,512</td>
+<td style="text-align:right">176,256</td>
+<td style="text-align:right">8,361,229</td>
+<td style="text-align:right">2,953</td>
+<td style="text-align:right">7,526,556</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">7,256,677</td>
 </tr>
 <tr>
 <td>sequence.edited.text</td>
-<td style="text-align:right">93,263</td>
-<td style="text-align:right">1,928,672</td>
-<td style="text-align:right">1,442</td>
-<td style="text-align:right">2,497,680</td>
-<td style="text-align:right">17</td>
-<td style="text-align:right">2,397,550</td>
+<td style="text-align:right">189,058</td>
+<td style="text-align:right">4,625,397</td>
+<td style="text-align:right">3,181</td>
+<td style="text-align:right">4,561,348</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">4,820,335</td>
 </tr>
 <tr>
 <td>sequence.masked.text</td>
-<td style="text-align:right">81,933</td>
-<td style="text-align:right">248,161</td>
-<td style="text-align:right">1,316</td>
-<td style="text-align:right">290,773</td>
-<td style="text-align:right">17</td>
-<td style="text-align:right">285,747</td>
+<td style="text-align:right">159,947</td>
+<td style="text-align:right">448,982</td>
+<td style="text-align:right">3,064</td>
+<td style="text-align:right">433,724</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">436,312</td>
 </tr>
 </tbody>
 </table>
@@ -1045,7 +1045,7 @@ Array results remain the default; <code>true</code> requests string Footage.</p>
 <td>array</td>
 <td style="text-align:right">0.0082</td>
 <td style="text-align:right">1.02</td>
-<td style="text-align:right">0.04</td>
+<td style="text-align:right">0.05</td>
 <td style="text-align:right">2.02</td>
 <td style="text-align:right">0.05</td>
 </tr>
@@ -1054,7 +1054,7 @@ Array results remain the default; <code>true</code> requests string Footage.</p>
 <td>string</td>
 <td style="text-align:right">0.0023</td>
 <td style="text-align:right">1.02</td>
-<td style="text-align:right">0.04</td>
+<td style="text-align:right">0.05</td>
 <td style="text-align:right">1.02</td>
 <td style="text-align:right">0.05</td>
 </tr>
@@ -1096,7 +1096,7 @@ Array results remain the default; <code>true</code> requests string Footage.</p>
 </tr>
 </tbody>
 </table>
-<p>Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.</p>
+<p>Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.</p>
 <p><a href="media/text.md">Full text results</a>.</p>
 <!-- END GENERATED:text:benchmarks -->
 <h2 id="packed-words" class="tsd-anchor-link">Packed words<a href="#packed-words" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -1111,8 +1111,8 @@ Footage keeps its existing array or string representation.</p>
 <p><a id="packed-words-benchmarks"></a></p>
 <h3 id="benchmarks-3" class="tsd-anchor-link">Benchmarks<a href="#benchmarks-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:words:benchmarks -->
-<p>2026-11-29T08:36:05.531Z · local run</p>
-<p>5 runs, 6,000 edits. Median results; string Footage in both modes.</p>
+<p>2026-11-29T09:24:25.960Z · <a href="https://github.com/sovereignbase/sequencer/actions/runs/46246631278">CI run</a></p>
+<p>3 runs, 6,000 edits. Median results; string Footage in both modes.</p>
 <table>
 <thead>
 <tr>
@@ -1133,9 +1133,9 @@ Footage keeps its existing array or string representation.</p>
 <td style="text-align:right">5.90</td>
 <td style="text-align:right">3.61</td>
 <td style="text-align:right">22.88</td>
-<td style="text-align:right">30,112</td>
-<td style="text-align:right">126,914</td>
-<td style="text-align:right">197</td>
+<td style="text-align:right">66,408</td>
+<td style="text-align:right">260,655</td>
+<td style="text-align:right">492</td>
 </tr>
 <tr>
 <td>append</td>
@@ -1143,19 +1143,19 @@ Footage keeps its existing array or string representation.</p>
 <td style="text-align:right">5.90</td>
 <td style="text-align:right">3.61</td>
 <td style="text-align:right">13.98</td>
-<td style="text-align:right">26,395</td>
-<td style="text-align:right">155,953</td>
-<td style="text-align:right">277</td>
+<td style="text-align:right">68,228</td>
+<td style="text-align:right">295,787</td>
+<td style="text-align:right">553</td>
 </tr>
 <tr>
 <td>prepend</td>
 <td>unpacked</td>
 <td style="text-align:right">40.07</td>
-<td style="text-align:right">18.06</td>
+<td style="text-align:right">18.07</td>
 <td style="text-align:right">22.94</td>
-<td style="text-align:right">1,616</td>
-<td style="text-align:right">686</td>
-<td style="text-align:right">216</td>
+<td style="text-align:right">3,298</td>
+<td style="text-align:right">1,251</td>
+<td style="text-align:right">388</td>
 </tr>
 <tr>
 <td>prepend</td>
@@ -1163,9 +1163,9 @@ Footage keeps its existing array or string representation.</p>
 <td style="text-align:right">5.90</td>
 <td style="text-align:right">3.62</td>
 <td style="text-align:right">13.99</td>
-<td style="text-align:right">30,830</td>
-<td style="text-align:right">1,579</td>
-<td style="text-align:right">236</td>
+<td style="text-align:right">64,224</td>
+<td style="text-align:right">2,354</td>
+<td style="text-align:right">411</td>
 </tr>
 <tr>
 <td>random</td>
@@ -1173,43 +1173,43 @@ Footage keeps its existing array or string representation.</p>
 <td style="text-align:right">138.05</td>
 <td style="text-align:right">57.31</td>
 <td style="text-align:right">39.88</td>
-<td style="text-align:right">454</td>
-<td style="text-align:right">191</td>
-<td style="text-align:right">78</td>
+<td style="text-align:right">892</td>
+<td style="text-align:right">292</td>
+<td style="text-align:right">140</td>
 </tr>
 <tr>
 <td>random</td>
 <td>packed</td>
 <td style="text-align:right">49.58</td>
-<td style="text-align:right">35.38</td>
+<td style="text-align:right">35.37</td>
 <td style="text-align:right">23.45</td>
-<td style="text-align:right">14,137</td>
-<td style="text-align:right">473</td>
-<td style="text-align:right">117</td>
+<td style="text-align:right">41,633</td>
+<td style="text-align:right">708</td>
+<td style="text-align:right">192</td>
 </tr>
 <tr>
 <td>concurrent</td>
 <td>unpacked</td>
-<td style="text-align:right">92.24</td>
+<td style="text-align:right">92.22</td>
 <td style="text-align:right">42.76</td>
 <td style="text-align:right">32.34</td>
-<td style="text-align:right">671</td>
-<td style="text-align:right">238</td>
-<td style="text-align:right">90</td>
+<td style="text-align:right">1,226</td>
+<td style="text-align:right">366</td>
+<td style="text-align:right">175</td>
 </tr>
 <tr>
 <td>concurrent</td>
 <td>packed</td>
 <td style="text-align:right">38.94</td>
-<td style="text-align:right">28.15</td>
+<td style="text-align:right">28.21</td>
 <td style="text-align:right">20.71</td>
-<td style="text-align:right">15,547</td>
-<td style="text-align:right">409</td>
-<td style="text-align:right">136</td>
+<td style="text-align:right">40,635</td>
+<td style="text-align:right">774</td>
+<td style="text-align:right">218</td>
 </tr>
 </tbody>
 </table>
-<p>Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.</p>
+<p>Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.</p>
 <p><a href="media/words.md">Full words results</a>.</p>
 <!-- END GENERATED:words:benchmarks -->
 <h2 id="batch" class="tsd-anchor-link">Batch<a href="#batch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -1223,8 +1223,8 @@ Footage stays in JavaScript.</p>
 <p><a id="batch-benchmarks"></a></p>
 <h3 id="benchmarks-4" class="tsd-anchor-link">Benchmarks<a href="#benchmarks-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:batch:benchmarks -->
-<p>2026-11-29T08:36:19.858Z · local run</p>
-<p>5 runs, 6,000 edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.</p>
+<p>2026-11-29T09:24:44.889Z · <a href="https://github.com/sovereignbase/sequencer/actions/runs/46246631278">CI run</a></p>
+<p>3 runs, 6,000 edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.</p>
 <table>
 <thead>
 <tr>
@@ -1242,9 +1242,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>append</td>
 <td>individual</td>
-<td style="text-align:right">2,231,645</td>
-<td style="text-align:right">772,211</td>
-<td style="text-align:right">587,953</td>
+<td style="text-align:right">2,577,136</td>
+<td style="text-align:right">3,466,002</td>
+<td style="text-align:right">1,701,887</td>
 <td style="text-align:right">76.05</td>
 <td style="text-align:right">5.99</td>
 <td style="text-align:right">0.012</td>
@@ -1252,9 +1252,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>append</td>
 <td>batch</td>
-<td style="text-align:right">1,676,586</td>
-<td style="text-align:right">220,588,235</td>
-<td style="text-align:right">209,790,210</td>
+<td style="text-align:right">2,422,571</td>
+<td style="text-align:right">533,001,688</td>
+<td style="text-align:right">470,994,584</td>
 <td style="text-align:right">5.88</td>
 <td style="text-align:right">5.99</td>
 <td style="text-align:right">0.012</td>
@@ -1262,9 +1262,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>prepend</td>
 <td>individual</td>
-<td style="text-align:right">1,118,777</td>
-<td style="text-align:right">1,238,595</td>
-<td style="text-align:right">669,045</td>
+<td style="text-align:right">1,723,622</td>
+<td style="text-align:right">2,239,984</td>
+<td style="text-align:right">1,873,147</td>
 <td style="text-align:right">76.11</td>
 <td style="text-align:right">5.99</td>
 <td style="text-align:right">0.896</td>
@@ -1272,9 +1272,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>prepend</td>
 <td>batch</td>
-<td style="text-align:right">1,347,073</td>
-<td style="text-align:right">1,861,677</td>
-<td style="text-align:right">1,858,909</td>
+<td style="text-align:right">2,287,276</td>
+<td style="text-align:right">4,487,820</td>
+<td style="text-align:right">4,034,357</td>
 <td style="text-align:right">5.89</td>
 <td style="text-align:right">5.99</td>
 <td style="text-align:right">0.896</td>
@@ -1282,9 +1282,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>random.characters</td>
 <td>individual</td>
-<td style="text-align:right">722,048</td>
-<td style="text-align:right">1,171,532</td>
-<td style="text-align:right">769,843</td>
+<td style="text-align:right">1,427,837</td>
+<td style="text-align:right">1,526,377</td>
+<td style="text-align:right">1,551,711</td>
 <td style="text-align:right">82.09</td>
 <td style="text-align:right">28.31</td>
 <td style="text-align:right">0.917</td>
@@ -1292,9 +1292,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>random.characters</td>
 <td>batch</td>
-<td style="text-align:right">1,044,805</td>
-<td style="text-align:right">1,869,683</td>
-<td style="text-align:right">1,758,345</td>
+<td style="text-align:right">1,003,668</td>
+<td style="text-align:right">2,490,632</td>
+<td style="text-align:right">2,559,071</td>
 <td style="text-align:right">22.95</td>
 <td style="text-align:right">28.31</td>
 <td style="text-align:right">0.917</td>
@@ -1302,9 +1302,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>random.words</td>
 <td>individual</td>
-<td style="text-align:right">973,141</td>
-<td style="text-align:right">1,279,100</td>
-<td style="text-align:right">842,862</td>
+<td style="text-align:right">1,344,438</td>
+<td style="text-align:right">1,421,947</td>
+<td style="text-align:right">1,434,881</td>
 <td style="text-align:right">125.68</td>
 <td style="text-align:right">73.88</td>
 <td style="text-align:right">0.991</td>
@@ -1312,9 +1312,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>random.words</td>
 <td>batch</td>
-<td style="text-align:right">1,091,127</td>
-<td style="text-align:right">1,709,889</td>
-<td style="text-align:right">1,604,836</td>
+<td style="text-align:right">1,448,932</td>
+<td style="text-align:right">2,379,530</td>
+<td style="text-align:right">2,292,308</td>
 <td style="text-align:right">59.71</td>
 <td style="text-align:right">73.88</td>
 <td style="text-align:right">0.991</td>
@@ -1322,9 +1322,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.characters</td>
 <td>individual</td>
-<td style="text-align:right">959,892</td>
-<td style="text-align:right">1,354,325</td>
-<td style="text-align:right">891,511</td>
+<td style="text-align:right">1,640,046</td>
+<td style="text-align:right">1,773,293</td>
+<td style="text-align:right">1,512,917</td>
 <td style="text-align:right">82.04</td>
 <td style="text-align:right">56.41</td>
 <td style="text-align:right">1.834</td>
@@ -1332,9 +1332,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.characters</td>
 <td>batch</td>
-<td style="text-align:right">1,214,403</td>
-<td style="text-align:right">1,773,705</td>
-<td style="text-align:right">1,585,163</td>
+<td style="text-align:right">1,592,824</td>
+<td style="text-align:right">2,444,864</td>
+<td style="text-align:right">2,119,307</td>
 <td style="text-align:right">22.92</td>
 <td style="text-align:right">56.41</td>
 <td style="text-align:right">1.834</td>
@@ -1342,9 +1342,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.words</td>
 <td>individual</td>
-<td style="text-align:right">1,200,384</td>
-<td style="text-align:right">1,273,683</td>
-<td style="text-align:right">843,650</td>
+<td style="text-align:right">1,662,349</td>
+<td style="text-align:right">1,779,661</td>
+<td style="text-align:right">1,312,946</td>
 <td style="text-align:right">125.74</td>
 <td style="text-align:right">147.81</td>
 <td style="text-align:right">1.981</td>
@@ -1352,9 +1352,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.words</td>
 <td>batch</td>
-<td style="text-align:right">1,155,335</td>
-<td style="text-align:right">1,634,632</td>
-<td style="text-align:right">1,437,659</td>
+<td style="text-align:right">1,687,693</td>
+<td style="text-align:right">2,278,659</td>
+<td style="text-align:right">1,947,085</td>
 <td style="text-align:right">59.79</td>
 <td style="text-align:right">147.81</td>
 <td style="text-align:right">1.981</td>
@@ -1362,9 +1362,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.mixed</td>
 <td>individual</td>
-<td style="text-align:right">609,434</td>
-<td style="text-align:right">866,464</td>
-<td style="text-align:right">634,571</td>
+<td style="text-align:right">1,069,527</td>
+<td style="text-align:right">1,389,916</td>
+<td style="text-align:right">1,057,986</td>
 <td style="text-align:right">154.61</td>
 <td style="text-align:right">97.82</td>
 <td style="text-align:right">1.505</td>
@@ -1372,9 +1372,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>concurrent.mixed</td>
 <td>batch</td>
-<td style="text-align:right">836,336</td>
-<td style="text-align:right">1,176,240</td>
-<td style="text-align:right">1,092,468</td>
+<td style="text-align:right">1,276,012</td>
+<td style="text-align:right">1,740,386</td>
+<td style="text-align:right">1,549,997</td>
 <td style="text-align:right">56.87</td>
 <td style="text-align:right">97.82</td>
 <td style="text-align:right">1.505</td>
@@ -1382,9 +1382,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.characters</td>
 <td>individual</td>
-<td style="text-align:right">1,077,161</td>
-<td style="text-align:right">1,239,733</td>
-<td style="text-align:right">905,012</td>
+<td style="text-align:right">1,541,246</td>
+<td style="text-align:right">1,971,008</td>
+<td style="text-align:right">1,244,912</td>
 <td style="text-align:right">88.96</td>
 <td style="text-align:right">63.81</td>
 <td style="text-align:right">1.842</td>
@@ -1392,9 +1392,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.characters</td>
 <td>batch</td>
-<td style="text-align:right">1,154,490</td>
-<td style="text-align:right">1,595,511</td>
-<td style="text-align:right">1,587,785</td>
+<td style="text-align:right">1,599,163</td>
+<td style="text-align:right">2,385,757</td>
+<td style="text-align:right">2,084,412</td>
 <td style="text-align:right">23.18</td>
 <td style="text-align:right">63.81</td>
 <td style="text-align:right">1.842</td>
@@ -1402,9 +1402,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.words</td>
 <td>individual</td>
-<td style="text-align:right">1,007,168</td>
-<td style="text-align:right">1,079,214</td>
-<td style="text-align:right">746,649</td>
+<td style="text-align:right">1,463,183</td>
+<td style="text-align:right">1,647,529</td>
+<td style="text-align:right">1,373,532</td>
 <td style="text-align:right">135.13</td>
 <td style="text-align:right">156.41</td>
 <td style="text-align:right">1.989</td>
@@ -1412,9 +1412,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.words</td>
 <td>batch</td>
-<td style="text-align:right">1,113,968</td>
-<td style="text-align:right">1,477,851</td>
-<td style="text-align:right">1,465,846</td>
+<td style="text-align:right">1,611,129</td>
+<td style="text-align:right">2,215,068</td>
+<td style="text-align:right">1,932,022</td>
 <td style="text-align:right">60.68</td>
 <td style="text-align:right">156.41</td>
 <td style="text-align:right">1.989</td>
@@ -1422,9 +1422,9 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.mixed</td>
 <td>individual</td>
-<td style="text-align:right">704,035</td>
-<td style="text-align:right">955,444</td>
-<td style="text-align:right">685,405</td>
+<td style="text-align:right">1,025,913</td>
+<td style="text-align:right">1,231,771</td>
+<td style="text-align:right">1,040,580</td>
 <td style="text-align:right">161.05</td>
 <td style="text-align:right">103.75</td>
 <td style="text-align:right">1.509</td>
@@ -1432,16 +1432,16 @@ Footage stays in JavaScript.</p>
 <tr>
 <td>causal.mixed</td>
 <td>batch</td>
-<td style="text-align:right">945,247</td>
-<td style="text-align:right">1,138,822</td>
-<td style="text-align:right">1,115,812</td>
+<td style="text-align:right">1,205,910</td>
+<td style="text-align:right">1,662,864</td>
+<td style="text-align:right">1,505,392</td>
 <td style="text-align:right">57.34</td>
 <td style="text-align:right">103.75</td>
 <td style="text-align:right">1.509</td>
 </tr>
 </tbody>
 </table>
-<p>Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates use one receiver recreated from that compact checkpoint in a fresh runtime, excluding the author runtime. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.</p>
+<p>Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates use one receiver recreated from that compact checkpoint in a fresh runtime, excluding the author runtime. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.</p>
 <p><a href="media/batch.md">Full batch results</a>.</p>
 <!-- END GENERATED:batch:benchmarks -->
 <h2 id="attachments" class="tsd-anchor-link">Attachments<a href="#attachments" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -1476,8 +1476,8 @@ existing two-field snapshots.</p>
 <p><a id="attachment-benchmarks"></a></p>
 <h3 id="benchmarks-5" class="tsd-anchor-link">Benchmarks<a href="#benchmarks-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <!-- BEGIN GENERATED:attachments:benchmarks -->
-<p>2026-11-29T08:36:27.017Z · local run</p>
-<p>5 runs; median throughput in ops/s. One attachment value per range, not per Frame.</p>
+<p>2026-11-29T09:24:52.583Z · <a href="https://github.com/sovereignbase/sequencer/actions/runs/46246631278">CI run</a></p>
+<p>3 runs; median throughput in ops/s. One attachment value per range, not per Frame.</p>
 <table>
 <thead>
 <tr>
@@ -1493,178 +1493,178 @@ existing two-field snapshots.</p>
 <tr>
 <td style="text-align:right">100</td>
 <td>insert</td>
-<td style="text-align:right">913,246</td>
-<td style="text-align:right">684,698</td>
-<td style="text-align:right">631,290</td>
-<td style="text-align:right">700,830</td>
+<td style="text-align:right">1,258,461</td>
+<td style="text-align:right">1,288,478</td>
+<td style="text-align:right">1,247,455</td>
+<td style="text-align:right">1,047,041</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>replace</td>
-<td style="text-align:right">328,376</td>
-<td style="text-align:right">313,941</td>
-<td style="text-align:right">265,721</td>
-<td style="text-align:right">290,969</td>
+<td style="text-align:right">536,016</td>
+<td style="text-align:right">519,392</td>
+<td style="text-align:right">498,510</td>
+<td style="text-align:right">639,482</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>remove</td>
-<td style="text-align:right">707,030</td>
-<td style="text-align:right">504,993</td>
-<td style="text-align:right">503,380</td>
-<td style="text-align:right">412,842</td>
+<td style="text-align:right">791,840</td>
+<td style="text-align:right">800,250</td>
+<td style="text-align:right">780,699</td>
+<td style="text-align:right">678,656</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>apply</td>
-<td style="text-align:right">609,207</td>
-<td style="text-align:right">373,647</td>
-<td style="text-align:right">396,715</td>
-<td style="text-align:right">269,323</td>
+<td style="text-align:right">811,985</td>
+<td style="text-align:right">698,241</td>
+<td style="text-align:right">556,080</td>
+<td style="text-align:right">659,415</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>sequence</td>
-<td style="text-align:right">1,074,037</td>
-<td style="text-align:right">916,229</td>
-<td style="text-align:right">764,101</td>
-<td style="text-align:right">458,021</td>
+<td style="text-align:right">1,738,485</td>
+<td style="text-align:right">1,273,216</td>
+<td style="text-align:right">650,355</td>
+<td style="text-align:right">580,007</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>create</td>
-<td style="text-align:right">596,350</td>
-<td style="text-align:right">385,246</td>
-<td style="text-align:right">255,523</td>
-<td style="text-align:right">273,025</td>
+<td style="text-align:right">683,097</td>
+<td style="text-align:right">531,035</td>
+<td style="text-align:right">313,322</td>
+<td style="text-align:right">322,312</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>create.empty</td>
-<td style="text-align:right">1,740,276</td>
-<td style="text-align:right">566,603</td>
-<td style="text-align:right">422,188</td>
-<td style="text-align:right">456,957</td>
+<td style="text-align:right">2,242,472</td>
+<td style="text-align:right">801,055</td>
+<td style="text-align:right">795,823</td>
+<td style="text-align:right">858,092</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>attachments</td>
-<td style="text-align:right">4,184,716</td>
-<td style="text-align:right">2,341,709</td>
-<td style="text-align:right">1,719,780</td>
-<td style="text-align:right">1,108,675</td>
+<td style="text-align:right">5,822,574</td>
+<td style="text-align:right">4,122,622</td>
+<td style="text-align:right">2,456,151</td>
+<td style="text-align:right">2,125,061</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>value.attached</td>
-<td style="text-align:right">2,999,744</td>
-<td style="text-align:right">2,704,344</td>
-<td style="text-align:right">1,879,287</td>
-<td style="text-align:right">2,083,842</td>
+<td style="text-align:right">4,251,821</td>
+<td style="text-align:right">3,483,815</td>
+<td style="text-align:right">3,520,983</td>
+<td style="text-align:right">3,387,921</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>values.attached</td>
-<td style="text-align:right">1,588,059</td>
-<td style="text-align:right">1,433,973</td>
-<td style="text-align:right">557,059</td>
-<td style="text-align:right">372,459</td>
+<td style="text-align:right">1,893,653</td>
+<td style="text-align:right">2,082,473</td>
+<td style="text-align:right">588,571</td>
+<td style="text-align:right">575,388</td>
 </tr>
 <tr>
 <td style="text-align:right">100</td>
 <td>values.attached.text</td>
-<td style="text-align:right">2,569,072</td>
-<td style="text-align:right">2,056,277</td>
-<td style="text-align:right">1,887,340</td>
-<td style="text-align:right">993,403</td>
+<td style="text-align:right">3,731,491</td>
+<td style="text-align:right">2,154,114</td>
+<td style="text-align:right">2,548,118</td>
+<td style="text-align:right">1,534,307</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>insert</td>
-<td style="text-align:right">1,108,825</td>
-<td style="text-align:right">783,384</td>
-<td style="text-align:right">744,220</td>
-<td style="text-align:right">332,298</td>
+<td style="text-align:right">1,274,761</td>
+<td style="text-align:right">1,283,768</td>
+<td style="text-align:right">1,148,329</td>
+<td style="text-align:right">584,226</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>replace</td>
-<td style="text-align:right">403,863</td>
-<td style="text-align:right">356,971</td>
-<td style="text-align:right">315,314</td>
-<td style="text-align:right">193,470</td>
+<td style="text-align:right">528,328</td>
+<td style="text-align:right">581,534</td>
+<td style="text-align:right">572,666</td>
+<td style="text-align:right">373,324</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>remove</td>
-<td style="text-align:right">526,109</td>
-<td style="text-align:right">432,904</td>
-<td style="text-align:right">404,853</td>
-<td style="text-align:right">304,170</td>
+<td style="text-align:right">798,116</td>
+<td style="text-align:right">872,876</td>
+<td style="text-align:right">860,897</td>
+<td style="text-align:right">562,785</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>apply</td>
-<td style="text-align:right">324,927</td>
-<td style="text-align:right">270,007</td>
-<td style="text-align:right">252,908</td>
-<td style="text-align:right">294,108</td>
+<td style="text-align:right">752,486</td>
+<td style="text-align:right">550,035</td>
+<td style="text-align:right">664,802</td>
+<td style="text-align:right">432,306</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>sequence</td>
-<td style="text-align:right">811,378</td>
-<td style="text-align:right">996,230</td>
-<td style="text-align:right">574,724</td>
-<td style="text-align:right">32,784</td>
+<td style="text-align:right">1,579,569</td>
+<td style="text-align:right">1,206,957</td>
+<td style="text-align:right">1,025,925</td>
+<td style="text-align:right">31,031</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>create</td>
-<td style="text-align:right">692,934</td>
-<td style="text-align:right">259,698</td>
-<td style="text-align:right">211,602</td>
-<td style="text-align:right">46,053</td>
+<td style="text-align:right">700,643</td>
+<td style="text-align:right">384,160</td>
+<td style="text-align:right">435,990</td>
+<td style="text-align:right">60,821</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>create.empty</td>
-<td style="text-align:right">1,862,072</td>
-<td style="text-align:right">433,116</td>
-<td style="text-align:right">466,391</td>
-<td style="text-align:right">400,261</td>
+<td style="text-align:right">2,410,897</td>
+<td style="text-align:right">683,396</td>
+<td style="text-align:right">726,313</td>
+<td style="text-align:right">643,594</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>attachments</td>
-<td style="text-align:right">2,921,020</td>
-<td style="text-align:right">2,413,458</td>
-<td style="text-align:right">1,237,051</td>
-<td style="text-align:right">121,840</td>
+<td style="text-align:right">5,675,355</td>
+<td style="text-align:right">3,952,733</td>
+<td style="text-align:right">2,609,014</td>
+<td style="text-align:right">171,819</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>value.attached</td>
-<td style="text-align:right">3,096,696</td>
-<td style="text-align:right">2,782,798</td>
-<td style="text-align:right">3,137,856</td>
-<td style="text-align:right">2,317,529</td>
+<td style="text-align:right">2,984,391</td>
+<td style="text-align:right">3,609,571</td>
+<td style="text-align:right">2,881,405</td>
+<td style="text-align:right">3,549,563</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>values.attached</td>
-<td style="text-align:right">52,753</td>
-<td style="text-align:right">68,597</td>
-<td style="text-align:right">7,356</td>
-<td style="text-align:right">10,441</td>
+<td style="text-align:right">128,522</td>
+<td style="text-align:right">133,121</td>
+<td style="text-align:right">13,172</td>
+<td style="text-align:right">13,655</td>
 </tr>
 <tr>
 <td style="text-align:right">6000</td>
 <td>values.attached.text</td>
-<td style="text-align:right">1,699,726</td>
-<td style="text-align:right">1,938,889</td>
-<td style="text-align:right">1,283,711</td>
-<td style="text-align:right">41,845</td>
+<td style="text-align:right">2,601,106</td>
+<td style="text-align:right">2,099,985</td>
+<td style="text-align:right">3,132,296</td>
+<td style="text-align:right">107,213</td>
 </tr>
 </tbody>
 </table>
@@ -1746,9 +1746,21 @@ existing two-field snapshots.</p>
 </tr>
 </tbody>
 </table>
-<p>Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Payloads, transport encoding and explicit JS process garbage collection are outside API timings. Memory estimates cover one instance’s native allocation and JS binding slots, excluding application-owned attachment payloads.</p>
-<p><a href="media/attachments.md">Full attachments results</a>.</p>
+<p>Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, AMD EPYC 9V74 80-Core Processor. Payloads, transport encoding and explicit JS process garbage collection are outside API timings. Memory estimates cover one instance’s native allocation and JS binding slots, excluding application-owned attachment payloads.</p>
+<p><a href="media/attachments.md">Full attachment results</a>.</p>
 <!-- END GENERATED:attachments:benchmarks -->
+<h2 id="validation" class="tsd-anchor-link">Validation<a href="#validation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Supply application predicates in the sixth constructor argument:</p>
+<pre><code class="ts"><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-5">text</span><span class="hl-1"> = </span><span class="hl-4">new</span><span class="hl-1"> </span><span class="hl-6">Projection</span><span class="hl-1">&lt;</span><span class="hl-7">string</span><span class="hl-1">, { </span><span class="hl-2">bold</span><span class="hl-1">: </span><span class="hl-7">boolean</span><span class="hl-1"> }&gt;(</span><br/><span class="hl-1">  </span><span class="hl-8">1</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">undefined</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">undefined</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">true</span><span class="hl-1">,</span><br/><span class="hl-1">  { </span><span class="hl-2">enabled:</span><span class="hl-1"> </span><span class="hl-4">true</span><span class="hl-1"> },</span><br/><span class="hl-1">  {</span><br/><span class="hl-1">    </span><span class="hl-6">footage</span><span class="hl-2">:</span><span class="hl-1"> (</span><span class="hl-2">value</span><span class="hl-1">) </span><span class="hl-4">=&gt;</span><span class="hl-1"> </span><span class="hl-4">typeof</span><span class="hl-1"> </span><span class="hl-2">value</span><span class="hl-1"> === </span><span class="hl-3">&#39;string&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">    </span><span class="hl-6">attachment</span><span class="hl-2">:</span><span class="hl-1"> (</span><span class="hl-2">value</span><span class="hl-1">) </span><span class="hl-4">=&gt;</span><span class="hl-1"> </span><span class="hl-4">typeof</span><span class="hl-1"> </span><span class="hl-2">value</span><span class="hl-1">?.</span><span class="hl-2">bold</span><span class="hl-1"> === </span><span class="hl-3">&#39;boolean&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">)</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Tuple predicates also receive the stable index: <code>(value, index) =&gt; boolean</code>.
+Local rejection throws <code>FOOTAGE_VALIDATION_FAILED</code> or
+<code>ATTACHMENT_VALIDATION_FAILED</code> before changing the edit. External rejection skips
+the complete Insertion, packed batch or merged Sequence; other Gossip entries
+can still apply. Throwing external predicates also reject the input.
+Trusted constructor Sequences and <code>undefined</code> values are not checked.
+Omitting predicates keeps validation disabled.</p>
 <h2 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <table>
 <thead>
@@ -1779,21 +1791,29 @@ existing two-field snapshots.</p>
 <td>Snapshot attachment metadata is invalid or explicitly disabled.</td>
 </tr>
 <tr>
+<td><code>FOOTAGE_VALIDATION_FAILED</code></td>
+<td>A local Footage value was rejected by its application predicate.</td>
+</tr>
+<tr>
+<td><code>ATTACHMENT_VALIDATION_FAILED</code></td>
+<td>A local attachment was rejected by its application predicate.</td>
+</tr>
+<tr>
 <td><code>UNKNOWN_ERROR</code></td>
 <td>All other errors.</td>
 </tr>
 </tbody>
 </table>
-<p>Invalid input to <code>apply()</code> or <code>merge()</code> returns <code>undefined</code> instead of throwing.</p>
+<p>Malformed transport data passed to <code>apply()</code> or <code>merge()</code> may return <code>undefined</code> instead of throwing.</p>
 <h2 id="tests" class="tsd-anchor-link">Tests<a href="#tests" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <h3 id="behaviour-guaranteed-by-excessive-tests" class="tsd-anchor-link">Behaviour guaranteed by excessive tests<a href="#behaviour-guaranteed-by-excessive-tests" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<p>2026-11-29T08:44:02.492Z · local run</p>
-<p>The latest verification passed 463 Vitest tests and 152 compatibility checks.
+<p>2026-11-29T17:06:57.507Z · local run</p>
+<p>The latest verification passed 494 Vitest tests and 152 compatibility checks (1 failed).
 The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
 See the <a href="media/README.md">test suites</a> and
 <a href="https://sovereignbase.dev/sequencer/tests/">automated test report</a>.</p>
 <h3 id="works-everywhere-where-javascript-and-wasm-works" class="tsd-anchor-link">Works everywhere where JavaScript and Wasm works<a href="#works-everywhere-where-javascript-and-wasm-works" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<p>2026-11-29T08:44:52.490Z · local run</p>
+<p>2026-11-29T15:11:16.798Z · local run</p>
 <p>Runtimes covered by the latest compatibility verification:</p>
 <ul>
 <li>Node.js, ESM: passed</li>
@@ -1803,7 +1823,7 @@ See the <a href="media/README.md">test suites</a> and
 <li>Edge Runtime: passed</li>
 <li>Cloudflare Workers through workerd: passed</li>
 <li>Chromium browser windows: passed</li>
-<li>Firefox browser windows: skipped</li>
+<li>Firefox browser windows: failed (matching Playwright browser binary unavailable)</li>
 <li>WebKit browser windows: passed</li>
 </ul>
 <h3 id="tested-realtime-and-offline-text-editing-behaviour-examples" class="tsd-anchor-link">Tested realtime and offline text editing behaviour examples<a href="#tested-realtime-and-offline-text-editing-behaviour-examples" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
@@ -1892,6 +1912,7 @@ See the <a href="media/README.md">test suites</a> and
 <ul>
 <li><a href="#usage-5"><span>Usage</span></a></li>
 <li><a href="#benchmarks-5"><span>Benchmarks</span></a></li></ul></li>
+<li><a href="#validation"><span>Validation</span></a></li>
 <li><a href="#errors"><span>Errors</span></a></li>
 <li><a href="#tests"><span>Tests</span></a></li>
 <li>

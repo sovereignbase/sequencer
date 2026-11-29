@@ -7,6 +7,7 @@ interface WasmModule {
   _runtime_allocated(): number;
   _runtime_seed(_0: number): void;
   _runtime_reserve(_0: number): number;
+  _runtime_validation(_0: number, _1: number, _2: number, _3: number, _4: number): number;
   _runtime_create(_0: number, _1: number, _2: number, _3: number): void;
   _runtime_batch_begin(_0: number, _1: number): number;
   _runtime_batch_append(_0: number, _1: number, _2: number, _3: number): void;

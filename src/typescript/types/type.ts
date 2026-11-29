@@ -154,6 +154,22 @@ export type TupleParams = {
   maxLength?: number
 }
 
+/** Application data predicates; omitted values are not validated. */
+export type Validation<T, A = never> = {
+  /** Accepts a provided Footage value. */
+  footage?: (value: T) => boolean
+  /** Accepts a provided attachment. */
+  attachment?: (value: A) => boolean
+}
+
+/** Application data predicates receiving the stable tuple index. */
+export type TupleValidation<T, A = never> = {
+  /** Accepts a provided value at its stable index. */
+  footage?: (value: T, index: number) => boolean
+  /** Accepts an attachment at its stable index. */
+  attachment?: (value: A, index: number) => boolean
+}
+
 /** Local edits collected by `Projection.batch()`. */
 export type Batch<T, A = never> = {
   /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */

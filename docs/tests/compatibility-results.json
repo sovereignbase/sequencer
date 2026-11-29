@@ -1,6 +1,6 @@
 {
-  "passed": 171,
-  "failed": 0,
+  "passed": 152,
+  "failed": 1,
   "skipped": 0,
   "runtimes": {
     "node.esm": {
@@ -25,12 +25,12 @@
       "status": "passed"
     },
     "firefox": {
-      "status": "passed"
+      "status": "failed",
+      "reason": "matching Playwright browser binary unavailable"
     },
     "webkit": {
       "status": "passed"
     }
   },
-  "generatedAt": "2026-11-29T09:20:05.785Z",
-  "run": "https://github.com/sovereignbase/sequencer/actions/runs/46246631278"
+  "generatedAt": "2026-11-29T15:11:16.798Z"
 }

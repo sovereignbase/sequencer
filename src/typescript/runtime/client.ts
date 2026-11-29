@@ -1,5 +1,11 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
+import {
+  validateLocal,
+  validateGossip,
+  validateSequence,
+  type Validators,
+} from './validation.js'
 import { Operation, type Opcode } from './protocol.js'
 import type {
   AttachmentOptions,
@@ -540,7 +546,8 @@ export function insert<T>(
   at: number,
   binaryEncode?: boolean,
   attachment?: unknown,
-  resolved = false
+  resolved = false,
+  validation?: Validators
 ): unknown {
   if (id < 0)
     throw new SequencerError(
@@ -555,6 +562,14 @@ export function insert<T>(
       ? attachment
       : selectAttachment(state, id, at, attachment)
     options = 64 | (Object.is(state.values?.[state.last], attachment) ? 0 : 32)
+  }
+  if (validation && !resolved) {
+    validateLocal(validation, values, at, attachment)
+    if (bindings[id] !== content)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
   }
   const count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
   const incoming = content.length
@@ -620,7 +635,8 @@ export function insert<T>(
 /** Collects native coordinates while retaining application Footage in JavaScript. */
 export function batch<T>(
   getId: () => number,
-  edit: (batch: Batch<T, unknown>) => void
+  edit: (batch: Batch<T, unknown>) => void,
+  validation?: Validators
 ): Gossip<T, boolean, true> {
   const id = getId()
   if (id < 0)
@@ -653,12 +669,24 @@ export function batch<T>(
         'PROJECTION_DESTROYED',
         'Projection has been destroyed.'
       )
+    const contentBefore = bindings[id]
+    if (values !== undefined && values.length) {
+      if (state)
+        attachment = selectAttachment(state, id, start ?? 0, attachment)
+      if (validation) {
+        validateLocal(validation, values, start ?? 0, attachment)
+        if (bindings[id] !== contentBefore)
+          throw new SequencerError(
+            'PROJECTION_DESTROYED',
+            'Projection has been destroyed.'
+          )
+      }
+    }
     let flags = 0,
       annotation = 0
     if (state) {
       flags = 64
       if (values !== undefined && values.length) {
-        attachment = selectAttachment(state, id, start ?? 0, attachment)
         if (!Object.is(state.values?.[state.last], attachment)) flags |= 32
         if (attachment !== undefined) {
           outgoing ??= []
@@ -807,6 +835,7 @@ export function batch<T>(
   } finally {
     active = false
     owner = undefined
+    validation = undefined
     text = ''
     parts = undefined
     firstGossip = undefined
@@ -837,13 +866,23 @@ export function apply<T>(
   id: number,
   value: unknown,
   stringEncode?: boolean,
-  binaryEncode?: boolean
+  binaryEncode?: boolean,
+  validation?: Validators
 ): T {
   if (id < 0)
     throw new SequencerError(
       'PROJECTION_DESTROYED',
       'Projection has been destroyed.'
     )
+  if (validation) {
+    const contents = bindings[id]
+    value = validateGossip(id, validation, value)
+    if (bindings[id] !== contents)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+  }
   // An invalid outer shape becomes a rejected descriptor; native prefix handling stays uniform.
   const entries: unknown[] = Array.isArray(value) ? value : [null]
   let words = 1 + entries.length * 3
@@ -1053,7 +1092,8 @@ export function call<T>(
   end?: unknown,
   stringEncode?: boolean,
   binaryEncode?: boolean,
-  attachment?: unknown
+  attachment?: unknown,
+  validation?: Validators
 ): T {
   if (id < 0)
     throw new SequencerError(
@@ -1062,6 +1102,31 @@ export function call<T>(
     )
   const contents = bindings[id]!
   const state = attachmentState(contents)
+  if (validation) {
+    const accepted =
+      operation !== Operation.Merge || validateSequence(id, validation, value)
+    if (operation === Operation.Replace) {
+      if (state)
+        attachment = selectAttachment(
+          state,
+          id,
+          (at as number | undefined) ?? 0,
+          attachment
+        )
+      validateLocal(
+        validation,
+        value as unknown[] | string,
+        (at as number | undefined) ?? 0,
+        attachment
+      )
+    }
+    if (bindings[id] !== contents)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+    if (!accepted) return [[]] as T
+  }
   const snapshot = operation === Operation.Create ? at : value
   const payloads =
     Array.isArray(snapshot) && snapshot.length === 3 ? snapshot[2] : undefined
@@ -1090,7 +1155,7 @@ export function call<T>(
   let footage: ReadonlyArray<unknown> | string | undefined
   if (operation === Operation.Replace) {
     a0 = (value as unknown[] | string).length
-    if (state) {
+    if (state && !validation) {
       attachment = selectAttachment(
         state,
         id,

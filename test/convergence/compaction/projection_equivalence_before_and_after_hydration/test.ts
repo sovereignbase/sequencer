@@ -33,6 +33,57 @@ it.each([false, true])(
 import type { Insertion } from '../../../../src/typescript/types/type.ts'
 describe('projection equivalence before and after hydration', () => {
   it.each([false, true])(
+    'preserves distant acknowledged removals with an unacknowledged mask, binary %s',
+    (binary) => {
+      const peers = [1, 2, 3].map(
+        (actor) => new Projection<string>(actor, undefined, undefined, true)
+      )
+      let hydrated: Projection<string> | undefined
+      try {
+        for (const peer of peers) peer.apply([[1], [2], [3]])
+        const local = peers[0],
+          text = 'abcdefghijklmnopqrstuvwxyz'.repeat(160)
+        const roots = [
+          ...local.insert(text, 0, true),
+          ...local.insert('H', 0, true),
+        ]
+        for (const peer of peers.slice(1)) peer.apply(roots, true, true)
+        const removals = [
+          ...local.remove(101, 120, true),
+          ...local.remove(2981, 3000, true),
+        ]
+        for (const peer of peers.slice(1)) {
+          const reply = peer.apply(removals, true, true)!
+          local.apply(reply[1], true, true)
+        }
+        // Actor 3 has acknowledged the earlier Session, but not this new removal.
+        local.apply(peers[1].remove(50, 59, true), true, true)
+        const expected = local.values(undefined, undefined, true)
+        expect(expected.length).toBe(text.length + 1 - 50)
+        expect(
+          sequenceInsertions(local.sequence()).filter(
+            ([words]) => (words[5] | 0) < 0
+          )
+        ).toHaveLength(1)
+        hydrated = new Projection<string>(
+          4,
+          local.sequence(true, binary),
+          undefined,
+          true
+        )
+        expect(hydrated.values(undefined, undefined, true)).toBe(expected)
+        const middle = Math.floor(expected.length / 2)
+        hydrated.insert('Z', middle, true)
+        expect(hydrated.values(undefined, undefined, true)).toBe(
+          expected.slice(0, middle) + 'Z' + expected.slice(middle)
+        )
+      } finally {
+        hydrated?.destroy()
+        for (const peer of peers) peer.destroy()
+      }
+    }
+  )
+  it.each([false, true])(
     'preserves repeated head replacements and the next edit with compaction %s',
     (compact) => {
       const projection = new Projection<string>(1)
@@ -224,4 +275,41 @@ describe('projection equivalence before and after hydration', () => {
       'd',
     ])
   })
+  it.each([false, true])(
+    'retains children of an overlapping mask after its whole target compacts, binary %s',
+    (binary) => {
+      const projection = new Projection<string>(
+        1,
+        makeSequence(
+          [
+            [1, 200, 4],
+            [2, 200, 4],
+          ],
+          [
+            [
+              [0, 0, 0, 100, 0, 4],
+              ['a', 'b', 'c', 'd'],
+            ],
+            [[100, 0, 0, 200, 0, -4 >>> 0]],
+            [[100, 0, 1, 300, 0, -2 >>> 0]],
+            [[300, 0, 2, 400, 0, 1], ['X']],
+            [[100, 0, 4, 500, 0, 1], ['Y']],
+          ]
+        )
+      )
+      const hydrated = new Projection<string>(
+        1,
+        projection.sequence(false, binary)
+      )
+      expect(projection.values()).toEqual(['X', 'Y'])
+      expect(hydrated.values()).toEqual(['X', 'Y'])
+      expect(
+        sequenceInsertions(projection.sequence()).map(([words]) => words[3])
+      ).toEqual([400, 500])
+      hydrated.insert(['Z'], 1)
+      expect(hydrated.values()).toEqual(['X', 'Z', 'Y'])
+      hydrated.destroy()
+      projection.destroy()
+    }
+  )
 })

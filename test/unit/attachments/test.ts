@@ -555,6 +555,7 @@ describe('Footage attachments', () => {
       b = projection(2)
     const insertion = a.insert('abcdefghij', 0, true, 'A')[0]!
     expect(a.values(3, 4, true, true)).toEqual([['de', 'A']])
+    expect(a.values(3, 4, false, true)).toEqual([[['d', 'e'], 'A']])
     a.insert('X', 5, true, 'B')
     expect(a.values(3, 6, true, true)).toEqual([
       ['de', 'A'],
@@ -563,6 +564,9 @@ describe('Footage attachments', () => {
     ])
     b.apply([[insertion[0], 'x', 'A']])
     expect(b.values(0, 2, true, true)).toEqual([['x\0\0', 'A']])
+    expect(b.values(0, 2, false, true)).toEqual([
+      [['x', undefined, undefined], 'A'],
+    ])
   })
 
   it('retains the original cause when an attached array read fails', () => {
@@ -579,6 +583,28 @@ describe('Footage attachments', () => {
     expect(() => p.values(undefined, undefined, false, true)).toThrowError(
       expect.objectContaining({ code: 'UNKNOWN_ERROR', cause: failure })
     )
+  })
+
+  it('preserves attached Footage and Gossip after a snapshot accessor fails', () => {
+    const p = projection(),
+      failure = new Error('snapshot metadata'),
+      gossip = p.insert('a', 0, true, 'A')
+    const input: unknown[] = [[], [], ['B']]
+    Object.defineProperty(input, 0, {
+      get() {
+        throw failure
+      },
+    })
+    expect(() => p.merge(input, true, true)).toThrowError(
+      expect.objectContaining({ code: 'UNKNOWN_ERROR', cause: failure })
+    )
+    expect(p.values(undefined, undefined, true, true)).toEqual([['a', 'A']])
+    p.destroy()
+    const restored = projection(2)
+    restored.apply(gossip, true, true)
+    expect(restored.values(undefined, undefined, true, true)).toEqual([
+      ['a', 'A'],
+    ])
   })
 
   it('preserves signed-zero payloads and shares repeated batch payloads', () => {

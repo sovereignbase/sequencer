@@ -55,16 +55,16 @@ struct Output {
   std::vector<EntryView> gossip;
   std::vector<std::uint8_t> bytes;
   // Descriptor pointers refer to source storage; source must outlive JavaScript consumption.
-  void expose(const Gossip &source, bool tuple = false) {
-    gossip.clear();
-    for (const auto &e : source)
-      gossip.push_back(e.acknowledgement_count
-                           ? EntryView{1, address(e.frontier.data()), e.acknowledgement_count, 0}
-                           : EntryView{tuple ? 2u : 0u, address(&e.insertion.coordinates),
-                                       tuple ? e.insertion.content_start : 6u,
-                                       e.insertion.content});
+  // Aligned numeric Entries need no separate descriptors; low bits select their layout.
+  [[gnu::always_inline]] std::pair<Word, Word> expose(const Gossip &source, bool binary,
+                                                      bool tuple = false) {
+    if (binary) {
+      expose_binary(source, tuple);
+      return {address(gossip.data()), Word(gossip.size())};
+    }
+    return {address(source.data()) | 1u | (tuple ? 2u : 0u), Word(source.size())};
   }
-  void expose_binary(const Gossip &source, bool tuple) {
+  [[gnu::noinline]] void expose_binary(const Gossip &source, bool tuple) {
     // Byte output tags: 3 Insertion, 4 ACK, 5 tuple Insertion with an offset prefix.
     bytes.clear();
     gossip.clear();
@@ -148,17 +148,17 @@ struct Output {
   }
   /** Publishes visible changes and acknowledgement Gossip. */
   [[gnu::always_inline]] void expose_result(bool binary, bool tuple) {
-    if (binary)
-      expose_binary(result.gossip, tuple);
-    else
-      expose(result.gossip, tuple);
+    const auto [pointer, count] = expose(result.gossip, binary, tuple);
     header[3] = address(result.changes.data());
     header[4] = Word(result.changes.size());
-    header[5] = address(gossip.data());
-    header[6] = Word(gossip.size());
+    header[5] = pointer;
+    header[6] = count;
   }
 };
 static_assert(sizeof(Span) == 12 && sizeof(EntryView) == 16 && sizeof(Splice) == 20);
+static_assert(alignof(Entry) >= 4 && sizeof(Entry) == 40 &&
+              offsetof(Entry, acknowledgement_count) == 36 && offsetof(Insertion, content) == 24 &&
+              offsetof(Insertion, content_start) == 28);
 Output out;
 std::vector<Word> decoded_acknowledgement;
 WordTable session_ids;
@@ -491,18 +491,21 @@ struct Reader {
         c.diff > 0
             ? snapshot_attachments.empty() ? snapshot_attachment : snapshot_attachments[bindings]
             : 0;
-    insertions.push_back({c, c.diff > 0 ? content + bindings++ : 0, offset});
+    auto &insertion = insertions.emplace_back();
+    insertion.coordinates = c;
+    insertion.content = c.diff > 0 ? content + bindings++ : 0;
+    insertion.content_start = offset;
+    insertion.footage_state = FootageState::Retained;
     if (importing)
       if (annotation)
-        out.attachments.push_back({insertions.back().content, annotation});
-    insertions.back().footage_state = FootageState::Retained;
+        out.attachments.push_back({insertion.content, annotation});
     if (c.diff > 0)
       offset += Word(c.diff);
     return true;
   }
-  std::pair<std::vector<Insertion>, std::vector<Acknowledgement>> binary_sequence(Word content) {
+  std::pair<std::vector<Insertion>, std::vector<Word>> binary_sequence(Word content) {
     std::vector<Insertion> insertions;
-    std::vector<Acknowledgement> frontiers;
+    std::vector<Word> frontiers;
     if (input.empty() || input[0] > (input.size() - 1) * sizeof(Word)) {
       valid = false;
       return {};
@@ -530,22 +533,22 @@ struct Reader {
         extent = reader.uint();
     }
     const auto actors = reader.uint();
-    if (!reader.valid || actors > reader.remaining()) {
+    if (!reader.valid || actors > reader.remaining() / 2) {
       valid = false;
       return {};
     }
+    frontiers.reserve(actors * 2);
     for (Word i = 0; i < actors; ++i) {
       const auto count = reader.uint();
       if (!reader.valid || !count || !(count & 1) || count > reader.remaining()) {
         valid = false;
         return {};
       }
-      auto &a = frontiers.emplace_back();
-      a.reserve(count);
-      a.push_back(reader.uint());
+      frontiers.push_back(count);
+      frontiers.push_back(reader.uint());
       for (Word n = 1; n < count; n += 2) {
-        a.push_back(reader.session());
-        a.push_back(reader.uint());
+        frontiers.push_back(reader.session());
+        frontiers.push_back(reader.uint());
       }
     }
     if (!reader.valid || (!reader.compact && records > reader.remaining()) ||
@@ -567,12 +570,11 @@ struct Reader {
     }
     return {std::move(insertions), std::move(frontiers)};
   }
-  std::pair<std::vector<Insertion>, std::vector<Acknowledgement>> sequence(Word content,
-                                                                           bool binary = false) {
+  std::pair<std::vector<Insertion>, std::vector<Word>> sequence(Word content, bool binary = false) {
     if (binary)
       return binary_sequence(content);
     std::vector<Insertion> insertions;
-    std::vector<Acknowledgement> frontiers;
+    std::vector<Word> frontiers;
     if (input.empty())
       return {std::move(insertions), std::move(frontiers)};
     if (input[0] == UINT32_MAX) {
@@ -608,17 +610,16 @@ struct Reader {
         valid = false;
         return {};
       }
+      frontiers.push_back(count);
       if (packed) {
-        auto &a = frontiers.emplace_back();
-        a.reserve(count);
         for (Word i = 0; i < count; ++i)
-          a.push_back(snapshot_word());
+          frontiers.push_back(snapshot_word());
         if (!valid || position > end) {
           valid = false;
           return {};
         }
       } else {
-        frontiers.emplace_back(input.begin() + position, input.begin() + position + count);
+        frontiers.insert(frontiers.end(), input.data() + position, input.data() + position + count);
         position += count;
       }
     }
@@ -720,9 +721,8 @@ EMSCRIPTEN_KEEPALIVE void runtime_seed(std::uint32_t seed) {
 EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_reserve(std::uint32_t count) {
   using namespace sequencer;
   if (input_capacity < count) {
-    const auto capacity = std::max(count, input_capacity * 2);
-    input_buffer = std::make_unique_for_overwrite<Word[]>(capacity);
-    input_capacity = capacity;
+    input_buffer = std::make_unique_for_overwrite<Word[]>(count);
+    input_capacity = count;
   }
   return input_buffer.get();
 }
@@ -1131,8 +1131,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
         kind = 7;
         break;
       }
-      const auto shared =
-          (!annotation_values || snapshot_attachment) && !p.tuple && r.bindings >= 64;
+      const auto shared = (!annotation_values || snapshot_attachment) && !p.tuple && r.bindings > 1;
       if (shared && snapshot_attachment)
         out.attachments = {{arg1, snapshot_attachment}};
       p.shared_content_count = shared ? r.bindings : 0;
@@ -1262,14 +1261,12 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
   out.header[0] = kind;
   out.expose_effects();
   switch (kind) {
-  case 2:
-    if (binary)
-      out.expose_binary(out.entries, bool(p.tuple));
-    else
-      out.expose(out.entries, bool(p.tuple));
-    out.header[3] = address(out.gossip.data());
-    out.header[4] = Word(out.gossip.size());
+  case 2: {
+    const auto [pointer, count] = out.expose(out.entries, binary, bool(p.tuple));
+    out.header[3] = pointer;
+    out.header[4] = count;
     break;
+  }
   case 4:
     out.expose_result(binary, bool(p.tuple));
     break;
@@ -1348,11 +1345,8 @@ const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::u
   count &= 0x7fffffffu;
   if (p.tuple && count > 1) {
     out.entries = p.insert_batch(count, content, at, text);
-    if constexpr (Binary)
-      out.expose_binary(out.entries, true);
-    else
-      out.expose(out.entries, true);
-    out.header = {2, 0, 0, address(out.gossip.data()), Word(out.gossip.size())};
+    const auto [pointer, entries] = out.expose(out.entries, Binary, true);
+    out.header = {2, 0, 0, pointer, entries};
     static std::array<Word, 9> tuple_result;
     tuple_result[6] = UINT32_MAX;
     tuple_result[7] = address(out.header.data());
@@ -1362,11 +1356,8 @@ const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::u
   static std::array<Word, 9> result;
   if (!appended.empty() && appended.back().prefix != appended.back().target) {
     out.entries = {Entry::insert(insertion)};
-    if constexpr (Binary)
-      out.expose_binary(out.entries, false);
-    else
-      out.expose(out.entries, false);
-    out.header = {2, 0, 0, address(out.gossip.data()), Word(out.gossip.size())};
+    const auto [pointer, entries] = out.expose(out.entries, Binary, false);
+    out.header = {2, 0, 0, pointer, entries};
     out.expose_effects();
     result[6] = UINT32_MAX;
     result[7] = address(out.header.data());

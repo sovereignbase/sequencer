@@ -12,3 +12,6 @@ history still resolves before acknowledgement permits compaction.
 Other cases cover default array types, boolean flag inference, JSON hydration,
 compact numeric metadata, merge Splices, continued editing, snapshot isolation
 and `STRING_ENCODING_FAILED` with the original concatenation error as `cause`.
+Large arrays also check once-only ordered coercion, missing values and failures
+after a successfully converted prefix.
+Edits during coercion preserve the captured snapshot in sequence and tuple modes.

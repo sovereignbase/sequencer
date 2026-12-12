@@ -211,12 +211,12 @@ describe('runtime memory', () => {
     const right = new Projection<string>(2, snapshot)
     try {
       const estimate = runtime.memory()
-      // Two binding tables, one outer table and one shared four-slot Footage.
-      expect(estimate.javascriptBytes).toBe(96)
+      // Two two-slot binding tables, one outer table and one shared four-slot Footage.
+      expect(estimate.javascriptBytes).toBe(80)
       expect(estimate.wasmBytes).toBe(module.HEAPU32.buffer.byteLength)
-      expect(estimate.bytes).toBe(estimate.wasmBytes + 96)
+      expect(estimate.bytes).toBe(estimate.wasmBytes + 80)
       left.destroy()
-      expect(runtime.memory().javascriptBytes).toBe(80)
+      expect(runtime.memory().javascriptBytes).toBe(72)
       expect(right.values()).toEqual(['a', 'b', 'c', 'd'])
     } finally {
       left.destroy()

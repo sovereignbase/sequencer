@@ -71,8 +71,6 @@ struct Insertion {
   bool offset{};
 };
 static_assert(sizeof(Insertion) == 36 && offsetof(Insertion, footage_state) % sizeof(Word) == 0);
-/** Actor ID followed by removal Session/frontier pairs. */
-using Acknowledgement = std::vector<Word>;
 /** Discriminated Gossip entry; only the selected Insertion or frontier is meaningful. */
 struct Entry {
 #ifndef DOXYGEN

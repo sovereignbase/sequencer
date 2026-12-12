@@ -6,10 +6,8 @@
 #include <algorithm>
 
 namespace sequencer {
-void Projection::hydrate(std::span<const Insertion> insertions,
-                         const std::vector<Acknowledgement> &frontiers) {
-  for (const auto &a : frontiers)
-    frontier.observe(a);
+void Projection::hydrate(std::span<const Insertion> insertions, std::span<const Word> frontiers) {
+  frontier.observe_snapshot(frontiers);
   if (insertions.empty())
     return;
   if (tuple) {
@@ -20,8 +18,7 @@ void Projection::hydrate(std::span<const Insertion> insertions,
     for (const auto &insertion : insertions)
       apply(insertion, result);
     // Keep retained claims after Acknowledgements emitted during reconstruction.
-    for (const auto &a : frontiers)
-      frontier.observe(a);
+    frontier.observe_snapshot(frontiers);
     return;
   }
   const auto &first = insertions.front();

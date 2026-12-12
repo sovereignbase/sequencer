@@ -160,6 +160,29 @@ describe('Tuple public API', () => {
     expect(restored.value(1)).toBe('\0')
   })
 
+  it.each([false, true])(
+    'preserves a shared snapshot after copying short Footage, binary=%s',
+    (binaryEncode) => {
+      const projection = tuple<number>(4)
+      const input = [0, 1, 2, 3]
+      projection.insert(input, 0)
+      input.pop()
+      projection.remove(3, 3)
+      const snapshot = projection.sequence(false, binaryEncode)
+      expect(snapshot[1]).toEqual([0, 1, 2])
+
+      const gossip = projection.remove(2, 2)
+      expect(input).toEqual([0, 1, 2])
+      expect(snapshot[1]).toEqual([0, 1, 2])
+      expect(projection.values()).toEqual([0, 1, undefined, undefined])
+
+      const restored = new Projection<number>(2, snapshot)
+      instances.push(restored)
+      restored.apply(gossip)
+      expect(restored.values()).toEqual(projection.values())
+    }
+  )
+
   it('rejects incompatible snapshot modes and capacities', () => {
     const projection = tuple<string>(3)
     const ordinary = new Projection<string>(2)

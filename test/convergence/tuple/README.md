@@ -12,3 +12,6 @@ Compaction removes eligible masks and deleted versions while preserving indices
 and Actor membership.
 Snapshot records follow version admission order; stable indices and retained
 version identities determine their meaning across delivery orders.
+
+Removing a winner promotes the greatest surviving candidate; removing all observed
+candidates also clears hidden versions in fixed and dynamic tuples.

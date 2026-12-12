@@ -30,7 +30,6 @@ std::int32_t Projection::anchor_strip(Index incoming, Index anchor, Word point,
                            strips.identity[incoming].coordinates.diff;
   // Keep the authored removal endpoint fixed while runtime fragments consume available Frames.
   std::int32_t total = 0;
-  const auto first = incoming;
   while (true) {
     auto left = anchor;
     Index right = none;
@@ -134,14 +133,14 @@ std::int32_t Projection::anchor_strip(Index incoming, Index anchor, Word point,
     ++structural_count;
     if (index_fragments)
       traversal.insert(strips, structural_head, structural_count, incoming);
-    if (diff > 0) {
+    if (index_fragments && diff > 0) {
       if (!head || !left || right == head)
         head = incoming;
       if (!tail || !right || left == tail)
         tail = incoming;
     }
     frame_count += diff;
-    // Only visible endpoints require discovery; hidden history remains linked.
+    // Hydration discovers visible endpoints in its final traversal build.
     if (index_fragments) {
       if (!frame_count)
         head = tail = none;
@@ -159,13 +158,6 @@ std::int32_t Projection::anchor_strip(Index incoming, Index anchor, Word point,
           tail = traversal.find(strips, structural_head, frame_count - 1, frame_count).first;
         }
       }
-    } else {
-      while (head && strips.fragment_diff[head] <= 0)
-        head = strips.right[head];
-      if (diff < 0 && incoming == first && frame_count == Word(strips.fragment_diff[head]))
-        tail = head;
-      while (tail && strips.fragment_diff[tail] <= 0)
-        tail = strips.left[tail];
     }
     total += diff;
     const auto next =

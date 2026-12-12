@@ -120,6 +120,7 @@ it('merges JSON string Footage with compact metadata and replays the returned Sp
     const snapshot = source.sequence(true)
     expect(snapshot[0]).toEqual(plain[0])
     expect(snapshot[0][0]).toBe(0)
+    expect(snapshot[0][1]).toBeGreaterThan(2)
     const values: Array<string | undefined> = []
     for (const [from, to, footage] of receiver.merge(
       JSON.parse(JSON.stringify(snapshot))
@@ -144,9 +145,102 @@ it('keeps missing bindings and short Footage at their original coordinates', () 
   }
 })
 
-it.each(['symbol', 'coercion'] as const)(
-  'reports a %s concatenation failure with its original cause',
-  (kind) => {
+it.each(
+  [false, true].flatMap((tuple) =>
+    [false, true].map((binary) => ({ tuple, binary }))
+  )
+)(
+  'preserves captured Footage when coercion edits the Projection, tuple $tuple, binary $binary',
+  ({ tuple, binary }) => {
+    const projection = new Projection<unknown>(
+      1,
+      undefined,
+      tuple ? { enabled: true, maxLength: 4 } : undefined
+    )
+    let edited = false
+    const first = {
+      toString() {
+        if (!edited) {
+          edited = true
+          projection.remove(1, 1)
+        }
+        return 'a'
+      },
+    }
+    try {
+      projection.insert([first, 'b', 'c', 'd'], 0)
+      if (tuple) projection.remove(3, 3)
+      else projection.insert(['e'], 4)
+      const snapshot = projection.sequence(true, binary)
+      expect(snapshot[1]).toBe(tuple ? 'abc' : 'abcde')
+      expect(projection.values()).toEqual(
+        tuple ? [first, undefined, 'c', undefined] : [first, 'c', 'd', 'e']
+      )
+      const restored = new Projection<unknown>(2, snapshot)
+      try {
+        expect(restored.values()).toEqual(
+          tuple ? ['a', 'b', 'c', undefined] : ['a', 'b', 'c', 'd', 'e']
+        )
+      } finally {
+        restored.destroy()
+      }
+    } finally {
+      projection.destroy()
+    }
+  }
+)
+
+it.each([1048577, 1049578])(
+  'reads and coerces %i array values once in order',
+  (length) => {
+    const projection = new Projection<unknown>(1)
+    const values = new Array<unknown>(length).fill('x')
+    const hints: string[] = []
+    let reads = 0
+    values[1000] = 'A'.repeat(128)
+    values[1001] = 'B'.repeat(128)
+    values[4094] = undefined
+    Object.defineProperty(values, 4095, {
+      get() {
+        ++reads
+        return {
+          [Symbol.toPrimitive](hint: string) {
+            hints.push(hint)
+            values[4096] = null
+            return 42
+          },
+        }
+      },
+    })
+    values[4097] = '😀\ud800'
+    try {
+      projection.insert(values, 0)
+      reads = 0
+      hints.length = 0
+      expect(projection.sequence(true)[1]).toBe(
+        'x'.repeat(1000) +
+          'A'.repeat(128) +
+          'B'.repeat(128) +
+          'x'.repeat(3092) +
+          '\0' +
+          '42null😀\ud800' +
+          'x'.repeat(length - 4098)
+      )
+      expect(reads).toBe(1)
+      expect(hints).toEqual(['default'])
+    } finally {
+      projection.destroy()
+    }
+  }
+)
+
+it.each(
+  (['symbol', 'coercion'] as const).flatMap((kind) =>
+    [1, 1048577].map((length) => ({ kind, length }))
+  )
+)(
+  'reports a $kind concatenation failure with its original cause, length $length',
+  ({ kind, length }) => {
     const cause = new RangeError('String conversion failed')
     const value =
       kind === 'symbol'
@@ -158,7 +252,9 @@ it.each(['symbol', 'coercion'] as const)(
           }
     const projection = new Projection<unknown>(1)
     try {
-      projection.insert([value], 0)
+      const values = new Array<unknown>(length).fill('x')
+      values[length - 1] = value
+      projection.insert(values, 0)
       let failure: unknown
       try {
         projection.sequence(true)
@@ -174,8 +270,8 @@ it.each(['symbol', 'coercion'] as const)(
       if (kind === 'coercion')
         expect((failure as SequencerError).cause).toBe(cause)
       else expect((failure as SequencerError).cause).toBeInstanceOf(TypeError)
-      expect(projection.value(0)).toBe(value)
-      expect(projection.sequence()[1][0]).toBe(value)
+      expect(projection.value(length - 1)).toBe(value)
+      expect(projection.sequence()[1][length - 1]).toBe(value)
     } finally {
       projection.destroy()
     }

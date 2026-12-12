@@ -8,3 +8,4 @@ Insertion, with `anchorDiff` holding the index.
 
 These cases cover local ranges, sparse indices, Footage ownership, snapshot
 configuration, string Footage, remote validation and destruction.
+Snapshots retain surviving Footage when a short shared input is copied and edited again.

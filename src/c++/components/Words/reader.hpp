@@ -15,6 +15,22 @@ template <bool Dictionary = false> class WordsReader {
   bool repeatable{};
   Word repetitions{};
 
+  // Keep multi-byte bounds and overflow handling outside the common one-byte path.
+  [[gnu::noinline]] Word uint_tail(Word value) {
+    for (Word shift = 7; shift <= 28; shift += 7) {
+      const auto part = byte();
+      if (shift == 28 && part > 15) {
+        valid = false;
+        return 0;
+      }
+      value |= Word(part & 127) << shift;
+      if (!(part & 128))
+        return value;
+    }
+    valid = false;
+    return 0;
+  }
+
 public:
   std::size_t position{};
   bool valid = true;
@@ -28,20 +44,9 @@ public:
     }
     return bytes[position++];
   }
-  Word uint() {
-    Word value = 0;
-    for (Word shift = 0; shift <= 28; shift += 7) {
-      const auto part = byte();
-      if (shift == 28 && part > 15) {
-        valid = false;
-        return 0;
-      }
-      value |= Word(part & 127) << shift;
-      if (!(part & 128))
-        return value;
-    }
-    valid = false;
-    return 0;
+  [[gnu::always_inline]] Word uint() {
+    const auto part = byte();
+    return part < 128 ? part : uint_tail(part & 127);
   }
   Word session() {
     if constexpr (Dictionary) {
@@ -74,25 +79,34 @@ public:
     }
     return value;
   }
-  Coordinates coordinates(Word remaining_records = 0) {
+  [[gnu::always_inline]] Coordinates coordinates(Word remaining_records = 0) {
+    if constexpr (Dictionary)
+      if (repetitions)
+        return repeat();
+    return read_coordinates(remaining_records);
+  }
+
+private:
+  Coordinates repeat() {
+    --repetitions;
+    auto c = repeated_coordinates;
+    c.anchor_start =
+        (c.anchor_session == previous_session ? previous_start : 0) + repeated_anchor_delta;
+    c.start = previous_start + previous_size + 1 + repeated_start_delta;
+    previous_start = c.start;
+    return c;
+  }
+  [[gnu::noinline]] Coordinates read_coordinates(Word remaining_records) {
     const auto begin = position;
     if constexpr (Dictionary) {
-      if (compact && !repetitions && remaining() && bytes[position] == 255) {
+      if (compact && remaining() && bytes[position] == 255) {
         ++position;
         repetitions = uint();
         if (!repeatable || !repetitions || repetitions > remaining_records) {
           valid = false;
           return {};
         }
-      }
-      if (repetitions) {
-        --repetitions;
-        auto c = repeated_coordinates;
-        c.anchor_start =
-            (c.anchor_session == previous_session ? previous_start : 0) + repeated_anchor_delta;
-        c.start = previous_start + previous_size + 1 + repeated_start_delta;
-        previous_start = c.start;
-        return c;
+        return repeat();
       }
     }
     const auto control = byte();
@@ -145,6 +159,8 @@ public:
     previous_size = size;
     return c;
   }
+
+public:
   /** Reads the reversed footer and excludes it from subsequent field bounds.
    * @return Declared record count; malformed input also clears valid.
    */

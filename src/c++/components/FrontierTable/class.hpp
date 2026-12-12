@@ -3,42 +3,48 @@
 #include "../ContainmentTable/class.hpp"
 #include <algorithm>
 #include <span>
-#include <unordered_map>
 
 namespace sequencer {
 /** Actor membership and equal complete Session frontiers governing whole-Session compaction. */
 class FrontierTable {
   struct Session {
     Word id;
-    std::unordered_map<Word, Word> claims;
+    IdentityTable<false, true> claims;
   };
   // Hash membership supplies lookup; admission lists retain stable export order.
   std::vector<Word> actors;
   WordTable membership;
   Word active{};
   Word observed_actor{};
-  bool observed{};
+  Word observed_key{};
+  static constexpr Word retired = 1;
+  // The marker's hash preimage exceeds the entire wasm32 Actor-list capacity.
+  static_assert(IdentityTable<false, true>::prehash(2'083'809'900u) == retired &&
+                2'083'809'900u > UINT32_MAX / sizeof(Word));
   std::vector<Session> sessions;
   WordTable session_index;
 
 public:
+  /** Releases Actor membership and retained Session reports. */
+  [[gnu::noinline]] ~FrontierTable() = default;
   /** Observes an Actor's reported removal frontiers, admitting active Actors.
    * @param a Actor ID followed by Session/end pairs; retired Actors are ignored.
    */
   void observe(std::span<const Word> a) {
     if (a.empty())
       return;
-    if (!observed || observed_actor != a[0]) {
-      const auto member = membership.get(a[0]);
-      if (member == 2)
+    if (!observed_key || observed_actor != a[0]) {
+      auto member = membership.get(a[0]);
+      if (member == retired)
         return;
       if (!member) {
-        membership.set({.session = a[0]}, 1);
+        member = IdentityTable<false, true>::prehash(Word(actors.size()) + 1);
+        membership.set({.session = a[0]}, member);
         actors.push_back(a[0]);
         ++active;
       }
       observed_actor = a[0];
-      observed = true;
+      observed_key = member;
     }
     for (std::size_t i = 1; i + 1 < a.size(); i += 2) {
       auto index = !sessions.empty() && sessions.back().id == a[i] ? Word(sessions.size())
@@ -51,7 +57,15 @@ public:
       // Claims record reported frontiers, including a lower later report.
       // Actor/session ID overlap also admits a zero report.
       if (a[i + 1] > 0 || session_index.contains(a[0]))
-        sessions[index - 1].claims[a[0]] = a[i + 1];
+        sessions[index - 1].claims.set({.session = observed_key}, a[i + 1]);
+    }
+  }
+  /** Observes count-prefixed snapshot Acknowledgements in retained order. */
+  void observe_snapshot(std::span<const Word> frontiers) {
+    for (std::size_t at = 0; at < frontiers.size();) {
+      const auto count = frontiers[at++];
+      observe(frontiers.subspan(at, count));
+      at += count;
     }
   }
   /** Removes consensus membership and ignores future claims from this Actor.
@@ -59,14 +73,15 @@ public:
    */
   void retire(Word actor) {
     if (observed_actor == actor)
-      observed = false;
-    if (membership.get(actor) == 1)
+      observed_key = 0;
+    const auto member = membership.get(actor);
+    if (member && member != retired)
       --active;
-    membership.set({.session = actor}, 2);
+    membership.set({.session = actor}, retired);
     if (!active)
       actors.clear();
     for (auto &s : sessions)
-      s.claims.erase(actor);
+      s.claims.erase(member);
   }
   /** Finds whole-Session consensus across complete active membership.
    * @return Sessions with equal reported frontiers from every active Actor.
@@ -77,18 +92,7 @@ public:
       // Agreement requires complete membership coverage, not merely equal present claims.
       if (s.claims.size() != active)
         continue;
-      bool equal = true;
-      if (!s.claims.empty()) {
-        auto expected = s.claims.begin()->second;
-        for (const auto &[actor, time] : s.claims) {
-          (void)actor;
-          if (time != expected) {
-            equal = false;
-            break;
-          }
-        }
-      }
-      if (equal)
+      if (s.claims.equal())
         result.set({.session = s.id}, 1);
     }
     return result;
@@ -102,13 +106,15 @@ public:
    */
   Word session_count() const { return Word(sessions.size()); }
   /** Visits active Actors and their Session claims in admission order.
-   * @tparam Function Callback accepting an Actor ID and retained Session claims.
+   * @tparam Function Callback accepting an Actor ID, Session claims and internal report key.
    * @param function Invoked once for each active Actor.
    */
   template <typename Function> void for_each(Function function) const {
-    for (const auto actor : actors)
-      if (membership.get(actor) == 1)
-        function(actor, sessions);
+    for (const auto actor : actors) {
+      const auto key = membership.get(actor);
+      if (key != retired)
+        function(actor, sessions, key);
+    }
   }
 };
 } // namespace sequencer

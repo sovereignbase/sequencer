@@ -25,9 +25,9 @@ type Bindings = Array<ReadonlyArray<unknown> | string | null | undefined> & {
   attachments?: WeakRef<AttachmentState>
 }
 let attachmentOwners: WeakMap<object, AttachmentState> | undefined
-function attachmentState(content: Bindings): AttachmentState | undefined {
-  return content.attachments?.deref()
-}
+// Attachment lookup is activated once, when the first enabled Projection is created.
+let attachmentState: (content: Bindings) => AttachmentState | undefined = () =>
+  undefined
 function bindAttachment(
   s: AttachmentState,
   token: number,
@@ -69,7 +69,36 @@ function selectAttachment(
   return pointer ? s.values?.[module.HEAPU32[pointer]] : undefined
 }
 
-/** Concatenates native spans without materializing an intermediate character array. */
+/** Groups short strings while retaining long string values. */
+function readArrayText(
+  source: ReadonlyArray<unknown>,
+  start: number,
+  length: number
+): string {
+  const parts: string[] = []
+  let text = '',
+    used = 0
+  for (let at = start, end = start + length; at < end; ++at) {
+    const value = source[at]
+    const part = value === undefined ? '\0' : '' + (value as string)
+    if (part.length <= 8) {
+      parts[used++] = part
+      if (used < 4096) continue
+    }
+    if (used) {
+      parts.length = used
+      text += parts.join('')
+      used = 0
+    }
+    if (part.length > 8) text += part
+  }
+  if (used) {
+    parts.length = used
+    text += parts.join('')
+  }
+  return text
+}
+/** Concatenates native spans while bounding temporary character storage. */
 function readText(
   content: Bindings,
   pointer: number,
@@ -106,6 +135,7 @@ function readText(
         text += part
         if (part.length < length) text += '\0'.repeat(length - part.length)
       } else if (!source) text += '\0'.repeat(length)
+      else if (length > 786432) text += readArrayText(source, start, length)
       else
         for (let i = 0; i < length; ++i) {
           const value = source[start + i]
@@ -219,8 +249,8 @@ function readWords(pointer: number, count: number): number[] {
 function readBytes(pointer: number, count: number): Uint8Array {
   return module.HEAPU8.slice(pointer, pointer + count)
 }
-/** Joins numeric output descriptors with retained JavaScript Footage references. */
-function readGossip(
+/** Reads borrowed numeric Entries without constructing native descriptors. */
+function readNumericGossip(
   content: Bindings,
   pointer: number,
   count: number,
@@ -228,17 +258,49 @@ function readGossip(
 ): unknown[] {
   const heap = module.HEAPU32
   const entries: unknown[] = []
+  const tuple = !!(pointer & 2)
+  for (let at = pointer >>> 2, end = at + count * 10; at < end; at += 10) {
+    const acknowledgement = heap[at + 9]
+    const coordinates = readWords(at * 4, acknowledgement || 6)
+    if (acknowledgement) entries.push(coordinates)
+    else {
+      const token = heap[at + 6],
+        source = content[token] ?? undefined
+      const footage =
+        tuple && source && source.length !== 1
+          ? source.slice(heap[at + 7], heap[at + 7] + 1)
+          : source
+      const attachment = state?.values?.[token]
+      entries.push(
+        attachment === undefined
+          ? footage === undefined
+            ? [coordinates]
+            : [coordinates, footage]
+          : [coordinates, footage, attachment]
+      )
+    }
+  }
+  return entries
+}
+
+/** Joins numeric output descriptors with retained JavaScript Footage references. */
+function readGossip(
+  content: Bindings,
+  pointer: number,
+  count: number,
+  state?: AttachmentState
+): unknown[] {
+  if (pointer & 1) return readNumericGossip(content, pointer, count, state)
+  const heap = module.HEAPU32
+  const entries: unknown[] = []
   for (let at = pointer >>> 2, end = at + count * 4; at < end; at += 4) {
     const tag = heap[at],
-      tuple = tag === 2 || tag === 5,
-      binary = tag >= 3
-    const coordinates = binary
-      ? readBytes(heap[at + 1], heap[at + 2])
-      : readWords(heap[at + 1], tuple ? 6 : heap[at + 2])
-    if (tag === 1 || tag === 4) entries.push(coordinates)
+      tuple = tag === 5
+    const coordinates = readBytes(heap[at + 1], heap[at + 2])
+    if (tag === 4) entries.push(coordinates)
     else {
       const source = content[heap[at + 3]] ?? undefined
-      const offset = tag === 5 ? heap[(heap[at + 1] - 4) >>> 2] : heap[at + 2]
+      const offset = tuple ? heap[(heap[at + 1] - 4) >>> 2] : 0
       const footage =
         tuple && source && source.length !== 1
           ? source.slice(offset, offset + 1)
@@ -312,7 +374,7 @@ export function create(
   if (nextProjection === 0)
     module._runtime_seed(crypto.getRandomValues(new Uint32Array(1))[0])
   const id = free.pop() ?? nextProjection++
-  bindings[id] = [undefined]
+  bindings[id] = [null]
   try {
     const encoded = attachmentSnapshot(sequence)
     if (encoded && attachmentOptions && !attachmentOptions.enabled)
@@ -327,7 +389,10 @@ export function create(
         last: 0,
         input: undefined,
       }
-      attachmentOwners ??= new WeakMap()
+      if (attachmentOwners === undefined) {
+        attachmentOwners = new WeakMap()
+        attachmentState = (content) => content.attachments?.deref()
+      }
       attachmentOwners.set(owner, state)
       bindings[id]!.attachments = new WeakRef(state)
     }
@@ -360,7 +425,14 @@ export function create(
 /** Releases a live handle and cancels its owner's collection callback. */
 export function destroy(owner: object, id: number): void {
   finalizer.unregister(owner)
-  attachmentOwners?.delete(owner)
+  if (attachmentOwners !== undefined) {
+    const state = attachmentOwners.get(owner)
+    if (state !== undefined) {
+      if (state.values !== undefined) state.values = undefined
+      if (state.input !== undefined) state.input = undefined
+      attachmentOwners.delete(owner)
+    }
+  }
   release(id)
 }
 /** Returns a fully cleared handle to the free list exactly once. */
@@ -447,6 +519,12 @@ function readAttachedValues(
         const part = source.slice(start, start + size)
         segment[0] += part
         if (part.length < size) segment[0] += '\0'.repeat(size - part.length)
+      } else if (
+        typeof source === 'string' &&
+        !segment[0].length &&
+        start + size <= source.length
+      ) {
+        segment[0] = source.slice(start, start + size).split('')
       } else
         for (let i = 0; i < size; ++i) {
           const value = source?.[start + i]
@@ -1254,7 +1332,7 @@ export function call<T>(
       const table = new Array<Bindings[number]>(count + 1) as Bindings
       table[0] = undefined
       table.fill(footage, 1)
-      table.attachments = contents.attachments
+      if (state) table.attachments = contents.attachments
       bindings[id] = table
     } else {
       contents.length += count

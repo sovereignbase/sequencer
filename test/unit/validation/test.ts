@@ -12,14 +12,15 @@ function projection(
   validation?: TupleValidation<string, string>,
   tuple = false,
   snapshot?: unknown,
-  inherited = false
+  inherited = false,
+  enabled = true
 ) {
   const p = new Projection<string, string>(
     instances.length + 1,
     snapshot,
     { enabled: tuple, maxLength: tuple ? 8 : undefined },
     true,
-    { enabled: true, inherited },
+    { enabled, inherited },
     validation as Validation<string, string>
   )
   instances.push(p)
@@ -30,6 +31,27 @@ afterEach(() => {
 })
 
 describe('Application validation', () => {
+  it('preserves edits authored inside a Footage predicate', () => {
+    let nested = false
+    const p = projection(
+      {
+        footage() {
+          if (!nested) {
+            nested = true
+            p.insert(['nested'], 0)
+          }
+          return true
+        },
+      },
+      false,
+      undefined,
+      false,
+      false
+    )
+    p.insert(['outer'], 0)
+    expect(p.values()).toEqual(['outer', 'nested'])
+  })
+
   it('types ordinary predicates by value and tuple predicates by stable index', () => {
     instances.push(
       new Projection<string, string>(
@@ -423,27 +445,42 @@ describe('Application validation', () => {
   })
 
   it('rejects batch and external work if a predicate replaces the native handle', () => {
-    for (const operation of ['batch', 'apply', 'merge'] as const) {
-      const source = projection()
-      const gossip = source.insert('a', 0, true)
-      const snapshot = source.sequence(true, true)
-      let replacement: Projection<string, string> | undefined
-      const p = projection({
-        footage: () => {
-          p.destroy()
-          replacement = projection()
-          return true
-        },
-      })
-      expect(() =>
-        operation === 'batch'
-          ? p.batch((edit) => edit.insert('a', 0))
-          : operation === 'apply'
-            ? p.apply(gossip)
-            : p.merge(snapshot)
-      ).toThrowError(expect.objectContaining({ code: 'PROJECTION_DESTROYED' }))
-      expect(replacement!.length()).toBe(0)
-    }
+    for (const enabled of [false, true])
+      for (const operation of ['batch', 'apply', 'merge'] as const) {
+        const source = projection(undefined, false, undefined, false, enabled)
+        const gossip = source.insert('a', 0, true)
+        const snapshot = source.sequence(true, true)
+        let replacement: Projection<string, string> | undefined
+        const p = projection(
+          {
+            footage: () => {
+              p.destroy()
+              replacement = projection(
+                undefined,
+                false,
+                undefined,
+                false,
+                enabled
+              )
+              return true
+            },
+          },
+          false,
+          undefined,
+          false,
+          enabled
+        )
+        expect(() =>
+          operation === 'batch'
+            ? p.batch((edit) => edit.insert('a', 0))
+            : operation === 'apply'
+              ? p.apply(gossip)
+              : p.merge(snapshot)
+        ).toThrowError(
+          expect.objectContaining({ code: 'PROJECTION_DESTROYED' })
+        )
+        expect(replacement!.length()).toBe(0)
+      }
   })
 
   it('accepts omitted remote Footage and tuple snapshot gaps without checking undefined', () => {

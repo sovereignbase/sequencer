@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/sovereignbase/sequencer/compare/v1.4.0...v1.4.1) (2026-12-12)
+
+
+### Performance Improvements
+
+* reduce snapshot and runtime allocation overhead ([eda74a2](https://github.com/sovereignbase/sequencer/commit/eda74a221927504d9ecf144301cd69d2cc340ac4))
+* reduce snapshot and runtime allocation overhead ([cbc04fd](https://github.com/sovereignbase/sequencer/commit/cbc04fd9d13ce277d35ee772265c74e05517fdfc))
+
 ## [1.4.0](https://github.com/sovereignbase/sequencer/compare/v1.3.0...v1.4.0) (2026-11-29)
 
 

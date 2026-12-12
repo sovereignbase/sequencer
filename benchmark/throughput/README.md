@@ -63,11 +63,13 @@ isolated runtime for the measured instance, then warms it before the burst.
 Initial-data generation, remote authoring and temporary constructors use a
 separate runtime. Their allocations do not increase the measured footprint.
 
-Library memory is live native allocator bytes plus eight bytes per retained
-JavaScript array slot. Footage arrays are deduplicated. Unused WASM capacity,
+Library memory is live native allocator bytes plus eight bytes per JavaScript
+array slot, including Footage arrays, counted once each. Referenced application
+data is excluded. Unused WASM capacity,
 JS array headers, hidden backing capacity, application value objects,
 compiled code and JS engine bookkeeping are excluded. Raw observations also
-retain the exported Sequence estimate and shared process totals.
+retain the exported representation estimate and shared process totals. Memory tables
+select B, KiB or MiB from their largest observation.
 To collect garbage between bursts, build first and run with `--expose-gc`:
 
 ```powershell

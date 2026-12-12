@@ -1,13 +1,10 @@
 import type {
-  AttachmentOptions,
   AttachmentRange,
   Batch,
+  Configuration,
   Gossip,
   Result,
   Sequence,
-  TupleParams,
-  TupleValidation,
-  Validation,
   ValueResult,
   ValuesResult,
 } from './types/type.js'
@@ -27,53 +24,36 @@ import {
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
 import { configureValidation, type Validators } from './runtime/validation.js'
+import { Bytes } from '@sovereignbase/bytecodec'
 
 /** Visible Projection of a replicated Sequence. */
-export class Projection<T, A = never> {
-  /** Native instance handle; a negative value marks explicit destruction. */
-  private id: number
-  declare private validation?: Validators
+export class Projection<F, A = never> {
+  /** Stable/presistent identifier stored in gossip and sequence index `[0]`*/
+  public readonly id
 
+  private eventTarget?: EventTarget
+
+  /** Native instance handle; a negative value marks explicit destruction. */
+  private wasmRef: number
   /**
    * Prepares to sequence a projection, optionally hydrating from a trusted sequence stored by the application.
    *
-   * @param actorID Actor identifier used in acknowledgements.
-   * @param trustedSequence Optional trusted Sequence in Structural Order; string Footage uses UTF-16 code units.
-   * @param tupleParams Enables stable indices, optionally bounded by a fixed length. Tuple Sequences retain this configuration.
-   * @param stringFootage Whether to retain string snapshot Footage without splitting. Defaults to `false`.
-   * @param attachmentOptions Enables range attachments and optional inheritance from the preceding Frame.
-   * @param validation Optional application predicates; tuple predicates receive stable indices. Trusted input and undefined values are not checked.
+   * @param config Actor identifier used in acknowledgements.
    * @throws {@link SequencerError} if native initialization fails.
    */
-  constructor(
-    actorID: number,
-    trustedSequence: unknown,
-    tupleParams: TupleParams & { enabled: true | 1 },
-    stringFootage?: boolean,
-    attachmentOptions?: AttachmentOptions,
-    validation?: TupleValidation<T, A>
-  )
-  constructor(
-    actorID: number,
-    trustedSequence?: unknown,
-    tupleParams?: TupleParams,
-    stringFootage?: boolean,
-    attachmentOptions?: AttachmentOptions,
-    validation?: Validation<T, A>
-  )
-
-  constructor(
-    /** Actor identifier used in acknowledgements. */
-    public readonly actorID: number,
-    trustedSequence?: unknown,
-    tupleParams?: TupleParams,
-    stringFootage?: boolean,
-    attachmentOptions?: AttachmentOptions,
-    validation?: Validation<T, A> | TupleValidation<T, A>
-  ) {
-    let id: number | undefined
+  constructor(config: Configuration<F, A>) {
+    let wasmRef: number | undefined
     try {
-      this.id = id = create(
+      const { trustedSequence } = config
+      if (
+        trustedSequence &&
+        typeof trustedSequence[0] === 'string' &&
+        trustedSequence[0].length === 22
+      )
+        this.id = trustedSequence[0]
+      else this.id = Bytes.base64url.encode(Bytes.generate(16))
+
+      this.wasmRef = wasmRef = create(
         this,
         actorID,
         trustedSequence,
@@ -82,9 +62,9 @@ export class Projection<T, A = never> {
         attachmentOptions
       )
       if (validation?.footage || validation?.attachment)
-        this.validation = configureValidation(id, validation as Validators)
+        this.validation = configureValidation(wasmRef, validation as Validators)
     } catch (cause) {
-      if (id !== undefined) destroy(this, id)
+      if (wasmRef !== undefined) destroy(this, wasmRef)
       throw unknownError(cause, 'constructor')
     }
   }
@@ -411,8 +391,8 @@ export class Projection<T, A = never> {
   destroy(): void {
     try {
       if (this.id < 0) return
-      destroy(this, this.id)
-      this.id = -1
+      destroy(this, this.wasmRef)
+      this.wasmRef = -1
       delete this.validation
     } catch (cause) {
       throw unknownError(cause, 'destroy')

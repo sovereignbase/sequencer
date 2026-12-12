@@ -6,7 +6,7 @@ import type { RuntimeMemoryResult } from './types.ts'
 
 type Library = {
   Projection: typeof PublicProjection
-  measureRuntimeMemory: () => RuntimeMemoryResult
+  measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
   measureAllocatedMemory: () => number
 }
 
@@ -38,7 +38,7 @@ export type Projection<T> = PublicProjection<T>
 /** Peer and temporary constructor measurements have independent native allocation. */
 export let PeerProjection: typeof PublicProjection
 /** Samples the measured instance's runtime, excluding its peer. */
-export let measureRuntimeMemory: () => RuntimeMemoryResult
+export let measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
 /** Live allocation estimate used to distinguish small instances from the shared memory floor. */
 export let measureAllocatedMemory: () => number
 

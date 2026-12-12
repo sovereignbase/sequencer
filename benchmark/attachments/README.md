@@ -12,7 +12,8 @@ receive their attachment during insertion.
 
 Preparation, destruction, encoding and explicit JS process garbage collection
 are outside API timings. Memory covers one live instance, including native
-storage and retained JS binding slots, excluding application-owned payloads.
+storage and JS array slots, including Footage arrays, excluding referenced
+Footage and attachment payload contents.
 Snapshots are hydrated and checked before measurement.
 
 JSON and Markdown reports are written to `benchmark/.results/attachments.*`;

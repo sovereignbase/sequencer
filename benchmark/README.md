@@ -33,8 +33,10 @@ Tuple and text runs refresh their own benchmark blocks without replacing other
 results. Reports identify local runs or link to their producing CI run.
 Those tables average independent runs at each growth and shrinkage checkpoint
 and show JSON/MessagePack transport sizes with gzip in KiB. Memory estimates
-are shown in MiB and cover one instance's live native allocation and retained JS Footage, excluding
-unused WASM capacity. At lifecycle checkpoints both peers are destroyed and
+cover one instance's live native allocations and JavaScript array slots, including
+Footage arrays. The contents of referenced application values are excluded; text
+benchmarks also include the text code units. Each memory table uses B, KiB or MiB according to
+its largest measurement. At lifecycle checkpoints both peers are destroyed and
 recreated from the same compacted Sequence before measuring memory and continuing
 edits. The peer uses a separate runtime. `--no-output` preserves existing reports
 and README.

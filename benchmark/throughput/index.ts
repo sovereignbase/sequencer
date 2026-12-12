@@ -1,6 +1,7 @@
 /** Isolated public-API bursts; fixture generation, serialization and observation are untimed. */
 import { caseColumns } from '../.shared/report.ts'
 import { runSource } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 import { arch, cpus, platform } from 'node:os'
 import type { Gossip, Sequence } from '../../dist/index.js'
 import {
@@ -526,14 +527,22 @@ function printCheckpoint(samples: Array<ThroughputSample>): void {
     }))
   )
   console.log('Memory usage')
+  const memory = memoryUnit(
+    samples.flatMap(({ before, after }) => [
+      before.runtimeMemory.bytes,
+      after.runtimeMemory.bytes,
+    ])
+  )
   console.table(
     samples.map(({ operation, before, after }) => ({
       ...caseColumns(operation),
       'visible Strips': after.stripCount,
-      'initial Sequencer MiB': (before.runtimeMemory.bytes / 1048576).toFixed(
-        2
+      [`initial Sequencer ${memory.label}`]: memory.format(
+        before.runtimeMemory.bytes
       ),
-      'final Sequencer MiB': (after.runtimeMemory.bytes / 1048576).toFixed(2),
+      [`final Sequencer ${memory.label}`]: memory.format(
+        after.runtimeMemory.bytes
+      ),
     }))
   )
   console.log('Disk usage (serialized Sequence)')

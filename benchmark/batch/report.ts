@@ -1,8 +1,10 @@
 import { sourceLine } from '../.shared/readme.ts'
 import type { Report } from './index.ts'
+import { memoryUnit } from '../.shared/units.ts'
 
 /** Reports matched workload medians; full output retains every timing and footprint. */
 export function render(report: Report, summary = false): string {
+  const memory = memoryUnit(report.samples.map((sample) => sample.memory.bytes))
   const q = (values: number[], fraction: number) => {
     const a = values.toSorted((a, b) => a - b),
       at = (a.length - 1) * fraction
@@ -14,7 +16,7 @@ export function render(report: Report, summary = false): string {
     '',
     `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.`,
     '',
-    '| Workload | Mode | Author edits/s | Apply edits/s | Receive edits/s | Update/author KiB | Document KiB | Memory MiB |',
+    `| Workload | Mode | Author edits/s | Apply edits/s | Receive edits/s | Update/author KiB | Document KiB | Memory ${memory.label} |`,
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.samples.map((s) => s.workload)))
@@ -40,12 +42,12 @@ export function render(report: Report, summary = false): string {
             rows.map((s) => s.documentBytes),
             0.5
           ) / 1024
-        ).toFixed(2)} | ${(
+        ).toFixed(2)} | ${memory.format(
           q(
             rows.map((s) => s.memory.bytes),
             0.5
-          ) / 1048576
-        ).toFixed(3)} |`
+          )
+        )} |`
       )
     }
   if (!summary) {
@@ -75,7 +77,7 @@ export function render(report: Report, summary = false): string {
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates use one receiver recreated from that compact checkpoint in a fresh runtime, excluding the author runtime. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.`
+    `Measured on ${report.environment}. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates include native allocations and JS array slots, including Footage arrays, for one receiver recreated from that compact checkpoint in a fresh runtime. The author runtime and referenced payload contents are excluded. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.`
   )
   return lines.join('\n') + '\n'
 }

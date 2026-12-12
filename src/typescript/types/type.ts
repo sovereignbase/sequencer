@@ -1,174 +1,284 @@
-/**
- * Numeric insertion metadata has exactly six words, in replication order:
- * `[anchorSession, anchorStart, anchorDiff,
- *   insertionSession, insertionStart, insertionDiff]`.
- * The anchor triple names a logical point in an existing Insertion; the Session
- * and start pair identifies the authored Insertion. A positive diff adds Frames;
- * a negative diff masks original Frames. Signed values use uint32 bit patterns.
- * In tuple mode, `anchorDiff` is the stable index and diff is `1` or `-1`.
- * Binary encoding stores the same coordinates in a `Uint8Array`.
- * A packed batch can contain several operations with shared Footage.
- */
-export type InsertionWords<BinaryEncoded extends boolean = false> =
-  BinaryEncoded extends true ? Uint8Array : ReadonlyArray<number>
-
-/** Frame values, or UTF-16 code units retained as a string; missing text slots use NUL. */
-export type Footage<
-  T,
-  StringEncoded extends boolean = false,
-> = StringEncoded extends true ? string : ReadonlyArray<T | undefined>
+import { Projection } from '../class.js'
 
 /**
- * Canonical replication operation and optional JavaScript-owned Footage.
- * Positive Insertions may omit Footage; their Frames then read as `undefined`.
- * Reducing Insertions carry no content into native state.
+ * Projection configuration.
+ *
+ * @typeParam F - Footage value type.
+ * @typeParam A - Attachment value type.
  */
-export type Insertion<
-  T,
-  StringEncoded extends boolean = false,
-  BinaryEncoded extends boolean = false,
-  A = never,
-> = Readonly<
+export type Configuration<F, A = never> =
+  | {
+      /** Projects a dynamic array of values. */
+      mode: 'array'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Validates incoming footage shape. */
+      isValidFootage?: (footage: Array<F>, projection: Projection<F>) => boolean
+
+      /** Enables attachments and configures their behavior. */
+      attachments?: {
+        /**
+         * Inherits the attachment of the preceding Frame,
+         * or the first Frame when inserting at index 0.
+         */
+        inheritance?: boolean
+
+        /** Validates incoming attachment shape. */
+        isValidAttachment?: (
+          attachment: A,
+          projection: Projection<F, A>
+        ) => boolean
+      }
+    }
+  | {
+      /** Projects a dynamic text document. */
+      mode: 'text'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Enables attachments and configures their behavior. */
+      attachments?: {
+        /**
+         * Inherits the attachment of the preceding Frame,
+         * or the first Frame when inserting at index 0.
+         */
+        inheritance?: boolean
+
+        /** Validates incoming attachment shape. */
+        isValidAttachment?: (
+          attachment: A,
+          projection: Projection<string, A>
+        ) => boolean
+      }
+    }
+  | {
+      /** Projects independently resolved values at stable indices. */
+      mode: 'tuple'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Maximum tuple length. Omit to allow dynamic growth. */
+      maxLength?: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Validates incoming footage shape for the specified index. */
+      isValidFootage?: (
+        index: number,
+        footage: F,
+        projection: Projection<F>
+      ) => boolean
+    }
+
+//
+
+/** Supported projection modes. */
+export type Mode = Configuration<unknown>['mode']
+
+//
+
+/**
+ * Binary-encoded instructions for projecting Footage and Attachments.
+ *
+ * Each Insertion is described by six 32-bit coordinates:
+ *
+ * [anchorSession, anchorStart, anchorDiff,
+ *  insertionSession, insertionStart, insertionDiff]
+ *
+ * Anchor:
+ * - session and start identify an existing Insertion.
+ * - diff identifies a logical point within that Insertion.
+ *
+ * Insertion:
+ * - session and start identify this Insertion.
+ * - positive diff adds Frames.
+ * - negative diff masks original Frames.
+ *
+ * In tuple mode, anchorDiff represents the stable index
+ * and insertionDiff is either 1 or -1.
+ */
+export type Cues = Uint8Array
+
+//
+
+/**
+ * Footage representation determined by the projection mode.
+ *
+ * - Text: UTF-16 code units represented as a string.
+ * - Array and tuple: application-defined values.
+ *
+ * Missing values are represented by NUL in text mode
+ * and undefined in array and tuple modes.
+ */
+export type Footage<F, M extends Mode> = M extends 'text'
+  ? string
+  : ReadonlyArray<F | undefined>
+//
+
+/**
+ * An entry in the Sequence that adds or hides Frames.
+ *
+ * An Insertion consists of Cues and optional Footage and Attachment data.
+ *
+ * Positive Insertions add Frames. If Footage is omitted, the added
+ * Frames represent undefined values (NUL in text mode).
+ *
+ * Negative Insertions mask existing Frames without adding Footage.
+ *
+ * Attachments are supported in array and text modes only.
+ */
+export type Insertion<F, M extends Mode, A = never> = Readonly<
   [
-    /** Stable anchor, identity and signed Frame effect. */
-    words: InsertionWords<BinaryEncoded>,
-    /** Values of a positive Insertion, in original Frame order. */
-    footage?: Footage<T, StringEncoded>,
-    ...attachments: [A] extends [never] ? [] : [attachment?: A],
+    /** Anchor, insertion identity and signed Frame effect. */
+    cues: Cues,
+
+    /** Footage in original Frame order. */
+    footage?: Footage<F, M>,
+
+    ...attachments: M extends 'tuple'
+      ? []
+      : [A] extends [never]
+        ? []
+        : [attachment?: A],
   ]
 >
 
 /**
- * Describes one Actor's acknowledgement frontier.
- * Numeric `[actorID, sessionID, sessionEnd, ...]` contains removal Session/frontier pairs.
- * Actor-only tuples establish membership before removals, including offline Actors.
- * Compaction requires equal complete Session frontiers from every active Actor.
- * The application must deliver pending history before claiming that frontier.
+ * Describes an Actor's acknowledgement frontier.
+ *
+ * [actorID, sessionID, sessionEnd, ...]
+ *
+ * Each sessionID and sessionEnd pair describes a removal frontier.
+ * Compaction requires matching complete Session frontiers across all active Actors.
+ * The application should deliver pending history before acknowledging a frontier.
  */
-export type Acknowledgement<BinaryEncoded extends boolean = false> =
-  BinaryEncoded extends true ? Uint8Array : ReadonlyArray<number>
-
-/** Replication batch within retained history; delivery may be duplicated or causally reordered. */
-export type Gossip<
-  T,
-  StringEncoded extends boolean = false,
-  BinaryEncoded extends boolean = false,
-  A = never,
-> = ReadonlyArray<
-  | Acknowledgement<BinaryEncoded>
-  | Insertion<T, StringEncoded, BinaryEncoded, A>
-  | (BinaryEncoded extends true
-      ? Readonly<
-          [
-            words: Uint8Array,
-            footage?: Footage<T, StringEncoded>,
-            ...attachments: [A] extends [never]
-              ? []
-              : [attachments?: ReadonlyArray<A>],
-          ]
-        >
-      : never)
->
+export type Acknowledgement = Uint8Array
 
 /**
- * Retained state required to hydrate the same visible Projection.
- * Structural metadata and JavaScript-owned Footage.
- * Small numeric snapshots use six-word insertion records after length-prefixed ACKs;
- * `words[0]` locates those records. Large snapshots begin with
- * `[0, frontiersEnd, insertionCount]` and omit predictable coordinate fields.
- * Both layouts encode the retained coordinates and acknowledgements.
- * Eligible masks, deleted Footage and compacted Session claims are omitted;
- * Actor membership remains. Compaction may translate retained coordinates.
- * Positive insertion diffs consume successive spans of `footage`.
- * String-encoded Footage preserves Insertion order, not visible text order.
- * It uses one UTF-16 code unit per Frame. Missing slots use
- * NUL (`\u0000`). Constructor string Footage is retained when requested explicitly.
- * `[[], []]` is an empty Sequence. Structural words use numeric arrays by default;
- * binary encoding uses a `Uint8Array` without changing Footage.
- * Tuple metadata prefixes the payload with `[0xffffffff, 1, maxLength, length]`;
- * `maxLength = 0xffffffff` denotes dynamic growth. Tuple indices are never translated.
+ * Insertions and Acknowledgements exchanged between replicas.
+ * Multiple Insertions may be packed into a single entry.
+ * Entries may be delivered more than once or out of causal order.
  */
-export type Sequence<
-  T,
-  StringEncoded extends boolean = false,
-  BinaryEncoded extends boolean = false,
-  A = never,
-> = Readonly<
+export type Gossip<F, M extends Mode, A = never> = Readonly<
   [
-    /** Acknowledgements followed by canonical Insertions in Structural Order. */
-    words: InsertionWords<BinaryEncoded>,
-    /** Consecutive positive Insertion spans, including missing Footage slots. */
-    footage: Footage<T, StringEncoded>,
-    ...attachments: [A] extends [never] ? [] : [attachments?: ReadonlyArray<A>],
+    /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
+    id: Base64URLString,
+
+    ...entries: Array<Acknowledgement | Insertion<F, M, A>>,
   ]
 >
 
 /**
- * Visible mutation: `[start, end]`, `[start, end, footage]`, or
- * `[start, end, footage, attachment]`. The removal end is exclusive.
- * The conditional `[]` rest omits the attachment field; it creates no payload array.
- * Tuple changes assign one stable index using `[index, index + 1, [value]]`;
- * an empty register supplies `undefined`, without shifting other indices.
+ * Serializable state used to initialize or synchronize a Projection.
+ *
+ * Cues describe how to project Footage and Attachments and what
+ * can be compacted based on Acknowledgements.
+ *
+ * Footage is stored in the same order as its projection cues,
+ * not in visible Projection order.
+ * Each positive Insertion references a consecutive span of Footage
+ * according to its insertionDiff.
+ *
+ * Attachments are stored separately and associated with Footage
+ * through Cues.
+ *
+ * Compaction discards fully acknowledged removals, the Footage
+ * they hide and redundant metadata while preserving Actor membership.
+ * Insertion coordinates may be adjusted to preserve the Projection.
+ *
+ * Compaction affects only the exported Sequence and does not
+ * modify the runtime Projection.
+ *
+ * In tuple mode, Cues also retain the tuple configuration
+ * and length. Indices remain unchanged during compaction.
+ *
+ * @typeParam F - Footage value type.
+ * @typeParam M - Projection mode.
+ * @typeParam A - Attachment value type.
  */
-export type Splice<
-  T,
-  StringEncoded extends boolean = false,
-  A = never,
-> = Readonly<
+export type Sequence<F, M extends Mode, A = never> = Readonly<
   [
-    /** First affected position in the Projection after preceding Splices. */
-    startAt: number,
-    /** Exclusive removal boundary; equal to `startAt` for insertion. */
-    endWith: number,
-    /** Inserted Footage; omitted for removal. */
-    values?: Footage<T, StringEncoded>,
-    /** Attachment of the inserted Footage; omitted when absent. */
-    ...attachment: [A] extends [never] ? [] : [attachment?: A],
+    /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
+    id: Base64URLString,
+
+    /** Instructions for projecting Footage and Attachments. */
+    cues: Cues,
+
+    /** Retained Footage in Cue order. */
+    footage: Footage<F, M>,
+
+    ...attachments: M extends 'tuple'
+      ? []
+      : [A] extends [never]
+        ? []
+        : [attachments?: ReadonlyArray<A>],
   ]
 >
 
-/** Splices applied in order to reproduce the remote operation's visible effect. */
-export type Change<
-  T,
-  StringEncoded extends boolean = false,
-  A = never,
-> = ReadonlyArray<Splice<T, StringEncoded, A>>
-/** Visible Splices and optional acknowledgement Gossip. */
-export type Result<
-  T,
-  StringEncoded extends boolean = false,
-  BinaryEncoded extends boolean = false,
-  A = never,
-> = Readonly<
-  [
-    change: Change<T, StringEncoded, A>,
-    gossip?: Gossip<T, false, BinaryEncoded, A>,
-  ]
+/**
+ * Changes applied in order to reproduce the visible effect on a Projection.
+ *
+ * In array and text modes, each entry removes the range from
+ * inclusiveStart to exclusiveEnd and inserts Footage at inclusiveStart.
+ * Attachments apply to the inserted Footage.
+ *
+ * In tuple mode, each entry assigns a value at a stable index.
+ * Removed values become undefined without shifting other indices.
+ */
+export type Change<F, M extends Mode, A = never> = ReadonlyArray<
+  M extends 'tuple'
+    ? Readonly<
+        [
+          /** Stable index of the affected value. */
+          index: number,
+
+          /** Resolved value, or undefined if no value remains. */
+          value: F | undefined,
+        ]
+      >
+    : Readonly<
+        [
+          /** First affected position. */
+          inclusiveStart: number,
+
+          /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
+          exclusiveEnd: number,
+
+          /** Inserted Footage. Omitted for pure removals. */
+          footage?: Footage<F, M>,
+
+          /** Attachment associated with the inserted Footage. */
+          ...attachment: [A] extends [never] ? [] : [attachment?: A],
+        ]
+      >
 >
 
-/** Stable-index register configuration; omitting maxLength permits dynamic growth. */
-export type TupleParams = {
-  /** Whether indices remain fixed when values are inserted or removed. */
-  enabled: boolean | 0 | 1
-  /** Fixed number of registers, indices must be in `0..maxLength - 1`. */
-  maxLength?: number
-}
+/**
+ * Result of applying Gossip or merging a Sequence into a Projection.
+ *
+ * Change describes the visible changes to the Projection.
+ * Optional Gossip contains Acknowledgements to be shared with replicas.
+ */
+export type Result<F, M extends Mode, A = never> = Readonly<
+  [
+    /** Changes to the visible Projection. */
+    change: Change<F, M, A>,
 
-/** Application data predicates; omitted values are not validated. */
-export type Validation<T, A = never> = {
-  /** Accepts a provided Footage value. */
-  footage?: (value: T) => boolean
-  /** Accepts a provided attachment. */
-  attachment?: (value: A) => boolean
-}
-
-/** Application data predicates receiving the stable tuple index. */
-export type TupleValidation<T, A = never> = {
-  /** Accepts a provided value at its stable index. */
-  footage?: (value: T, index: number) => boolean
-  /** Accepts an attachment at its stable index. */
-  attachment?: (value: A, index: number) => boolean
-}
+    /** Gossip to be shared with replicas, if generated. */
+    gossip?: Gossip<F, M, A>,
+  ]
+>
 
 /** Local edits collected by `Projection.batch()`. */
 export type Batch<T, A = never> = {
@@ -190,31 +300,11 @@ export type Batch<T, A = never> = {
 }
 
 /** Attachment covering a half-open range of visible positions. */
-export type AttachmentRange<A> = readonly [
-  start: number,
-  end: number,
-  attachment: A,
-]
-
-/** Attachment behavior shared by all local edits of a Projection. */
-export type AttachmentOptions = {
-  /** Enables attachment assignments and their replication. */
-  enabled: boolean | 0 | 1
-  /** Inherits the preceding Frame's attachment, or the current first Frame at index 0. */
-  inherited?: boolean | 0 | 1
-}
-
-/** Scalar read; the tuple is returned only when attachments are requested. */
-export type ValueResult<
-  T,
-  A = never,
-  WithAttachments extends boolean = false,
-> = WithAttachments extends true
-  ? readonly [value: T | undefined, attachment?: A]
-  : T | undefined
+export type AttachmentRanges<A> = ReadonlyArray<number | A>
+// [start, end, attachment, start, end, attachment, ...]
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
-export type ValuesResult<
+export type Footage<
   T,
   StringEncoded extends boolean = false,
   A = never,
@@ -229,3 +319,12 @@ export type ValuesResult<
   : StringEncoded extends true
     ? string
     : Array<T>
+
+/** Scalar read, the tuple is returned only when attachments are requested. */
+export type Frame<
+  T,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? readonly [value: T | undefined, attachment?: A]
+  : T | undefined

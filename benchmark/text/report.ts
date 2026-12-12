@@ -1,8 +1,10 @@
 import type { Report } from './index.ts'
 import { sourceLine } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 
 /** Median API latency and dispersion for each payload size and representation. */
 export function render(report: Report, summary = false): string {
+  const memory = memoryUnit(report.space.map((sample) => sample.estimatedBytes))
   const quantile = (values: number[], p: number) => {
     const sorted = values.toSorted((a, b) => a - b),
       at = (sorted.length - 1) * p
@@ -75,7 +77,7 @@ export function render(report: Report, summary = false): string {
       ? '#### Memory and encoded size'
       : '## Estimated retained memory and snapshot size',
     '',
-    '| UTF-16 code units | Representation | Estimated MiB | Snapshot MessagePack KiB | Snapshot gzip KiB | Gossip MessagePack KiB | Gossip gzip KiB |',
+    `| UTF-16 code units | Representation | Estimated ${memory.label} | Snapshot MessagePack KiB | Snapshot gzip KiB | Gossip MessagePack KiB | Gossip gzip KiB |`,
     '| ---: | --- | ---: | ---: | ---: | ---: | ---: |'
   )
   for (const key of [
@@ -94,20 +96,21 @@ export function render(report: Report, summary = false): string {
           'updateGzipBytes',
         ] as const
       )
-        .map((k) =>
-          (
-            quantile(
-              rows.map((r) => r[k]),
-              0.5
-            ) / (k === 'estimatedBytes' ? 1048576 : 1024)
-          ).toFixed(k === 'estimatedBytes' ? 4 : 2)
-        )
+        .map((k) => {
+          const value = quantile(
+            rows.map((r) => r[k]),
+            0.5
+          )
+          return k === 'estimatedBytes'
+            ? memory.format(value)
+            : (value / 1024).toFixed(2)
+        })
         .join(' | ')} |`
     )
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.`
+    `Measured on ${report.environment}. Memory includes the identical text payload in both representations. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.`
   )
   return lines.join('\n') + '\n'
 }

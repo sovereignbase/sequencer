@@ -334,13 +334,13 @@ async function main(): Promise<void> {
         source.insert(text.split(''), 0)
         const snapshot = source.sequence(true)
         source.destroy()
-        const before = measureRuntimeMemory().bytes
+        const before = measureRuntimeMemory(true).bytes
         const instance = new Projection<string>(1)
         const gossip = instance.insert(
           representation === 'string' ? text : text.split(''),
           0
         )
-        const estimatedBytes = measureRuntimeMemory().bytes - before
+        const estimatedBytes = measureRuntimeMemory(true).bytes - before
         const encoded = encode(instance.sequence(true))
         const encodedUpdate = encode(gossip)
         report.space.push({

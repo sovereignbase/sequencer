@@ -2,6 +2,7 @@ import { caseColumns, writeReportFiles } from '../.shared/report.ts'
 import { measureBundles } from '../.shared/bundle.ts'
 import { updateLifecycleReadme } from './readme.ts'
 import { sourceLine } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 import {
   aggregate_names,
   management_names,
@@ -60,6 +61,15 @@ const spaceRows = (report: BenchmarkReport, kind: 'memory' | 'storage') =>
 
 /** Renders methodology, individual checkpoints and independent per-run aggregates. */
 const makeMarkdown = (report: BenchmarkReport): string => {
+  const checkpoints = report.runs.flatMap((run) => run.checkpoints)
+  const runtimeUnit = memoryUnit(
+    checkpoints.map((point) => point.runtimeMemory.bytes)
+  )
+  const sequenceUnit = memoryUnit(
+    checkpoints.flatMap((point) =>
+      replicas.map((replica) => point.replicas[replica].memory.bytes)
+    )
+  )
   const lines: Array<string> = [
     '# Sequencer dynamic lifecycle benchmark',
     '',
@@ -230,9 +240,9 @@ const makeMarkdown = (report: BenchmarkReport): string => {
     '',
     '## Memory usage',
     '',
-    'One instance after both peers restart from the same compacted checkpoint. Its peer is excluded. WASM bytes are live native allocations, excluding unused WASM capacity; JavaScript uses eight bytes per retained array slot, counting each Footage array once.',
+    'One instance after both peers restart from the same compacted checkpoint. Memory includes live native allocations and JS array slots, including Footage arrays. The peer, referenced application data and unused WASM capacity are excluded.',
     '',
-    '| Run | direction | visible Strips | estimated MiB | WASM MiB | JS MiB |',
+    `| Run | direction | visible Strips | estimated ${runtimeUnit.label} | WASM ${runtimeUnit.label} | JS ${runtimeUnit.label} |`,
     '| ---: | --- | ---: | ---: | ---: | ---: |'
   )
   for (const run of report.runs)
@@ -243,9 +253,9 @@ const makeMarkdown = (report: BenchmarkReport): string => {
           String(run.run),
           checkpoint.direction,
           String(checkpoint.stripCount),
-          decimal(memory.bytes / 1048576),
-          decimal(memory.wasmBytes / 1048576),
-          decimal(memory.javascriptBytes / 1048576),
+          runtimeUnit.format(memory.bytes),
+          runtimeUnit.format(memory.wasmBytes),
+          runtimeUnit.format(memory.javascriptBytes),
         ])
       )
     }
@@ -253,10 +263,10 @@ const makeMarkdown = (report: BenchmarkReport): string => {
     '',
     '## Exported Sequence representation',
     '',
-    'The representation estimate describes exported metadata and Footage slots, independently of the live runtime.',
+    'The representation estimate includes exported metadata and Footage array slots, excluding referenced application data and the live runtime.',
     '',
-    '| Run | direction | Replica | visible Strips | retained insertions | Frames | estimated memory MiB | memory B/Strip | memory B/Frame | process RSS MiB | process heap used MiB |',
-    '| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
+    `| Run | direction | Replica | visible Strips | retained insertions | Frames | estimated memory ${sequenceUnit.label} | memory B/Strip | memory B/Frame |`,
+    '| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |'
   )
   for (const run of report.runs)
     for (const checkpoint of run.checkpoints)
@@ -270,11 +280,9 @@ const makeMarkdown = (report: BenchmarkReport): string => {
             observed.strips.stripCount.toLocaleString('en-US'),
             observed.strips.retainedDeltaCount.toLocaleString('en-US'),
             observed.strips.frameCount.toLocaleString('en-US'),
-            decimal(observed.memory.bytes / 1048576),
+            sequenceUnit.format(observed.memory.bytes),
             decimal(observed.memory.bytesPerStrip),
             decimal(observed.memory.bytesPerFrame),
-            decimal(checkpoint.processMemory.rssBytes / 1048576),
-            decimal(checkpoint.processMemory.heapUsedBytes / 1048576),
           ])
         )
       }

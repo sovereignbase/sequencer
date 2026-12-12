@@ -327,8 +327,8 @@ const free: number[] = []
 /** Best-effort collection fallback; explicit destroy supplies deterministic release. */
 const finalizer = new FinalizationRegistry<number>(release)
 
-/** Estimates retained slots at eight bytes and string code units at two bytes each. */
-function memory(): {
+/** Estimates retained array slots, optionally including text code units. */
+function memory(includeText = true): {
   bytes: number
   wasmBytes: number
   javascriptBytes: number
@@ -339,10 +339,10 @@ function memory(): {
     const content = bindings[id]
     if (!content) continue
     arrays.add(content)
-    // Multiple hydrated roots can retain the same flat Footage array.
     for (const footage of content)
-      if (typeof footage === 'string') strings.add(footage)
-      else if (footage) arrays.add(footage)
+      if (typeof footage === 'string') {
+        if (includeText) strings.add(footage)
+      } else if (footage) arrays.add(footage)
   }
   let javascriptBytes = 0
   for (const content of bindings) {

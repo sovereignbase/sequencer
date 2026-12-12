@@ -1,4 +1,5 @@
 import { reportLink, sourceLine, updateReadme } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 import {
   management_names,
   operation_names,
@@ -23,14 +24,6 @@ const kib = (bytes: number | null): string =>
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })
-/** Live library memory in binary mebibytes. */
-const mib = (bytes: number | null): string =>
-  bytes === null
-    ? '—'
-    : (bytes / 1048576).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
 const rate = (value: number | null): string =>
   value === null
     ? '—'
@@ -46,6 +39,11 @@ export async function updateLifecycleReadme(
   markdownPath: string
 ): Promise<void> {
   const bundles = report.bundles
+  const memory = memoryUnit(
+    report.runs.flatMap((run) =>
+      run.checkpoints.map((point) => point.runtimeMemory.bytes)
+    )
+  )
   if (!bundles) throw new Error('Missing bundle measurements')
 
   const findCheckpoint = (
@@ -192,10 +190,14 @@ export async function updateLifecycleReadme(
     '',
     '#### Memory usage at checkpoint',
     '',
-    'One instance after checkpoint compaction and recreation: live native allocation plus retained JS array slots and string code units, in MiB (1,048,576 bytes). Unused WASM capacity is excluded.',
+    'One instance after checkpoint compaction and recreation: live native allocations and JS array slots, including Footage arrays. Referenced application data and unused WASM capacity are excluded.',
     '',
     ...tables('Measurement', [
-      ['Estimated memory (MiB)', (point) => point.runtimeMemory.bytes, mib],
+      [
+        `Estimated memory (${memory.label})`,
+        (point) => point.runtimeMemory.bytes,
+        memory.format,
+      ],
     ]),
     '',
     `Measured on Node ${report.environment.node}, V8 ${report.environment.v8},`,

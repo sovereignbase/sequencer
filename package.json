@@ -99,5 +99,8 @@
     "bun@1.4.5": true,
     "workerd@1.20261208.1": true,
     "deno@2.9.9": true
+  },
+  "dependencies": {
+    "@sovereignbase/bytecodec": "^2.0.2"
   }
 }

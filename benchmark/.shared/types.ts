@@ -96,7 +96,7 @@ export type StripStatistics = {
 
 /** Exported representation estimate: four bytes per word plus eight per Footage slot. */
 export type MemoryResult = {
-  /** Combined word and Footage-slot estimate; excludes native live history and referenced value objects. */
+  /** Metadata and array slots; excludes native live history and referenced payload contents. */
   bytes: number
   bytesPerStrip: number | null
   bytesPerFrame: number | null
@@ -105,10 +105,12 @@ export type MemoryResult = {
   javascriptFootageSlotBytes: number
 }
 
-/** One measured instance's live native allocation and retained JavaScript Footage. */
+/** One measured instance's live native allocation and JavaScript array slots. */
 export type RuntimeMemoryResult = {
   scope: 'single-instance-runtime'
-  measurement: 'wasm-live-allocation-plus-js-footage'
+  measurement:
+    | 'wasm-live-allocation-plus-js-slots'
+    | 'wasm-live-allocation-plus-js-slots-and-text'
   bytes: number
   /** Live native allocator bytes, including shared runtime buffers. */
   wasmBytes: number

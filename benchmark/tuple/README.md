@@ -25,9 +25,10 @@ results are checked against the author. Local results are checked against an
 independent array of expected values.
 
 Reports include ops/s, one-instance allocation estimates and MessagePack/gzip
-KiB. Memory is sampled before export: live native allocator bytes plus retained
-JS array slots, relative to an unused runtime. It includes buffers exercised by
-hydration; unused WASM capacity, JS object headers and payload objects are excluded.
+KiB. Memory is sampled before export: live native allocations and JS array
+slots, including Footage arrays, relative to an unused runtime. Buffers exercised
+by hydration are included; referenced payload contents, unused WASM capacity and
+JS object headers are excluded. Memory uses B, KiB or MiB according to the largest observation.
 Results write automatically to
 `benchmark/.results/tuple.json` and [tuple.md](../.results/tuple.md).
 Report writes also refresh the README's **Tuple mode** benchmark section with

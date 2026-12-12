@@ -1,6 +1,7 @@
 import { caseColumns, writeReportFiles } from '../.shared/report.ts'
 import type { ThroughputReport } from './index.ts'
 import { sourceLine } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 
 const row = (cells: Array<string | number>) => '| ' + cells.join(' | ') + ' |'
 const decimal = (value: number | null) =>
@@ -9,6 +10,12 @@ const decimal = (value: number | null) =>
 /** Renders raw bursts and weighted totals without treating process memory as a per-Projection cost. */
 export async function writeThroughputReport(report: ThroughputReport) {
   if (report.config.outputPath === null) return null
+  const memory = memoryUnit(
+    report.samples.flatMap((sample) => [
+      sample.before.runtimeMemory.bytes,
+      sample.after.runtimeMemory.bytes,
+    ])
+  )
   const lines = [
     '# Sequencer throughput benchmark',
     '',
@@ -69,9 +76,9 @@ export async function writeThroughputReport(report: ThroughputReport) {
     '',
     '## Memory usage',
     '',
-    'Each case uses a fresh isolated runtime for one measured instance. Its sender, initial-data generation and temporary constructors use a separate runtime. Live native allocator bytes are included once, together with eight bytes per retained JavaScript array slot. Footage arrays are deduplicated; unused WASM capacity, application object contents and JS engine overhead are excluded.',
+    'Each case uses a fresh isolated runtime for one measured instance. Its sender, initial-data generation and temporary constructors use a separate runtime. Memory includes live native allocations and JS array slots, including Footage arrays. Referenced application data, unused WASM capacity and JS engine overhead are excluded.',
     '',
-    '| Method | case | run | initial Strips | initial estimated MiB | final estimated MiB | final WASM MiB | final JS MiB |',
+    `| Method | case | run | initial Strips | initial estimated ${memory.label} | final estimated ${memory.label} | final WASM ${memory.label} | final JS ${memory.label} |`,
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |'
   )
   for (const {
@@ -86,10 +93,10 @@ export async function writeThroughputReport(report: ThroughputReport) {
         ...Object.values(caseColumns(operation)),
         run + 1,
         initialStripCount,
-        decimal(before.runtimeMemory.bytes / 1048576),
-        decimal(after.runtimeMemory.bytes / 1048576),
-        decimal(after.runtimeMemory.wasmBytes / 1048576),
-        decimal(after.runtimeMemory.javascriptBytes / 1048576),
+        memory.format(before.runtimeMemory.bytes),
+        memory.format(after.runtimeMemory.bytes),
+        memory.format(after.runtimeMemory.wasmBytes),
+        memory.format(after.runtimeMemory.javascriptBytes),
       ])
     )
   lines.push(
@@ -132,7 +139,7 @@ export async function writeThroughputReport(report: ThroughputReport) {
     '- merge.insert receives fresh causally ordered tail insertions; merge.duplicate repeatedly receives an already materialized insertion. Both merge cases include the same actor-only frontier; earlier parents are already materialized.',
     '- create.sequence hydrates the complete initial Sequence; create.empty constructs an empty Projection. Their temporary results are discarded before memory observation; before/after sizes describe the retained source fixture.',
     '- retire removes distinct active Actors established before timing. length reads the maintained count. values and sequence process the entire document; values.head/tail/middle/sameIndex/random each read min(maximum Strip length, initial Frame count) Frames.',
-    "- Live memory uses one instance's live native allocations and retained JS array slots, excluding unused WASM capacity. Raw observations also retain the exported Sequence estimate and shared process totals. Visible Strip counts after a burst count positive insertions in the exported Sequence.",
+    "- Live memory uses one instance's native allocations and JS array slots, including Footage arrays, excluding referenced application data and unused WASM capacity. Raw observations also retain the exported representation estimate and shared process totals. Visible Strip counts after a burst count positive insertions in the exported Sequence.",
     ''
   )
   return writeReportFiles(report.config.outputPath, report, lines.join('\n'))

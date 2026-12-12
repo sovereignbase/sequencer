@@ -7,11 +7,11 @@ import type {
 } from './types.ts'
 
 /**
- * Measures exported representation, distinct from live native or process memory.
+ * Measures exported metadata and Footage array slots separately from the live runtime.
  * @param sequence Retained metadata and Footage after export compaction.
  * @param stripCount Workload grouping or retained positive-root count, as selected by the suite.
  * @param frameCount Visible Frame count used as the report denominator.
- * @returns Four-byte word plus eight-byte slot estimates, and actual V8 serialization size.
+ * @returns Metadata and array-slot estimates, plus actual V8 serialization size.
  */
 export function measureSpace(
   sequence: Sequence<number>,

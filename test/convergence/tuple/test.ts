@@ -68,14 +68,44 @@ it('breaks same-Session ties by logical start and reports only winner changes', 
   ])
 })
 
+it.each([4, undefined])(
+  'promotes surviving candidates with capacity %s',
+  (maxLength) => {
+    const projection = new Projection<string>(1, undefined, {
+      enabled: 1,
+      maxLength,
+    })
+    instances.push(projection)
+    projection.apply([[1], [2]])
+    projection.apply(
+      [400, 100, 300, 200].map((session) => version(session, String(session)))
+    )
+    expect(projection.value(2)).toBe('400')
+    for (const [target, expected] of [
+      [400, '300'],
+      [200, '300'],
+      [300, '100'],
+      [100, undefined],
+    ] as const) {
+      projection.apply([mask(target, target + 1000)])
+      expect(projection.value(2)).toBe(expected)
+    }
+  }
+)
+
 it('removes all observed candidates so hidden versions cannot reappear', () => {
   const a = tuple(1),
     b = tuple(2)
-  const operations = [version(100, 'a'), version(200, 'b'), version(300, 'c')]
+  const operations = [
+    version(400, 'd'),
+    version(100, 'a'),
+    version(300, 'c'),
+    version(200, 'b'),
+  ]
   a.apply(operations)
   b.apply(operations.toReversed())
   const removal = a.remove(2, 2)
-  expect(removal).toHaveLength(4)
+  expect(removal).toHaveLength(5)
   const result = b.apply(removal)!
   expect(a.value(2)).toBeUndefined()
   expect(b.value(2)).toBeUndefined()
@@ -129,6 +159,7 @@ it('retains losing candidates through packed snapshots and idempotent merges', (
   )
   source.apply(operations)
   const snapshot = source.sequence()
+  expect(snapshot[0].slice(0, 2)).toEqual([0xffffffff, 1])
   expect(snapshot[0][4]).toBe(0)
   expect(sequenceInsertions(snapshot)).toHaveLength(100)
   const restored = new Projection<string>(2, snapshot)

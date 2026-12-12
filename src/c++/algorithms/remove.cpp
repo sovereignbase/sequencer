@@ -10,6 +10,9 @@ Gossip Projection::remove(Word start, std::int64_t end) {
   last_insert = none;
   Gossip output;
   auto remaining = std::int64_t(end) - start + 1;
+  // A sequence removal emits at least one mask and its Acknowledgement.
+  if (!tuple && remaining > 0)
+    output.reserve(2);
   // The next target remains at start as preceding Frames disappear. Each mask
   // stops at the current original fragment so concurrent Insertions are never implied targets.
   if (tuple && end >= start) {

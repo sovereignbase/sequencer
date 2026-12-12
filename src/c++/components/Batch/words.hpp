@@ -16,8 +16,9 @@ class BatchWriter : public WordsWriter<true> {
   Word repetitions{};
 
 public:
-  Word positives{}, used{};
-  bool single_frames = true;
+  Word positives{};
+  /** Author bits 0–1; bit 2 marks positive spans longer than one Frame. */
+  Word flags{};
   /** Reads the frontier implied by the last reducing coordinate.
    * @return Reducing endpoint, excluding the next reserved zero.
    */
@@ -26,7 +27,7 @@ public:
       : WordsWriter<true>(bytes), output(bytes), authors(sessions) {}
   void append(const Coordinates &c) {
     const Word reducing = c.diff < 0;
-    used |= Word(1) << reducing;
+    flags |= Word(1) << reducing;
     const auto size = magnitude(c.diff);
     const auto delta = c.start - next[reducing];
     const Word anchor = c.anchor_session == authors[reducing]       ? 0
@@ -34,7 +35,7 @@ public:
                         : c.anchor_session == foreign               ? 2
                                                                     : 3;
     if (anchor == 1)
-      used |= Word(1) << (1 - reducing);
+      flags |= Word(1) << (1 - reducing);
     const auto point = c.anchor_diff;
     const Word mode = size == 1                   ? point < 2 ? point : 2
                       : point == 0                ? 3
@@ -93,8 +94,8 @@ public:
     }
     next[reducing] = c.start + size + 1;
     positives += !reducing;
-    if (!reducing)
-      single_frames &= size == 1;
+    if (!reducing && size != 1)
+      flags |= 4;
     ++count;
   }
 };

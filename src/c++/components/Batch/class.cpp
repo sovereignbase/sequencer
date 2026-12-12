@@ -58,12 +58,12 @@ void Batch::finish(std::vector<std::uint8_t> &prefix) {
                         acknowledgements[0].acknowledgement_count == 3 &&
                         acknowledgements[0].frontier[1] == sessions[1] &&
                         acknowledgements[0].frontier[2] == writer.negative_end();
-  header.byte((writer.single_frames ? 5 : 4) + (!attachments.empty() ? 4 : implicit ? 2 : 0));
+  header.byte((!(writer.flags & 4) ? 5 : 4) + (!attachments.empty() ? 4 : implicit ? 2 : 0));
   if (writer.positives > UINT32_MAX / 4)
     throw std::bad_alloc();
-  header.uint(writer.positives * 4 + writer.used);
+  header.uint(writer.positives * 4 + (writer.flags & 3));
   for (Word sign = 0; sign < 2; ++sign)
-    if (writer.used & (Word(1) << sign))
+    if (writer.flags & (Word(1) << sign))
       header.session(sessions[sign]);
   if (implicit)
     header.uint(acknowledgements[0].frontier[0]);

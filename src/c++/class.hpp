@@ -101,7 +101,7 @@ public:
    * @param incoming Unlinked Strip to place.
    * @param anchor Current owner of the logical boundary; none for the virtual root.
    * @param point Boundary relative to the owning Insertion or mask.
-   * @param index_fragments Whether to maintain the live traversal directory during placement.
+   * @param index_fragments Whether to maintain live traversal and visible endpoints.
    * @return Actual signed visible effect across all materialized fragments.
    */
   std::int32_t anchor_strip(Index incoming, Index anchor, Word point, bool index_fragments = true);
@@ -176,17 +176,16 @@ public:
   void apply(const Insertion &insertion, Result &result, bool binary = false);
   /** Reconstructs trusted exported history and builds its traversal directory.
    * @param insertions Canonical Insertions in exported Structural Order.
-   * @param frontiers Retained Actor Acknowledgements.
+   * @param frontiers Count-prefixed retained Actor Acknowledgements.
    */
-  void hydrate(std::span<const Insertion> insertions,
-               const std::vector<Acknowledgement> &frontiers);
+  void hydrate(std::span<const Insertion> insertions, std::span<const Word> frontiers);
   /** Integrates snapshot history and then observes its retained Acknowledgements.
    * @param insertions Canonical snapshot Insertions.
-   * @param frontiers Snapshot Acknowledgements.
+   * @param frontiers Count-prefixed snapshot Acknowledgements.
    * @param binary Whether consecutive ACKs share a report for byte output.
    * @return Visible Splices and Gossip containing Acknowledgements for newly integrated history.
    */
-  Result merge(std::span<const Insertion> insertions, const std::vector<Acknowledgement> &frontiers,
+  Result merge(std::span<const Insertion> insertions, std::span<const Word> frontiers,
                bool binary = false);
   /** Reuses output capacity while resolving an inclusive visible range.
    * @param start First included Projection position.
@@ -204,6 +203,6 @@ private:
   template <bool Binary, typename Removed>
   void sequence_into(Sequence &output, const WordTable &compactable,
                      const ContainmentTable &removed, std::vector<Removed> &deletions,
-                     Index survivor) const;
+                     Index survivor, std::span<const Word> whole) const;
 };
 } // namespace sequencer

@@ -17,14 +17,25 @@ namespace sequencer {
 template <bool Binary, typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
-                               Index survivor) const {
-  const auto removed_frames = [&](Word session, Word start) -> Removed * {
+                               Index survivor, std::span<const Word> whole) const {
+  const auto removed_frames = [&](Word session, Word start, bool target = true) -> Removed * {
     const auto index = removed.get(session, start);
-    return index ? &deletions[index - 1] : nullptr;
+    if (index)
+      return &deletions[index - 1];
+    if (target && !whole.empty()) {
+      const auto root = containment.get(session, start);
+      if (whole[root / 32] & (Word(1) << (root % 32))) {
+        auto &whole_frames = deletions.back();
+        whole_frames.whole = Word(strips.identity[root].coordinates.diff);
+        return &whole_frames;
+      }
+    }
+    return nullptr;
   };
   const auto before = [](const Removed *frames, Word at) {
     return frames ? frames->before(at) : 0;
   };
+  const auto has_removed = removed.size() || !whole.empty();
   // Eligibility is a capacity hint; the writer promotes only at 64 actually retained roots.
   const auto eligible = containment.size() >= 64;
   // With no surviving Frames and every removal Session acknowledged, no root is retained.
@@ -67,11 +78,11 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   } else
     output.words.push_back(0);
   // Keep Actor admission even when all of its compactable Session pairs disappear.
-  frontier.for_each([&](Word actor, const auto &sessions) {
+  frontier.for_each([&](Word actor, const auto &sessions, Word actor_key) {
     Word count = 1;
     if constexpr (Binary) {
       for (const auto &session : sessions)
-        if (!compactable.contains(session.id) && session.claims.find(actor) != session.claims.end())
+        if (!compactable.contains(session.id) && session.claims.find(actor_key))
           count += 2;
       writer.uint(count);
       writer.uint(actor);
@@ -84,14 +95,14 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     for (const auto &session : sessions) {
       if (compactable.contains(session.id))
         continue;
-      const auto claim = session.claims.find(actor);
-      if (claim == session.claims.end())
+      const auto claim = session.claims.find(actor_key);
+      if (!claim)
         continue;
       if constexpr (Binary) {
         writer.session(session.id);
-        writer.uint(claim->second);
+        writer.uint(*claim);
       } else {
-        output.words.insert(output.words.end(), {session.id, claim->second});
+        output.words.insert(output.words.end(), {session.id, *claim});
         count += 2;
       }
     }
@@ -142,9 +153,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     const auto &c = strips.identity[s].coordinates;
     if (c.diff < 0 && compactable.contains(c.session))
       continue;
-    auto *frames = removed_frames(c.session, c.start);
-    if (frames && frames->whole)
+    if (!whole.empty() && (whole[s / 32] & (Word(1) << (s % 32))))
       continue;
+    auto *frames = removed_frames(c.session, c.start, false);
     // Positive chains begin with a non-offset node. An overlapping mask may
     // consume its prefix, so its canonical node must be recognized by identity.
     const auto first =
@@ -162,7 +173,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         exported.anchor_session = left == omitted ? 0 : left_session;
         exported.anchor_start = left == omitted ? 0 : left_start;
         exported.anchor_diff = left_diff;
-      } else if (c.diff < 0 && removed.size()) {
+      } else if (c.diff < 0 && has_removed) {
         exported.anchor_diff -=
             before(removed_frames(c.anchor_session, c.anchor_start), c.anchor_diff);
       }
@@ -180,7 +191,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         Word start = 0;
         for (Word block = 0; block < frames->frames.size() / 2; ++block) {
           auto bits = frames->frames[block];
-          Word point = block * 32;
+          Word point = frames->begin + block * 32;
           while (bits) {
             const auto skipped = Word(std::countr_zero(bits));
             point += skipped;
@@ -197,9 +208,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         if (start < Word(c.diff))
           append(start, Word(c.diff) - start);
         exported.diff -= std::int32_t(count);
-      } else if (c.diff < 0 && removed.size()) {
+      } else if (c.diff < 0 && has_removed) {
         // Retained masks cover only the target Frames left after acknowledged deletion.
-        const auto *target = removed_frames(c.anchor_session, c.anchor_start);
+        const auto target = removed_frames(c.anchor_session, c.anchor_start);
         exported.diff +=
             std::int32_t(before(target, c.anchor_diff - c.diff) - before(target, c.anchor_diff));
       } else if (c.diff > 0) {
@@ -222,7 +233,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       if (!frames || before(frames, Word(c.diff)) < Word(c.diff))
         insertion = 0;
     } else {
-      const auto *target = removed_frames(c.anchor_session, c.anchor_start);
+      const auto target = removed_frames(c.anchor_session, c.anchor_start);
       if (before(target, c.anchor_diff - c.diff) - before(target, c.anchor_diff) <
           magnitude(c.diff))
         insertion = 0;
@@ -234,10 +245,10 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       left_session = c.session;
       left_start = c.start;
       left_diff = strips.fragment_start[s] + magnitude(strips.fragment_diff[s]);
-      if (removed.size() && c.diff > 0)
+      if (has_removed && c.diff > 0)
         left_diff -= before(frames, left_diff);
-      else if (removed.size()) {
-        const auto *target = removed_frames(c.anchor_session, c.anchor_start);
+      else if (has_removed) {
+        const auto target = removed_frames(c.anchor_session, c.anchor_start);
         left_diff -= before(target, c.anchor_diff + left_diff) - before(target, c.anchor_diff);
       }
     }
@@ -273,6 +284,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   }
   ContainmentTable removed;
   std::vector<SnapshotDeletions> deletions;
+  std::vector<Word> whole;
   if (tuple && !compactable.empty()) {
     for (const auto &version : tuple->versions) {
       const auto &c = version.coordinates;
@@ -292,29 +304,51 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         continue;
       const auto start = c.anchor_diff + strips.fragment_start[s];
       auto index = removed.get(c.anchor_session, c.anchor_start);
-      const auto added = !index;
-      if (added) {
+      if (!index) {
+        const auto parent = containment.get(c.anchor_session, c.anchor_start);
+        if (!whole.empty() && (whole[parent / 32] & (Word(1) << (parent % 32))))
+          continue;
+        const auto count = Word(strips.identity[parent].coordinates.diff);
+        if (!start && magnitude(diff) == count) {
+          if (whole.empty())
+            whole.resize((strips.count - 1) / 32 + 1);
+          for (auto f = parent; f; f = strips.fragment[f])
+            whole[f / 32] |= Word(1) << (f % 32);
+          continue;
+        }
         deletions.emplace_back();
         index = Word(deletions.size());
         removed.set({.session = c.anchor_session, .start = c.anchor_start}, index);
+        Word begin = 0, extent = count;
+        // Bound inspection by bitset work; include all consumed fragment gaps.
+        if (count / 32 > strips.count) {
+          begin = start;
+          extent = start + magnitude(diff);
+          for (auto f = parent; f; f = strips.fragment[f]) {
+            const auto next = strips.fragment[f];
+            const auto boundary = next ? strips.fragment_start[next] : count;
+            const auto end = strips.fragment_start[f] + Word(std::max(0, strips.fragment_diff[f]));
+            if (boundary > end) {
+              begin = std::min(begin, end);
+              extent = std::max(extent, boundary);
+            }
+          }
+        }
+        begin &= ~Word(31);
+        deletions.back().begin = begin;
+        deletions.back().frames.resize(((extent - begin + 31) / 32) * 2 + 1);
       }
       auto &frames = deletions[index - 1];
-      if (added) {
-        const auto parent = containment.get(c.anchor_session, c.anchor_start);
-        const auto count = Word(strips.identity[parent].coordinates.diff);
-        if (!start && magnitude(diff) == count)
-          frames.whole = count;
-        else
-          frames.frames.resize(((count + 31) / 32) * 2 + 1);
-      }
-      if (!frames.whole)
-        frames.mark(start, magnitude(diff));
+      frames.mark(start, magnitude(diff));
     }
   }
+  // Whole-target queries share one unmapped row; partial-row indices stay unchanged.
+  if (!whole.empty())
+    deletions.emplace_back();
   if (binary)
-    sequence_into<true>(output, compactable, removed, deletions, survivor);
+    sequence_into<true>(output, compactable, removed, deletions, survivor, whole);
   else
-    sequence_into<false>(output, compactable, removed, deletions, survivor);
+    sequence_into<false>(output, compactable, removed, deletions, survivor, whole);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())

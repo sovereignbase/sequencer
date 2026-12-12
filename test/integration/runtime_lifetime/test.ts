@@ -34,6 +34,25 @@ afterAll(() => {
 })
 
 describe('runtime lifetime', () => {
+  it.each([false, true])(
+    'finishes snapshot coercion after its owner is destroyed (binary: %s)',
+    (binary) => {
+      const projection = new Projection<unknown>(1)
+      let destroyed = false
+      const value = {
+        [Symbol.toPrimitive]() {
+          if (!destroyed) {
+            destroyed = true
+            projection.destroy()
+          }
+          return 'x'
+        },
+      }
+      for (let i = 0; i < 100; ++i) projection.insert([value], 0)
+      expect(projection.sequence(true, binary)[1]).toBe('x'.repeat(100))
+    }
+  )
+
   it('keeps Footage independent across interleaved sequence and tuple edits', () => {
     const sequence = new Projection<string>(1)
     const tuple = new Projection<string>(2, undefined, {
@@ -66,6 +85,41 @@ describe('runtime lifetime', () => {
       sequence.destroy()
       tuple.destroy()
     }
+  })
+
+  it('recovers both modes after tuple allocation fails', () => {
+    const collector = Collector.instance
+    const owners = collector.owners.size
+    // This fixed tuple cannot fit in the wasm32 address space.
+    expect(
+      () =>
+        new Projection<string>(1, undefined, {
+          enabled: 1,
+          maxLength: 0xfffffffe,
+        })
+    ).toThrowError(
+      expect.objectContaining({
+        name: 'SequencerError',
+        code: 'UNKNOWN_ERROR',
+        cause: expect.anything(),
+      })
+    )
+    expect(collector.owners.size).toBe(owners)
+    const sequence = new Projection<string>(2)
+    const tuple = new Projection<string>(3, undefined, {
+      enabled: 1,
+      maxLength: 2,
+    })
+    try {
+      sequence.insert(['a'], 0)
+      tuple.insert(['b'], 1)
+      expect(sequence.values()).toEqual(['a'])
+      expect(tuple.values()).toEqual([undefined, 'b'])
+    } finally {
+      sequence.destroy()
+      tuple.destroy()
+    }
+    expect(collector.owners.size).toBe(owners)
   })
 
   it.each([

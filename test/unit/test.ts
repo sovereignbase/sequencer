@@ -106,8 +106,15 @@ describe('Projection public API', () => {
         { length: 128 },
         (_, i) => [[0, 0, 0, 100 + i, 0, 1], [i]]
       )
-      const children: Insertion<number>[] = parents.map((_, i) => [
-        [100 + i, 0, 1, 1000 + i, 0, 1],
+      // Distinct parent identities include colliding and zero placement hashes.
+      parents.push(
+        [[0, 0, 0, 5, 0x9e3779b9, 1], [128]],
+        [[0, 0, 0, 6, 0, 1], [129]],
+        [[0, 0, 0, 7, 0xac7babf1, 1], [130]],
+        [[0, 0, 0, 8, 0x0e443238, 1], [131]]
+      )
+      const children: Insertion<number>[] = parents.map(([words], i) => [
+        [words[3], words[4], 1, 1000 + i, 0, 1],
         [~i],
       ])
       try {
@@ -502,7 +509,7 @@ describe('Projection public API', () => {
     it.each([false, true])(
       'preserves large coordinates, masks and future replay in compact snapshots with compaction %s',
       (compact) => {
-        // Force Session halves and escaped start coordinates across the JavaScript small-integer range.
+        // Full uint32 Sessions and starts must survive every supported snapshot representation.
         const session = 0xfffffffe
         const first = 0x80000000
         const source = new Projection<number>(
@@ -529,7 +536,8 @@ describe('Projection public API', () => {
         source.remove(32, 33)
         const snapshot = source.sequence()
         expect(snapshot[0][0]).toBe(0)
-        expect(snapshot[0].every((word) => word <= 0x3fffffff)).toBe(true)
+        expect(snapshot[0][1]).toBeGreaterThan(2)
+        expect(snapshot[0].every((word) => word === word >>> 0)).toBe(true)
         expect(
           sequenceInsertions(snapshot).some((entry) => (entry[0][5] | 0) < 0)
         ).toBe(!compact)
@@ -551,6 +559,23 @@ describe('Projection public API', () => {
         source.destroy()
       }
     )
+    it('reads legacy compact numeric snapshots with full uint32 coordinates', () => {
+      const projection = new Projection<string>(2, [
+        [0, 5, 1, 1, 7, 23, 65534, 65535, 0, 0, 0x3fffffff, 0, 32768, 0],
+        ['legacy'],
+      ])
+      try {
+        expect(sequenceInsertions(projection.sequence())).toEqual([
+          [[0, 0, 0, 0xfffffffe, 0x80000000, 1], ['legacy']],
+        ])
+        expect(
+          projection.apply([[[0xfffffffe, 0x80000000, 1, 11, 0, 1], ['next']]])
+        ).toBeDefined()
+        expect(projection.values()).toEqual(['legacy', 'next'])
+      } finally {
+        projection.destroy()
+      }
+    })
     it('reads current caller-owned Footage on every snapshot', () => {
       const p = new Projection<string>(1)
       const values = ['a']

@@ -1,5 +1,24 @@
 import { Projection } from '../class.js'
 
+/** Validates incoming array Footage. */
+export type ArrayFootageValidator<F> = (
+  footage: Array<F>,
+  projection: Projection<F>
+) => boolean
+
+/** Validates incoming Footage at a stable index. */
+export type TupleFootageValidator<F> = (
+  index: number,
+  footage: F,
+  projection: Projection<F>
+) => boolean
+
+/** Validates incoming Attachment data. */
+export type AttachmentValidator<F, A> = (
+  attachment: A,
+  projection: Projection<F, A>
+) => boolean
+
 /**
  * Projection configuration.
  *
@@ -18,7 +37,7 @@ export type Configuration<F, A = never> =
       trustedSequence?: unknown
 
       /** Validates incoming footage shape. */
-      isValidFootage?: (footage: Array<F>, projection: Projection<F>) => boolean
+      isValidFootage?: ArrayFootageValidator<F>
 
       /** Enables attachments and configures their behavior. */
       attachments?: {
@@ -29,10 +48,7 @@ export type Configuration<F, A = never> =
         inheritance?: boolean
 
         /** Validates incoming attachment shape. */
-        isValidAttachment?: (
-          attachment: A,
-          projection: Projection<F, A>
-        ) => boolean
+        isValidAttachment?: AttachmentValidator<F, A>
       }
     }
   | {
@@ -54,10 +70,7 @@ export type Configuration<F, A = never> =
         inheritance?: boolean
 
         /** Validates incoming attachment shape. */
-        isValidAttachment?: (
-          attachment: A,
-          projection: Projection<string, A>
-        ) => boolean
+        isValidAttachment?: AttachmentValidator<F, A>
       }
     }
   | {
@@ -74,11 +87,7 @@ export type Configuration<F, A = never> =
       trustedSequence?: unknown
 
       /** Validates incoming footage shape for the specified index. */
-      isValidFootage?: (
-        index: number,
-        footage: F,
-        projection: Projection<F>
-      ) => boolean
+      isValidFootage?: TupleFootageValidator<F>
     }
 
 //
@@ -299,8 +308,8 @@ export type Batch<T, A = never> = {
   ): void
 }
 
-/** Attachment covering a half-open range of visible positions. */
-export type AttachmentRanges<A> = ReadonlyArray<number | A>
+/** Attachments covering a half-open range of frames. */
+export type AttachmentsAndRanges<A> = ReadonlyArray<number | A>
 // [start, end, attachment, start, end, attachment, ...]
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
@@ -328,3 +337,50 @@ export type Frame<
 > = WithAttachments extends true
   ? readonly [value: T | undefined, attachment?: A]
   : T | undefined
+/**
+ * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗
+ * ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝   ╚══██╔══╝██╔══██╗██╔══██╗██╔════╝ ██╔════╝╚══██╔══╝
+ * █████╗  ██║   ██║█████╗  ██╔██╗ ██║   ██║         ██║   ███████║██████╔╝██║  ███╗█████╗     ██║
+ * ██╔══╝  ╚██╗ ██╔╝██╔══╝  ██║╚██╗██║   ██║         ██║   ██╔══██║██╔══██╗██║   ██║██╔══╝     ██║
+ * ███████╗ ╚████╔╝ ███████╗██║ ╚████║   ██║         ██║   ██║  ██║██║  ██║╚██████╔╝███████╗   ██║
+ * ╚══════╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝   ╚═╝         ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝
+ */
+
+/** Maps Projection event names to their detail payloads. */
+export type ProjectionEventMap<F, M extends Mode, A = never> = {
+  /** Changes to the visible Projection. */
+  change: Change<F, M, A>
+
+  /** Insertions and Acknowledgements to be shared with replicas. */
+  gossip: Gossip<F, M, A>
+
+  /** Exported state of the Projection. */
+  sequence: Sequence<F, M, A>
+}
+
+/** A Projection event carrying a typed detail payload. */
+export type ProjectionEvent<T> = Event & {
+  readonly detail: T
+}
+
+/** A callback or listener object for a Projection event. */
+export type ProjectionEventListener<
+  F,
+  M extends Mode,
+  A,
+  K extends keyof ProjectionEventMap<F, M, A>,
+> =
+  | ((event: ProjectionEvent<ProjectionEventMap<F, M, A>[K]>) => void)
+  | {
+      handleEvent(event: ProjectionEvent<ProjectionEventMap<F, M, A>[K]>): void
+    }
+
+/** Resolves an event name to its typed listener, with a DOM listener fallback. */
+export type ProjectionEventListenerFor<
+  F,
+  M extends Mode,
+  A,
+  K extends string,
+> = K extends keyof ProjectionEventMap<F, M, A>
+  ? ProjectionEventListener<F, M, A, K>
+  : EventListenerOrEventListenerObject

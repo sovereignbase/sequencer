@@ -1,12 +1,14 @@
 import type {
-  AttachmentRange,
-  Batch,
+  ArrayFootageValidator,
+  TupleFootageValidator,
+  AttachmentValidator,
   Configuration,
   Gossip,
   Result,
   Sequence,
-  ValueResult,
-  ValuesResult,
+  Batch,
+  ProjectionEventMap,
+  ProjectionEventListenerFor,
 } from './types/type.js'
 import {
   apply,
@@ -27,21 +29,30 @@ import { configureValidation, type Validators } from './runtime/validation.js'
 import { Bytes } from '@sovereignbase/bytecodec'
 
 /** Visible Projection of a replicated Sequence. */
-export class Projection<F, A = never> {
-  /** Stable/presistent identifier stored in gossip and sequence index `[0]`*/
-  public readonly id
+export class Projection<F, M extends Mode, A = never> {
+  /** Persistent identifier stored at index 0 of Gossip and Sequence. */
+  public readonly id: Base64URLString
 
+  /** Native instance handle. A negative value marks explicit destruction. */
+  private wasmRef: number
+
+  /** EventTarget initialized when the first listener is registered. */
   private eventTarget?: EventTarget
 
-  /** Native instance handle; a negative value marks explicit destruction. */
-  private wasmRef: number
+  /** Validates incoming Footage shape. */
+  private isValidFootage?: ArrayFootageValidator<F> | TupleFootageValidator<F>
+
+  /** Validates incoming Attachment shape. */
+  private isValidAttachment?:
+    AttachmentValidator<F, A> | AttachmentValidator<string, A>
+
   /**
    * Prepares to sequence a projection, optionally hydrating from a trusted sequence stored by the application.
    *
    * @param config Actor identifier used in acknowledgements.
    * @throws {@link SequencerError} if native initialization fails.
    */
-  constructor(config: Configuration<F, A>) {
+  constructor(config: Configuration<F, A> & { mode: M }) {
     let wasmRef: number | undefined
     try {
       const { trustedSequence } = config
@@ -393,10 +404,81 @@ export class Projection<F, A = never> {
       if (this.id < 0) return
       destroy(this, this.wasmRef)
       this.wasmRef = -1
-      delete this.validation
+      delete this.eventTarget
+      delete this.isValidFootage
+      delete this.isValidAttachment
     } catch (cause) {
       throw unknownError(cause, 'destroy')
     }
+  }
+
+  /**
+   * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗
+   * ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝   ╚══██╔══╝██╔══██╗██╔══██╗██╔════╝ ██╔════╝╚══██╔══╝
+   * █████╗  ██║   ██║█████╗  ██╔██╗ ██║   ██║         ██║   ███████║██████╔╝██║  ███╗█████╗     ██║
+   * ██╔══╝  ╚██╗ ██╔╝██╔══╝  ██║╚██╗██║   ██║         ██║   ██╔══██║██╔══██╗██║   ██║██╔══╝     ██║
+   * ███████╗ ╚████╔╝ ███████╗██║ ╚████║   ██║         ██║   ██║  ██║██║  ██║╚██████╔╝███████╗   ██║
+   * ╚══════╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝   ╚═╝         ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝
+   */
+
+  /**
+   * Registers a listener for a Projection event.
+   *
+   * @param type Event name.
+   * @param listener Callback or listener object. Null is ignored.
+   * @param options Event listener options or capture flag.
+   */
+  public addEventListener<K extends keyof ProjectionEventMap<F, M, A>>(
+    type: K,
+    listener: ProjectionEventListenerFor<F, M, A, K> | null,
+    options?: boolean | AddEventListenerOptions
+  ): void {
+    if (!listener) return
+
+    void (this.eventTarget ??= new EventTarget()).addEventListener(
+      type,
+      listener as EventListenerOrEventListenerObject,
+      options
+    )
+  }
+
+  /**
+   * Removes a registered Projection event listener.
+   *
+   * @param type Event name.
+   * @param listener Previously registered callback or listener object.
+   * @param options Matching capture flag or event listener options.
+   */
+  public removeEventListener<K extends keyof ProjectionEventMap<F, M, A>>(
+    type: K,
+    listener: ProjectionEventListenerFor<F, M, A, K> | null,
+    options?: boolean | EventListenerOptions
+  ): void {
+    void this.eventTarget?.removeEventListener(
+      type,
+      listener as EventListenerOrEventListenerObject | null,
+      options
+    )
+  }
+
+  /**
+   * Synchronously dispatches a Projection event to registered listeners.
+   *
+   * @param type Event name.
+   * @param detail Event payload exposed through event.detail.
+   */
+  public dispatchEvent<K extends keyof ProjectionEventMap<F, M, A>>(
+    type: K,
+    detail: ProjectionEventMap<F, M, A>[K]
+  ): void {
+    if (!this.eventTarget) return
+
+    const event = new Event(type) as Event & {
+      detail: ProjectionEventMap<F, M, A>[K]
+    }
+
+    event.detail = detail
+    void this.eventTarget.dispatchEvent(event)
   }
 }
 

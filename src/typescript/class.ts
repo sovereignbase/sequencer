@@ -26,15 +26,14 @@ import {
 } from './runtime/client.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
-import { configureValidation, type Validators } from './runtime/validation.js'
-import { Bytes } from '@sovereignbase/bytecodec'
+import { generateIdentifier, isIdentifier } from './Identifier/class.js'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<F, M extends Mode, A = never> {
   /** Persistent identifier stored at index 0 of Gossip and Sequence. */
   public readonly id: Base64URLString
 
-  public readonly mode: Mode
+  public readonly mode: M
 
   /** Native instance handle. A negative value marks explicit destruction. */
   private wasmRef: number
@@ -43,11 +42,11 @@ export class Projection<F, M extends Mode, A = never> {
   private eventTarget?: EventTarget
 
   /** Validates incoming Footage shape. */
-  private isValidFootage?:
+  public readonly isValidFootage?:
     ArrayFootageValidator<F, A> | TupleFootageValidator<F>
 
   /** Validates incoming Attachment shape. */
-  private isValidAttachment?:
+  public readonly isValidAttachment?:
     AttachmentValidator<F, A> | AttachmentValidator<string, A>
 
   /**
@@ -68,13 +67,9 @@ export class Projection<F, M extends Mode, A = never> {
         )
       this.mode = mode
 
-      if (
-        Array.isArray(trustedSequence) &&
-        typeof trustedSequence[0] === 'string' &&
-        trustedSequence[0].length === 22
-      )
+      if (Array.isArray(trustedSequence) && isIdentifier(trustedSequence[0]))
         this.id = trustedSequence[0]
-      else this.id = Bytes.base64url.encode(Bytes.generate(16))
+      else this.id = generateIdentifier()
 
       this.wasmRef = wasmRef = create(this, actorID, trustedSequence)
     } catch (cause) {

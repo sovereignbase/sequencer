@@ -2,22 +2,22 @@ import { Projection } from '../class.js'
 
 /** Validates incoming array Footage. */
 export type ArrayFootageValidator<F, A> = (
-  footage: Array<F>,
+  footage: unknown,
   projection: Projection<F, 'array', A>
-) => boolean
+) => footage is F
 
 /** Validates incoming Footage at a stable index. */
 export type TupleFootageValidator<F> = (
   index: number,
-  footage: F,
+  footage: unknown,
   projection: Projection<F, 'tuple'>
-) => boolean
+) => footage is F
 
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
-  attachment: A,
+  attachment: unknown,
   projection: Projection<F, Mode, A>
-) => boolean
+) => attachment is A
 
 /**
  * Projection configuration.
@@ -356,6 +356,9 @@ export type ProjectionEventMap<F, M extends Mode, A = never> = {
 
   /** Exported state of the Projection. */
   sequence: Sequence<F, M, A>
+
+  /** Reference to an object that failed validation. Compare it against sender objects with a known sender identity and take appropriate action. */
+  violation: unknown
 }
 
 /** A Projection event carrying a typed detail payload. */

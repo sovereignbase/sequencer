@@ -1,7 +1,6 @@
 import type {
   ArrayFootageValidator,
   TupleFootageValidator,
-  AttachmentValidator,
   Configuration,
   Gossip,
   Result,
@@ -10,7 +9,6 @@ import type {
   Batch,
   Frame,
   Values,
-  AttachmentsAndRanges,
   ProjectionEventMap,
   ProjectionEventListenerFor,
   Mode,
@@ -18,7 +16,6 @@ import type {
 import {
   apply,
   merge,
-  attachments,
   batch,
   call,
   create,
@@ -29,85 +26,66 @@ import {
   value,
   values,
 } from './runtime/client.js'
-import type { Validators } from './runtime/validation.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
-import { generateIdentifier, isIdentifier } from './identifier/index.js'
+import {
+  generateIdentifier,
+  isIdentifier,
+  type Identifier,
+} from './identifier/index.js'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<F = unknown, M extends Mode = Mode, A = never> {
   /** Persistent identifier stored at index 0 of Gossip and Sequence. */
-  public readonly id: Base64URLString
+  public readonly id: Identifier
+
+  /**  */
   public readonly mode: M
+
+  /** */
   private wasmRef: number
+
+  /** */
   private eventTarget?: EventTarget
-  private readonly validation?: Validators
+
+  /** */
+  public attachments?: Exclude<
+    Configuration<F, A>,
+    { mode: 'tuple' }
+  >['attachments']
 
   /** Validates application values in array mode, or stable indices and values in tuple mode. */
   public readonly isValidFootage?:
     ArrayFootageValidator<F, A> | TupleFootageValidator<F>
-  /** Validates attachment values in array and text modes. */
-  public readonly isValidAttachment?: AttachmentValidator<F, A>
 
   /** Initializes a Projection, optionally hydrating trusted retained state. */
   constructor(config: Configuration<F, A> & { mode: M }) {
     let wasmRef: number | undefined
     try {
       const { mode, actorID, trustedSequence } = config
-      if (mode !== 'array' && mode !== 'text' && mode !== 'tuple')
+      if (
+        (mode !== 'array' && mode !== 'text' && mode !== 'tuple') ||
+        !Number.isInteger(actorID) ||
+        actorID < 0 ||
+        actorID > 0xffffffff
+      )
         throw new SequencerError(
           'INVALID_CONFIGURATION',
-          'Invalid Projection mode.'
+          '`mode` must be "array", "text" or "tuple" and `actorID` must be a uint32.'
         )
       this.mode = mode
+
       this.id =
         Array.isArray(trustedSequence) && isIdentifier(trustedSequence[0])
           ? trustedSequence[0]
           : generateIdentifier()
-      const options: Configuration<F, A> = config
+
       this.isValidFootage =
-        options.mode === 'text' ? undefined : options.isValidFootage
-      this.isValidAttachment =
-        options.mode === 'tuple'
-          ? undefined
-          : options.attachments?.isValidAttachment
-      if (this.isValidFootage || this.isValidAttachment) {
-        const footage = this.isValidFootage,
-          attachment = this.isValidAttachment
-        this.validation = {
-          footage: footage
-            ? (frame, index) =>
-                mode === 'tuple'
-                  ? (footage as TupleFootageValidator<F>)(
-                      index!,
-                      frame,
-                      this as unknown as Projection<F, 'tuple'>
-                    )
-                  : (footage as ArrayFootageValidator<F, A>)(
-                      frame,
-                      this as unknown as Projection<F, 'array', A>
-                    )
-            : undefined,
-          attachment: attachment
-            ? (value) => attachment(value, this)
-            : undefined,
-        }
-      }
-      this.wasmRef = wasmRef = create(
-        this,
-        actorID,
-        Array.isArray(trustedSequence)
-          ? trustedSequence.slice(1)
-          : trustedSequence,
-        {
-          enabled: mode === 'tuple',
-          maxLength: options.mode === 'tuple' ? options.maxLength : undefined,
-        },
-        mode === 'text',
-        options.mode !== 'tuple' && options.attachments
-          ? { enabled: true, inherited: options.attachments.inheritance }
-          : undefined
-      )
+        'isValidFootage' in config ? config.isValidFootage : undefined
+      this.attachments =
+        'attachments' in config ? config.attachments : undefined
+
+      this.wasmRef = wasmRef = create(this, actorID, trustedSequence)
     } catch (cause) {
       if (wasmRef !== undefined) destroy(this, wasmRef)
       throw unknownError(cause, 'constructor')
@@ -130,8 +108,7 @@ export class Projection<F = unknown, M extends Mode = Mode, A = never> {
         this.id,
         ...batch(
           () => this.wasmRef,
-          edit as (editor: Batch<F, unknown>) => void,
-          this.validation
+          edit as (editor: Batch<F, unknown>) => void
         ),
       ] as Gossip<F, M, A>
     } catch (cause) {
@@ -153,8 +130,7 @@ export class Projection<F = unknown, M extends Mode = Mode, A = never> {
           footage as F[] | string,
           at,
           attachment,
-          false,
-          this.validation
+          false
         ) as unknown[]),
       ] as Gossip<F, M, A>
     } catch (cause) {
@@ -216,8 +192,7 @@ export class Projection<F = unknown, M extends Mode = Mode, A = never> {
           startAt,
           endWith,
           undefined,
-          attachment,
-          this.validation
+          attachment
         ),
       ] as Gossip<F, M, A>
     } catch (cause) {
@@ -278,19 +253,6 @@ export class Projection<F = unknown, M extends Mode = Mode, A = never> {
       ) as Values<F, M extends 'text' ? true : false, A, WithAttachments>
     } catch (cause) {
       throw unknownError(cause, 'values')
-    }
-  }
-
-  /** Returns repeated half-open ranges as [start, end, attachment, ...]. */
-  attachments(startAt?: number, endWith?: number): AttachmentsAndRanges<A> {
-    try {
-      return attachments(
-        this.wasmRef,
-        startAt,
-        endWith
-      ) as AttachmentsAndRanges<A>
-    } catch (cause) {
-      throw unknownError(cause, 'attachments')
     }
   }
 
@@ -368,6 +330,6 @@ export class Projection<F = unknown, M extends Mode = Mode, A = never> {
 }
 
 export type * from './types/type.js'
-export * from './validation/index.js'
+export * from './runtime/validation.js'
 export * from './identifier/index.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

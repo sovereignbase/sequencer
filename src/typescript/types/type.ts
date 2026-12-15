@@ -48,7 +48,7 @@ export type Configuration<F, A = never> =
         inheritance?: boolean
 
         /** Validates incoming attachment shape. */
-        isValidAttachment?: AttachmentValidator<F, A>
+        validator?: AttachmentValidator<F, A>
       }
     }
   | {
@@ -70,7 +70,7 @@ export type Configuration<F, A = never> =
         inheritance?: boolean
 
         /** Validates incoming attachment shape. */
-        isValidAttachment?: AttachmentValidator<F, A>
+        validator?: AttachmentValidator<F, A>
       }
     }
   | {

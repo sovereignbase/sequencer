@@ -8,6 +8,7 @@ export type SequencerErrorCode =
   | 'BATCH_CLOSED'
   | 'NATIVE_OPERATION_FAILED'
   | 'STRING_ENCODING_FAILED'
+  | 'INVALID_CONFIGURATION'
 
 /** Error reported by Sequencer with a stable code and package-prefixed message. */
 export class SequencerError extends Error {

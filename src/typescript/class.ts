@@ -9,6 +9,7 @@ import type {
   Batch,
   ProjectionEventMap,
   ProjectionEventListenerFor,
+  Mode,
 } from './types/type.js'
 import {
   apply,
@@ -33,6 +34,8 @@ export class Projection<F, M extends Mode, A = never> {
   /** Persistent identifier stored at index 0 of Gossip and Sequence. */
   public readonly id: Base64URLString
 
+  public readonly mode: Mode
+
   /** Native instance handle. A negative value marks explicit destruction. */
   private wasmRef: number
 
@@ -40,7 +43,8 @@ export class Projection<F, M extends Mode, A = never> {
   private eventTarget?: EventTarget
 
   /** Validates incoming Footage shape. */
-  private isValidFootage?: ArrayFootageValidator<F> | TupleFootageValidator<F>
+  private isValidFootage?:
+    ArrayFootageValidator<F, A> | TupleFootageValidator<F>
 
   /** Validates incoming Attachment shape. */
   private isValidAttachment?:
@@ -55,25 +59,24 @@ export class Projection<F, M extends Mode, A = never> {
   constructor(config: Configuration<F, A> & { mode: M }) {
     let wasmRef: number | undefined
     try {
-      const { trustedSequence } = config
+      const { mode, actorID, trustedSequence } = config
+
+      if (!['array', 'text', 'tuple'].includes(mode))
+        throw new SequencerError(
+          'INVALID_CONFIGURATION',
+          '`config.mode` must be one of: "array", "text" or "tuple"'
+        )
+      this.mode = mode
+
       if (
-        trustedSequence &&
+        Array.isArray(trustedSequence) &&
         typeof trustedSequence[0] === 'string' &&
         trustedSequence[0].length === 22
       )
         this.id = trustedSequence[0]
       else this.id = Bytes.base64url.encode(Bytes.generate(16))
 
-      this.wasmRef = wasmRef = create(
-        this,
-        actorID,
-        trustedSequence,
-        tupleParams,
-        stringFootage,
-        attachmentOptions
-      )
-      if (validation?.footage || validation?.attachment)
-        this.validation = configureValidation(wasmRef, validation as Validators)
+      this.wasmRef = wasmRef = create(this, actorID, trustedSequence)
     } catch (cause) {
       if (wasmRef !== undefined) destroy(this, wasmRef)
       throw unknownError(cause, 'constructor')
@@ -390,7 +393,7 @@ export class Projection<F, M extends Mode, A = never> {
     endWith?: number
   ): ReadonlyArray<AttachmentRange<A>> {
     try {
-      return attachments(this.id, startAt, endWith) as ReadonlyArray<
+      return attachments(this.wasmRef, startAt, endWith) as ReadonlyArray<
         AttachmentRange<A>
       >
     } catch (cause) {
@@ -401,8 +404,8 @@ export class Projection<F, M extends Mode, A = never> {
   /** Destroys the Projection. Repeated calls have no effect. */
   destroy(): void {
     try {
-      if (this.id < 0) return
-      destroy(this, this.wasmRef)
+      if (this.wasmRef < 0) return
+      void destroy(this, this.wasmRef)
       this.wasmRef = -1
       delete this.eventTarget
       delete this.isValidFootage

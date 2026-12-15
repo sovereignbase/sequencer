@@ -1,22 +1,22 @@
 import { Projection } from '../class.js'
 
 /** Validates incoming array Footage. */
-export type ArrayFootageValidator<F> = (
+export type ArrayFootageValidator<F, A> = (
   footage: Array<F>,
-  projection: Projection<F>
+  projection: Projection<F, 'array', A>
 ) => boolean
 
 /** Validates incoming Footage at a stable index. */
 export type TupleFootageValidator<F> = (
   index: number,
   footage: F,
-  projection: Projection<F>
+  projection: Projection<F, 'tuple'>
 ) => boolean
 
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
   attachment: A,
-  projection: Projection<F, A>
+  projection: Projection<F, Mode, A>
 ) => boolean
 
 /**
@@ -37,7 +37,7 @@ export type Configuration<F, A = never> =
       trustedSequence?: unknown
 
       /** Validates incoming footage shape. */
-      isValidFootage?: ArrayFootageValidator<F>
+      isValidFootage?: ArrayFootageValidator<F, A>
 
       /** Enables attachments and configures their behavior. */
       attachments?: {
@@ -313,7 +313,7 @@ export type AttachmentsAndRanges<A> = ReadonlyArray<number | A>
 // [start, end, attachment, start, end, attachment, ...]
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
-export type Footage<
+export type Values<
   T,
   StringEncoded extends boolean = false,
   A = never,

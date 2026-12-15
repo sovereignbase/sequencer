@@ -26,7 +26,7 @@ import {
 } from './runtime/client.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
-import { generateIdentifier, isIdentifier } from './Identifier/class.js'
+import { generateIdentifier, isIdentifier } from './identifier/index.js'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<F, M extends Mode, A = never> {
@@ -481,4 +481,6 @@ export class Projection<F, M extends Mode, A = never> {
 }
 
 export type * from './types/type.js'
+export * from './validation/index.js'
+export * from './identifier/index.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

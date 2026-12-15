@@ -6,8 +6,7 @@ import type {
   Gossip,
   Sequence,
 } from '../types/type.js'
-import { isIdentifier } from '../Identifier/class.js'
-import { array } from 'node:stream/iter'
+import { isIdentifier } from '../identifier/index.js'
 
 export function isInsertion<F, M extends Mode, A>(
   data: unknown,
@@ -77,19 +76,13 @@ export function isGossip<F, M extends Mode, A>(
   data: unknown,
   projection: Projection<F, M, A>
 ): data is Gossip<F, M, A> {
-  if (!Array.isArray(data)) return false
-
-  for (let i = 0; i < data.length; i++) {
-    if (i === 0 && !isIdentifier(data[i])) return false
-    else if (!isAcknowledgement(data[i]) && !isInsertion(data[i], projection))
-      return false
-  }
-
+  if (!Array.isArray(data) || data[0] !== projection.id) return false
   return true
 }
 
 export function isSequence<F, M extends Mode, A>(
-  data: unknown
+  data: unknown,
+  projection: Projection<F, M, A>
 ): data is Sequence<F, M, A> {
   return false
 }

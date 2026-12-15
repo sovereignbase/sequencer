@@ -9,18 +9,19 @@ Local operations trust their caller. `length`, `value` and `insert` use direct W
 exports; other operations expose native coordinates, frontiers and spans through
 pointers and counts. No worker, RPC, Promise or shared memory is involved.
 
-Insertion coordinates contain exactly six uint32 words. Numeric arrays remain
-the default, including JSON transport; signed effects use their 32-bit bit pattern.
-The optional final `binaryEncode` argument returns owned `Uint8Array` metadata
-for binary transport. Both forms enter a reusable native input region. Byte
-packing, bounds checks and coordinate reconstruction execute in WASM.
-Snapshots keep `[words, footage]`; neither metadata form serializes Footage.
-With `sequence(true)`, TypeScript concatenates the native Footage spans with
-`+=` into a string instead. No intermediate Footage array is built. Text Frames
-must be UTF-16 code units; absent slots use NUL to retain their coordinates.
-Hydration and merge split string Footage by default; their existing text options
-retain the string instead.
-Footage remains in canonical Insertion order, reconstructed by the words.
+Each Insertion has six uint32 coordinates, encoded as `Uint8Array` Cues.
+Packing, bounds checks and coordinate reconstruction execute in WASM. Numeric
+metadata arrays are not accepted. Sequences contain `[id, cues, footage]`, with
+an optional attachment pool. Footage stays in canonical Insertion order.
+Text mode retains UTF-16 strings; missing text Frames use NUL.
+
+Incoming guards copy Cues once into the reusable ABI input buffer. WASM decodes
+the complete entry or Sequence into one replaceable preparation before
+application predicates inspect Footage and attachments. Guards do not change a
+Projection. The runtime drops a rejection or continues the decoded preparation;
+continuation never reads Cues again. A generation prevents callbacks from
+continuing an overwritten preparation. Gossip entries are independent; a packed
+entry or Sequence is accepted or rejected as a whole.
 `batch()` uses the same native editing algorithms and returns one encoded Gossip
 packet. Its callback editor has no per-edit Gossip result. Native coordinates
 share local Session identities and clocks and retain eligible extension runs before encoding;
@@ -29,9 +30,8 @@ binding slots, so releasing one root cannot release another root's content.
 Single-Frame text packets retain individual code units rather than the full
 packet string in each binding. The editor closes when its callback returns;
 completed edits remain if that callback throws.
-From 64 retained insertions onward, WASM omits predictable coordinate fields
-during export. Compact words remain JSON-compatible uint32 numbers; the reader
-also accepts the plain six-word snapshot layout. Footage is never packed in WASM.
+WASM omits predictable coordinate fields and shares Session identities within
+encoded packets. Footage is never packed in WASM.
 
 `npm run build` builds C++/WASM and bundles the synchronous TS package. WASM
 starts with 1 MiB of ordinary memory and grows as needed. `destroy()` releases

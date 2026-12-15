@@ -1,8 +1,8 @@
 # Byte words
 
-Numeric output keeps its existing six-word coordinates and JSON transport.
-Opt-in byte output keeps Footage outside Wasm and accepts previously written
-version-one snapshots and standalone Gossip.
+Cues encode the six Insertion coordinates and acknowledgement frontiers as bytes.
+Footage remains outside Wasm. Version-one byte snapshots and standalone Gossip
+remain readable; numeric metadata arrays are not accepted.
 
 ## Snapshot coordinates
 
@@ -59,8 +59,8 @@ and endpoint are reconstructed from the mask. The effect must be negative.
 Several consecutive masks from one removal use `0xff, 1`, the record count and
 Actor, followed by version-three coordinates sharing one Session dictionary.
 Their matching author frontier follows the last mask's Session and endpoint.
-Canonical masks are applied in order; pending anchors and valid-prefix rejection
-retain their existing behavior. Footage is never included in a removal packet.
+The complete packet is decoded before its masks or acknowledgement are applied.
+Malformed packets are rejected in full. Footage is never included in a removal packet.
 
 A standalone ACK contains its Actor varuint and raw Session/end pairs. Consecutive
 ACKs for the same Actor can share a packet. Consecutive nonzero claims for one

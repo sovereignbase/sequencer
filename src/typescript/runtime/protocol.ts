@@ -1,8 +1,8 @@
-/** Dispatch ABI numbers shared with `runtime_dispatch`; gaps use dedicated exports. */
+/** Operation identifiers; preparation and direct exports bypass general dispatch. */
 export const Operation = {
   /** Allocate native history and hydrate optional retained state. */
   Create: 0,
-  /** Integrate validated Gossip entries, preserving a valid prefix on rejection. */
+  /** Integrate independent validated Gossip entries. */
   Apply: 1,
   /** Consume tuple insertion descriptors returned by the dedicated native export. */
   Insert: 2,

@@ -2,13 +2,14 @@
 
 Choose a suite by the behavior being changed. Convergence cases are grouped by their primary contract; each group links to scenarios that also exercise that contract elsewhere.
 
-| Suite                                    | Scope                                                                                         | Run from the repository root                |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| [Unit](unit/README.md)                   | Consumer-facing public API, wire results, validation, and Footage identity.                   | `npm run test:unit`                         |
-| [Convergence](convergence/README.md)     | Editing semantics, canonical anchors, causality, ordering, masks, traversal, and persistence. | `npm run test:convergence`                  |
-| [Integration](integration/README.md)     | Browser execution, peer-to-peer fanout, and WebSocket delivery.                               | `npm run test:integration`                  |
-| [Stress](stress/README.md)               | Replayable generated concurrent editing histories.                                            | `npm run test:stress` after a package build |
-| [Compatibility](compatibility/README.md) | One shared public-API suite across runtimes and browsers.                                     | `npm run test:compatibility`                |
+| Suite                                    | Scope                                                                                         | Run from the repository root                              |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Unit](unit/README.md)                   | Consumer-facing public API, wire results, validation, and Footage identity.                   | `npm run test:unit`                                       |
+| [Convergence](convergence/README.md)     | Editing semantics, canonical anchors, causality, ordering, masks, traversal, and persistence. | `npm run test:convergence`                                |
+| [Integration](integration/README.md)     | Browser execution, peer-to-peer fanout, and WebSocket delivery.                               | `npm run test:integration`                                |
+| [Stress](stress/README.md)               | Replayable generated concurrent editing histories.                                            | `npm run test:stress` after a package build               |
+| [Compatibility](compatibility/README.md) | One shared public-API suite across runtimes and browsers.                                     | `npm run test:compatibility`                              |
+| [Validation](validation/README.md)       | Incoming Cues, application predicates, atomic rejection and randomized payloads.              | `npx vitest run test/validation --coverage.enabled=false` |
 
 ## Full verification
 

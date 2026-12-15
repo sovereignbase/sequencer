@@ -1,18 +1,18 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
+import { validateLocal, type Validators } from './validation.js'
 import {
-  validateLocal,
-  validateGossip,
-  validateSequence,
-  type Validators,
-} from './validation.js'
+  isAcknowledgement,
+  isInsertion,
+  isSequence,
+} from '../validation/index.js'
+import { preparation } from '../validation/preparation.js'
+import type { Projection } from '../class.js'
 import { Operation, type Opcode } from './protocol.js'
-import type {
-  AttachmentOptions,
-  Batch,
-  Gossip,
-  TupleParams,
-} from '../types/type.js'
+import type { Batch, Mode } from '../types/type.js'
+
+type TupleParams = { enabled: boolean; maxLength?: number }
+type AttachmentOptions = { enabled?: boolean; inherited?: boolean }
 
 /** Footage bindings: undefined is released; null retains missing application content. */
 type AttachmentState = {
@@ -53,9 +53,7 @@ function indexPayload(
 function attachmentSnapshot(value: unknown): boolean {
   if (!Array.isArray(value)) return false
   const w = value[0]
-  return w instanceof Uint8Array
-    ? w[0] === 255 && w[1] === 3
-    : (Array.isArray(w) || w instanceof Uint32Array) && w[0] === 0 && w[1] === 0
+  return w instanceof Uint8Array && w[0] === 255 && w[1] === 3
 }
 /** Opaque values follow the same native binding positions as their Footage. */
 function selectAttachment(
@@ -239,58 +237,17 @@ function readValues(
   return result
 }
 /** Copies borrowed WASM words into metadata that survives subsequent native calls. */
-function readWords(pointer: number, count: number): number[] {
-  const heap = module.HEAPU32
-  const result = new Array<number>(count)
-  for (let i = 0, at = pointer >>> 2; i < count; ++i) result[i] = heap[at + i]
-  return result
-}
 /** Copies encoded bytes before the shared native output can be reused. */
 function readBytes(pointer: number, count: number): Uint8Array {
   return module.HEAPU8.slice(pointer, pointer + count)
 }
-/** Reads borrowed numeric Entries without constructing native descriptors. */
-function readNumericGossip(
-  content: Bindings,
-  pointer: number,
-  count: number,
-  state?: AttachmentState
-): unknown[] {
-  const heap = module.HEAPU32
-  const entries: unknown[] = []
-  const tuple = !!(pointer & 2)
-  for (let at = pointer >>> 2, end = at + count * 10; at < end; at += 10) {
-    const acknowledgement = heap[at + 9]
-    const coordinates = readWords(at * 4, acknowledgement || 6)
-    if (acknowledgement) entries.push(coordinates)
-    else {
-      const token = heap[at + 6],
-        source = content[token] ?? undefined
-      const footage =
-        tuple && source && source.length !== 1
-          ? source.slice(heap[at + 7], heap[at + 7] + 1)
-          : source
-      const attachment = state?.values?.[token]
-      entries.push(
-        attachment === undefined
-          ? footage === undefined
-            ? [coordinates]
-            : [coordinates, footage]
-          : [coordinates, footage, attachment]
-      )
-    }
-  }
-  return entries
-}
-
-/** Joins numeric output descriptors with retained JavaScript Footage references. */
+/** Joins byte output descriptors with retained JavaScript Footage references. */
 function readGossip(
   content: Bindings,
   pointer: number,
   count: number,
   state?: AttachmentState
 ): unknown[] {
-  if (pointer & 1) return readNumericGossip(content, pointer, count, state)
   const heap = module.HEAPU32
   const entries: unknown[] = []
   for (let at = pointer >>> 2, end = at + count * 4; at < end; at += 4) {
@@ -411,7 +368,6 @@ export function create(
         sequence,
         tupleParams,
         stringFootage,
-        undefined,
         attachmentOptions
       )
   } catch (error) {
@@ -589,11 +545,7 @@ export function values<T>(
   return readValues(content, spans, count) as T[]
 }
 /** Exports native spans directly, with optional string Footage assembled in JavaScript. */
-export function sequence<T>(
-  id: number,
-  stringEncode?: boolean,
-  binaryEncode?: boolean
-): T {
+export function sequence<T>(id: number, stringEncode?: boolean): T {
   if (id < 0)
     throw new SequencerError(
       'PROJECTION_DESTROYED',
@@ -603,9 +555,7 @@ export function sequence<T>(
     Operation.Sequence,
     id,
     module._runtime_dispatch(
-      Operation.Sequence |
-        (binaryEncode ? 128 : 0) |
-        (attachmentState(bindings[id]!)?.values ? 64 : 0),
+      Operation.Sequence | (attachmentState(bindings[id]!)?.values ? 64 : 0),
       id,
       0,
       0,
@@ -613,8 +563,7 @@ export function sequence<T>(
       0,
       0
     ),
-    stringEncode,
-    binaryEncode
+    stringEncode
   ) as T
 }
 /** Authors trusted local Frames through the dedicated six-word result path. */
@@ -622,7 +571,6 @@ export function insert<T>(
   id: number,
   values: T[] | string,
   at: number,
-  binaryEncode?: boolean,
   attachment?: unknown,
   resolved = false,
   validation?: Validators
@@ -653,32 +601,15 @@ export function insert<T>(
   const incoming = content.length
   if (state) bindAttachment(state, incoming, attachment)
   const pointer =
-    (binaryEncode
-      ? module._runtime_insert_binary(id, count, incoming, at, options)
-      : module._runtime_insert(id, count, incoming, at, options)) >>> 2
+    module._runtime_insert_binary(id, count, incoming, at, options) >>> 2
   const heap = module.HEAPU32
   const token = heap[pointer + 6]
   // An extension reads its suffix directly; only retained or general results need a binding.
   if (!token || token === 0xffffffff) content.push(values)
   // Tuple batches contain one canonical Insertion per stable index.
   if (token === 0xffffffff)
-    return readResult(
-      Operation.Insert,
-      id,
-      heap[pointer + 7],
-      undefined,
-      binaryEncode
-    )
-  const coordinates = binaryEncode
-    ? readBytes(heap[pointer], heap[pointer + 1])
-    : [
-        heap[pointer],
-        heap[pointer + 1],
-        heap[pointer + 2],
-        heap[pointer + 3],
-        heap[pointer + 4],
-        heap[pointer + 5],
-      ]
+    return readResult(Operation.Insert, id, heap[pointer + 7], undefined)
+  const coordinates = readBytes(heap[pointer], heap[pointer + 1])
   // A nonzero target means the suffix extends an existing canonical Insertion.
   // Gossip retains the caller's suffix; only the internal binding is concatenated.
   if (token) {
@@ -715,7 +646,7 @@ export function batch<T>(
   getId: () => number,
   edit: (batch: Batch<T, unknown>) => void,
   validation?: Validators
-): Gossip<T, boolean, true> {
+): Array<Uint8Array | [Uint8Array, (T[] | string)?, unknown?]> {
   const id = getId()
   if (id < 0)
     throw new SequencerError(
@@ -727,7 +658,8 @@ export function batch<T>(
   let outgoingIndices: Map<unknown, number> | undefined
   let firstAttachment = 0
   let handle = 0
-  let firstGossip: Gossip<T, boolean, true> | undefined
+  let firstGossip:
+    Array<Uint8Array | [Uint8Array, (T[] | string)?, unknown?]> | undefined
   let active = true,
     owner: (() => number) | undefined = getId,
     text = '',
@@ -778,14 +710,9 @@ export function batch<T>(
         if (values!.length > 1)
           handle = module._runtime_batch_begin(id, 1) >>> 0
         if (!handle) {
-          firstGossip = insert(
-            id,
-            values!,
-            start!,
-            true,
-            attachment,
-            true
-          ) as Gossip<T, boolean, true>
+          firstGossip = insert(id, values!, start!, attachment, true) as Array<
+            Uint8Array | [Uint8Array, (T[] | string)?, unknown?]
+          >
           firstAttachment = annotation
           size = values!.length
           if (typeof values === 'string') text = values
@@ -909,7 +836,7 @@ export function batch<T>(
     }
     return [
       [words, footage, ...(outgoing?.length ? [outgoing] : [])],
-    ] as unknown as Gossip<T, boolean, true>
+    ] as unknown as Array<Uint8Array | [Uint8Array, (T[] | string)?, unknown?]>
   } finally {
     active = false
     owner = undefined
@@ -924,242 +851,129 @@ export function batch<T>(
   }
 }
 
-/** Reads only the binding count; native parsing validates the complete packet. */
-function batchBindings(words: Uint8Array): number {
-  let count = 0
-  for (
-    let at = 2, shift = 0;
-    at < words.length && shift <= 28;
-    ++at, shift += 7
-  ) {
-    const part = words[at]
-    if (shift === 28 && part > 15) return 0
-    count |= (part & 127) << shift
-    if (!(part & 128)) return count >>> 2
-  }
-  return 0
-}
-/** Validates remote tuple lanes and supplies a descriptor batch to native application. */
-export function apply<T>(
+/** Applies each incoming entry independently after native and application validation. */
+export function apply<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
   id: number,
-  value: unknown,
-  stringEncode?: boolean,
-  binaryEncode?: boolean,
-  validation?: Validators
-): T {
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  if (validation) {
-    const contents = bindings[id]
-    value = validateGossip(id, validation, value)
-    if (bindings[id] !== contents)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
+  gossip: unknown
+): unknown {
+  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
+  if (!Array.isArray(gossip) || gossip[0] !== projection.id) return undefined
+  const changes: unknown[] = [],
+    outgoing: unknown[] = []
+  let accepted = gossip.length === 1
+  for (let at = 1; at < gossip.length; ++at) {
+    const entry = gossip[at]
+    const table: Bindings | undefined = bindings[id]
+    const valid =
+      entry instanceof Uint8Array
+        ? isAcknowledgement(entry)
+        : isInsertion(entry, projection)
+    if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
+    if (!valid) {
+      if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+      continue
+    }
+    const result = continueIncoming(projection, id, entry, false)
+    if (!result) continue
+    accepted = true
+    for (const change of result[0]) changes.push(change)
+    if (result[1]) for (const entry of result[1]) outgoing.push(entry)
   }
-  // An invalid outer shape becomes a rejected descriptor; native prefix handling stays uniform.
-  const entries: unknown[] = Array.isArray(value) ? value : [null]
-  let words = 1 + entries.length * 3
-  for (const entry of entries) {
-    const data =
-      Array.isArray(entry) && typeof entry[0] !== 'number' ? entry[0] : entry
-    if (data instanceof Uint8Array) {
-      words += Math.ceil(data.length / 4)
-      if (
-        Array.isArray(entry) &&
-        data[0] === 255 &&
-        data[1] >= 4 &&
-        data[1] <= 9
-      )
-        words += data[1] >= 8 ? 3 : 1
-    } else if (Array.isArray(data) || data instanceof Uint32Array)
-      words += data.length
-  }
+  return accepted
+    ? outgoing.length
+      ? [changes, [projection.id, ...outgoing]]
+      : [changes]
+    : undefined
+}
 
-  // Each input record stores its tag, word count and content token before its payload.
-  const pointer = module._runtime_reserve(words)
-  const heap = module.HEAPU32,
-    base = pointer >>> 2
-  const bytes = module.HEAPU8
-  const contents = bindings[id]!
-  const firstBinding = contents.length
-  const state = attachmentState(contents)
-  let attachmentInput: unknown[] | undefined
-  const absent = 0xffffffff
+/** Merges a whole validated snapshot, without copying its Cues a second time. */
+export function merge<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  id: number,
+  snapshot: unknown
+): unknown {
+  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
+  const table = bindings[id]
+  const valid = isSequence(snapshot, projection)
+  if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
+  if (!valid) {
+    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+    return undefined
+  }
+  const result = continueIncoming(projection, id, snapshot, true)
+  if (result?.[1]) result[1] = [projection.id, ...result[1]]
+  return result
+}
 
-  let data = base + 1,
-    singleBatch = false
-  heap[base] = entries.length
-  for (const entry of entries) {
-    const insertion = Array.isArray(entry) && typeof entry[0] !== 'number'
-    const numbers = insertion ? entry[0] : entry
-    const binary = numbers instanceof Uint8Array
-    const packed =
-      binary &&
-      insertion &&
-      numbers[0] === 255 &&
-      numbers[1] >= 4 &&
-      numbers[1] <= 9
-    let numeric = binary || numbers instanceof Uint32Array
-    if (Array.isArray(numbers)) {
-      numeric = true
-      for (let i = 0; i < numbers.length; ++i) {
-        const word = numbers[i]
-        if (
-          (typeof word !== 'number' || word !== word >>> 0) &&
-          // Sparse JSON-style arrays retain the same present-element validation semantics.
-          i in numbers
-        ) {
-          numeric = false
-          break
-        }
-      }
-    }
-    const footage = insertion ? entry[1] : undefined
-    let text = false
-    const annotated = packed && (numbers as Uint8Array)[1] >= 8
-    const shape = insertion
-      ? entry.length <= (state ? 3 : 2) &&
-        (!annotated || (state && Array.isArray(entry[2]))) &&
-        entry.length > 0 &&
-        (footage === undefined ||
-          (state && entry.length === 3 && footage === null) ||
-          Array.isArray(footage) ||
-          (text = typeof footage === 'string'))
-      : true
-    const tag =
-      numeric && shape
-        ? binary
-          ? insertion
-            ? packed
-              ? text
-                ? annotated
-                  ? 12
-                  : 8
-                : annotated
-                  ? 11
-                  : 7
-              : text
-                ? 5
-                : 4
-            : 6
-          : insertion
-            ? text
-              ? 3
-              : 0
-            : 1
-        : 2
-    const count =
-      binary || Array.isArray(numbers) || numbers instanceof Uint32Array
-        ? numbers.length
-        : 0
-    heap[data] = tag
-    heap[data + 1] = count
-    // Masks never own content. Rejected coordinates need no JS binding.
-    heap[data + 2] =
-      insertion &&
-      tag !== 2 &&
-      (binary
-        ? count > 0 && !(numbers[0] & 128)
-        : count === 6 && numbers[5] > 0 && numbers[5] < 0x80000000)
-        ? contents.push(footage ?? null) - 1
-        : 0
-    if (state && insertion && heap[data + 2])
-      bindAttachment(state, heap[data + 2], entry[2])
-    data += 3
-    if (tag === 7 || tag === 8 || tag === 11 || tag === 12) {
-      singleBatch = entries.length === 1
-      const extent =
-        (footage as Array<unknown> | string | undefined)?.length ?? 0
-      const count = Math.min(
-        batchBindings(numbers as Uint8Array),
-        annotated ? (numbers as Uint8Array).length : extent
-      )
-      if (count) {
-        heap[data - 1] = contents.length
-        for (let at = 0; at < count; ++at)
-          contents.push(
-            (tag === 8 || tag === 12) && (numbers as Uint8Array)[1] & 1
-              ? (footage as string)[at]
-              : ((footage as Array<unknown> | string | undefined) ?? null)
-          )
-      }
-      heap[data++] = extent
-      if (annotated) {
-        heap[data++] = attachmentInput?.length ?? 0
-        heap[data++] = entry[2].length
-        attachmentInput ??= []
-        for (const value of entry[2]) attachmentInput.push(value)
-      }
-    }
-    if (binary) {
-      bytes.set(numbers, data * 4)
-    } else if (numeric) {
-      if (insertion && count === 6) {
-        heap[data] = numbers[0]
-        heap[data + 1] = numbers[1]
-        heap[data + 2] = numbers[2]
-        heap[data + 3] = numbers[3]
-        heap[data + 4] = numbers[4]
-        heap[data + 5] = numbers[5]
-      } else heap.set(numbers as ArrayLike<number>, data)
-    }
-    data += binary ? Math.ceil(count / 4) : count
-  }
-  if (state) state.input = attachmentInput
-  const resultPointer = singleBatch
-    ? module._runtime_apply_batch(
-        id,
-        pointer,
-        words,
-        (binaryEncode ? 1 : 0) | (state ? 64 : 0),
-        contents.length
-      )
-    : module._runtime_dispatch(
-        Operation.Apply | (binaryEncode ? 128 : 0) | (state ? 64 : 0),
-        id,
-        contents.length,
-        0,
-        0,
-        pointer,
-        words
-      )
-  if (module.HEAPU32[resultPointer >>> 2] === 0) {
-    // Entries after a rejected input were never consumed by WASM.
-    const consumed = module.HEAPU32[(resultPointer >>> 2) + 11]
-    contents.length = Math.max(firstBinding, consumed + 1)
-  }
-  return readResult(
-    Operation.Apply,
+/** Binds opaque values to decoded native offsets, then consumes the preparation. */
+function continueIncoming<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  id: number,
+  entry: unknown,
+  snapshot: boolean
+): [unknown[], unknown[]?] | undefined {
+  const view = preparation,
+    generation = module.HEAPU32[view]
+  let heap = module.HEAPU32
+  const table = bindings[id]!,
+    first = table.length,
+    state = attachmentState(table)
+  const offset = snapshot ? 1 : 0
+  const packet = Array.isArray(entry) ? entry : undefined
+  const source = packet?.[offset + 1] as
+    ReadonlyArray<unknown> | string | undefined
+  const attachment = packet?.[offset + 2]
+  const pooled = !!(heap[view + 3] & 1),
+    singleText = !!(heap[view + 3] & 2)
+  const pointer = module._runtime_continue(
     id,
-    resultPointer,
-    stringEncode,
-    binaryEncode
-  ) as T
-}
-/** Sizes general-dispatch numeric storage; local scalar operations need no tuple validation. */
-function inputSize(operation: Opcode, value: unknown, other: unknown): number {
-  if (operation === Operation.Create || operation === Operation.Merge) {
-    const sequence = operation === Operation.Create ? other : value
-    return Array.isArray(sequence) &&
-      (Array.isArray(sequence[0]) || sequence[0] instanceof Uint32Array)
-      ? sequence[0].length
-      : Array.isArray(sequence) && sequence[0] instanceof Uint8Array
-        ? 1 + Math.ceil(sequence[0].length / 4)
-        : 0
+    generation,
+    first,
+    state ? 64 : 0
+  )
+  if (!module.HEAPU32[pointer >>> 2]) return undefined
+  heap = module.HEAPU32
+  if (state) state.input = pooled ? attachment : undefined
+  let sourceOffset = 0
+  for (
+    let at = heap[view + 1] >>> 2, end = at + heap[view + 2] * 9;
+    at < end;
+    at += 9
+  ) {
+    const diff = heap[at + 5] | 0
+    if (diff <= 0) continue
+    if (heap[at + 6]) {
+      const token = heap[at + 6]
+      table[token] = singleText
+        ? ((source as string | undefined)?.slice(
+            sourceOffset,
+            sourceOffset + diff
+          ) ?? null)
+        : (source ?? null)
+      if (state && !pooled) bindAttachment(state, token, attachment)
+    }
+    sourceOffset += diff
   }
-  return 0
+  const result = readResult(
+    snapshot ? Operation.Merge : Operation.Apply,
+    id,
+    pointer,
+    projection.mode === 'text'
+  ) as [unknown[], unknown[]?]
+  if (projection.mode === 'tuple')
+    result[0] = (result[0] as unknown[][]).map((change) => [
+      change[0],
+      (change[2] as unknown[] | undefined)?.[0],
+    ])
+  return result
 }
-
 /** Executes general ABI operations while leaving all Frame resolution to WASM. */
 export function call<T>(
   operation: Exclude<
     Opcode,
     | typeof Operation.Apply
+    | typeof Operation.Merge
     | typeof Operation.Insert
     | typeof Operation.Sequence
     | typeof Operation.Destroy
@@ -1169,7 +983,6 @@ export function call<T>(
   at?: unknown,
   end?: unknown,
   stringEncode?: boolean,
-  binaryEncode?: boolean,
   attachment?: unknown,
   validation?: Validators
 ): T {
@@ -1181,8 +994,6 @@ export function call<T>(
   const contents = bindings[id]!
   const state = attachmentState(contents)
   if (validation) {
-    const accepted =
-      operation !== Operation.Merge || validateSequence(id, validation, value)
     if (operation === Operation.Replace) {
       if (state)
         attachment = selectAttachment(
@@ -1203,23 +1014,22 @@ export function call<T>(
         'PROJECTION_DESTROYED',
         'Projection has been destroyed.'
       )
-    if (!accepted) return [[]] as T
   }
-  const snapshot = operation === Operation.Create ? at : value
+  const snapshot = operation === Operation.Create ? at : undefined
   const payloads =
     Array.isArray(snapshot) && snapshot.length === 3 ? snapshot[2] : undefined
-  if (
-    state &&
-    (operation === Operation.Create || operation === Operation.Merge)
-  )
-    state.input = payloads
-  const attachedHeader =
-    state && (operation === Operation.Create || operation === Operation.Merge)
-      ? 1
-      : 0
+  if (state && operation === Operation.Create) state.input = payloads
+  const attachedHeader = state && operation === Operation.Create ? 1 : 0
   const configuration =
     operation === Operation.Create && end !== undefined ? 2 : 0
-  const count = inputSize(operation, value, at) + configuration + attachedHeader
+  const count =
+    (operation === Operation.Create &&
+    Array.isArray(snapshot) &&
+    snapshot[0] instanceof Uint8Array
+      ? 1 + Math.ceil(snapshot[0].length / 4)
+      : 0) +
+    configuration +
+    attachedHeader
   let pointer = count ? module._runtime_reserve(count) : 0
   const heap = module.HEAPU32,
     base = (pointer >>> 2) + attachedHeader
@@ -1255,21 +1065,13 @@ export function call<T>(
   } else {
     a0 = operation === Operation.Create ? (value as number) : 0
     const sequence = operation === Operation.Create ? at : value
-    // Hydration trusts numeric lanes; merge validates lanes from external retained state.
+    // Trusted hydration binds application values without running incoming predicates.
     const valid =
       Array.isArray(sequence) &&
       (sequence.length === 2 ||
         (state && sequence.length === 3 && Array.isArray(sequence[2]))) &&
-      (Array.isArray(sequence[0]) ||
-        sequence[0] instanceof Uint32Array ||
-        sequence[0] instanceof Uint8Array) &&
-      (Array.isArray(sequence[1]) || typeof sequence[1] === 'string') &&
-      (operation === Operation.Create ||
-        sequence[0] instanceof Uint32Array ||
-        sequence[0] instanceof Uint8Array ||
-        sequence[0].every(
-          (word: number) => typeof word === 'number' && word === word >>> 0
-        ))
+      sequence[0] instanceof Uint8Array &&
+      (Array.isArray(sequence[1]) || typeof sequence[1] === 'string')
     a2 = valid ? 1 : 0
     if (configuration) {
       const tuple = end as TupleParams
@@ -1278,12 +1080,10 @@ export function call<T>(
       a2 |= 2
     }
     if (valid) {
-      const words = sequence[0] as ArrayLike<number>
-      if (words instanceof Uint8Array) {
-        heap[base + configuration] = words.length
-        module.HEAPU8.set(words, (base + configuration + 1) * 4)
-        a2 |= 8
-      } else heap.set(words, base + configuration)
+      const cues = sequence[0]
+      heap[base + configuration] = cues.length
+      module.HEAPU8.set(cues, (base + configuration + 1) * 4)
+      a2 |= 8
       a1 = contents.length
       if (typeof sequence[1] === 'string') {
         if (stringEncode) {
@@ -1296,7 +1096,6 @@ export function call<T>(
 
   const resultPointer = module._runtime_dispatch(
     operation |
-      (binaryEncode ? 128 : 0) |
       (state ? 64 : 0) |
       (operation === Operation.Replace &&
       state &&
@@ -1339,21 +1138,14 @@ export function call<T>(
       contents.fill(footage, a1)
     }
   }
-  return readResult(
-    operation,
-    id,
-    resultPointer,
-    stringEncode,
-    binaryEncode
-  ) as T
+  return readResult(operation, id, resultPointer, stringEncode) as T
 }
 /** Consumes borrowed native output before another call may overwrite its storage. */
 function readResult(
   operation: Opcode,
   id: number,
   pointer: number,
-  stringEncode?: boolean,
-  binaryEncode?: boolean
+  stringEncode?: boolean
 ): unknown {
   let heap = module.HEAPU32
   const header = pointer >>> 2,
@@ -1500,23 +1292,13 @@ function readResult(
         module._runtime_snapshot_attachments(
           +state.inherited,
           count,
-          attachments?.length ?? 0,
-          binaryEncode ? 1 : 0
+          attachments?.length ?? 0
         )
         heap = module.HEAPU32
       }
       const wordsPointer = heap[header + 3],
         wordsCount = heap[header + 4]
-      // A literal allocation site keeps compact words in integer elements
-      // independently of full uint32 Gossip's double-element feedback.
-      let metadata: number[] | Uint8Array
-      if (binaryEncode) metadata = readBytes(wordsPointer, wordsCount)
-      else if (wordsCount > 0 && heap[wordsPointer >>> 2] === 0) {
-        metadata = [0]
-        metadata.length = wordsCount
-        for (let i = 0, at = wordsPointer >>> 2; i < wordsCount; ++i)
-          metadata[i] = heap[at + i]
-      } else metadata = readWords(wordsPointer, wordsCount)
+      const metadata = readBytes(wordsPointer, wordsCount)
       if (stringEncode) {
         return [
           metadata,
@@ -1671,14 +1453,14 @@ export function attachments(
   id: number,
   start = 0,
   end = 0xffffffff
-): [number, number, unknown][] {
+): unknown[] {
   if (id < 0)
     throw new SequencerError(
       'PROJECTION_DESTROYED',
       'Projection has been destroyed.'
     )
   const state = attachmentState(bindings[id]!)
-  const result: [number, number, unknown][] = []
+  const result: unknown[] = []
   if (!state) return result
   const pointer = module._runtime_values(id, start, end) >>> 2
   if (!pointer)
@@ -1696,10 +1478,14 @@ export function attachments(
     const value = state.values?.[heap[i]],
       count = heap[i + 2]
     if (value !== undefined) {
-      const last = result[result.length - 1]
-      if (last && last[1] === position && Object.is(last[2], value))
-        last[1] += count
-      else result.push([position, position + count, value])
+      const last = result.length - 3
+      if (
+        last >= 0 &&
+        result[last + 1] === position &&
+        Object.is(result[last + 2], value)
+      )
+        result[last + 1] = position + count
+      else result.push(position, position + count, value)
     }
     position += count
   }

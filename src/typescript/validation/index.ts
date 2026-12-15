@@ -1,88 +1,122 @@
 import type { Projection } from '../class.js'
 import type {
-  Mode,
-  Insertion,
   Acknowledgement,
-  Gossip,
+  Insertion,
+  Mode,
   Sequence,
 } from '../types/type.js'
-import { isIdentifier } from '../identifier/index.js'
+import module from '../wasm/index.js'
+import { prepare, preparation } from './preparation.js'
 
+/** Checks Cues and application values without applying the Insertion. */
 export function isInsertion<F, M extends Mode, A>(
   data: unknown,
   projection: Projection<F, M, A>
 ): data is Insertion<F, M, A> {
-  if (
-    Array.isArray(data) &&
-    data.length > 0 &&
-    data.length < 4 &&
-    data[0] instanceof Uint8Array
-  ) {
-    if (data.length === 1) return true
-    switch (projection.mode) {
-      case 'array': {
-        if (
-          Array.isArray(data[1]) &&
-          typeof projection.isValidFootage === 'function' &&
-          !data[1].every((frame) =>
-            projection.isValidFootage(frame, projection)
-          )
-        )
-          return false
-
-        if (
-          data[2] &&
-          typeof projection.isValidAttachment === 'function' &&
-          !projection.isValidAttachment(data[2], projection)
-        )
-          return false
-
-        break
-      }
-      case 'text': {
-        if (data[1] && typeof data[1] !== 'string') return false
-        if (
-          data[2] &&
-          typeof projection.isValidAttachment === 'function' &&
-          !projection.isValidAttachment(data[2], projection)
-        )
-          return false
-        break
-      }
-      case 'tuple': {
-        if (data.length > 2) return false
-        if (
-          Array.isArray(data[1]) &&
-          typeof projection.isValidFootage === 'function' &&
-          !data[1].every((frame) =>
-            projection.isValidFootage(index, frame, projection)
-          )
-        )
-          return false
-
-        break
-      }
-    }
-  }
-
-  return false
+  return accepts(data, projection, false)
 }
 
+/** Checks a complete encoded acknowledgement frontier. */
 export function isAcknowledgement(data: unknown): data is Acknowledgement {
-  return data instanceof Uint8Array
+  return data instanceof Uint8Array && prepare(2, 0, data) !== 0
 }
 
-export function isGossip<F, M extends Mode, A>(
-  data: unknown,
-  projection: Projection<F, M, A>
-): data is Gossip<F, M, A> {
-  if (!Array.isArray(data) || data[0] !== projection.id) return false
-  return true
-}
-
+/** Checks a Sequence's identifier, Cues and application values without merging it. */
 export function isSequence<F, M extends Mode, A>(
   data: unknown,
   projection: Projection<F, M, A>
 ): data is Sequence<F, M, A> {
-  return false
+  return accepts(data, projection, true)
+}
+
+function accepts<F, M extends Mode, A>(
+  data: unknown,
+  projection: Projection<F, M, A>,
+  snapshot: boolean
+): boolean {
+  try {
+    if (!Array.isArray(data)) return false
+    const offset = snapshot ? 1 : 0
+    if (snapshot && data[0] !== projection.id) return false
+    if (data.length < (snapshot ? 3 : 1) || data.length > offset + 3)
+      return false
+    const cues = data[offset],
+      source = data[offset + 1],
+      attachment = data[offset + 2]
+    if (!(cues instanceof Uint8Array)) return false
+    const mode =
+      projection.mode === 'tuple' ? 2 : projection.mode === 'text' ? 1 : 0
+    if (mode === 2 && data.length > offset + 2) return false
+    if (source !== undefined || snapshot) {
+      if (mode === 1 ? typeof source !== 'string' : !Array.isArray(source))
+        return false
+    }
+    const pooled = snapshot || (cues[0] === 255 && cues[1] >= 8 && cues[1] <= 9)
+    if (pooled && attachment !== undefined && !Array.isArray(attachment))
+      return false
+    const view = prepare(
+      snapshot ? 3 : 1,
+      mode,
+      cues,
+      source?.length ?? 0,
+      pooled ? (attachment?.length ?? 0) : 0
+    )
+    if (!view) return false
+    const generation = module.HEAPU32[view]
+    const footageValidator = projection.isValidFootage
+    if (source !== undefined) {
+      if (mode === 2) {
+        // Native records retain stable indices and offsets; no second Cues reader is needed.
+        const pointer = module.HEAPU32[view + 1] >>> 2
+        const count = module.HEAPU32[view + 2]
+        let extent = 0
+        for (let at = pointer, end = at + count * 9; at < end; at += 9) {
+          const heap = module.HEAPU32
+          if (heap[at + 5] !== 1) continue
+          ++extent
+          const frame = source[heap[at + 7]]
+          if (
+            footageValidator &&
+            frame !== undefined &&
+            !(
+              footageValidator as (
+                index: number,
+                value: unknown,
+                owner: unknown
+              ) => boolean
+            )(heap[at + 2], frame, projection)
+          )
+            return false
+          if (module.HEAPU32[view] !== generation) return false
+        }
+        if (source.length > extent) return false
+      } else if (footageValidator) {
+        for (let at = 0; at < source.length; ++at) {
+          const frame = source[at]
+          if (
+            frame !== undefined &&
+            !(footageValidator as (value: unknown, owner: unknown) => boolean)(
+              frame,
+              projection
+            )
+          )
+            return false
+          if (module.HEAPU32[view] !== generation) return false
+        }
+      }
+    }
+    const attachmentValidator = projection.isValidAttachment
+    if (attachmentValidator && attachment !== undefined) {
+      if (pooled) {
+        for (const value of attachment) {
+          if (value !== undefined && !attachmentValidator(value, projection))
+            return false
+          if (module.HEAPU32[view] !== generation) return false
+        }
+      } else if (!attachmentValidator(attachment, projection)) return false
+    }
+    return module.HEAPU32[view] === generation && preparation === view
+  } catch {
+    return false
+  }
 }

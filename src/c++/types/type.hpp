@@ -148,9 +148,7 @@ struct Result {
 struct Sequence {
   /** Footage binding of each exported positive root, present only in attachment mode. */
   std::vector<Word> attachments;
-  /** Plain or compact metadata, including retained Acknowledgements. */
-  std::vector<Word> words;
-  /** Optional byte metadata; ordinary exports retain numeric words. */
+  /** Encoded coordinates and retained Acknowledgements. */
   std::vector<std::uint8_t> bytes;
   /** Positive original Frame spans in exported Insertion order. */
   std::vector<Span> footage;

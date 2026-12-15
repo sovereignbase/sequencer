@@ -24,7 +24,11 @@ export default define_config({
         extends: true,
         test: {
           name: 'stress',
-          include: ['test/stress/**/*.test.ts', 'test/integration/**/test.ts'],
+          include: [
+            'test/stress/**/*.test.ts',
+            'test/integration/**/test.ts',
+            'test/validation/**/test.ts',
+          ],
           environment: 'node',
         },
       },

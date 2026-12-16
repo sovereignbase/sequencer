@@ -50,6 +50,9 @@ export type Configuration<F, A = never> =
         /** Validates incoming attachment shape. */
         validator?: AttachmentValidator<F, A>
       }
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
     }
   | {
       /** Projects a dynamic text document. */
@@ -72,6 +75,9 @@ export type Configuration<F, A = never> =
         /** Validates incoming attachment shape. */
         validator?: AttachmentValidator<F, A>
       }
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
     }
   | {
       /** Projects independently resolved values at stable indices. */
@@ -88,6 +94,9 @@ export type Configuration<F, A = never> =
 
       /** Validates incoming footage shape for the specified index. */
       isValidFootage?: TupleFootageValidator<F>
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
     }
 
 //
@@ -308,12 +317,17 @@ export type Batch<T, A = never> = {
   ): void
 }
 
-/** Attachments covering a half-open range of frames. */
-export type StartEndattachment<A> = ReadonlyArray<number | A>
-// [startStartEndattachment start, end, attachment, ...]
+/** Scalar read, the tuple is returned only when attachments are requested. */
+export type Frame<
+  T,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? readonly [value: T | undefined, attachment?: A]
+  : T | undefined
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
-export type Values<
+export type Strip<
   T,
   StringEncoded extends boolean = false,
   A = never,
@@ -329,14 +343,8 @@ export type Values<
     ? string
     : Array<T>
 
-/** Scalar read, the tuple is returned only when attachments are requested. */
-export type Frame<
-  T,
-  A = never,
-  WithAttachments extends boolean = false,
-> = WithAttachments extends true
-  ? readonly [value: T | undefined, attachment?: A]
-  : T | undefined
+/** Attachments covering a half-open range of frames. [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...]*/
+export type Attachments<A> = ReadonlyArray<number | A>
 
 /**
  * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗

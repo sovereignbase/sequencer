@@ -8,10 +8,11 @@ import type {
   Footage,
   Batch,
   Frame,
-  Values,
+  Strip,
   ProjectionEventMap,
   ProjectionEventListenerFor,
   Mode,
+  Attachments,
 } from './types/type.js'
 import {
   apply,
@@ -25,6 +26,7 @@ import {
   sequence,
   value,
   values,
+  attachments,
 } from './runtime/client.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
@@ -32,7 +34,7 @@ import {
   generateIdentifier,
   isIdentifier,
   type Identifier,
-} from './identifier/index.js'
+} from './runtime/identifier.js'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
@@ -42,6 +44,8 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /**  */
   public readonly mode: M
 
+  public readonly batchFor?: number
+
   /** */
   private wasmRef: number
 
@@ -49,7 +53,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   private eventTarget?: EventTarget
 
   /** */
-  public attachments?: Exclude<
+  public readonly attachmentConfig?: Exclude<
     Configuration<F, A>,
     { mode: 'tuple' }
   >['attachments']
@@ -62,7 +66,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   constructor(config: Configuration<F, A> & { mode: M }) {
     let wasmRef: number | undefined
     try {
-      const { mode, actorID, trustedSequence } = config
+      const { mode, actorID, batchFor, trustedSequence } = config
       if (
         (mode !== 'array' && mode !== 'text' && mode !== 'tuple') ||
         !Number.isInteger(actorID) ||
@@ -75,29 +79,26 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
         )
       this.mode = mode
 
+      if (batchFor && Number.isSafeInteger(batchFor) && batchFor > 0)
+        this.batchFor = batchFor
+
       this.id =
         Array.isArray(trustedSequence) && isIdentifier(trustedSequence[0])
           ? trustedSequence[0]
           : generateIdentifier()
 
-      this.isValidFootage =
-        'isValidFootage' in config ? config.isValidFootage : undefined
-      this.attachments =
-        'attachments' in config ? config.attachments : undefined
+      if (
+        'isValidFootage' in config &&
+        typeof config.isValidFootage === 'function'
+      )
+        this.isValidFootage = config.isValidFootage
+
+      if ('attachments' in config) this.attachmentConfig = config.attachments
 
       this.wasmRef = wasmRef = create(this, actorID, trustedSequence)
     } catch (cause) {
       if (wasmRef !== undefined) destroy(this, wasmRef)
       throw unknownError(cause, 'constructor')
-    }
-  }
-
-  /** Applies valid Gossip entries; rejects malformed or invalid entries without applying them. */
-  apply(gossip: unknown): Result<F, M, A> | undefined {
-    try {
-      return apply(this, this.wasmRef, gossip) as Result<F, M, A> | undefined
-    } catch (cause) {
-      throw unknownError(cause, 'apply')
     }
   }
 
@@ -157,15 +158,15 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   }
 
   /** Removes an inclusive range. Omitted bounds select the whole Projection. */
-  remove(startAt?: number, endWith?: number): Gossip<F, M, A> {
+  remove(inclusiveStart?: number, exclusiveEnd?: number): Gossip<F, M, A> {
     try {
       return [
         this.id,
         ...call<unknown[]>(
           Operation.Remove,
           this.wasmRef,
-          startAt,
-          endWith,
+          inclusiveStart,
+          exclusiveEnd,
           undefined,
           undefined
         ),
@@ -178,8 +179,8 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Replaces an inclusive range. Omitted bounds select the whole Projection. */
   replace(
     footage: Footage<F, M>,
-    startAt?: number,
-    endWith?: number,
+    inclusiveStart?: number,
+    exclusiveEnd?: number,
     attachment?: M extends 'tuple' ? never : A
   ): Gossip<F, M, A> {
     try {
@@ -189,8 +190,8 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
           Operation.Replace,
           this.wasmRef,
           footage,
-          startAt,
-          endWith,
+          inclusiveStart,
+          exclusiveEnd,
           undefined,
           attachment
         ),
@@ -200,12 +201,46 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     }
   }
 
-  /** Retires an Actor from future compaction requirements. */
-  retire(actorID: number): void {
+  /** Reads attachments that fall in an half-open range and returns [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...] */
+  attachments(inclusiveStart?: number, exclusiveEnd?: number): Attachments<A> {
+    return attachments(
+      this.wasmRef,
+      inclusiveStart,
+      exclusiveEnd
+    ) as Attachments<A>
+  }
+
+  /** Reads a frame, optionally paired with its attachment. */
+  frame<WithAttachment extends boolean = false>(
+    at: number,
+    withAttachment?: WithAttachment
+  ): Frame<F, A, WithAttachment> {
     try {
-      return call(Operation.Retire, this.wasmRef, actorID)
+      return frame(this.wasmRef, at, withAttachment) as Frame<
+        F,
+        A,
+        WithAttachment
+      >
     } catch (cause) {
-      throw unknownError(cause, 'retire')
+      throw unknownError(cause, 'frame')
+    }
+  }
+
+  /** Reads an half-open range, optionally grouped into consecutive attachment segments. */
+  strip<WithAttachments extends boolean = false>(
+    inclusiveStart?: number,
+    exclusiveEnd?: number,
+    withAttachments?: WithAttachments
+  ): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
+    try {
+      return strip(
+        this.wasmRef,
+        inclusiveStart,
+        exclusiveEnd,
+        withAttachments
+      ) as Strip<F, M extends 'text' ? true : false, A, WithAttachments>
+    } catch (cause) {
+      throw unknownError(cause, 'strip')
     }
   }
 
@@ -221,52 +256,62 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     }
   }
 
-  /** Reads a value, optionally paired with its attachment. */
-  value<WithAttachments extends boolean = false>(
-    at: number,
-    withAttachments?: WithAttachments
-  ): Frame<F, A, WithAttachments> {
+  /**
+   * ██████╗ ███████╗██████╗ ██╗     ██╗ ██████╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
+   * ██╔══██╗██╔════╝██╔══██╗██║     ██║██╔════╝██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
+   * ██████╔╝█████╗  ██████╔╝██║     ██║██║     ███████║   ██║   ██║██║   ██║██╔██╗ ██║
+   * ██╔══██╗██╔══╝  ██╔═══╝ ██║     ██║██║     ██╔══██║   ██║   ██║██║   ██║██║╚██╗██║
+   * ██║  ██║███████╗██║     ███████╗██║╚██████╗██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║
+   * ╚═╝  ╚═╝╚══════╝╚═╝     ╚══════╝╚═╝ ╚═════╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+   */
+
+  /** Applies valid Gossip entries, rejects malformed or invalid entries without applying them. */
+  public apply(gossip: unknown): Result<F, M, A> | undefined {
     try {
-      return value(this.wasmRef, at, withAttachments) as Frame<
-        F,
-        A,
-        WithAttachments
-      >
+      return apply(this, this.wasmRef, gossip) as Result<F, M, A> | undefined
     } catch (cause) {
-      throw unknownError(cause, 'value')
+      throw unknownError(cause, 'apply')
     }
   }
 
-  /** Reads an inclusive range, optionally grouped into consecutive attachment segments. */
-  values<WithAttachments extends boolean = false>(
-    startAt?: number,
-    endWith?: number,
-    withAttachments?: WithAttachments
-  ): Values<F, M extends 'text' ? true : false, A, WithAttachments> {
-    try {
-      return values(
-        this.wasmRef,
-        startAt,
-        endWith,
-        this.mode === 'text',
-        withAttachments
-      ) as Values<F, M extends 'text' ? true : false, A, WithAttachments>
-    } catch (cause) {
-      throw unknownError(cause, 'values')
-    }
-  }
+  /**
+   * ██╗     ██╗███████╗███████╗ ██████╗██╗   ██╗ ██████╗██╗     ███████╗
+   * ██║     ██║██╔════╝██╔════╝██╔════╝╚██╗ ██╔╝██╔════╝██║     ██╔════╝
+   * ██║     ██║█████╗  █████╗  ██║      ╚████╔╝ ██║     ██║     █████╗
+   * ██║     ██║██╔══╝  ██╔══╝  ██║       ╚██╔╝  ██║     ██║     ██╔══╝
+   * ███████╗██║██║     ███████╗╚██████╗   ██║   ╚██████╗███████╗███████╗
+   * ╚══════╝╚═╝╚═╝     ╚══════╝ ╚═════╝   ╚═╝    ╚═════╝╚══════╝╚══════╝
+   */
 
   /** Releases this Projection. Repeated calls have no effect. */
-  destroy(): void {
+  public destroy(): void {
     try {
       if (this.wasmRef < 0) return
-      destroy(this, this.wasmRef)
+      void destroy(this, this.wasmRef)
       this.wasmRef = -1
       delete this.eventTarget
     } catch (cause) {
       throw unknownError(cause, 'destroy')
     }
   }
+
+  /** Retires an Actor from future compaction requirements. */
+  public retire(actorID: number): void {
+    try {
+      return void call(Operation.Retire, this.wasmRef, actorID)
+    } catch (cause) {
+      throw unknownError(cause, 'retire')
+    }
+  }
+
+  /**
+   * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗
+   * ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝   ╚══██╔══╝██╔══██╗██╔══██╗██╔════╝ ██╔════╝╚══██╔══╝
+   * █████╗  ██║   ██║█████╗  ██╔██╗ ██║   ██║         ██║   ███████║██████╔╝██║  ███╗█████╗     ██║
+   * ██╔══╝  ╚██╗ ██╔╝██╔══╝  ██║╚██╗██║   ██║         ██║   ██╔══██║██╔══██╗██║   ██║██╔══╝     ██║
+   * ███████╗ ╚████╔╝ ███████╗██║ ╚████║   ██║         ██║   ██║  ██║██║  ██║╚██████╔╝███████╗   ██║
+   * ╚══════╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝   ╚═╝         ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝
+   */
 
   /**
    * Registers a listener for a Projection event.
@@ -331,5 +376,5 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 
 export type * from './types/type.js'
 export * from './runtime/validation.js'
-export * from './identifier/index.js'
+export * from './runtime/identifier.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

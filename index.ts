@@ -20,6 +20,4 @@ const proje = new Projection<Array<string>, 'array'>({
     Array.isArray(frame) && frame.every((v) => typeof v === 'string'),
 })
 
-proj.batch((batch) => {
-  batch
-})
+proj.batch((batch) => {})

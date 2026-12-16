@@ -1,12 +1,7 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
-import { validateLocal, type Validators } from './validation.js'
-import {
-  isAcknowledgement,
-  isInsertion,
-  isSequence,
-} from '../validation/index.js'
-import { preparation } from '../validation/preparation.js'
+import { isAcknowledgement, isInsertion, isSequence } from './validation.js'
+import { preparation } from './preparation.js'
 import type { Projection } from '../class.js'
 import { Operation, type Opcode } from './protocol.js'
 import type { Batch, Mode } from '../types/type.js'

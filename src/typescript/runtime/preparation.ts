@@ -42,7 +42,7 @@ export function prepare(
       heap[base + 5] = payloads
     }
   }
-  module.HEAPU8.set(cues, pointer + header * 4)
+  void module.HEAPU8.set(cues, pointer + header * 4)
   const result = module._runtime_prepare(kind, mode, pointer, count, payloads)
   preparation = result >>> 2
   return preparation

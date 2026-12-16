@@ -37,7 +37,7 @@ export type Configuration<F, A = never> =
       trustedSequence?: unknown
 
       /** Validates incoming footage shape. */
-      isValidFootage?: ArrayFootageValidator<F, A>
+   isValidFootage?: ArrayFootageValidator<F, A>
 
       /** Enables attachments and configures their behavior. */
       attachments?: {
@@ -309,8 +309,8 @@ export type Batch<T, A = never> = {
 }
 
 /** Attachments covering a half-open range of frames. */
-export type AttachmentsAndRanges<A> = ReadonlyArray<number | A>
-// [start, end, attachment, start, end, attachment, ...]
+export type StartEndattachment<A> = ReadonlyArray<number | A>
+// [startStartEndattachment start, end, attachment, ...]
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
 export type Values<
@@ -337,6 +337,7 @@ export type Frame<
 > = WithAttachments extends true
   ? readonly [value: T | undefined, attachment?: A]
   : T | undefined
+
 /**
  * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗
  * ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝   ╚══██╔══╝██╔══██╗██╔══██╗██╔════╝ ██╔════╝╚══██╔══╝

@@ -35,7 +35,7 @@ import {
 } from './identifier/index.js'
 
 /** Visible Projection of a replicated Sequence. */
-export class Projection<F = unknown, M extends Mode = Mode, A = never> {
+export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Persistent identifier stored at index 0 of Gossip and Sequence. */
   public readonly id: Identifier
 

@@ -37,7 +37,7 @@ export type Configuration<F, A = never> =
       trustedSequence?: unknown
 
       /** Validates incoming footage shape. */
-   isValidFootage?: ArrayFootageValidator<F, A>
+      isValidFootage?: ArrayFootageValidator<F, A>
 
       /** Enables attachments and configures their behavior. */
       attachments?: {

@@ -129,17 +129,17 @@ export type Frame<
 /** Range read; requested segments pair consecutive values with their shared attachment. */
 export type Strip<
   T,
-  StringEncoded extends boolean = false,
+  M extends Mode = 'array',
   A = never,
   WithAttachments extends boolean = false,
 > = WithAttachments extends true
   ? ReadonlyArray<
       readonly [
-        values: StringEncoded extends true ? string : Array<T>,
+        values: M extends 'text' ? string : Array<T>,
         attachment?: A,
       ]
     >
-  : StringEncoded extends true
+  : M extends 'text'
     ? string
     : Array<T>
 //

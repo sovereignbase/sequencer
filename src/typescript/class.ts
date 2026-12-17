@@ -16,7 +16,6 @@ import {
   apply,
   merge,
   group,
-  call,
   create,
   destroy,
   insert,
@@ -149,7 +148,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     inclusiveStart?: number,
     exclusiveEnd?: number,
     withAttachments?: WithAttachments
-  ): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
+  ): Strip<F, M, A, WithAttachments> {
     try {
       return strip<F, M, A, WithAttachments>(
         this,
@@ -374,6 +373,5 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 }
 
 export type * from './types/type.js'
-export * from './runtime/validation.js'
 export * from './runtime/identifier.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

@@ -67,87 +67,40 @@ function selectAttachment(
   return pointer ? s.values?.[module.HEAPU32[pointer]] : undefined
 }
 
-/** Groups short strings while retaining long string values. */
-function readArrayText(
-  source: ReadonlyArray<unknown>,
-  start: number,
-  length: number
-): string {
-  const parts: string[] = []
-  let text = '',
-    used = 0
-  for (let at = start, end = start + length; at < end; ++at) {
-    const value = source[at]
-    const part = value === undefined ? '\0' : '' + (value as string)
-    if (part.length <= 8) {
-      parts[used++] = part
-      if (used < 4096) continue
-    }
-    if (used) {
-      parts.length = used
-      text += parts.join('')
-      used = 0
-    }
-    if (part.length > 8) text += part
-  }
-  if (used) {
-    parts.length = used
-    text += parts.join('')
-  }
-  return text
-}
-/** Concatenates native spans while bounding temporary character storage. */
+/** Reads string spans, preserving NUL code units for missing Footage. */
 function readText(
   content: Bindings,
   pointer: number,
   count: number,
-  description = 'Sequence'
+  snapshot = false
 ): string {
   const heap = module.HEAPU32
   let text = ''
   let backingLength = 0
-  try {
-    if (count === 1) {
-      const at = pointer >>> 2,
-        source = content[heap[at]]
-      if (
-        typeof source === 'string' &&
-        heap[at + 1] + heap[at + 2] <= source.length
-      ) {
-        if (heap[at + 1] === 0 && heap[at + 2] === source.length) return source
-        const part = source.slice(heap[at + 1], heap[at + 1] + heap[at + 2])
-        // Detach a short checkpoint from a much larger string backing.
-        return description === 'Sequence' && source.length > part.length * 2
-          ? (' ' + part).slice(1)
-          : part
-      }
+  if (count === 1) {
+    const at = pointer >>> 2,
+      source = content[heap[at]] as string | null | undefined
+    if (source != null && heap[at + 1] + heap[at + 2] <= source.length) {
+      if (heap[at + 1] === 0 && heap[at + 2] === source.length) return source
+      const part = source.slice(heap[at + 1], heap[at + 1] + heap[at + 2])
+      // Detach a short checkpoint from a much larger string backing.
+      return snapshot && source.length > part.length * 2
+        ? (' ' + part).slice(1)
+        : part
     }
-    for (let at = pointer >>> 2, end = at + count * 3; at < end; at += 3) {
-      const source = content[heap[at]],
-        start = heap[at + 1],
-        length = heap[at + 2]
-      if (typeof source === 'string') {
-        if (description === 'Sequence')
-          backingLength = Math.max(backingLength, source.length)
-        const part = source.slice(start, start + length)
-        text += part
-        if (part.length < length) text += '\0'.repeat(length - part.length)
-      } else if (!source) text += '\0'.repeat(length)
-      else if (length > 786432) text += readArrayText(source, start, length)
-      else
-        for (let i = 0; i < length; ++i) {
-          const value = source[start + i]
-          text += value === undefined ? '\0' : (value as string)
-        }
-    }
-    return backingLength > text.length * 2 ? (' ' + text).slice(1) : text
-  } catch (cause) {
-    throw new SequencerError(
-      'STRING_ENCODING_FAILED',
-      `${description} Footage could not be encoded as a string.`,
-      { cause }
-    )
   }
+  for (let at = pointer >>> 2, end = at + count * 3; at < end; at += 3) {
+    const source = content[heap[at]] as string | null | undefined,
+      start = heap[at + 1],
+      length = heap[at + 2]
+    if (source != null) {
+      if (snapshot) backingLength = Math.max(backingLength, source.length)
+      const part = source.slice(start, start + length)
+      text += part
+      if (part.length < length) text += '\0'.repeat(length - part.length)
+    } else text += '\0'.repeat(length)
+  }
+  return backingLength > text.length * 2 ? (' ' + text).slice(1) : text
 }
 
 /** Materializes ordered Footage spans, including undefined slots for omitted content. */
@@ -160,13 +113,12 @@ function readValues(
   if (count === 1) {
     const heap = module.HEAPU32,
       begin = pointer >>> 2,
-      source = content[heap[begin]],
+      source = content[heap[begin]] as
+        ReadonlyArray<unknown> | null | undefined,
       start = heap[begin + 1],
       size = heap[begin + 2]
     if (source && start + size <= source.length)
-      return typeof source === 'string'
-        ? source.slice(start, start + size).split('')
-        : source.slice(start, start + size)
+      return source.slice(start, start + size)
   }
   const heap = module.HEAPU32
   const begin = pointer >>> 2,
@@ -176,7 +128,8 @@ function readValues(
     // of which runtime fragments produced them. Snapshot order stays unchanged.
     const parts: unknown[][] = []
     for (let at = begin; at < end;) {
-      const source = content[heap[at]],
+      const source = content[heap[at]] as
+          ReadonlyArray<unknown> | null | undefined,
         start = heap[at + 1]
       let size = heap[at + 2]
       at += 3
@@ -188,13 +141,7 @@ function readValues(
         size += heap[at + 2]
         at += 3
       }
-      if (typeof source === 'string' && start + size <= source.length)
-        parts.push(source.slice(start, start + size).split(''))
-      else if (
-        source &&
-        typeof source !== 'string' &&
-        start + size <= source.length
-      )
+      if (source && start + size <= source.length)
         parts.push(
           start === 0 && size === source.length
             ? (source as unknown[])
@@ -275,109 +222,6 @@ function readGossip(
   return entries
 }
 
-/** High-water handle; released handles are reused before allocating another. */
-let nextProjection = 0
-/** Per-Projection binding tables; token zero is reserved for absent content. */
-const bindings: Array<Bindings | undefined> = []
-/** Released handles available after native history and JavaScript bindings are cleared. */
-const free: number[] = []
-/** Best-effort collection fallback; explicit destroy supplies deterministic release. */
-const finalizer = new FinalizationRegistry<number>(release)
-
-/** Estimates retained array slots, optionally including text code units. */
-function memory(includeText = true): {
-  bytes: number
-  wasmBytes: number
-  javascriptBytes: number
-} {
-  const arrays = new Set<ReadonlyArray<unknown>>([bindings, free])
-  const strings = new Set<string>()
-  for (let id = 0; id < bindings.length; ++id) {
-    const content = bindings[id]
-    if (!content) continue
-    arrays.add(content)
-    for (const footage of content)
-      if (typeof footage === 'string') {
-        if (includeText) strings.add(footage)
-      } else if (footage) arrays.add(footage)
-  }
-  let javascriptBytes = 0
-  for (const content of bindings) {
-    const s = content && attachmentState(content)
-    if (s?.values) arrays.add(s.values)
-  }
-  for (const array of arrays) javascriptBytes += array.length * 8
-  for (const text of strings) javascriptBytes += text.length * 2
-  const wasmBytes = module.HEAPU32.buffer.byteLength
-  return { bytes: wasmBytes + javascriptBytes, wasmBytes, javascriptBytes }
-}
-
-/**
- * Allocates matching native history and JavaScript bindings.
- * @param projection Projection whose collection may release the handle.
- * @param actorID Actor used for Acknowledgements.
- * @param sequence Optional trusted retained state.
- * @returns Native handle, registered only after successful hydration.
- */
-export function create<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  actorID: number,
-  sequence?: unknown,
-  maxLength?: number
-): number {
-  // Seed once per runtime; individual Projections receive fresh native Session clocks.
-  if (nextProjection === 0)
-    module._runtime_seed(crypto.getRandomValues(new Uint32Array(1))[0])
-  const id = free.pop() ?? nextProjection++
-  projection.wasmRef = id
-  bindings[id] = [null]
-  try {
-    const encoded = attachmentSnapshot(sequence)
-    if (projection.attachmentConfig || encoded) {
-      const state: AttachmentState = {
-        values: undefined,
-        inherited: !!projection.attachmentConfig?.inheritance,
-        last: 0,
-        input: undefined,
-      }
-      if (attachmentOwners === undefined) {
-        attachmentOwners = new WeakMap()
-        attachmentState = (content) => content.attachments?.deref()
-      }
-      attachmentOwners.set(projection, state)
-      bindings[id]!.attachments = new WeakRef(state)
-    }
-    if (sequence === undefined)
-      module._runtime_create(
-        id,
-        actorID,
-        projection.mode === 'tuple' ? 1 : 0,
-        maxLength ?? 0xffffffff
-      )
-    else call(Operation.Create, projection, actorID, sequence, maxLength)
-  } catch (error) {
-    // Failed hydration must release both sides before this handle can be reused.
-    release(id)
-    throw error
-  }
-  finalizer.register(projection, id, projection)
-  return id
-}
-/** Releases a live handle and cancels its owner's collection callback. */
-export function destroy<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
-): void {
-  finalizer.unregister(projection)
-  if (attachmentOwners !== undefined) {
-    const state = attachmentOwners.get(projection)
-    if (state !== undefined) {
-      if (state.values !== undefined) state.values = undefined
-      if (state.input !== undefined) state.input = undefined
-      attachmentOwners.delete(projection)
-    }
-  }
-  release(projection.wasmRef)
-}
 /** Returns a fully cleared handle to the free list exactly once. */
 function release(id: number): void {
   if (!bindings[id]) return
@@ -385,69 +229,20 @@ function release(id: number): void {
   bindings[id] = undefined
   free.push(id)
 }
-/** Reads the maintained Frame count through the dedicated scalar export. */
-export function length<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
-): number {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  return module._runtime_length(id) >>> 0
-}
-/** Resolves one visible Frame natively, then reads its JavaScript binding slot. */
-export function frame<
-  F,
-  M extends Mode,
-  A,
-  WithAttachment extends boolean = false,
->(
-  projection: Projection<F, M, A>,
-  at: number,
-  withAttachment?: WithAttachment
-): Frame<F, A, WithAttachment> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const pointer = module._runtime_value(id, at) >>> 2
-  if (!pointer)
-    return (withAttachment ? [undefined] : undefined) as Frame<
-      F,
-      A,
-      WithAttachment
-    >
-  // Native allocation may grow memory; acquire the current view after the call.
-  const heap = module.HEAPU32
-  const content = bindings[id]!,
-    token = heap[pointer]
-  const value = content[token]?.[heap[pointer + 1]] as F | undefined
-  if (!withAttachment) return value as Frame<F, A, WithAttachment>
-  const attachment = attachmentState(content)?.values?.[token]
-  return (attachment === undefined ? [value] : [value, attachment]) as Frame<
-    F,
-    A,
-    WithAttachment
-  >
-}
 
 /** Groups values by attachment in one pass over native spans and Frame values. */
 function readAttachedValues(
   content: Bindings,
   pointer: number,
   count: number,
-  stringEncode: boolean | undefined
+  textMode: boolean
 ): [unknown[] | string, unknown?][] {
   const attachments = attachmentState(content)?.values
   if (!attachments)
     return [
       [
-        stringEncode
-          ? readText(content, pointer, count, 'Projection.strip()')
+        textMode
+          ? readText(content, pointer, count)
           : readValues(content, pointer, count),
       ],
     ]
@@ -455,510 +250,33 @@ function readAttachedValues(
     result: [unknown[] | string, unknown?][] = []
   let segment: [unknown[] | string, unknown?] | undefined,
     backing = 0
-  try {
-    for (let at = pointer >>> 2, end = at + count * 3; at < end; at += 3) {
-      const source = content[heap[at]],
-        start = heap[at + 1],
-        size = heap[at + 2],
-        attachment = attachments[heap[at]]
-      if (!segment || !Object.is(segment[1], attachment)) {
-        if (
-          segment &&
-          stringEncode &&
-          backing > (segment[0] as string).length * 2
-        )
-          segment[0] = (' ' + segment[0]).slice(1)
-        segment =
-          attachment === undefined
-            ? [stringEncode ? '' : []]
-            : [stringEncode ? '' : [], attachment]
-        result.push(segment)
-        backing = 0
-      }
-      if (stringEncode && typeof source === 'string') {
-        backing = Math.max(backing, source.length)
-        const part = source.slice(start, start + size)
-        segment[0] += part
-        if (part.length < size) segment[0] += '\0'.repeat(size - part.length)
-      } else if (
-        typeof source === 'string' &&
-        !segment[0].length &&
-        start + size <= source.length
-      ) {
-        segment[0] = source.slice(start, start + size).split('')
-      } else
-        for (let i = 0; i < size; ++i) {
-          const value = source?.[start + i]
-          if (stringEncode)
-            segment[0] += value === undefined ? '\0' : (value as string)
-          else (segment[0] as unknown[]).push(value)
-        }
+  for (let at = pointer >>> 2, end = at + count * 3; at < end; at += 3) {
+    const source = content[heap[at]],
+      start = heap[at + 1],
+      size = heap[at + 2],
+      attachment = attachments[heap[at]]
+    if (!segment || !Object.is(segment[1], attachment)) {
+      if (segment && textMode && backing > (segment[0] as string).length * 2)
+        segment[0] = (' ' + segment[0]).slice(1)
+      segment =
+        attachment === undefined
+          ? [textMode ? '' : []]
+          : [textMode ? '' : [], attachment]
+      result.push(segment)
+      backing = 0
     }
-  } catch (cause) {
-    if (!stringEncode) throw cause
-    throw new SequencerError(
-      'STRING_ENCODING_FAILED',
-      'Projection.strip() Footage could not be encoded as a string.',
-      { cause }
-    )
+    if (textMode) {
+      backing = Math.max(backing, source?.length ?? 0)
+      const part =
+        (source as string | null | undefined)?.slice(start, start + size) ?? ''
+      segment[0] += part
+      if (part.length < size) segment[0] += '\0'.repeat(size - part.length)
+    } else
+      for (let i = 0; i < size; ++i)
+        (segment[0] as unknown[]).push(source?.[start + i])
   }
-  if (segment && stringEncode && backing > (segment[0] as string).length * 2)
+  if (segment && textMode && backing > (segment[0] as string).length * 2)
     segment[0] = (' ' + segment[0]).slice(1)
-  return result
-}
-/** Reads an inclusive visible range without mutation descriptors or input storage. */
-export function strip<
-  F,
-  M extends Mode,
-  A,
-  WithAttachments extends boolean = false,
->(
-  projection: Projection<F, M, A>,
-  start?: number,
-  end?: number,
-  withAttachments?: WithAttachments
-): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
-  const id = projection.wasmRef,
-    stringEncode = projection.mode === 'text'
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const pointer =
-    module._runtime_values(id, start ?? 0, end ?? 0xffffffff) >>> 2
-  if (!pointer)
-    throw new SequencerError(
-      'NATIVE_OPERATION_FAILED',
-      'Projection.strip() failed in the native runtime.'
-    )
-  const heap = module.HEAPU32
-  const spans = heap[pointer],
-    count = heap[pointer + 1]
-  if (!count)
-    return (withAttachments ? [] : stringEncode ? '' : []) as Strip<
-      F,
-      M extends 'text' ? true : false,
-      A,
-      WithAttachments
-    >
-  const content = bindings[id]!
-  if (withAttachments)
-    return readAttachedValues(content, spans, count, stringEncode) as Strip<
-      F,
-      M extends 'text' ? true : false,
-      A,
-      WithAttachments
-    >
-  if (stringEncode)
-    return readText(content, spans, count, 'Projection.strip()') as Strip<
-      F,
-      M extends 'text' ? true : false,
-      A,
-      WithAttachments
-    >
-  if (count === 1) {
-    const begin = spans >>> 2,
-      source = content[heap[begin]],
-      start = heap[begin + 1],
-      end = start + heap[begin + 2]
-    if (source && end <= source.length)
-      return (
-        typeof source === 'string'
-          ? source.slice(start, end).split('')
-          : source.slice(start, end)
-      ) as Strip<F, M extends 'text' ? true : false, A, WithAttachments>
-  }
-  return readValues(content, spans, count) as Strip<
-    F,
-    M extends 'text' ? true : false,
-    A,
-    WithAttachments
-  >
-}
-/** Exports native spans directly, with optional string Footage assembled in JavaScript. */
-export function sequence<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
-): Sequence<F, M, A> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  return [
-    projection.id,
-    ...(readResult(
-      Operation.Sequence,
-      id,
-      module._runtime_dispatch(
-        Operation.Sequence | (attachmentState(bindings[id]!)?.values ? 64 : 0),
-        id,
-        0,
-        0,
-        0,
-        0,
-        0
-      ),
-      projection.mode === 'text'
-    ) as unknown[]),
-  ] as unknown as Sequence<F, M, A>
-}
-/** Authors trusted local Frames through the dedicated six-word result path. */
-export function insert<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  values: Footage<F, M>,
-  at: number,
-  attachment?: A,
-  resolved = false
-): unknown {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const content = bindings[id]!
-  const state = attachmentState(content)
-  let options = 0
-  if (state) {
-    attachment = resolved
-      ? attachment
-      : (selectAttachment(state, id, at, attachment) as A | undefined)
-    options = 64 | (Object.is(state.values?.[state.last], attachment) ? 0 : 32)
-  }
-  if (
-    !resolved &&
-    (projection.isValidFootage || projection.attachmentConfig?.validator)
-  ) {
-    validateLocal(projection, values, at, attachment)
-    if (bindings[id] !== content)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
-  }
-  const count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
-  const incoming = content.length
-  if (state) bindAttachment(state, incoming, attachment)
-  const pointer =
-    module._runtime_insert_binary(id, count, incoming, at, options) >>> 2
-  const heap = module.HEAPU32
-  const token = heap[pointer + 6]
-  // An extension reads its suffix directly; only retained or general results need a binding.
-  if (!token || token === 0xffffffff) content.push(values)
-  // Tuple batches contain one canonical Insertion per stable index.
-  if (token === 0xffffffff)
-    return readResult(Operation.Insert, id, heap[pointer + 7], undefined)
-  const coordinates = readBytes(heap[pointer], heap[pointer + 1])
-  // A nonzero target means the suffix extends an existing canonical Insertion.
-  // Gossip retains the caller's suffix; only the internal binding is concatenated.
-  if (token) {
-    let footage = content[token] as unknown[] | string
-    const extent = heap[pointer + 7]
-    if (extent & 0x80000000) {
-      // Preserve caller arrays and retained snapshots before extending private Footage.
-      const base = heap[pointer + 8]
-      footage = footage.slice(base, base + (extent & 0x7fffffff))
-      content[token] = footage
-    }
-    if (typeof footage === 'string' && typeof values === 'string')
-      content[token] = footage + values
-    else {
-      if (typeof footage === 'string')
-        content[token] = footage = footage.split('')
-      const end = footage.length
-      for (let i = 0; i < values.length; ++i) footage[end + i] = values[i]
-    }
-  }
-  if (state) {
-    state.last = token && token !== 0xffffffff ? token : incoming
-    if (state.values) state.values.length = content.length
-  }
-  return [
-    attachment === undefined || !state
-      ? [coordinates, values]
-      : [coordinates, values, attachment],
-  ]
-}
-
-/** Collects native coordinates while retaining application Footage in JavaScript. */
-export function group<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  edit: (editor: Editor<F, A>) => void
-): Array<
-  Uint8Array | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  let state = attachmentState(bindings[id]!)
-  let outgoing: unknown[] | undefined
-  let outgoingIndices: Map<unknown, number> | undefined
-  let firstAttachment = 0
-  let handle = 0
-  let firstGossip:
-    | Array<
-        | Uint8Array
-        | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-      >
-    | undefined
-  let active = true,
-    owner: Projection<F, M, A> | undefined = projection,
-    text = '',
-    parts: Array<ReadonlyArray<F | undefined> | string> | undefined,
-    size = 0
-  const mutate = (
-    operation: Opcode,
-    values?: ReadonlyArray<F | undefined> | string,
-    start?: number,
-    end?: number,
-    attachment?: unknown
-  ) => {
-    if (!active) throw new SequencerError('BATCH_CLOSED', 'Batch has finished.')
-    const projection = owner!,
-      id = projection.wasmRef
-    if (id < 0)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
-    const contentBefore = bindings[id]
-    if (values !== undefined && values.length) {
-      if (state)
-        attachment = selectAttachment(state, id, start ?? 0, attachment)
-      if (projection.isValidFootage || projection.attachmentConfig?.validator) {
-        validateLocal(projection, values, start ?? 0, attachment)
-        if (bindings[id] !== contentBefore)
-          throw new SequencerError(
-            'PROJECTION_DESTROYED',
-            'Projection has been destroyed.'
-          )
-      }
-    }
-    let flags = 0,
-      annotation = 0
-    if (state) {
-      flags = 64
-      if (values !== undefined && values.length) {
-        if (!Object.is(state.values?.[state.last], attachment)) flags |= 32
-        if (attachment !== undefined) {
-          outgoing ??= []
-          outgoingIndices ??= new Map()
-          annotation = indexPayload(outgoing, outgoingIndices, attachment)
-        }
-      }
-    }
-    if (!handle) {
-      if (firstGossip === undefined && operation === Operation.Insert) {
-        if (values!.length > 1)
-          handle = module._runtime_batch_begin(id, 1) >>> 0
-        if (!handle) {
-          firstGossip = insert(
-            projection,
-            values! as Footage<F, M>,
-            start!,
-            attachment as A,
-            true
-          ) as Array<
-            | Uint8Array
-            | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-          >
-          firstAttachment = annotation
-          size = values!.length
-          if (typeof values === 'string') text = values
-          else parts = [values!]
-          return
-        }
-      }
-      if (!handle) handle = module._runtime_batch_begin(id, 0) >>> 0
-      if (handle === 0xffffffff) {
-        handle = 0
-        throw new SequencerError(
-          'NATIVE_OPERATION_FAILED',
-          'Projection.group() could not start.'
-        )
-      }
-      if (firstGossip) {
-        const words = firstGossip[0][0] as Uint8Array
-        const pointer = module._runtime_reserve(Math.ceil(words.length / 4))
-        module.HEAPU8.set(words, pointer)
-        module._runtime_batch_append(
-          handle,
-          pointer,
-          words.length,
-          firstAttachment
-        )
-        firstGossip = undefined
-      }
-    }
-    if (values !== undefined) {
-      if (values.length) {
-        size += values.length
-        if (typeof values === 'string' && parts === undefined) text += values
-        else {
-          parts ??= text.length ? [text] : []
-          parts.push(values)
-        }
-      }
-    }
-    let content = 0,
-      count = 0
-    if (values !== undefined) {
-      content = bindings[id]!.push(values) - 1
-      if (state) {
-        bindAttachment(state, content, attachment)
-        state.last = content
-      }
-      count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
-    }
-    const pointer = module._runtime_batch_edit(
-      handle,
-      operation | flags,
-      count,
-      content,
-      start ?? 0xffffffff,
-      end ?? 0xffffffff,
-      bindings[id]!.length,
-      annotation
-    )
-    if (!pointer)
-      throw new SequencerError(
-        'NATIVE_OPERATION_FAILED',
-        'Projection.group() failed in the native runtime.'
-      )
-    if (pointer !== 1) {
-      const heap = module.HEAPU32,
-        header = pointer >>> 2
-      if (
-        !state &&
-        operation === Operation.Insert &&
-        typeof values === 'string'
-      ) {
-        const at = heap[header + 7] >>> 2,
-          content = bindings[id]!,
-          token = heap[at],
-          footage = content[token]
-        // A complete private text root needs only concatenation and the suffix release.
-        if (typeof footage === 'string' && footage.length === heap[at + 4]) {
-          content[token] = footage + values
-          content.pop()
-          return
-        }
-      }
-      readResult(operation, id, pointer)
-    }
-  }
-  try {
-    edit({
-      insert: (values, at, attachment) =>
-        mutate(Operation.Insert, values, at, undefined, attachment),
-      remove: (start, end) => mutate(Operation.Remove, undefined, start, end),
-      replace: (values, start, end, attachment) =>
-        mutate(Operation.Replace, values, start, end, attachment),
-    })
-    active = false
-    if (!handle) return firstGossip ?? []
-    const pointer = module._runtime_batch_end(handle, 1) >>> 2
-    handle = 0
-    if (!pointer)
-      throw new SequencerError(
-        'NATIVE_OPERATION_FAILED',
-        'Projection.group() could not finish.'
-      )
-    const heap = module.HEAPU32,
-      first = heap[pointer],
-      firstSize = heap[pointer + 1],
-      second = heap[pointer + 2],
-      secondSize = heap[pointer + 3]
-    const words = new Uint8Array(firstSize + secondSize)
-    words.set(module.HEAPU8.subarray(first, first + firstSize))
-    words.set(module.HEAPU8.subarray(second, second + secondSize), firstSize)
-    if (!size) return [[words]]
-    let footage: ReadonlyArray<F | undefined> | string = text
-    if (parts !== undefined) {
-      if (parts.length === 1) footage = parts[0]
-      else {
-        const joined: Array<F | string | undefined> = []
-        for (const part of parts)
-          for (let i = 0; i < part.length; ++i) joined.push(part[i])
-        footage = joined as Array<F | undefined>
-      }
-    }
-    return [
-      [words, footage, ...(outgoing?.length ? [outgoing] : [])],
-    ] as unknown as Array<
-      | Uint8Array
-      | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-    >
-  } finally {
-    active = false
-    owner = undefined
-    text = ''
-    parts = undefined
-    firstGossip = undefined
-    outgoing = undefined
-    outgoingIndices = undefined
-    state = undefined
-    if (handle) module._runtime_batch_end(handle, 0)
-  }
-}
-
-/** Applies each incoming entry independently after native and application validation. */
-export function apply<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  gossip: unknown
-): unknown {
-  const id = projection.wasmRef
-  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
-  if (!Array.isArray(gossip) || gossip[0] !== projection.id) return undefined
-  const changes: unknown[] = [],
-    outgoing: unknown[] = []
-  let accepted = gossip.length === 1
-  for (let at = 1; at < gossip.length; ++at) {
-    const entry = gossip[at]
-    const table: Bindings | undefined = bindings[id]
-    const valid =
-      entry instanceof Uint8Array
-        ? isAcknowledgement(entry)
-        : isInsertion(entry, projection)
-    if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
-    if (!valid) {
-      if (preparation) module._runtime_drop(module.HEAPU32[preparation])
-      continue
-    }
-    const result = continueIncoming(projection, id, entry, false)
-    if (!result) continue
-    accepted = true
-    for (const change of result[0]) changes.push(change)
-    if (result[1]) for (const entry of result[1]) outgoing.push(entry)
-  }
-  return accepted
-    ? outgoing.length
-      ? [changes, [projection.id, ...outgoing]]
-      : [changes]
-    : undefined
-}
-
-/** Merges a whole validated snapshot, without copying its Cues a second time. */
-export function merge<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  snapshot: unknown
-): unknown {
-  const id = projection.wasmRef
-  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
-  const table = bindings[id]
-  const valid = isSequence(snapshot, projection)
-  if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
-  if (!valid) {
-    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
-    return undefined
-  }
-  const result = continueIncoming(projection, id, snapshot, true)
-  if (result?.[1]) result[1] = [projection.id, ...result[1]]
   return result
 }
 
@@ -1013,9 +331,8 @@ function continueIncoming<F, M extends Mode, A>(
   }
   const result = readResult(
     snapshot ? Operation.Merge : Operation.Apply,
-    id,
-    pointer,
-    projection.mode === 'text'
+    projection,
+    pointer
   ) as [unknown[], unknown[]?]
   if (projection.mode === 'tuple')
     result[0] = (result[0] as unknown[][]).map((change) => [
@@ -1025,7 +342,7 @@ function continueIncoming<F, M extends Mode, A>(
   return result
 }
 /** Executes general ABI operations while leaving all Frame resolution to WASM. */
-export function call<F, M extends Mode, A>(
+function call<F, M extends Mode, A>(
   operation: Exclude<
     Opcode,
     | typeof Operation.Apply
@@ -1041,7 +358,6 @@ export function call<F, M extends Mode, A>(
   attachment?: unknown
 ): unknown {
   const id = projection.wasmRef,
-    stringEncode = projection.mode === 'text',
     validation =
       projection.isValidFootage || projection.attachmentConfig?.validator
   if (id < 0)
@@ -1129,7 +445,9 @@ export function call<F, M extends Mode, A>(
       (sequence.length === 3 ||
         (state && sequence.length === 4 && Array.isArray(sequence[3]))) &&
       sequence[1] instanceof Uint8Array &&
-      (Array.isArray(sequence[2]) || typeof sequence[2] === 'string')
+      (projection.mode === 'text'
+        ? typeof sequence[2] === 'string'
+        : Array.isArray(sequence[2]))
     a2 = valid ? 1 : 0
     if (configuration) {
       heap[base] = 1
@@ -1142,12 +460,8 @@ export function call<F, M extends Mode, A>(
       module.HEAPU8.set(cues, (base + configuration + 1) * 4)
       a2 |= 8
       a1 = contents.length
-      if (typeof sequence[2] === 'string') {
-        if (stringEncode) {
-          footage = sequence[2]
-          a2 |= 4
-        } else footage = sequence[2].split('')
-      } else footage = sequence[2]
+      footage = sequence[2]
+      if (projection.mode === 'text') a2 |= 4
     }
   }
 
@@ -1195,15 +509,16 @@ export function call<F, M extends Mode, A>(
       contents.fill(footage, a1)
     }
   }
-  return readResult(operation, id, resultPointer, stringEncode)
+  return readResult(operation, projection, resultPointer)
 }
 /** Consumes borrowed native output before another call may overwrite its storage. */
-function readResult(
+function readResult<F, M extends Mode, A>(
   operation: Opcode,
-  id: number,
-  pointer: number,
-  stringEncode?: boolean
+  projection: Projection<F, M, A>,
+  pointer: number
 ): unknown {
+  const id = projection.wasmRef,
+    textMode = projection.mode === 'text'
   let heap = module.HEAPU32
   const header = pointer >>> 2,
     content = bindings[id]!,
@@ -1276,8 +591,6 @@ function readResult(
     return [[]]
   }
   let result: unknown
-  // Native replay is already applied; complete Footage updates before reporting encoding failure.
-  let encodingFailure: unknown
   switch (kind) {
     case 0:
       break
@@ -1294,15 +607,9 @@ function readResult(
         const span = at + 2,
           source = content[heap[span]]
         let items: unknown
-        if (stringEncode) {
-          try {
-            items = readText(content, span * 4, 1, 'Splice')
-          } catch (error) {
-            encodingFailure = error
-          }
-        } else
+        if (textMode) items = readText(content, span * 4, 1)
+        else
           items =
-            typeof source !== 'string' &&
             heap[span + 1] === 0 &&
             (source == null || source.length === heap[span + 2])
               ? (source ?? new Array<unknown>(heap[span + 2]))
@@ -1356,10 +663,10 @@ function readResult(
       const wordsPointer = heap[header + 3],
         wordsCount = heap[header + 4]
       const metadata = readBytes(wordsPointer, wordsCount)
-      if (stringEncode) {
+      if (textMode) {
         return [
           metadata,
-          readText(content, p1, n1),
+          readText(content, p1, n1, true),
           ...(attachments ? [attachments] : []),
         ]
       }
@@ -1438,30 +745,28 @@ function readResult(
     let footage = content[prefix] as unknown[] | string | null | undefined
     if (heap[at + 4] & 0x80000000 || footage == null) {
       footage =
-        footage?.slice(base, base + offset) ?? new Array<unknown>(offset)
+        footage?.slice(base, base + offset) ??
+        (textMode ? '\0'.repeat(offset) : new Array<unknown>(offset))
       content[target] = footage
     }
-    if (typeof footage === 'string') {
-      if (
-        typeof source === 'string' &&
-        footage.length === offset &&
-        start + count <= source.length
-      ) {
-        content[target] = footage + source.slice(start, start + count)
-        continue
-      }
-      content[target] = footage = footage.split('')
+    if (textMode) {
+      const text = footage as string,
+        part =
+          (source as string | null | undefined)?.slice(start, start + count) ??
+          ''
+      content[target] =
+        (text.length === offset
+          ? text
+          : text.slice(0, offset).padEnd(offset, '\0')) +
+        part +
+        (part.length < count ? '\0'.repeat(count - part.length) : '')
+      continue
     }
-    if (footage!.length < offset) footage!.length = offset
-    if (
-      source &&
-      typeof source !== 'string' &&
-      start === 0 &&
-      count === source.length &&
-      count <= 4096
-    )
-      footage!.push.apply(footage, source as unknown[])
-    else for (let i = 0; i < count; ++i) footage!.push(source?.[start + i])
+    const values = footage as unknown[]
+    if (values.length < offset) values.length = offset
+    if (source && start === 0 && count === source.length && count <= 4096)
+      values.push.apply(values, source as unknown[])
+    else for (let i = 0; i < count; ++i) values.push(source?.[start + i])
   }
   // Deferred releases run last so returned Gossip and Splices retain their values.
   let trim = false
@@ -1481,15 +786,12 @@ function readResult(
       } else {
         content[token] = undefined
       }
-    } else if (count === 1) {
-      const footage = content[token]
-      if (footage && typeof footage !== 'string' && start < footage.length)
-        (footage as unknown[])[start] = undefined
-    } else
-      (typeof content[token] === 'string'
-        ? undefined
-        : (content[token] as unknown[] | undefined)
-      )?.fill(undefined, start, start + count)
+    } else if (!textMode) {
+      const footage = content[token] as unknown[] | null | undefined
+      if (count === 1) {
+        if (footage && start < footage.length) footage[start] = undefined
+      } else footage?.fill(undefined, start, start + count)
+    }
   }
   if (trim) {
     while (content.length > 1 && content[content.length - 1] === undefined)
@@ -1499,11 +801,53 @@ function readResult(
     state.values.length = content.length
     if (content.length <= 1) state.values = undefined
   }
-  if (encodingFailure) throw encodingFailure
   return result
 }
-/** Memory diagnostics for retained native and JavaScript state. */
-export const runtime = { memory }
+
+/**
+ *  █████╗ ██╗      ██████╗  ██████╗ ██████╗ ██╗████████╗██╗  ██╗███╗   ███╗███████╗
+ * ██╔══██╗██║     ██╔════╝ ██╔═══██╗██╔══██╗██║╚══██╔══╝██║  ██║████╗ ████║██╔════╝
+ * ███████║██║     ██║  ███╗██║   ██║██████╔╝██║   ██║   ███████║██╔████╔██║███████╗
+ * ██╔══██║██║     ██║   ██║██║   ██║██╔══██╗██║   ██║   ██╔══██║██║╚██╔╝██║╚════██║
+ * ██║  ██║███████╗╚██████╔╝╚██████╔╝██║  ██║██║   ██║   ██║  ██║██║ ╚═╝ ██║███████║
+ * ╚═╝  ╚═╝╚══════╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝
+ */
+
+/** Applies each incoming entry independently after native and application validation. */
+export function apply<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  gossip: unknown
+): unknown {
+  const id = projection.wasmRef
+  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
+  if (!Array.isArray(gossip) || gossip[0] !== projection.id) return undefined
+  const changes: unknown[] = [],
+    outgoing: unknown[] = []
+  let accepted = gossip.length === 1
+  for (let at = 1; at < gossip.length; ++at) {
+    const entry = gossip[at]
+    const table: Bindings | undefined = bindings[id]
+    const valid =
+      entry instanceof Uint8Array
+        ? isAcknowledgement(entry)
+        : isInsertion(entry, projection)
+    if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
+    if (!valid) {
+      if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+      continue
+    }
+    const result = continueIncoming(projection, id, entry, false)
+    if (!result) continue
+    accepted = true
+    for (const change of result[0]) changes.push(change)
+    if (result[1]) for (const entry of result[1]) outgoing.push(entry)
+  }
+  return accepted
+    ? outgoing.length
+      ? [changes, [projection.id, ...outgoing]]
+      : [changes]
+    : undefined
+}
 
 /** Returns half-open ranges using the same native spans as Footage reads. */
 export function attachments<F, M extends Mode, A>(
@@ -1548,4 +892,566 @@ export function attachments<F, M extends Mode, A>(
     position += count
   }
   return result
+}
+
+/** High-water handle; released handles are reused before allocating another. */
+let nextProjection = 0
+/** Per-Projection binding tables; token zero is reserved for absent content. */
+const bindings: Array<Bindings | undefined> = []
+/** Released handles available after native history and JavaScript bindings are cleared. */
+const free: number[] = []
+/** Best-effort collection fallback; explicit destroy supplies deterministic release. */
+const finalizer = new FinalizationRegistry<number>(release)
+
+/**
+ * Allocates matching native history and JavaScript bindings.
+ * @param projection Projection whose collection may release the handle.
+ * @param actorID Actor used for Acknowledgements.
+ * @param sequence Optional trusted retained state.
+ * @returns Native handle, registered only after successful hydration.
+ */
+export function create<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  actorID: number,
+  sequence?: unknown,
+  maxLength?: number
+): number {
+  // Seed once per runtime; individual Projections receive fresh native Session clocks.
+  if (nextProjection === 0)
+    module._runtime_seed(crypto.getRandomValues(new Uint32Array(1))[0])
+  const id = free.pop() ?? nextProjection++
+  projection.wasmRef = id
+  bindings[id] = [null]
+  try {
+    const encoded = attachmentSnapshot(sequence)
+    if (projection.attachmentConfig || encoded) {
+      const state: AttachmentState = {
+        values: undefined,
+        inherited: !!projection.attachmentConfig?.inheritance,
+        last: 0,
+        input: undefined,
+      }
+      if (attachmentOwners === undefined) {
+        attachmentOwners = new WeakMap()
+        attachmentState = (content) => content.attachments?.deref()
+      }
+      attachmentOwners.set(projection, state)
+      bindings[id]!.attachments = new WeakRef(state)
+    }
+    if (sequence === undefined)
+      module._runtime_create(
+        id,
+        actorID,
+        projection.mode === 'tuple' ? 1 : 0,
+        maxLength ?? 0xffffffff
+      )
+    else call(Operation.Create, projection, actorID, sequence, maxLength)
+  } catch (error) {
+    // Failed hydration must release both sides before this handle can be reused.
+    release(id)
+    throw error
+  }
+  finalizer.register(projection, id, projection)
+  return id
+}
+/** Releases a live handle and cancels its owner's collection callback. */
+export function destroy<F, M extends Mode, A>(
+  projection: Projection<F, M, A>
+): void {
+  finalizer.unregister(projection)
+  if (attachmentOwners !== undefined) {
+    const state = attachmentOwners.get(projection)
+    if (state !== undefined) {
+      if (state.values !== undefined) state.values = undefined
+      if (state.input !== undefined) state.input = undefined
+      attachmentOwners.delete(projection)
+    }
+  }
+  release(projection.wasmRef)
+}
+
+/** Collects native coordinates while retaining application Footage in JavaScript. */
+export function group<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  edit: (editor: Editor<F, A>) => void
+): Array<
+  Uint8Array | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
+> {
+  const id = projection.wasmRef
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  let state = attachmentState(bindings[id]!)
+  let outgoing: unknown[] | undefined
+  let outgoingIndices: Map<unknown, number> | undefined
+  let firstAttachment = 0
+  let handle = 0
+  let firstGossip:
+    | Array<
+        | Uint8Array
+        | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
+      >
+    | undefined
+  let active = true,
+    owner: Projection<F, M, A> | undefined = projection,
+    text = '',
+    parts: Array<ReadonlyArray<F | undefined>> | undefined,
+    size = 0
+  const mutate = (
+    operation: Opcode,
+    values?: ReadonlyArray<F | undefined> | string,
+    start?: number,
+    end?: number,
+    attachment?: unknown
+  ) => {
+    if (!active) throw new SequencerError('BATCH_CLOSED', 'Batch has finished.')
+    const projection = owner!,
+      id = projection.wasmRef
+    if (id < 0)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+    const contentBefore = bindings[id]
+    if (values !== undefined && values.length) {
+      if (state)
+        attachment = selectAttachment(state, id, start ?? 0, attachment)
+      if (projection.isValidFootage || projection.attachmentConfig?.validator) {
+        validateLocal(projection, values, start ?? 0, attachment)
+        if (bindings[id] !== contentBefore)
+          throw new SequencerError(
+            'PROJECTION_DESTROYED',
+            'Projection has been destroyed.'
+          )
+      }
+    }
+    let flags = 0,
+      annotation = 0
+    if (state) {
+      flags = 64
+      if (values !== undefined && values.length) {
+        if (!Object.is(state.values?.[state.last], attachment)) flags |= 32
+        if (attachment !== undefined) {
+          outgoing ??= []
+          outgoingIndices ??= new Map()
+          annotation = indexPayload(outgoing, outgoingIndices, attachment)
+        }
+      }
+    }
+    if (!handle) {
+      if (firstGossip === undefined && operation === Operation.Insert) {
+        if (values!.length > 1)
+          handle = module._runtime_batch_begin(id, 1) >>> 0
+        if (!handle) {
+          firstGossip = insert(
+            projection,
+            values! as Footage<F, M>,
+            start!,
+            attachment as A,
+            true
+          ) as Array<
+            | Uint8Array
+            | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
+          >
+          firstAttachment = annotation
+          size = values!.length
+          if (projection.mode === 'text') text = values as string
+          else parts = [values as ReadonlyArray<F | undefined>]
+          return
+        }
+      }
+      if (!handle) handle = module._runtime_batch_begin(id, 0) >>> 0
+      if (handle === 0xffffffff) {
+        handle = 0
+        throw new SequencerError(
+          'NATIVE_OPERATION_FAILED',
+          'Projection.group() could not start.'
+        )
+      }
+      if (firstGossip) {
+        const words = firstGossip[0][0] as Uint8Array
+        const pointer = module._runtime_reserve(Math.ceil(words.length / 4))
+        module.HEAPU8.set(words, pointer)
+        module._runtime_batch_append(
+          handle,
+          pointer,
+          words.length,
+          firstAttachment
+        )
+        firstGossip = undefined
+      }
+    }
+    if (values !== undefined) {
+      if (values.length) {
+        size += values.length
+        if (projection.mode === 'text') text += values as string
+        else (parts ??= []).push(values as ReadonlyArray<F | undefined>)
+      }
+    }
+    let content = 0,
+      count = 0
+    if (values !== undefined) {
+      content = bindings[id]!.push(values) - 1
+      if (state) {
+        bindAttachment(state, content, attachment)
+        state.last = content
+      }
+      count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
+    }
+    const pointer = module._runtime_batch_edit(
+      handle,
+      operation | flags,
+      count,
+      content,
+      start ?? 0xffffffff,
+      end ?? 0xffffffff,
+      bindings[id]!.length,
+      annotation
+    )
+    if (!pointer)
+      throw new SequencerError(
+        'NATIVE_OPERATION_FAILED',
+        'Projection.group() failed in the native runtime.'
+      )
+    if (pointer !== 1) {
+      const heap = module.HEAPU32,
+        header = pointer >>> 2
+      if (
+        !state &&
+        operation === Operation.Insert &&
+        projection.mode === 'text'
+      ) {
+        const at = heap[header + 7] >>> 2,
+          content = bindings[id]!,
+          token = heap[at],
+          footage = content[token] as string | null | undefined
+        // A complete private text root needs only concatenation and the suffix release.
+        if (footage != null && footage.length === heap[at + 4]) {
+          content[token] = footage + values
+          content.pop()
+          return
+        }
+      }
+      readResult(operation, projection, pointer)
+    }
+  }
+  try {
+    edit({
+      insert: (values, at, attachment) =>
+        mutate(Operation.Insert, values, at, undefined, attachment),
+      remove: (start, end) => mutate(Operation.Remove, undefined, start, end),
+      replace: (values, start, end, attachment) =>
+        mutate(Operation.Replace, values, start, end, attachment),
+    })
+    active = false
+    if (!handle) return firstGossip ?? []
+    const pointer = module._runtime_batch_end(handle, 1) >>> 2
+    handle = 0
+    if (!pointer)
+      throw new SequencerError(
+        'NATIVE_OPERATION_FAILED',
+        'Projection.group() could not finish.'
+      )
+    const heap = module.HEAPU32,
+      first = heap[pointer],
+      firstSize = heap[pointer + 1],
+      second = heap[pointer + 2],
+      secondSize = heap[pointer + 3]
+    const words = new Uint8Array(firstSize + secondSize)
+    words.set(module.HEAPU8.subarray(first, first + firstSize))
+    words.set(module.HEAPU8.subarray(second, second + secondSize), firstSize)
+    if (!size) return [[words]]
+    let footage: ReadonlyArray<F | undefined> | string = text
+    if (parts !== undefined) {
+      if (parts.length === 1) footage = parts[0]
+      else {
+        const joined: Array<F | undefined> = []
+        for (const part of parts)
+          for (let i = 0; i < part.length; ++i) joined.push(part[i])
+        footage = joined
+      }
+    }
+    return [
+      [words, footage, ...(outgoing?.length ? [outgoing] : [])],
+    ] as unknown as Array<
+      | Uint8Array
+      | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
+    >
+  } finally {
+    active = false
+    owner = undefined
+    text = ''
+    parts = undefined
+    firstGossip = undefined
+    outgoing = undefined
+    outgoingIndices = undefined
+    state = undefined
+    if (handle) module._runtime_batch_end(handle, 0)
+  }
+}
+
+/** Resolves one visible Frame natively, then reads its JavaScript binding slot. */
+export function frame<
+  F,
+  M extends Mode,
+  A,
+  WithAttachment extends boolean = false,
+>(
+  projection: Projection<F, M, A>,
+  at: number,
+  withAttachment?: WithAttachment
+): Frame<F, A, WithAttachment> {
+  const id = projection.wasmRef
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  const pointer = module._runtime_value(id, at) >>> 2
+  if (!pointer)
+    return (withAttachment ? [undefined] : undefined) as Frame<
+      F,
+      A,
+      WithAttachment
+    >
+  // Native allocation may grow memory; acquire the current view after the call.
+  const heap = module.HEAPU32
+  const content = bindings[id]!,
+    token = heap[pointer]
+  const value = content[token]?.[heap[pointer + 1]] as F | undefined
+  if (!withAttachment) return value as Frame<F, A, WithAttachment>
+  const attachment = attachmentState(content)?.values?.[token]
+  return (attachment === undefined ? [value] : [value, attachment]) as Frame<
+    F,
+    A,
+    WithAttachment
+  >
+}
+
+/** Authors trusted local Frames through the dedicated six-word result path. */
+export function insert<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  values: Footage<F, M>,
+  at: number,
+  attachment?: A,
+  resolved = false
+): unknown {
+  const id = projection.wasmRef
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  const content = bindings[id]!
+  const state = attachmentState(content)
+  let options = 0
+  if (state) {
+    attachment = resolved
+      ? attachment
+      : (selectAttachment(state, id, at, attachment) as A | undefined)
+    options = 64 | (Object.is(state.values?.[state.last], attachment) ? 0 : 32)
+  }
+  if (
+    !resolved &&
+    (projection.isValidFootage || projection.attachmentConfig?.validator)
+  ) {
+    validateLocal(projection, values, at, attachment)
+    if (bindings[id] !== content)
+      throw new SequencerError(
+        'PROJECTION_DESTROYED',
+        'Projection has been destroyed.'
+      )
+  }
+  const count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
+  const incoming = content.length
+  if (state) bindAttachment(state, incoming, attachment)
+  const pointer =
+    module._runtime_insert_binary(id, count, incoming, at, options) >>> 2
+  const heap = module.HEAPU32
+  const token = heap[pointer + 6]
+  // An extension reads its suffix directly; only retained or general results need a binding.
+  if (!token || token === 0xffffffff) content.push(values)
+  // Tuple batches contain one canonical Insertion per stable index.
+  if (token === 0xffffffff)
+    return readResult(Operation.Insert, projection, heap[pointer + 7])
+  const coordinates = readBytes(heap[pointer], heap[pointer + 1])
+  // A nonzero target means the suffix extends an existing canonical Insertion.
+  // Gossip retains the caller's suffix; only the internal binding is concatenated.
+  if (token) {
+    let footage = content[token] as unknown[] | string
+    const extent = heap[pointer + 7]
+    if (extent & 0x80000000) {
+      // Preserve caller arrays and retained snapshots before extending private Footage.
+      const base = heap[pointer + 8]
+      footage = footage.slice(base, base + (extent & 0x7fffffff))
+      content[token] = footage
+    }
+    if (projection.mode === 'text')
+      content[token] = (footage as string) + (values as string)
+    else {
+      const end = footage.length
+      for (let i = 0; i < values.length; ++i)
+        (footage as unknown[])[end + i] = values[i]
+    }
+  }
+  if (state) {
+    state.last = token && token !== 0xffffffff ? token : incoming
+    if (state.values) state.values.length = content.length
+  }
+  return [
+    attachment === undefined || !state
+      ? [coordinates, values]
+      : [coordinates, values, attachment],
+  ]
+}
+
+/** Reads the maintained Frame count through the dedicated scalar export. */
+export function length<F, M extends Mode, A>(
+  projection: Projection<F, M, A>
+): number {
+  const id = projection.wasmRef
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  return module._runtime_length(id) >>> 0
+}
+
+/** Merges a whole validated snapshot, without copying its Cues a second time. */
+export function merge<F, M extends Mode, A>(
+  projection: Projection<F, M, A>,
+  snapshot: unknown
+): unknown {
+  const id = projection.wasmRef
+  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
+  const table = bindings[id]
+  const valid = isSequence(snapshot, projection)
+  if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
+  if (!valid) {
+    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+    return undefined
+  }
+  const result = continueIncoming(projection, id, snapshot, true)
+  if (result?.[1]) result[1] = [projection.id, ...result[1]]
+  return result
+}
+
+/** Exports native spans with Footage in the Projection's mode. */
+export function sequence<F, M extends Mode, A>(
+  projection: Projection<F, M, A>
+): Sequence<F, M, A> {
+  const id = projection.wasmRef
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  return [
+    projection.id,
+    ...(readResult(
+      Operation.Sequence,
+      projection,
+      module._runtime_dispatch(
+        Operation.Sequence | (attachmentState(bindings[id]!)?.values ? 64 : 0),
+        id,
+        0,
+        0,
+        0,
+        0,
+        0
+      )
+    ) as unknown[]),
+  ] as unknown as Sequence<F, M, A>
+}
+
+/** Reads an inclusive visible range without mutation descriptors or input storage. */
+export function strip<
+  F,
+  M extends Mode,
+  A,
+  WithAttachments extends boolean = false,
+>(
+  projection: Projection<F, M, A>,
+  start?: number,
+  end?: number,
+  withAttachments?: WithAttachments
+): Strip<F, M, A, WithAttachments> {
+  const id = projection.wasmRef,
+    textMode = projection.mode === 'text'
+  if (id < 0)
+    throw new SequencerError(
+      'PROJECTION_DESTROYED',
+      'Projection has been destroyed.'
+    )
+  const pointer =
+    module._runtime_values(id, start ?? 0, end ?? 0xffffffff) >>> 2
+  if (!pointer)
+    throw new SequencerError(
+      'NATIVE_OPERATION_FAILED',
+      'Projection.strip() failed in the native runtime.'
+    )
+  const heap = module.HEAPU32
+  const spans = heap[pointer],
+    count = heap[pointer + 1]
+  if (!count)
+    return (withAttachments ? [] : textMode ? '' : []) as Strip<
+      F,
+      M,
+      A,
+      WithAttachments
+    >
+  const content = bindings[id]!
+  if (withAttachments)
+    return readAttachedValues(content, spans, count, textMode) as Strip<
+      F,
+      M,
+      A,
+      WithAttachments
+    >
+  if (textMode)
+    return readText(content, spans, count) as Strip<F, M, A, WithAttachments>
+  return readValues(content, spans, count) as Strip<F, M, A, WithAttachments>
+}
+
+/**
+ * ██████╗ ██╗ █████╗  ██████╗ ███╗   ██╗ ██████╗ ███████╗████████╗██╗ ██████╗███████╗
+ * ██╔══██╗██║██╔══██╗██╔════╝ ████╗  ██║██╔═══██╗██╔════╝╚══██╔══╝██║██╔════╝██╔════╝
+ * ██║  ██║██║███████║██║  ███╗██╔██╗ ██║██║   ██║███████╗   ██║   ██║██║     ███████╗
+ * ██║  ██║██║██╔══██║██║   ██║██║╚██╗██║██║   ██║╚════██║   ██║   ██║██║     ╚════██║
+ * ██████╔╝██║██║  ██║╚██████╔╝██║ ╚████║╚██████╔╝███████║   ██║   ██║╚██████╗███████║
+ * ╚═════╝ ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝   ╚═╝   ╚═╝ ╚═════╝╚══════╝
+ */
+
+/** Memory diagnostics for retained native and JavaScript state. */
+export const runtime = { memory }
+
+/** Estimates retained array slots, optionally including text code units. */
+function memory(includeText = true): {
+  bytes: number
+  wasmBytes: number
+  javascriptBytes: number
+} {
+  const arrays = new Set<ReadonlyArray<unknown>>([bindings, free])
+  const strings = new Set<string>()
+  for (let id = 0; id < bindings.length; ++id) {
+    const content = bindings[id]
+    if (!content) continue
+    arrays.add(content)
+    for (const footage of content)
+      if (typeof footage === 'string') {
+        if (includeText) strings.add(footage)
+      } else if (footage) arrays.add(footage)
+  }
+  let javascriptBytes = 0
+  for (const content of bindings) {
+    const s = content && attachmentState(content)
+    if (s?.values) arrays.add(s.values)
+  }
+  for (const array of arrays) javascriptBytes += array.length * 8
+  for (const text of strings) javascriptBytes += text.length * 2
+  const wasmBytes = module.HEAPU32.buffer.byteLength
+  return { bytes: wasmBytes + javascriptBytes, wasmBytes, javascriptBytes }
 }

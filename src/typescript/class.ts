@@ -11,6 +11,7 @@ import type {
   ProjectionEventListenerFor,
   Mode,
   Attachments,
+  AttachmentsParams,
 } from './types/type.js'
 import {
   apply,
@@ -32,6 +33,7 @@ import {
   isIdentifier,
   type Identifier,
 } from './runtime/identifier.js'
+import { threadId } from 'node:worker_threads'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
@@ -53,7 +55,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** */
   public readonly attachmentConfig?: Exclude<
     Configuration<F, A>,
-    { mode: 'tuple' }
+    { mode: 'tuple' } | { mode: 'map' }
   >['attachments']
 
   /** Validates application values in array mode, or stable indices and values in tuple mode. */
@@ -124,10 +126,39 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   }
 
   /** Reads attachments that fall in an half-open range and returns [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...] */
-  public attachments(
-    inclusiveStart?: number,
-    exclusiveEnd?: number
-  ): Attachments<A> {
+  public attachments(params?: AttachmentsParams): Attachments<A> {
+    if (this.mode === 'tuple')
+      throw new SequencerError(
+        'CALLER_ERROR',
+        '`Projection.attachments(...)` is not supported in tuple mode.'
+      )
+
+    let inclusiveStart
+    let exclusiveEnd
+    if (params) {
+      ;({ inclusiveStart, exclusiveEnd } = params)
+      if (
+        inclusiveStart !== undefined &&
+        (!Number.isSafeInteger(inclusiveStart) ||
+          inclusiveStart < 0 ||
+          inclusiveStart >= this.length)
+      )
+        throw new SequencerError(
+          'CALLER_ERROR',
+          '`Projection.attachments(...)` `inclusiveStart` must be a non-negative integer less than or equal to `Projection.length - 1`.'
+        )
+      if (
+        exclusiveEnd !== undefined &&
+        (!Number.isSafeInteger(exclusiveEnd) ||
+          exclusiveEnd < 0 ||
+          exclusiveEnd > this.length)
+      )
+        throw new SequencerError(
+          'CALLER_ERROR',
+          '`Projection.attachments(...)` `exclusiveEnd` must be a non-negative integer less than or equal to `Projection.length`'
+        )
+    }
+
     return attachments<F, M, A>(this, inclusiveStart, exclusiveEnd)
   }
 
@@ -373,5 +404,4 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 }
 
 export type * from './types/type.js'
-export * from './runtime/identifier.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

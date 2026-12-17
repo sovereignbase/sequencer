@@ -1,9 +1,20 @@
 import { Projection } from '../class.js'
+import type { DeepReadonly, Autonymous } from '@sovereignbase/utils'
+
+/** */
 
 /** Validates incoming array Footage. */
 export type ArrayFootageValidator<F, A> = (
   footage: unknown,
   projection: Projection<F, 'array', A>
+) => footage is F
+//
+
+/** Validates incoming Footage at a stable index. */
+export type MapFootageValidator<K extends Autonymous, F> = (
+  key: K,
+  footage: unknown,
+  projection: Projection<F, 'tuple'>
 ) => footage is F
 //
 
@@ -28,7 +39,7 @@ export type AttachmentValidator<F, A> = (
  * @typeParam F - Footage value type.
  * @typeParam A - Attachment value type.
  */
-export type Configuration<F, A = never> =
+export type Configuration<F, A = never, K extends Autonymous = string> =
   | {
       /** Projects a dynamic array of values. */
       mode: 'array'
@@ -56,6 +67,22 @@ export type Configuration<F, A = never> =
 
       /** Batch edits for specified amount of milliseconds before emitting  */
       batchFor?: number
+    }
+  | {
+      /** Projects a dynamic map of key-value pairs. */
+      mode: 'map'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
+
+      /** Validates incoming footage shape. */
+      isValidFootage?: MapFootageValidator<K, A>
     }
   | {
       /** Projects a dynamic text document. */
@@ -106,6 +133,21 @@ export type Configuration<F, A = never> =
 
 /** Supported projection modes. */
 export type Mode = Configuration<unknown>['mode']
+
+/**
+ * ██████╗  █████╗ ██████╗  █████╗ ███╗   ███╗███████╗████████╗███████╗██████╗ ███████╗
+ * ██╔══██╗██╔══██╗██╔══██╗██╔══██╗████╗ ████║██╔════╝╚══██╔══╝██╔════╝██╔══██╗██╔════╝
+ * ██████╔╝███████║██████╔╝███████║██╔████╔██║█████╗     ██║   █████╗  ██████╔╝███████╗
+ * ██╔═══╝ ██╔══██║██╔══██╗██╔══██║██║╚██╔╝██║██╔══╝     ██║   ██╔══╝  ██╔══██╗╚════██║
+ * ██║     ██║  ██║██║  ██║██║  ██║██║ ╚═╝ ██║███████╗   ██║   ███████╗██║  ██║███████║
+ * ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚══════╝
+ */
+
+/** */
+export type AttachmentsParams = {
+  inclusiveStart?: number
+  exclusiveEnd?: number
+}
 
 /**
  * ██████╗ ███████╗ █████╗ ██████╗
@@ -164,31 +206,41 @@ export type Attachments<A> = ReadonlyArray<number | A>
  * Removed values become undefined without shifting other indices.
  */
 export type Change<F, M extends Mode, A = never> = ReadonlyArray<
-  M extends 'tuple'
-    ? Readonly<
+  M extends 'map'
+    ? DeepReadonly<
         [
-          /** Stable index of the affected value. */
-          index: number,
+          /** Stable key of the affected value. */
+          key: string,
 
           /** Resolved value, or undefined if no value remains. */
-          value: F | undefined,
+          value?: F,
         ]
       >
-    : Readonly<
-        [
-          /** First affected position. */
-          inclusiveStart: number,
+    : M extends 'tuple'
+      ? DeepReadonly<
+          [
+            /** Stable index of the affected value. */
+            index: number,
 
-          /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
-          exclusiveEnd: number,
+            /** Resolved value, or undefined if no value remains. */
+            value?: F,
+          ]
+        >
+      : DeepReadonly<
+          [
+            /** First affected position. */
+            inclusiveStart: number,
 
-          /** Inserted Footage. Omitted for pure removals. */
-          footage?: Footage<F, M>,
+            /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
+            exclusiveEnd: number,
 
-          /** Attachment associated with the inserted Footage. */
-          ...attachment: [A] extends [never] ? [] : [attachment?: A],
-        ]
-      >
+            /** Inserted Footage. Omitted for pure removals. */
+            footage?: Footage<F, M>,
+
+            /** Attachment associated with the inserted Footage. */
+            ...attachment: [A] extends [never] ? [] : [attachment?: A],
+          ]
+        >
 >
 //
 

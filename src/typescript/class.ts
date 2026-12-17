@@ -12,6 +12,7 @@ import type {
   Mode,
   Attachments,
   AttachmentsParams,
+  FrameParams,
 } from './types/type.js'
 import {
   apply,
@@ -163,10 +164,10 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   }
 
   /** Reads a frame, optionally paired with its attachment. */
-  public frame<WithAttachment extends boolean = false>(
-    at: number,
-    withAttachment?: WithAttachment
-  ): Frame<F, A, WithAttachment> {
+  public frame<WithAttachment extends boolean = false>({
+    at,
+    withAttachment,
+  }: FrameParams<WithAttachment>): Frame<F, A, WithAttachment> {
     try {
       return frame<F, M, A, WithAttachment>(this, at, withAttachment)
     } catch (cause) {

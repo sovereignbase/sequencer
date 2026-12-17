@@ -149,6 +149,12 @@ export type AttachmentsParams = {
   exclusiveEnd?: number
 }
 
+/** */
+export type FrameParams<WithAttachment extends boolean> = {
+  at: number
+  withAttachment?: WithAttachment
+}
+
 /**
  * ██████╗ ███████╗ █████╗ ██████╗
  * ██╔══██╗██╔════╝██╔══██╗██╔══██╗

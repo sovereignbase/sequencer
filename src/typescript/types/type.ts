@@ -6,7 +6,7 @@ import type { DeepReadonly, Autonymous } from '@sovereignbase/utils'
 /** Validates incoming array Footage. */
 export type ArrayFootageValidator<F, A> = (
   footage: unknown,
-  projection: Projection<F, 'array', A>
+  projection: Projection<'array', F, A>
 ) => footage is F
 //
 
@@ -14,7 +14,7 @@ export type ArrayFootageValidator<F, A> = (
 export type MapFootageValidator<K extends Autonymous, F> = (
   key: K,
   footage: unknown,
-  projection: Projection<F, 'map'>
+  projection: Projection<'map', F, never, K>
 ) => footage is F
 //
 
@@ -22,7 +22,7 @@ export type MapFootageValidator<K extends Autonymous, F> = (
 export type TupleFootageValidator<F> = (
   index: number,
   footage: unknown,
-  projection: Projection<F, 'tuple'>
+  projection: Projection<'tuple', F>
 ) => footage is F
 //
 
@@ -36,7 +36,7 @@ export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
   attachment: unknown,
-  projection: Projection<F, Mode, A>
+  projection: Projection<Mode, F, A>
 ) => attachment is A
 //
 

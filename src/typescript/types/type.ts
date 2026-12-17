@@ -134,10 +134,7 @@ export type Strip<
   WithAttachments extends boolean = false,
 > = WithAttachments extends true
   ? ReadonlyArray<
-      readonly [
-        values: M extends 'text' ? string : Array<T>,
-        attachment?: A,
-      ]
+      readonly [values: M extends 'text' ? string : Array<T>, attachment?: A]
     >
   : M extends 'text'
     ? string

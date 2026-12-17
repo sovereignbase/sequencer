@@ -1,6 +1,4 @@
 import type {
-  ArrayFootageValidator,
-  TupleFootageValidator,
   Configuration,
   Sequence,
   Footage,
@@ -13,6 +11,7 @@ import type {
   Attachments,
   AttachmentsParams,
   FrameParams,
+  FootageValidator,
 } from './types/type.js'
 import {
   apply,
@@ -34,10 +33,15 @@ import {
   isIdentifier,
   type Identifier,
 } from './runtime/identifier.js'
-import { threadId } from 'node:worker_threads'
+import { Autonymous } from '@sovereignbase/utils'
 
 /** Visible Projection of a replicated Sequence. */
-export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
+export class Projection<
+  M extends Mode = Mode,
+  F extends unknown = unknown,
+  A = never,
+  K extends Autonymous = string,
+> {
   /** Persistent identifier stored at index 0 of Gossip and Sequence. */
   public readonly id: Identifier
 
@@ -60,8 +64,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   >['attachments']
 
   /** Validates application values in array mode, or stable indices and values in tuple mode. */
-  public readonly isValidFootage?:
-    ArrayFootageValidator<F, A> | TupleFootageValidator<F>
+  public readonly isValidFootage?: FootageValidator<M, F, A, K>
 
   /** Initializes a Projection, optionally hydrating trusted retained state. */
   public constructor(config: Configuration<F, A> & { mode: M }) {
@@ -128,47 +131,58 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 
   /** Reads attachments that fall in an half-open range and returns [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...] */
   public attachments(params?: AttachmentsParams): Attachments<A> {
-    if (this.mode === 'tuple')
-      throw new SequencerError(
-        'CALLER_ERROR',
-        '`Projection.attachments(...)` is not supported in tuple mode.'
-      )
+    try {
+      if (this.mode === 'tuple')
+        throw new SequencerError(
+          'CALLER_ERROR',
+          '`Projection.attachments(...)` is not supported in tuple mode.'
+        )
 
-    let inclusiveStart
-    let exclusiveEnd
-    if (params) {
-      ;({ inclusiveStart, exclusiveEnd } = params)
-      if (
-        inclusiveStart !== undefined &&
-        (!Number.isSafeInteger(inclusiveStart) ||
-          inclusiveStart < 0 ||
-          inclusiveStart >= this.length)
-      )
-        throw new SequencerError(
-          'CALLER_ERROR',
-          '`Projection.attachments(...)` `inclusiveStart` must be a non-negative integer less than or equal to `Projection.length - 1`.'
+      let inclusiveStart
+      let exclusiveEnd
+
+      if (params) {
+        ;({ inclusiveStart, exclusiveEnd } = params)
+        if (
+          inclusiveStart !== undefined &&
+          (!Number.isSafeInteger(inclusiveStart) ||
+            inclusiveStart < 0 ||
+            inclusiveStart >= this.length)
         )
-      if (
-        exclusiveEnd !== undefined &&
-        (!Number.isSafeInteger(exclusiveEnd) ||
-          exclusiveEnd < 0 ||
-          exclusiveEnd > this.length)
-      )
-        throw new SequencerError(
-          'CALLER_ERROR',
-          '`Projection.attachments(...)` `exclusiveEnd` must be a non-negative integer less than or equal to `Projection.length`'
+          throw new SequencerError(
+            'CALLER_ERROR',
+            '`Projection.attachments(...)` `inclusiveStart` must be a non-negative integer less than or equal to `Projection.length - 1`.'
+          )
+        if (
+          exclusiveEnd !== undefined &&
+          (!Number.isSafeInteger(exclusiveEnd) ||
+            exclusiveEnd < 0 ||
+            exclusiveEnd > this.length)
         )
+          throw new SequencerError(
+            'CALLER_ERROR',
+            '`Projection.attachments(...)` `exclusiveEnd` must be a non-negative integer less than or equal to `Projection.length`'
+          )
+      }
+
+      return attachments<F, M, A>(this, inclusiveStart, exclusiveEnd)
+    } catch (cause) {
+      throw unknownError(cause, 'attachments')
     }
-
-    return attachments<F, M, A>(this, inclusiveStart, exclusiveEnd)
   }
 
   /** Reads a frame, optionally paired with its attachment. */
   public frame<WithAttachment extends boolean = false>({
     at,
     withAttachment,
-  }: FrameParams<WithAttachment>): Frame<F, A, WithAttachment> {
+  }: FrameParams<M, WithAttachment>): Frame<F, A, WithAttachment> {
     try {
+      if (!Number.isSafeInteger(at) || at < 0 || at >= this.length)
+        throw new SequencerError(
+          'CALLER_ERROR',
+          '`Projection.frame(...)` `at` must be a non-negative integer less than or equal to `Projection.length - 1`.'
+        )
+
       return frame<F, M, A, WithAttachment>(this, at, withAttachment)
     } catch (cause) {
       throw unknownError(cause, 'frame')
@@ -224,10 +238,10 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   public insert(
     footage: Footage<F, M>,
     at: number,
-    attachment?: M extends 'tuple' ? never : A
+    withAttachment?: M extends 'tuple' ? never : A
   ): void {
     try {
-      return void insert(this, footage, at, attachment)
+      return void insert(this, footage, at, withAttachment)
     } catch (cause) {
       throw unknownError(cause, 'insert')
     }
@@ -406,3 +420,5 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 
 export type * from './types/type.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'
+
+new Projection({ mode: 'tuple', actorID: 0 }).frame({ at: 0 })

@@ -14,7 +14,7 @@ export type ArrayFootageValidator<F, A> = (
 export type MapFootageValidator<K extends Autonymous, F> = (
   key: K,
   footage: unknown,
-  projection: Projection<F, 'tuple'>
+  projection: Projection<F, 'map'>
 ) => footage is F
 //
 
@@ -25,6 +25,17 @@ export type TupleFootageValidator<F> = (
   projection: Projection<F, 'tuple'>
 ) => footage is F
 //
+
+export type FootageValidator<
+  M extends Mode,
+  F,
+  A,
+  K extends Autonymous,
+> = M extends 'array'
+  ? ArrayFootageValidator<F, A>
+  : M extends 'map'
+    ? MapFootageValidator<K, F>
+    : TupleFootageValidator<F>
 
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
@@ -150,10 +161,15 @@ export type AttachmentsParams = {
 }
 
 /** */
-export type FrameParams<WithAttachment extends boolean> = {
-  at: number
-  withAttachment?: WithAttachment
-}
+export type FrameParams<
+  M extends Mode,
+  WithAttachment extends boolean = never,
+> = M extends 'tuple'
+  ? {
+      at: number
+      withAttachment?: never
+    }
+  : { at: number; withAttachment?: WithAttachment }
 
 /**
  * ██████╗ ███████╗ █████╗ ██████╗

@@ -33,7 +33,7 @@ import {
   isIdentifier,
   type Identifier,
 } from './runtime/identifier.js'
-import { Autonymous } from '@sovereignbase/utils'
+import type { Autonymous } from '@sovereignbase/utils'
 
 /** Visible Projection of a replicated Sequence. */
 export class Projection<

@@ -105,7 +105,7 @@ function accepts<F, M extends Mode, A>(
         }
       }
     }
-    const attachmentValidator = projection.attachments?.validator
+    const attachmentValidator = projection.attachmentConfig?.validator
     if (attachmentValidator && attachment !== undefined) {
       if (pooled) {
         for (const value of attachment) {

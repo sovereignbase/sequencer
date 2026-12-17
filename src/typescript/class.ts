@@ -2,7 +2,6 @@ import type {
   ArrayFootageValidator,
   TupleFootageValidator,
   Configuration,
-  Gossip,
   Sequence,
   Footage,
   Editor,
@@ -12,7 +11,6 @@ import type {
   ProjectionEventListenerFor,
   Mode,
   Attachments,
-  Editor,
 } from './types/type.js'
 import {
   apply,
@@ -44,10 +42,11 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /**  */
   public readonly mode: M
 
+  /** */
   public readonly batchFor?: number
 
   /** */
-  private wasmRef: number
+  public wasmRef: number
 
   /** */
   private eventTarget?: EventTarget
@@ -95,9 +94,14 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
 
       if ('attachments' in config) this.attachmentConfig = config.attachments
 
-      this.wasmRef = wasmRef = create(this, actorID, trustedSequence)
+      this.wasmRef = wasmRef = create(
+        this,
+        actorID,
+        trustedSequence,
+        'maxLength' in config ? config.maxLength : undefined
+      )
     } catch (cause) {
-      if (wasmRef !== undefined) destroy(this, wasmRef)
+      if (wasmRef !== undefined) destroy(this)
       throw unknownError(cause, 'constructor')
     }
   }
@@ -112,9 +116,9 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
    */
 
   /** Returns the visible length; tuple indices retain their extent after removal. */
-  public length(): number {
+  public get length(): number {
     try {
-      return length(this.wasmRef)
+      return length<F, M, A>(this)
     } catch (cause) {
       throw unknownError(cause, 'length')
     }
@@ -125,11 +129,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     inclusiveStart?: number,
     exclusiveEnd?: number
   ): Attachments<A> {
-    return attachments(
-      this.wasmRef,
-      inclusiveStart,
-      exclusiveEnd
-    ) as Attachments<A>
+    return attachments<F, M, A>(this, inclusiveStart, exclusiveEnd)
   }
 
   /** Reads a frame, optionally paired with its attachment. */
@@ -138,11 +138,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     withAttachment?: WithAttachment
   ): Frame<F, A, WithAttachment> {
     try {
-      return frame(this.wasmRef, at, withAttachment) as Frame<
-        F,
-        A,
-        WithAttachment
-      >
+      return frame<F, M, A, WithAttachment>(this, at, withAttachment)
     } catch (cause) {
       throw unknownError(cause, 'frame')
     }
@@ -155,12 +151,12 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     withAttachments?: WithAttachments
   ): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
     try {
-      return strip(
-        this.wasmRef,
+      return strip<F, M, A, WithAttachments>(
+        this,
         inclusiveStart,
         exclusiveEnd,
         withAttachments
-      ) as Strip<F, M extends 'text' ? true : false, A, WithAttachments>
+      )
     } catch (cause) {
       throw unknownError(cause, 'strip')
     }
@@ -169,10 +165,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Exports retained state, compacting fully acknowledged removals in the snapshot. */
   public sequence(): Sequence<F, M, A> {
     try {
-      return [
-        this.id,
-        ...sequence<unknown[]>(this.wasmRef, this.mode === 'text'),
-      ] as unknown as Sequence<F, M, A>
+      return sequence(this)
     } catch (cause) {
       throw unknownError(cause, 'sequence')
     }
@@ -190,9 +183,9 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Authors synchronous edits as one packed Gossip. Completed edits survive callback failure. */
   public group(edit: (editor: Editor<F, A>) => void): void {
     try {
-      return void group(() => this.wasmRef, edit)
+      return void group(this, edit)
     } catch (cause) {
-      throw unknownError(cause, 'batch')
+      throw unknownError(cause, 'group')
     }
   }
 
@@ -201,40 +194,18 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     footage: Footage<F, M>,
     at: number,
     attachment?: M extends 'tuple' ? never : A
-  ): Gossip<F, M, A> {
+  ): void {
     try {
-      return [
-        this.id,
-        ...(insert(
-          this.wasmRef,
-          footage as F[] | string,
-          at,
-          attachment,
-          false
-        ) as unknown[]),
-      ] as Gossip<F, M, A>
+      return void insert(this, footage, at, attachment)
     } catch (cause) {
       throw unknownError(cause, 'insert')
     }
   }
 
   /** Removes an inclusive range. Omitted bounds select the whole Projection. */
-  public remove(
-    inclusiveStart?: number,
-    exclusiveEnd?: number
-  ): Gossip<F, M, A> {
+  public remove(inclusiveStart?: number, exclusiveEnd?: number): void {
     try {
-      return [
-        this.id,
-        ...call<unknown[]>(
-          Operation.Remove,
-          this.wasmRef,
-          inclusiveStart,
-          exclusiveEnd,
-          undefined,
-          undefined
-        ),
-      ] as Gossip<F, M, A>
+      return void call(Operation.Remove, this, inclusiveStart, exclusiveEnd)
     } catch (cause) {
       throw unknownError(cause, 'remove')
     }
@@ -246,20 +217,16 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     inclusiveStart?: number,
     exclusiveEnd?: number,
     attachment?: M extends 'tuple' ? never : A
-  ): Gossip<F, M, A> {
+  ): void {
     try {
-      return [
-        this.id,
-        ...call<unknown[]>(
-          Operation.Replace,
-          this.wasmRef,
-          footage,
-          inclusiveStart,
-          exclusiveEnd,
-          undefined,
-          attachment
-        ),
-      ] as Gossip<F, M, A>
+      void call(
+        Operation.Replace,
+        this,
+        footage,
+        inclusiveStart,
+        exclusiveEnd,
+        attachment
+      )
     } catch (cause) {
       throw unknownError(cause, 'replace')
     }
@@ -277,7 +244,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Applies valid Gossip entries, rejects malformed or invalid entries without applying them. */
   public apply(gossip: unknown): void {
     try {
-      return void apply(this, this.wasmRef, gossip)
+      return void apply(this, gossip)
     } catch (cause) {
       throw unknownError(cause, 'apply')
     }
@@ -286,7 +253,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Merges a whole Sequence, or returns undefined without changes when validation fails. */
   public merge(sequence: unknown): void {
     try {
-      return void merge(this, this.wasmRef, sequence)
+      return void merge(this, sequence)
     } catch (cause) {
       throw unknownError(cause, 'merge')
     }
@@ -305,7 +272,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   public destroy(): void {
     try {
       if (this.wasmRef < 0) return
-      void destroy(this, this.wasmRef)
+      void destroy(this)
       this.wasmRef = -1
       delete this.eventTarget
     } catch (cause) {
@@ -316,7 +283,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   /** Retires an Actor from future compaction requirements. */
   public retire(actorID: number): void {
     try {
-      return void call(Operation.Retire, this.wasmRef, actorID)
+      return void call(Operation.Retire, this, actorID)
     } catch (cause) {
       throw unknownError(cause, 'retire')
     }

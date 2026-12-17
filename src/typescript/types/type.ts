@@ -5,6 +5,7 @@ export type ArrayFootageValidator<F, A> = (
   footage: unknown,
   projection: Projection<F, 'array', A>
 ) => footage is F
+//
 
 /** Validates incoming Footage at a stable index. */
 export type TupleFootageValidator<F> = (
@@ -12,12 +13,14 @@ export type TupleFootageValidator<F> = (
   footage: unknown,
   projection: Projection<F, 'tuple'>
 ) => footage is F
+//
 
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
   attachment: unknown,
   projection: Projection<F, Mode, A>
 ) => attachment is A
+//
 
 /**
  * Projection configuration.
@@ -104,7 +107,121 @@ export type Configuration<F, A = never> =
 /** Supported projection modes. */
 export type Mode = Configuration<unknown>['mode']
 
+/**
+ * ██████╗ ███████╗ █████╗ ██████╗
+ * ██╔══██╗██╔════╝██╔══██╗██╔══██╗
+ * ██████╔╝█████╗  ███████║██║  ██║
+ * ██╔══██╗██╔══╝  ██╔══██║██║  ██║
+ * ██║  ██║███████╗██║  ██║██████╔╝
+ * ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
+ */
+
+/** Scalar read, the tuple is returned only when attachments are requested. */
+export type Frame<
+  T,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? readonly [value: T | undefined, attachment?: A]
+  : T | undefined
 //
+
+/** Range read; requested segments pair consecutive values with their shared attachment. */
+export type Strip<
+  T,
+  StringEncoded extends boolean = false,
+  A = never,
+  WithAttachments extends boolean = false,
+> = WithAttachments extends true
+  ? ReadonlyArray<
+      readonly [
+        values: StringEncoded extends true ? string : Array<T>,
+        attachment?: A,
+      ]
+    >
+  : StringEncoded extends true
+    ? string
+    : Array<T>
+//
+
+/** Attachments covering a half-open range of frames. [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...]*/
+export type Attachments<A> = ReadonlyArray<number | A>
+
+/**
+ * ███████╗██████╗ ██╗████████╗
+ * ██╔════╝██╔══██╗██║╚══██╔══╝
+ * █████╗  ██║  ██║██║   ██║
+ * ██╔══╝  ██║  ██║██║   ██║
+ * ███████╗██████╔╝██║   ██║
+ * ╚══════╝╚═════╝ ╚═╝   ╚═╝
+ */
+
+/**
+ * Changes applied in order to reproduce the visible effect on a Projection.
+ *
+ * In array and text modes, each entry removes the range from
+ * inclusiveStart to exclusiveEnd and inserts Footage at inclusiveStart.
+ * Attachments apply to the inserted Footage.
+ *
+ * In tuple mode, each entry assigns a value at a stable index.
+ * Removed values become undefined without shifting other indices.
+ */
+export type Change<F, M extends Mode, A = never> = ReadonlyArray<
+  M extends 'tuple'
+    ? Readonly<
+        [
+          /** Stable index of the affected value. */
+          index: number,
+
+          /** Resolved value, or undefined if no value remains. */
+          value: F | undefined,
+        ]
+      >
+    : Readonly<
+        [
+          /** First affected position. */
+          inclusiveStart: number,
+
+          /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
+          exclusiveEnd: number,
+
+          /** Inserted Footage. Omitted for pure removals. */
+          footage?: Footage<F, M>,
+
+          /** Attachment associated with the inserted Footage. */
+          ...attachment: [A] extends [never] ? [] : [attachment?: A],
+        ]
+      >
+>
+//
+
+/** Local edits collected by `Projection.group()`. */
+export type Editor<T, A = never> = {
+  /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */
+  insert<Values extends Array<T> | (string extends T ? string : never)>(
+    values: Values,
+    at: number,
+    attachment?: A
+  ): void
+  /** Removes an inclusive range; omitted bounds select the whole Projection. */
+  remove(startAt?: number, endWith?: number): void
+  /** Replaces an inclusive range; omitted bounds select the whole Projection. */
+  replace<Values extends Array<T> | (string extends T ? string : never)>(
+    values: Values,
+    startAt?: number,
+    endWith?: number,
+    attachment?: A
+  ): void
+}
+
+/**
+ * ██████╗ ███████╗██████╗ ██╗     ██╗ ██████╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
+ * ██╔══██╗██╔════╝██╔══██╗██║     ██║██╔════╝██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
+ * ██████╔╝█████╗  ██████╔╝██║     ██║██║     ███████║   ██║   ██║██║   ██║██╔██╗ ██║
+ * ██╔══██╗██╔══╝  ██╔═══╝ ██║     ██║██║     ██╔══██║   ██║   ██║██║   ██║██║╚██╗██║
+ * ██║  ██║███████╗██║     ███████╗██║╚██████╗██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║
+ * ╚═╝  ╚═╝╚══════╝╚═╝     ╚══════╝╚═╝ ╚═════╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+ */
 
 /**
  * Binary-encoded instructions for projecting Footage and Attachments.
@@ -171,6 +288,7 @@ export type Insertion<F, M extends Mode, A = never> = Readonly<
         : [attachment?: A],
   ]
 >
+//
 
 /**
  * Describes an Actor's acknowledgement frontier.
@@ -182,6 +300,7 @@ export type Insertion<F, M extends Mode, A = never> = Readonly<
  * The application should deliver pending history before acknowledging a frontier.
  */
 export type Acknowledgement = Uint8Array
+//
 
 /**
  * Insertions and Acknowledgements exchanged between replicas.
@@ -196,6 +315,7 @@ export type Gossip<F, M extends Mode, A = never> = Readonly<
     ...entries: Array<Acknowledgement | Insertion<F, M, A>>,
   ]
 >
+//
 
 /**
  * Serializable state used to initialize or synchronize a Projection.
@@ -245,108 +365,6 @@ export type Sequence<F, M extends Mode, A = never> = Readonly<
 >
 
 /**
- * Changes applied in order to reproduce the visible effect on a Projection.
- *
- * In array and text modes, each entry removes the range from
- * inclusiveStart to exclusiveEnd and inserts Footage at inclusiveStart.
- * Attachments apply to the inserted Footage.
- *
- * In tuple mode, each entry assigns a value at a stable index.
- * Removed values become undefined without shifting other indices.
- */
-export type Change<F, M extends Mode, A = never> = ReadonlyArray<
-  M extends 'tuple'
-    ? Readonly<
-        [
-          /** Stable index of the affected value. */
-          index: number,
-
-          /** Resolved value, or undefined if no value remains. */
-          value: F | undefined,
-        ]
-      >
-    : Readonly<
-        [
-          /** First affected position. */
-          inclusiveStart: number,
-
-          /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
-          exclusiveEnd: number,
-
-          /** Inserted Footage. Omitted for pure removals. */
-          footage?: Footage<F, M>,
-
-          /** Attachment associated with the inserted Footage. */
-          ...attachment: [A] extends [never] ? [] : [attachment?: A],
-        ]
-      >
->
-
-/**
- * Result of applying Gossip or merging a Sequence into a Projection.
- *
- * Change describes the visible changes to the Projection.
- * Optional Gossip contains Acknowledgements to be shared with replicas.
- */
-export type Result<F, M extends Mode, A = never> = Readonly<
-  [
-    /** Changes to the visible Projection. */
-    change: Change<F, M, A>,
-
-    /** Gossip to be shared with replicas, if generated. */
-    gossip?: Gossip<F, M, A>,
-  ]
->
-
-/** Local edits collected by `Projection.batch()`. */
-export type Batch<T, A = never> = {
-  /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */
-  insert<Values extends Array<T> | (string extends T ? string : never)>(
-    values: Values,
-    at: number,
-    attachment?: A
-  ): void
-  /** Removes an inclusive range; omitted bounds select the whole Projection. */
-  remove(startAt?: number, endWith?: number): void
-  /** Replaces an inclusive range; omitted bounds select the whole Projection. */
-  replace<Values extends Array<T> | (string extends T ? string : never)>(
-    values: Values,
-    startAt?: number,
-    endWith?: number,
-    attachment?: A
-  ): void
-}
-
-/** Scalar read, the tuple is returned only when attachments are requested. */
-export type Frame<
-  T,
-  A = never,
-  WithAttachments extends boolean = false,
-> = WithAttachments extends true
-  ? readonly [value: T | undefined, attachment?: A]
-  : T | undefined
-
-/** Range read; requested segments pair consecutive values with their shared attachment. */
-export type Strip<
-  T,
-  StringEncoded extends boolean = false,
-  A = never,
-  WithAttachments extends boolean = false,
-> = WithAttachments extends true
-  ? ReadonlyArray<
-      readonly [
-        values: StringEncoded extends true ? string : Array<T>,
-        attachment?: A,
-      ]
-    >
-  : StringEncoded extends true
-    ? string
-    : Array<T>
-
-/** Attachments covering a half-open range of frames. [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...]*/
-export type Attachments<A> = ReadonlyArray<number | A>
-
-/**
  * ███████╗██╗   ██╗███████╗███╗   ██╗████████╗   ████████╗ █████╗ ██████╗  ██████╗ ███████╗████████╗
  * ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝   ╚══██╔══╝██╔══██╗██╔══██╗██╔════╝ ██╔════╝╚══██╔══╝
  * █████╗  ██║   ██║█████╗  ██╔██╗ ██║   ██║         ██║   ███████║██████╔╝██║  ███╗█████╗     ██║
@@ -369,11 +387,13 @@ export type ProjectionEventMap<F, M extends Mode, A = never> = {
   /** Reference to an object that failed validation. Compare it against sender objects with a known sender identity and take appropriate action. */
   violation: unknown
 }
+//
 
 /** A Projection event carrying a typed detail payload. */
 export type ProjectionEvent<T> = Event & {
   readonly detail: T
 }
+//
 
 /** A callback or listener object for a Projection event. */
 export type ProjectionEventListener<
@@ -386,6 +406,7 @@ export type ProjectionEventListener<
   | {
       handleEvent(event: ProjectionEvent<ProjectionEventMap<F, M, A>[K]>): void
     }
+//
 
 /** Resolves an event name to its typed listener, with a DOM listener fallback. */
 export type ProjectionEventListenerFor<

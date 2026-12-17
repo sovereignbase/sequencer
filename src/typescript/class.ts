@@ -3,30 +3,30 @@ import type {
   TupleFootageValidator,
   Configuration,
   Gossip,
-  Result,
   Sequence,
   Footage,
-  Batch,
+  Editor,
   Frame,
   Strip,
   ProjectionEventMap,
   ProjectionEventListenerFor,
   Mode,
   Attachments,
+  Editor,
 } from './types/type.js'
 import {
   apply,
   merge,
-  batch,
+  group,
   call,
   create,
   destroy,
   insert,
   length,
-  sequence,
-  value,
-  values,
   attachments,
+  frame,
+  strip,
+  sequence,
 } from './runtime/client.js'
 import { Operation } from './runtime/protocol.js'
 import { SequencerError, unknownError } from './errors/class.js'
@@ -63,7 +63,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     ArrayFootageValidator<F, A> | TupleFootageValidator<F>
 
   /** Initializes a Projection, optionally hydrating trusted retained state. */
-  constructor(config: Configuration<F, A> & { mode: M }) {
+  public constructor(config: Configuration<F, A> & { mode: M }) {
     let wasmRef: number | undefined
     try {
       const { mode, actorID, batchFor, trustedSequence } = config
@@ -102,23 +102,102 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     }
   }
 
-  /** Authors synchronous edits as one packed Gossip. Completed edits survive callback failure. */
-  batch(edit: (editor: Batch<F, A>) => void): Gossip<F, M, A> {
+  /**
+   * ██████╗ ███████╗ █████╗ ██████╗
+   * ██╔══██╗██╔════╝██╔══██╗██╔══██╗
+   * ██████╔╝█████╗  ███████║██║  ██║
+   * ██╔══██╗██╔══╝  ██╔══██║██║  ██║
+   * ██║  ██║███████╗██║  ██║██████╔╝
+   * ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
+   */
+
+  /** Returns the visible length; tuple indices retain their extent after removal. */
+  public length(): number {
+    try {
+      return length(this.wasmRef)
+    } catch (cause) {
+      throw unknownError(cause, 'length')
+    }
+  }
+
+  /** Reads attachments that fall in an half-open range and returns [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...] */
+  public attachments(
+    inclusiveStart?: number,
+    exclusiveEnd?: number
+  ): Attachments<A> {
+    return attachments(
+      this.wasmRef,
+      inclusiveStart,
+      exclusiveEnd
+    ) as Attachments<A>
+  }
+
+  /** Reads a frame, optionally paired with its attachment. */
+  public frame<WithAttachment extends boolean = false>(
+    at: number,
+    withAttachment?: WithAttachment
+  ): Frame<F, A, WithAttachment> {
+    try {
+      return frame(this.wasmRef, at, withAttachment) as Frame<
+        F,
+        A,
+        WithAttachment
+      >
+    } catch (cause) {
+      throw unknownError(cause, 'frame')
+    }
+  }
+
+  /** Reads an half-open range, optionally grouped into consecutive attachment segments. */
+  public strip<WithAttachments extends boolean = false>(
+    inclusiveStart?: number,
+    exclusiveEnd?: number,
+    withAttachments?: WithAttachments
+  ): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
+    try {
+      return strip(
+        this.wasmRef,
+        inclusiveStart,
+        exclusiveEnd,
+        withAttachments
+      ) as Strip<F, M extends 'text' ? true : false, A, WithAttachments>
+    } catch (cause) {
+      throw unknownError(cause, 'strip')
+    }
+  }
+
+  /** Exports retained state, compacting fully acknowledged removals in the snapshot. */
+  public sequence(): Sequence<F, M, A> {
     try {
       return [
         this.id,
-        ...batch(
-          () => this.wasmRef,
-          edit as (editor: Batch<F, unknown>) => void
-        ),
-      ] as Gossip<F, M, A>
+        ...sequence<unknown[]>(this.wasmRef, this.mode === 'text'),
+      ] as unknown as Sequence<F, M, A>
+    } catch (cause) {
+      throw unknownError(cause, 'sequence')
+    }
+  }
+
+  /**
+   * ███████╗██████╗ ██╗████████╗
+   * ██╔════╝██╔══██╗██║╚══██╔══╝
+   * █████╗  ██║  ██║██║   ██║
+   * ██╔══╝  ██║  ██║██║   ██║
+   * ███████╗██████╔╝██║   ██║
+   * ╚══════╝╚═════╝ ╚═╝   ╚═╝
+   */
+
+  /** Authors synchronous edits as one packed Gossip. Completed edits survive callback failure. */
+  public group(edit: (editor: Editor<F, A>) => void): void {
+    try {
+      return void group(() => this.wasmRef, edit)
     } catch (cause) {
       throw unknownError(cause, 'batch')
     }
   }
 
   /** Inserts Footage at a visible boundary, or writes values at stable tuple indices. */
-  insert(
+  public insert(
     footage: Footage<F, M>,
     at: number,
     attachment?: M extends 'tuple' ? never : A
@@ -139,26 +218,11 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     }
   }
 
-  /** Returns the visible length; tuple indices retain their extent after removal. */
-  length(): number {
-    try {
-      return length(this.wasmRef)
-    } catch (cause) {
-      throw unknownError(cause, 'length')
-    }
-  }
-
-  /** Merges a whole Sequence, or returns undefined without changes when validation fails. */
-  merge(snapshot: unknown): Result<F, M, A> | undefined {
-    try {
-      return merge(this, this.wasmRef, snapshot) as Result<F, M, A> | undefined
-    } catch (cause) {
-      throw unknownError(cause, 'merge')
-    }
-  }
-
   /** Removes an inclusive range. Omitted bounds select the whole Projection. */
-  remove(inclusiveStart?: number, exclusiveEnd?: number): Gossip<F, M, A> {
+  public remove(
+    inclusiveStart?: number,
+    exclusiveEnd?: number
+  ): Gossip<F, M, A> {
     try {
       return [
         this.id,
@@ -177,7 +241,7 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
   }
 
   /** Replaces an inclusive range. Omitted bounds select the whole Projection. */
-  replace(
+  public replace(
     footage: Footage<F, M>,
     inclusiveStart?: number,
     exclusiveEnd?: number,
@@ -201,61 +265,6 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     }
   }
 
-  /** Reads attachments that fall in an half-open range and returns [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...] */
-  attachments(inclusiveStart?: number, exclusiveEnd?: number): Attachments<A> {
-    return attachments(
-      this.wasmRef,
-      inclusiveStart,
-      exclusiveEnd
-    ) as Attachments<A>
-  }
-
-  /** Reads a frame, optionally paired with its attachment. */
-  frame<WithAttachment extends boolean = false>(
-    at: number,
-    withAttachment?: WithAttachment
-  ): Frame<F, A, WithAttachment> {
-    try {
-      return frame(this.wasmRef, at, withAttachment) as Frame<
-        F,
-        A,
-        WithAttachment
-      >
-    } catch (cause) {
-      throw unknownError(cause, 'frame')
-    }
-  }
-
-  /** Reads an half-open range, optionally grouped into consecutive attachment segments. */
-  strip<WithAttachments extends boolean = false>(
-    inclusiveStart?: number,
-    exclusiveEnd?: number,
-    withAttachments?: WithAttachments
-  ): Strip<F, M extends 'text' ? true : false, A, WithAttachments> {
-    try {
-      return strip(
-        this.wasmRef,
-        inclusiveStart,
-        exclusiveEnd,
-        withAttachments
-      ) as Strip<F, M extends 'text' ? true : false, A, WithAttachments>
-    } catch (cause) {
-      throw unknownError(cause, 'strip')
-    }
-  }
-
-  /** Exports retained state, compacting fully acknowledged removals in the snapshot. */
-  sequence(): Sequence<F, M, A> {
-    try {
-      return [
-        this.id,
-        ...sequence<unknown[]>(this.wasmRef, this.mode === 'text'),
-      ] as unknown as Sequence<F, M, A>
-    } catch (cause) {
-      throw unknownError(cause, 'sequence')
-    }
-  }
-
   /**
    * ██████╗ ███████╗██████╗ ██╗     ██╗ ██████╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
    * ██╔══██╗██╔════╝██╔══██╗██║     ██║██╔════╝██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
@@ -266,11 +275,20 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
    */
 
   /** Applies valid Gossip entries, rejects malformed or invalid entries without applying them. */
-  public apply(gossip: unknown): Result<F, M, A> | undefined {
+  public apply(gossip: unknown): void {
     try {
-      return apply(this, this.wasmRef, gossip) as Result<F, M, A> | undefined
+      return void apply(this, this.wasmRef, gossip)
     } catch (cause) {
       throw unknownError(cause, 'apply')
+    }
+  }
+
+  /** Merges a whole Sequence, or returns undefined without changes when validation fails. */
+  public merge(sequence: unknown): void {
+    try {
+      return void merge(this, this.wasmRef, sequence)
+    } catch (cause) {
+      throw unknownError(cause, 'merge')
     }
   }
 
@@ -325,13 +343,17 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     listener: ProjectionEventListenerFor<F, M, A, K> | null,
     options?: boolean | AddEventListenerOptions
   ): void {
-    if (!listener) return
+    try {
+      if (typeof listener !== 'function') return
 
-    void (this.eventTarget ??= new EventTarget()).addEventListener(
-      type,
-      listener as EventListenerOrEventListenerObject,
-      options
-    )
+      void (this.eventTarget ??= new EventTarget()).addEventListener(
+        type,
+        listener as EventListenerOrEventListenerObject,
+        options
+      )
+    } catch (cause) {
+      throw unknownError(cause, 'addEventListener')
+    }
   }
 
   /**
@@ -346,11 +368,17 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     listener: ProjectionEventListenerFor<F, M, A, K> | null,
     options?: boolean | EventListenerOptions
   ): void {
-    void this.eventTarget?.removeEventListener(
-      type,
-      listener as EventListenerOrEventListenerObject | null,
-      options
-    )
+    try {
+      if (typeof listener !== 'function') return
+
+      void this.eventTarget?.removeEventListener(
+        type,
+        listener as EventListenerOrEventListenerObject | null,
+        options
+      )
+    } catch (cause) {
+      throw unknownError(cause, 'removeEventListener')
+    }
   }
 
   /**
@@ -363,14 +391,18 @@ export class Projection<F extends unknown, M extends Mode = Mode, A = never> {
     type: K,
     detail: ProjectionEventMap<F, M, A>[K]
   ): void {
-    if (!this.eventTarget) return
+    try {
+      if (!this.eventTarget) return
 
-    const event = new Event(type) as Event & {
-      detail: ProjectionEventMap<F, M, A>[K]
+      const event = new Event(type) as Event & {
+        detail: ProjectionEventMap<F, M, A>[K]
+      }
+
+      event.detail = detail
+      void this.eventTarget.dispatchEvent(event)
+    } catch (cause) {
+      throw unknownError(cause, 'dispatchEvent')
     }
-
-    event.detail = detail
-    void this.eventTarget.dispatchEvent(event)
   }
 }
 

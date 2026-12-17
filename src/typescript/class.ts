@@ -59,7 +59,7 @@ export class Projection<
 
   /** */
   public readonly attachmentConfig?: Exclude<
-    Configuration<F, A>,
+    Configuration<Mode, F, A, K>,
     { mode: 'tuple' } | { mode: 'map' }
   >['attachments']
 
@@ -67,7 +67,7 @@ export class Projection<
   public readonly isValidFootage?: FootageValidator<M, F, A, K>
 
   /** Initializes a Projection, optionally hydrating trusted retained state. */
-  public constructor(config: Configuration<F, A> & { mode: M }) {
+  public constructor(config: Configuration<M, F, A, K>) {
     let wasmRef: number | undefined
     try {
       const { mode, actorID, batchFor, trustedSequence } = config
@@ -181,6 +181,16 @@ export class Projection<
         throw new SequencerError(
           'CALLER_ERROR',
           '`Projection.frame(...)` `at` must be a non-negative integer less than or equal to `Projection.length - 1`.'
+        )
+
+      if (
+        withAttachment !== undefined &&
+        (this.mode === 'tuple' ||
+          (withAttachment !== true && withAttachment !== false))
+      )
+        throw new SequencerError(
+          'CALLER_ERROR',
+          '`Projection.frame(...)` `withAttachment` must be a boolean and is not supported in tuple mode.'
         )
 
       return frame<F, M, A, WithAttachment>(this, at, withAttachment)

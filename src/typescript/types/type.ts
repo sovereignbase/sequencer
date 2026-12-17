@@ -26,16 +26,12 @@ export type TupleFootageValidator<F> = (
 ) => footage is F
 //
 
-export type FootageValidator<
-  M extends Mode,
-  F,
-  A,
-  K extends Autonymous,
-> = M extends 'array'
-  ? ArrayFootageValidator<F, A>
-  : M extends 'map'
-    ? MapFootageValidator<K, F>
-    : TupleFootageValidator<F>
+export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
+  array: ArrayFootageValidator<F, A>
+  tuple: TupleFootageValidator<F>
+  map: MapFootageValidator<K, F>
+  text: never
+}[M]
 
 /** Validates incoming Attachment data. */
 export type AttachmentValidator<F, A> = (
@@ -50,7 +46,17 @@ export type AttachmentValidator<F, A> = (
  * @typeParam F - Footage value type.
  * @typeParam A - Attachment value type.
  */
-export type Configuration<F, A = never, K extends Autonymous = string> =
+export type Configuration<
+  M extends Mode,
+  F,
+  A = never,
+  K extends Autonymous = string,
+> = {
+  mode: M
+
+  /** Validates incoming Footage according to the projection mode. */
+  isValidFootage?: FootageValidator<M, F, A, K>
+} & (
   | {
       /** Projects a dynamic array of values. */
       mode: 'array'
@@ -60,9 +66,6 @@ export type Configuration<F, A = never, K extends Autonymous = string> =
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
-
-      /** Validates incoming footage shape. */
-      isValidFootage?: ArrayFootageValidator<F, A>
 
       /** Enables attachments and configures their behavior. */
       attachments?: {
@@ -91,9 +94,6 @@ export type Configuration<F, A = never, K extends Autonymous = string> =
 
       /** Batch edits for specified amount of milliseconds before emitting  */
       batchFor?: number
-
-      /** Validates incoming footage shape. */
-      isValidFootage?: MapFootageValidator<K, A>
     }
   | {
       /** Projects a dynamic text document. */
@@ -133,17 +133,15 @@ export type Configuration<F, A = never, K extends Autonymous = string> =
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
-      /** Validates incoming footage shape for the specified index. */
-      isValidFootage?: TupleFootageValidator<F>
-
       /** Batch edits for specified amount of milliseconds before emitting  */
       batchFor?: number
     }
+)
 
 //
 
 /** Supported projection modes. */
-export type Mode = Configuration<unknown>['mode']
+export type Mode = 'array' | 'map' | 'text' | 'tuple'
 
 /**
  * ██████╗  █████╗ ██████╗  █████╗ ███╗   ███╗███████╗████████╗███████╗██████╗ ███████╗
@@ -161,15 +159,16 @@ export type AttachmentsParams = {
 }
 
 /** */
-export type FrameParams<
-  M extends Mode,
-  WithAttachment extends boolean = never,
-> = M extends 'tuple'
-  ? {
-      at: number
-      withAttachment?: never
-    }
-  : { at: number; withAttachment?: WithAttachment }
+export type FrameParams<M, WithAttachment extends boolean = false> = {
+  at: number
+  withAttachment?: WithAttachment
+} & (M extends 'tuple'
+  ? true extends WithAttachment
+    ? never
+    : { withAttachment?: never }
+  : true extends WithAttachment
+    ? { withAttachment: WithAttachment }
+    : unknown)
 
 /**
  * ██████╗ ███████╗ █████╗ ██████╗

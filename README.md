@@ -10,9 +10,11 @@ Sequencer provides a total order guarantee for distributed editing. It allows in
 
 ## Contents
 
-- [Array mode](#array-mode) · [Usage](#array-usage) · [Benchmarks](#array-benchmarks)
+- [Dict mode](#dict-mode) · [Usage](#dict-usage) · [Benchmarks](#dict-benchmarks)
+- [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)
 - [Text mode](#text-mode) · [Usage](#text-usage) · [Benchmarks](#text-benchmarks)
 - [Tuple mode](#tuple-mode) · [Usage](#tuple-usage) · [Benchmarks](#tuple-benchmarks)
+- [Value mode](#value-mode) · [Usage](#value-usage) · [Benchmarks](#value-benchmarks)
 - [Errors](#errors) · [Tests](#tests) · [Credits](#credits) · [License](#license)
 
 ## Projection

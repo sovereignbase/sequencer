@@ -231,14 +231,6 @@ function readGossip(
   return entries
 }
 
-/** Returns a fully cleared handle to the free list exactly once. */
-function release(id: number): void {
-  if (!bindings[id]) return
-  module._runtime_dispatch(Operation.Destroy, id, 0, 0, 0, 0, 0)
-  bindings[id] = undefined
-  free.push(id)
-}
-
 /** Groups values by attachment in one pass over native spans and Frame values. */
 function readAttachedValues(
   content: Bindings,
@@ -822,6 +814,14 @@ function complete<F, M extends Mode, A>(
       (change[2] as unknown[] | undefined)?.[0],
     ])
   return result
+}
+
+/** Returns a fully cleared handle to the free list exactly once. */
+function release(id: number): void {
+  if (!bindings[id]) return
+  module._runtime_dispatch(Operation.Destroy, id, 0, 0, 0, 0, 0)
+  bindings[id] = undefined
+  free.push(id)
 }
 
 /**

@@ -160,7 +160,7 @@ export type AttachmentsParams = {
 
 /** */
 export type FrameParams<M, WithAttachment extends boolean = false> = {
-  at: number
+  at?: M extends 'map' ? Autonymous : number
   withAttachment?: WithAttachment
 } & (M extends 'tuple'
   ? true extends WithAttachment

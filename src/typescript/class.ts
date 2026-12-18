@@ -172,28 +172,49 @@ export class Projection<
   }
 
   /** Reads a frame, optionally paired with its attachment. */
-  public frame<WithAttachment extends boolean = false>({
-    at,
-    withAttachment,
-  }: FrameParams<M, WithAttachment>): Frame<F, A, WithAttachment> {
+  public frame<WithAttachment extends boolean = false>(
+    params: FrameParams<M, WithAttachment>
+  ): Frame<F, A, WithAttachment> {
     try {
-      if (!Number.isSafeInteger(at) || at < 0 || at >= this.length)
-        throw new SequencerError(
-          'CALLER_ERROR',
-          '`Projection.frame(...)` `at` must be a non-negative integer less than or equal to `Projection.length - 1`.'
-        )
+      let at
+      let withAttachment
+      if (params) {
+        ;({ at, withAttachment } = params)
 
-      if (
-        withAttachment !== undefined &&
-        (this.mode === 'tuple' ||
-          (withAttachment !== true && withAttachment !== false))
-      )
-        throw new SequencerError(
-          'CALLER_ERROR',
-          '`Projection.frame(...)` `withAttachment` must be a boolean and is not supported in tuple mode.'
+        if (
+          withAttachment !== undefined &&
+          (this.mode === 'tuple' ||
+            (withAttachment !== true && withAttachment !== false))
         )
+          throw new SequencerError(
+            'CALLER_ERROR',
+            '`Projection.frame(...)` `withAttachment` must be a boolean and is not supported in tuple mode.'
+          )
 
-      return frame<F, M, A, WithAttachment>(this, at, withAttachment)
+        if (this.mode === 'map') {
+          if (
+            at !== undefined &&
+            typeof at !== 'string' &&
+            (typeof at !== 'number' || !Number.isSafeInteger(at))
+          )
+            throw new SequencerError(
+              'CALLER_ERROR',
+              '`at` must be a string or a safe integer in map mode.'
+            )
+        } else if (
+          at !== undefined &&
+          (typeof at !== 'number' ||
+            !Number.isSafeInteger(at) ||
+            at < 0 ||
+            at >= this.length)
+        )
+          throw new SequencerError(
+            'CALLER_ERROR',
+            '`at` must be a non-negative integer less than Projection.length.'
+          )
+      }
+
+      return frame<F, M, A, WithAttachment>(this, at ?? 0, withAttachment)
     } catch (cause) {
       throw unknownError(cause, 'frame')
     }

@@ -3,18 +3,18 @@ import type { DeepReadonly, Autonymous } from '@sovereignbase/utils'
 
 /** */
 
-/** Validates incoming array Footage. */
-export type ArrayFootageValidator<F, A> = (
-  footage: unknown,
-  projection: Projection<'array', F, A>
-) => footage is F
-//
-
-/** Validates incoming Footage at a stable index. */
+/** Validates incoming Footage at a stable key. */
 export type MapFootageValidator<K extends Autonymous, F> = (
   key: K,
   footage: unknown,
-  projection: Projection<'map', F, never, K>
+  projection: Projection<'dict', F, never, K>
+) => footage is F
+//
+
+/** Validates incoming array Footage. */
+export type ArrayFootageValidator<F, A> = (
+  footage: unknown,
+  projection: Projection<'list', F, A>
 ) => footage is F
 //
 
@@ -26,11 +26,19 @@ export type TupleFootageValidator<F> = (
 ) => footage is F
 //
 
+/** Validates incoming Footage at a stable index. */
+export type ValueFootageValidator<F> = (
+  footage: unknown,
+  projection: Projection<'value', F>
+) => footage is F
+//
+
 export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
-  array: ArrayFootageValidator<F, A>
+  dict: MapFootageValidator<K, F>
+  list: ArrayFootageValidator<F, A>
   tuple: TupleFootageValidator<F>
-  map: MapFootageValidator<K, F>
   text: never
+  value: ValueFootageValidator<F>
 }[M]
 
 /** Validates incoming Attachment data. */
@@ -58,8 +66,21 @@ export type Configuration<
   isValidFootage?: FootageValidator<M, F, A, K>
 } & (
   | {
-      /** Projects a dynamic array of values. */
-      mode: 'array'
+      /** Projects a dynamic dictionary of key-value pairs. */
+      mode: 'dict'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
+    }
+  | {
+      /** Projects a dynamic list of values. */
+      mode: 'list'
 
       /** Identifies the local actor. */
       actorID: number
@@ -78,19 +99,6 @@ export type Configuration<
         /** Validates incoming attachment shape. */
         validator?: AttachmentValidator<F, A>
       }
-
-      /** Batch edits for specified amount of milliseconds before emitting  */
-      batchFor?: number
-    }
-  | {
-      /** Projects a dynamic map of key-value pairs. */
-      mode: 'map'
-
-      /** Identifies the local actor. */
-      actorID: number
-
-      /** Trusted sequence used to initialize the projection. */
-      trustedSequence?: unknown
 
       /** Batch edits for specified amount of milliseconds before emitting  */
       batchFor?: number
@@ -136,12 +144,25 @@ export type Configuration<
       /** Batch edits for specified amount of milliseconds before emitting  */
       batchFor?: number
     }
+  | {
+      /** Projects independently resolved value. */
+      mode: 'value'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Batch edits for specified amount of milliseconds before emitting  */
+      batchFor?: number
+    }
 )
 
 //
 
 /** Supported projection modes. */
-export type Mode = 'array' | 'map' | 'text' | 'tuple'
+export type Mode = 'dict' | 'list' | 'text' | 'tuple' | 'value'
 
 /**
  * ██████╗  █████╗ ██████╗  █████╗ ███╗   ███╗███████╗████████╗███████╗██████╗ ███████╗
@@ -160,7 +181,7 @@ export type AttachmentsParams = {
 
 /** */
 export type FrameParams<M, WithAttachment extends boolean = false> = {
-  at?: M extends 'map' ? Autonymous : number
+  at?: M extends 'dict' ? Autonymous : number
   withAttachment?: WithAttachment
 } & (M extends 'tuple'
   ? true extends WithAttachment
@@ -192,7 +213,7 @@ export type Frame<
 /** Range read; requested segments pair consecutive values with their shared attachment. */
 export type Strip<
   T,
-  M extends Mode = 'array',
+  M extends Mode = 'list',
   A = never,
   WithAttachments extends boolean = false,
 > = WithAttachments extends true
@@ -227,7 +248,7 @@ export type Attachments<A> = ReadonlyArray<number | A>
  * Removed values become undefined without shifting other indices.
  */
 export type Change<F, M extends Mode, A = never> = ReadonlyArray<
-  M extends 'map'
+  M extends 'dict'
     ? DeepReadonly<
         [
           /** Stable key of the affected value. */
@@ -247,21 +268,23 @@ export type Change<F, M extends Mode, A = never> = ReadonlyArray<
             value?: F,
           ]
         >
-      : DeepReadonly<
-          [
-            /** First affected position. */
-            inclusiveStart: number,
+      : M extends 'value'
+        ? DeepReadonly<F>
+        : DeepReadonly<
+            [
+              /** First affected position. */
+              inclusiveStart: number,
 
-            /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
-            exclusiveEnd: number,
+              /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
+              exclusiveEnd: number,
 
-            /** Inserted Footage. Omitted for pure removals. */
-            footage?: Footage<F, M>,
+              /** Inserted Footage. Omitted for pure removals. */
+              footage?: Footage<F, M>,
 
-            /** Attachment associated with the inserted Footage. */
-            ...attachment: [A] extends [never] ? [] : [attachment?: A],
-          ]
-        >
+              /** Attachment associated with the inserted Footage. */
+              ...attachment: [A] extends [never] ? [] : [attachment?: A],
+            ]
+          >
 >
 //
 
@@ -326,9 +349,11 @@ export type Cues = Uint8Array
  * Missing values are represented by NUL in text mode
  * and undefined in array and tuple modes.
  */
-export type Footage<F, M extends Mode> = M extends 'text'
-  ? string
-  : ReadonlyArray<F | undefined>
+export type Footage<F, M extends Mode> = M extends 'value'
+  ? F
+  : M extends 'text'
+    ? string
+    : ReadonlyArray<F | undefined>
 //
 
 /**

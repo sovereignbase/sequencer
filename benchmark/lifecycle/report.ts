@@ -291,7 +291,7 @@ const makeMarkdown = (report: BenchmarkReport): string => {
     '',
     '## Disk usage',
     '',
-    'Sequence sizes exclude filesystem metadata. JSON and MessagePack use numeric arrays; gzip uses level 9. Encoding and disk I/O are outside API timings.',
+    'Sequence sizes exclude filesystem metadata. MessagePack preserves binary Cues; JSON serializes typed arrays directly. gzip uses level 9. Encoding and disk I/O are outside API timings.',
     '',
     '| Run | direction | Replica | visible Strips | Frames | V8 bytes | disk B/Strip | disk B/Frame | JSON KiB | JSON + gzip KiB | MessagePack KiB | MessagePack + gzip KiB |',
     '| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'

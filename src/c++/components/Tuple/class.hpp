@@ -83,6 +83,8 @@ public:
   std::vector<Word> occupied(Word start, Word end) const;
   /** UINT32_MAX denotes dynamic capacity. Projection retains the visible index extent. */
   const Word capacity;
+  /** Number of indices with a surviving candidate. */
+  Word count{};
   explicit Tuple(Word capacity);
   /** Checks external coordinates before any history or Acknowledgement changes.
    * @param coordinates Incoming Insertion coordinates.

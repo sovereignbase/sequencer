@@ -1,104 +1,134 @@
-/**
- * Counts retained roots outside measured API calls, without coordinate-array allocation.
- * @param words Trusted plain or compact snapshot metadata.
- * @returns Positive-root count as `stripCount`, and all retained canonical identities.
- * These counts describe export records, not native arena fragments or visible workload groups.
- */
-export function sequenceCounts(words: ReadonlyArray<number>): {
-  stripCount: number
-  retainedInsertionCount: number
-} {
-  if (words[0] === 0xffffffff) return sequenceCounts(words.slice(4))
-  let stripCount = 0
-  if (words.length === 0) return { stripCount, retainedInsertionCount: 0 }
-  if (words[0] !== 0) {
-    for (let at = words[0]; at < words.length; at += 6)
-      if ((words[at + 5] | 0) > 0) ++stripCount
-    return { stripCount, retainedInsertionCount: (words.length - words[0]) / 6 }
-  }
-  let at = words[1]
-  const word = () => {
-    const value = words[at++]
-    return value === 0x3fffffff
-      ? (words[at++] | (words[at++] << 16)) >>> 0
-      : value
-  }
-  // Only signed-diff parity matters for positive-root counting; other explicit fields are skipped.
-  for (let i = 0; i < words[2]; ++i) {
-    const control = words[at++]
-    if (control & 1) at += 2
-    if (control & 2) at += 2
-    if (control & 4) word()
-    if (control & 8) word()
-    if (control & 16) word()
-    if (!(control & 32) || !(word() & 1)) ++stripCount
-  }
-  return { stripCount, retainedInsertionCount: words[2] }
-}
-
-/**
- * Expands trusted snapshot metadata for fixture construction and assertions.
- * @param words Plain or compact metadata emitted by the public API.
- * @returns Exact ACK lanes and six-word Insertion records; signed diffs retain uint32 bit patterns.
- * This inspection helper is not part of runtime application or the timed benchmark path.
- */
-export function sequenceMetadata(words: ReadonlyArray<number>): {
+/** Inspects trusted Cues outside API timings. No Footage values are read. */
+export function sequenceMetadata(input: Uint8Array): {
   frontiers: number[][]
   insertions: number[][]
+  mode: number
+  capacity?: number
+  extent: number
 } {
-  if (words[0] === 0xffffffff) return sequenceMetadata(words.slice(4))
+  let bytes = input,
+    at = 0
+  const uint = () => {
+    let value = 0
+    for (let shift = 0; shift <= 28; shift += 7) {
+      const part = bytes[at++]
+      if (part === undefined) throw new RangeError('Truncated Cues')
+      value |= (part & 127) << shift
+      if (!(part & 128)) return value >>> 0
+    }
+    throw new RangeError('Invalid uint32')
+  }
+  if (bytes[0] === 255 && bytes[1] === 3) {
+    at = 2
+    uint()
+    uint()
+    const count = uint()
+    for (let i = 0; i < count; ++i) uint()
+    bytes = bytes.subarray(at)
+    at = 0
+  }
   const frontiers: number[][] = [],
     insertions: number[][] = []
-  if (words.length === 0) return { frontiers, insertions }
-  const packed = words[0] === 0
-  const end = packed ? words[1] : words[0]
-  let at = packed ? 3 : 1
-  const word = () => {
-    const value = words[at++]
-    return value === 0x3fffffff
-      ? (words[at++] | (words[at++] << 16)) >>> 0
-      : value
+  if (!bytes.length) return { frontiers, insertions, mode: 0, extent: 0 }
+  let count = 0,
+    end = bytes.length
+  for (let shift = 0; shift <= 28; shift += 7) {
+    const part = bytes[--end]
+    count |= (part & 127) << shift
+    if (!(part & 128)) break
   }
-  // Session identities always use two halves, independent of scalar escape rules.
-  const session = () => (words[at++] | (words[at++] << 16)) >>> 0
-  while (at < end) {
-    const count = words[at++]
-    const frontier: number[] = []
-    for (let i = 0; i < count; ++i) frontier.push(packed ? word() : words[at++])
-    frontiers.push(frontier)
+  bytes = bytes.subarray(0, end)
+  const header = bytes[at++]
+  if ((header & 15) !== 3) throw new RangeError('Unsupported snapshot format')
+  const mode = header & 32 ? 3 : header & 16 ? 4 : header & 128 ? 2 : 0
+  const extent = header & 128 ? uint() : 0,
+    capacity = header & 64 ? extent : undefined
+  const sessions: number[] = []
+  const session = () => {
+    const index = uint()
+    if (!index) return 0
+    if (index > 1) return sessions[index - 2]
+    const value =
+      (bytes[at] |
+        (bytes[at + 1] << 8) |
+        (bytes[at + 2] << 16) |
+        (bytes[at + 3] << 24)) >>>
+      0
+    at += 4
+    sessions.push(value)
+    return value
   }
-  if (!packed) {
-    for (; at < words.length; at += 6)
-      insertions.push(Array.from(words.slice(at, at + 6)))
-    return { frontiers, insertions }
+  for (let i = 0, actors = uint(); i < actors; ++i) {
+    const size = uint(),
+      row = [uint()]
+    for (let n = 1; n < size; n += 2) row.push(session(), uint())
+    frontiers.push(row)
   }
   let previousSession = 0,
-    nextStart = 1
-  for (let i = 0; i < words[2]; ++i) {
-    const control = words[at++]
-    const insertionSession = control & 1 ? session() : previousSession
-    const anchorSession = control & 2 ? session() : insertionSession
+    previousStart = 0,
+    previousSize = 0,
+    repetitions = 0
+  let repeat: number[] = [],
+    anchorDelta = 0,
+    startDelta = 0
+  const signed = (value: number) => (value >>> 1) ^ -(value & 1)
+  for (let i = 0; i < count; ++i) {
+    if (!repetitions && bytes[at] === 255) {
+      ++at
+      repetitions = uint()
+    }
+    if (repetitions) {
+      --repetitions
+      const row = repeat.slice()
+      row[1] =
+        ((row[0] === previousSession ? previousStart : 0) + anchorDelta) >>> 0
+      row[4] = (previousStart + previousSize + 1 + startDelta) >>> 0
+      insertions.push(row)
+      previousStart = row[4]
+      continue
+    }
+    const control = bytes[at++],
+      insertionSession = control & 1 ? session() : previousSession
+    const anchorSession =
+      (control & 80) === 80 ? 0 : control & 2 ? session() : insertionSession
+    anchorDelta = control & 8 ? signed(uint()) : 0
+    const anchorStart =
+      ((anchorSession === previousSession ? previousStart : 0) +
+        anchorDelta) >>>
+      0
+    const anchorDiff = control & 16 ? 0 : control & 64 ? uint() : 1
+    startDelta = control & 4 ? signed(uint()) : 0
     const start =
-      control & 4
-        ? word()
-        : insertionSession !== previousSession
-          ? 0
-          : nextStart
-    const anchorStart = control & 8 ? word() : control >>> 6
-    const anchorDiff = control & 16 ? word() : 1
-    const zigzag = control & 32 ? word() : 2
-    // Restore signed magnitude for next-start prediction, then expose unsigned wire lanes.
-    const diff = ((zigzag >>> 1) ^ -(zigzag & 1)) | 0
-    insertions.push([
+      ((insertionSession === previousSession
+        ? previousStart + previousSize + 1
+        : 0) +
+        startDelta) >>>
+      0
+    const size = control & 32 ? uint() : 1
+    repeat = [
       anchorSession,
       anchorStart,
       anchorDiff,
       insertionSession,
       start,
-      diff >>> 0,
-    ])
+      (control & 128 ? -size : size) | 0,
+    ]
+    insertions.push(repeat)
     previousSession = insertionSession
-    nextStart = (start + Math.abs(diff) + 1) >>> 0
+    previousStart = start
+    previousSize = size
   }
-  return { frontiers, insertions }
+  if (at !== bytes.length) throw new RangeError('Unexpected trailing Cues')
+  return { frontiers, insertions, mode, capacity, extent }
+}
+/** Counts retained roots, rather than runtime fragments or visible values. */
+export function sequenceCounts(cues: Uint8Array): {
+  stripCount: number
+  retainedInsertionCount: number
+} {
+  const { insertions } = sequenceMetadata(cues)
+  return {
+    stripCount: insertions.filter((row) => row[5] > 0).length,
+    retainedInsertionCount: insertions.length,
+  }
 }

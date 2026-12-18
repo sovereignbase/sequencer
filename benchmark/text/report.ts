@@ -71,7 +71,7 @@ export function render(report: Report, summary = false): string {
   }
   lines.push(
     '',
-    'Encoded snapshots use string Footage in both representations.',
+    'Each mode exports its native Footage representation.',
     '',
     summary
       ? '#### Memory and encoded size'
@@ -110,7 +110,7 @@ export function render(report: Report, summary = false): string {
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Memory includes the identical text payload in both representations. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.`
+    `Measured on ${report.environment}. Payload preparation, peer authoring, encoding and explicit JS process garbage collection are outside API timings. insert.append inserts 16 chunks; concurrent.apply applies four concurrent messages.`
   )
   return lines.join('\n') + '\n'
 }

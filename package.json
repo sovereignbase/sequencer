@@ -45,7 +45,7 @@
     "typecheck:runtime": "tsc --noEmit --project tsconfig.json",
     "test": "npm run build && npm run typecheck && node scripts/run-tests.ts",
     "test:vitest": "node scripts/run-tests.ts vitest --coverage",
-    "test:unit": "node scripts/run-tests.ts vitest test/unit --coverage.enabled=false",
+    "test:projection": "node scripts/run-tests.ts vitest --project Projection --coverage.enabled=false",
     "test:integration": "node scripts/run-tests.ts vitest test/integration --coverage.enabled=false",
     "test:convergence": "node scripts/run-tests.ts vitest test/convergence --coverage.enabled=false",
     "test:stress": "node scripts/run-tests.ts vitest test/stress --coverage.enabled=false",
@@ -58,7 +58,12 @@
     "bench:words": "npm run build:ts && node --expose-gc benchmark/words/index.ts",
     "bench:batch": "npm run build:ts && node --expose-gc benchmark/batch/index.ts",
     "bench:attachments": "npm run build:ts && node --expose-gc benchmark/attachments/index.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "bench:text:lifecycle": "npm run build:ts && node --expose-gc benchmark/index.ts --mode text --suite lifecycle",
+    "bench:text:throughput": "npm run build:ts && node --expose-gc benchmark/index.ts --mode text --suite throughput",
+    "bench:tuple:lifecycle": "npm run build:ts && node --expose-gc benchmark/tuple/lifecycle.ts",
+    "bench:dict": "npm run build:ts && node --expose-gc benchmark/dict/index.ts",
+    "bench:value": "npm run build:ts && node --expose-gc benchmark/value/index.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

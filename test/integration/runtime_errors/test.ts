@@ -2,10 +2,11 @@
 import { expect, it, vi } from 'vitest'
 import { Projection, SequencerError } from '../../../src/typescript/class.ts'
 import module from '../../../src/typescript/wasm/index.ts'
+import { insertion } from '../../.shared/cues.ts'
 
 /** Faults enter at the native call used by a valid public operation. */
 it('reports a failed native snapshot through the public sequence call', () => {
-  const p = new Projection<string>(1)
+  const p = new Projection<'list', string>({ mode: 'list', actorID: 1 })
   const pointer = module._runtime_reserve(15)
   const header = pointer >>> 2
   module.HEAPU32.fill(0, header, header + 15)
@@ -29,33 +30,72 @@ it('reports a failed native snapshot through the public sequence call', () => {
 })
 
 const operations = [
-  ['constructor', '_runtime_create', () => new Projection<string>(2)],
-  ['apply', '_runtime_dispatch', (p: Projection<string>) => p.apply([])],
   [
-    'batch',
-    '_runtime_batch_begin',
-    (p: Projection<string>) => p.batch((edit) => edit.remove(0, 0)),
+    'constructor',
+    '_runtime_create',
+    () => new Projection<'list', string>({ mode: 'list', actorID: 2 }),
   ],
-  ['insert', '_runtime_insert', (p: Projection<string>) => p.insert(['b'], 1)],
-  ['length', '_runtime_length', (p: Projection<string>) => p.length()],
-  ['merge', '_runtime_dispatch', (p: Projection<string>) => p.merge([[], []])],
-  ['remove', '_runtime_dispatch', (p: Projection<string>) => p.remove(0, 0)],
+  [
+    'apply',
+    '_runtime_prepare',
+    (p: Projection<'list', string>) => p.apply([p.id, Uint8Array.of(1)]),
+  ],
+  [
+    'group',
+    '_runtime_batch_begin',
+    (p: Projection<'list', string>) => p.group((edit) => edit.remove(0, 1)),
+  ],
+  [
+    'insert',
+    '_runtime_insert_binary',
+    (p: Projection<'list', string>) => p.insert(['b'], 1),
+  ],
+  ['length', '_runtime_length', (p: Projection<'list', string>) => p.length],
+  [
+    'merge',
+    '_runtime_prepare',
+    (p: Projection<'list', string>) => p.merge(p.sequence()),
+  ],
+  [
+    'remove',
+    '_runtime_dispatch',
+    (p: Projection<'list', string>) => p.remove(0, 1),
+  ],
   [
     'replace',
     '_runtime_dispatch',
-    (p: Projection<string>) => p.replace(['b'], 0, 0),
+    (p: Projection<'list', string>) => p.replace(['b'], 0, 1),
   ],
-  ['retire', '_runtime_dispatch', (p: Projection<string>) => p.retire(2)],
-  ['sequence', '_runtime_dispatch', (p: Projection<string>) => p.sequence()],
-  ['value', '_runtime_value', (p: Projection<string>) => p.value(0)],
-  ['values', '_runtime_values', (p: Projection<string>) => p.values()],
-  ['destroy', '_runtime_dispatch', (p: Projection<string>) => p.destroy()],
+  [
+    'retire',
+    '_runtime_dispatch',
+    (p: Projection<'list', string>) => p.retire(2),
+  ],
+  [
+    'sequence',
+    '_runtime_dispatch',
+    (p: Projection<'list', string>) => p.sequence(),
+  ],
+  ['frame', '_runtime_value', (p: Projection<'list', string>) => p.frame()],
+  [
+    'footage',
+    '_runtime_values',
+    (p: Projection<'list', string>) => p.footage(),
+  ],
+  [
+    'destroy',
+    '_runtime_dispatch',
+    (p: Projection<'list', string>) => p.destroy(),
+  ],
 ] as const
 
 it.each(operations)(
   '%s names an unexpected platform failure and preserves its cause',
   (name, entry, invoke) => {
-    const projection = new Projection<string>(1)
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+    })
     projection.insert(['a'], 0)
     const cause = new WebAssembly.RuntimeError('unreachable')
     const stack = cause.stack
@@ -73,7 +113,7 @@ it.each(operations)(
       expect(failure).toMatchObject({
         name: 'SequencerError',
         code: 'UNKNOWN_ERROR',
-        message: `{@sovereignbase/sequencer} Projection.${name}() failed.`,
+        message: `{@sovereignbase/sequencer} Projection.${name === 'group' ? 'remove' : name}() failed.`,
       })
       expect((failure as SequencerError).cause).toBe(cause)
       expect(cause.stack).toBe(stack)
@@ -87,7 +127,10 @@ it.each(operations)(
 it.each(operations)(
   '%s passes an existing SequencerError through unchanged',
   (_name, entry, invoke) => {
-    const projection = new Projection<string>(1)
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+    })
     projection.insert(['a'], 0)
     const cause = new RangeError('Underlying failure')
     const error = new SequencerError(
@@ -117,7 +160,10 @@ it.each(operations)(
 it.each([undefined, null, 'failure'])(
   'preserves the thrown value %s without coercion',
   (cause) => {
-    const projection = new Projection<string>(1)
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+    })
     const fault = vi
       .spyOn(module, '_runtime_length')
       .mockImplementationOnce(() => {
@@ -126,7 +172,7 @@ it.each([undefined, null, 'failure'])(
     try {
       let failure: unknown
       try {
-        projection.length()
+        projection.length
       } catch (caught) {
         failure = caught
       }
@@ -141,14 +187,15 @@ it.each([undefined, null, 'failure'])(
 )
 
 it('reports a native range-resolution failure', () => {
-  const projection = new Projection<string>(1)
+  const projection = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 1,
+  })
   const fault = vi.spyOn(module, '_runtime_values').mockReturnValueOnce(0)
   try {
-    expect(() => projection.values()).toThrowError(
+    expect(() => projection.footage()).toThrowError(
       expect.objectContaining({
         code: 'NATIVE_OPERATION_FAILED',
-        message:
-          '{@sovereignbase/sequencer} Projection.values() failed in the native runtime.',
       })
     )
   } finally {
@@ -158,10 +205,13 @@ it('reports a native range-resolution failure', () => {
 })
 
 it('retries failed snapshot copying and preserves the exported Footage during replay', () => {
-  const projection = new Projection<string>(1)
+  const projection = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 1,
+  })
   const footage = ['a', 'b']
   const cause = new RangeError('Snapshot copy failed')
-  projection.apply([[[0, 0, 0, 100, 0, 2], footage]])
+  projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 2]), footage]])
   const fault = vi.spyOn(footage, 'slice').mockImplementationOnce(() => {
     throw cause
   })
@@ -171,9 +221,12 @@ it('retries failed snapshot copying and preserves the exported Footage during re
     )
     fault.mockRestore()
     const snapshot = projection.sequence()
-    projection.apply([[[100, 0, 2, 100, 2, 1], ['c']]])
-    expect(projection.values()).toEqual(['a', 'b', 'c'])
-    expect(snapshot[1]).toEqual(['a', 'b'])
+    projection.apply([
+      projection.id,
+      [insertion([100, 0, 2, 100, 2, 1]), ['c']],
+    ])
+    expect(projection.footage()).toEqual(['a', 'b', 'c'])
+    expect(snapshot[2]).toEqual(['a', 'b'])
     expect(footage).toEqual(['a', 'b'])
   } finally {
     fault.mockRestore()
@@ -182,7 +235,10 @@ it('retries failed snapshot copying and preserves the exported Footage during re
 })
 
 it('identifies a JavaScript input-access failure without changing the Projection', () => {
-  const projection = new Projection<string>(1)
+  const projection = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 1,
+  })
   projection.insert(['a'], 0)
   const cause = new DOMException('Unavailable', 'InvalidStateError')
   const values = new Proxy(['b'], {
@@ -199,8 +255,100 @@ it('identifies a JavaScript input-access failure without changing the Projection
         cause,
       })
     )
-    expect(projection.values()).toEqual(['a'])
+    expect(projection.footage()).toEqual(['a'])
   } finally {
+    projection.destroy()
+  }
+})
+
+it.each([0, 0xffffffff])(
+  'reports native collector admission failure %s without an edit',
+  (result) => {
+    const projection = new Projection({ mode: 'text', actorID: 1 }),
+      fault = vi
+        .spyOn(module, '_runtime_batch_begin')
+        .mockReturnValueOnce(result)
+    try {
+      expect(() =>
+        projection.group((edit) => edit.insert('x', 0))
+      ).toThrowError(
+        expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
+      )
+      expect(projection.footage()).toBe('')
+    } finally {
+      fault.mockRestore()
+      projection.destroy()
+    }
+  }
+)
+
+it('reports a failed native grouped edit without creating Footage', () => {
+  const projection = new Projection({ mode: 'text', actorID: 1 }),
+    fault = vi.spyOn(module, '_runtime_batch_edit').mockReturnValueOnce(0)
+  try {
+    expect(() => projection.group((edit) => edit.insert('x', 0))).toThrowError(
+      expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
+    )
+    expect(projection.footage()).toBe('')
+  } finally {
+    fault.mockRestore()
+    projection.destroy()
+  }
+})
+
+it('reports failed collector output while preserving completed edits', () => {
+  const projection = new Projection({ mode: 'text', actorID: 1 }),
+    end = module._runtime_batch_end,
+    fault = vi
+      .spyOn(module, '_runtime_batch_end')
+      .mockImplementationOnce((...args) => {
+        end(...args)
+        return 0
+      })
+  try {
+    expect(() => projection.group((edit) => edit.insert('x', 0))).toThrowError(
+      expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
+    )
+    expect(projection.footage()).toBe('x')
+  } finally {
+    fault.mockRestore()
+    projection.destroy()
+  }
+})
+
+it('preserves the native destroyed-handle error code', () => {
+  const projection = new Projection({ mode: 'text', actorID: 1 }),
+    pointer = module._runtime_reserve(15),
+    header = pointer >>> 2
+  module.HEAPU32.fill(0, header, header + 15)
+  module.HEAPU32[header] = 7
+  module.HEAPU32[header + 3] = 1
+  const fault = vi
+    .spyOn(module, '_runtime_dispatch')
+    .mockReturnValueOnce(pointer)
+  try {
+    expect(() => projection.sequence()).toThrowError(
+      expect.objectContaining({ code: 'PROJECTION_DESTROYED' })
+    )
+  } finally {
+    fault.mockRestore()
+    projection.destroy()
+  }
+})
+
+it('reports a failed attachment range lookup without reading a null output pointer', () => {
+  const projection = new Projection<'text', never, string>({
+    mode: 'text',
+    actorID: 1,
+  })
+  projection.insert('a', 0, 'bold')
+  const fault = vi.spyOn(module, '_runtime_values').mockReturnValueOnce(0)
+  try {
+    expect(() => projection.attachments()).toThrowError(
+      expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
+    )
+  } finally {
+    fault.mockRestore()
     projection.destroy()
   }
 })

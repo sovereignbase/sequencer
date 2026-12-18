@@ -7,6 +7,7 @@ class Batch {
 public:
   /** Projection whose existing editing algorithms author these operations. */
   const Word projection;
+  const Word mode;
   /** Author Sessions shared by all coordinates in this callback scope. */
   const std::array<Word, 2> sessions;
   /** Coordinate stream; Footage remains in JavaScript. */
@@ -22,8 +23,9 @@ private:
   void flush();
 
 public:
-  Batch(Word projection, Word increasing, Word decreasing)
-      : projection(projection), sessions{increasing, decreasing}, writer(bytes, sessions) {}
+  Batch(Word projection, Word increasing, Word decreasing, Word mode = 0)
+      : projection(projection), mode(mode), sessions{increasing, decreasing},
+        writer(bytes, sessions) {}
   /** Retains a canonical operation, joining only consecutive positive extensions.
    * @param coordinates Authored operation; no content is applied again.
    * @param attachment Index in the outgoing payload pool, or zero when absent.

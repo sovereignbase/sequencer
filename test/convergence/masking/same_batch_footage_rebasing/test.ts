@@ -1,31 +1,55 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Same-batch masks cannot rebase Footage before consumer Splices read their original spans. */
 import { expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
 it.each(['apply', 'merge'] as const)(
   '%s preserves Splice Footage before same-batch masking rebases its binding',
   async (method) => {
-    const origin = new Projection<string>(100)
+    const origin = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
     origin.insert(['root'], 0)
     const snapshot = origin.sequence()
-    const author = new Projection<string>(5, snapshot)
-    const receiver = new Projection<string>(1, snapshot)
+    const author = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 5,
+      trustedSequence: snapshot,
+    })
+    const receiver = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: snapshot,
+    })
     try {
       for (const peer of [author, receiver])
-        peer.apply([[1], [2], [3], [4], [5]])
+        peer.apply([
+          peer.id,
+          acknowledgement([1]),
+          acknowledgement([2]),
+          acknowledgement([3]),
+          acknowledgement([4]),
+          acknowledgement([5]),
+        ])
       const delta = [
-        ...author.insert(['a', 'b', 'c', 'd', 'e'], 0),
-        ...author.remove(0, 2),
+        author.id,
+        ...publish(author, () =>
+          author.insert(['a', 'b', 'c', 'd', 'e'], 0)
+        ).slice(1),
+        ...publish(author, () => author.remove(0, 3)).slice(1),
       ]
-      const before: Array<string | undefined> = receiver.values()
+      const before: Array<string | undefined> = receiver.footage()
       const result =
         method === 'merge'
-          ? receiver.merge(author.sequence())
-          : receiver.apply(delta)
+          ? observe(receiver, () => receiver.merge(author.sequence()))
+          : observe(receiver, () => receiver.apply(delta))
       expect(result).toBeDefined()
-      for (const [from, to, values] of result![0])
+      for (const [from, to, values] of result.changes)
         before.splice(from, to - from, ...(values ?? []))
-      expect(receiver.values()).toEqual(['d', 'e', 'root'])
-      expect(before).toEqual(receiver.values())
+      expect(receiver.footage()).toEqual(['d', 'e', 'root'])
+      expect(before).toEqual(receiver.footage())
     } finally {
       origin.destroy()
       author.destroy()

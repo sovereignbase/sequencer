@@ -1,8 +1,9 @@
 # Sequencer throughput benchmark
 
 Throughput repeatedly calls one public API on an independent Projection at each
-starting size. The defaults are three runs at checkpoints from 100 to 25,000 Strips,
-with generated Strip lengths of 1–100 Frames, matching lifecycle inputs.
+starting size. The defaults are three runs at checkpoints from 100 to 25,000
+initial append calls, each adding 1–100 Frames. Consecutive appends can coalesce
+into fewer Strips. Raw bursts report the actual initial and final Strip counts.
 Lifecycle follows one document through growth and shrinkage; throughput isolates
 each call pattern in its own burst.
 
@@ -11,7 +12,7 @@ npm run bench:throughput
 npm run bench:throughput -- --runs 1 --max-strips 100 --burst-ms 10 --max-calls 1000 --no-output
 ```
 
-`--start-strips` controls the first size, `--max-strips` the last. Checkpoints
+The shared `--start-strips` option controls the first append count, `--max-strips` the last. Checkpoints
 include the configured scales within that range and both exact endpoints. `--runs`,
 `--seed`, Strip length options, `--warmup-cycles`, `--output` and `--no-output`
 are shared with lifecycle. Reports default to `benchmark/.results/throughput.{json,md}`.
@@ -24,15 +25,15 @@ requested duration. Warmup uses a separate fixture for each case.
 
 Results are grouped alphabetically by method and then case in console, JSON and
 Markdown reports. Case names use `method.case`, for example `insert.head`,
-`insert.random`, `insert.tail`, `value.head`, `value.random` and `value.tail`.
+`insert.random`, `insert.tail`, `frame.head`, `frame.random` and `frame.tail`.
 Tables separate the method and case into their own columns.
 
-`insert`, `remove`, `replace`, `value` and bounded `values` each cover the same
+`insert`, `remove`, `replace`, `frame` and bounded `footage` each cover the same
 five positions: `head`, `tail`, `sameIndex`, `middle` and `random`.
 `middle` tracks the current midpoint; `sameIndex` keeps the initial midpoint fixed.
-Bounded `values` reads the same number of Frames in every position:
+Bounded `footage` reads the same number of Frames in every position:
 the smaller of the maximum configured Strip length and initial document length.
-Full-document `values`, `length`, `sequence`, hydrated and empty construction,
+Full-document `footage`, `length`, `sequence`, hydrated and empty construction,
 and retirement of distinct active Actors are measured separately.
 
 `apply.insert`, `apply.remove` and `apply.replace` replay fresh causally ordered
@@ -40,10 +41,8 @@ tail operations authored by another Projection outside timing. Removals delete
 one Frame; replacements replace one Frame with one Frame.
 `apply.duplicate`, `apply.duplicateRemove` and `apply.duplicateReplace` repeatedly
 replay an already materialized insertion, removal or replacement, respectively.
-`merge` receives incremental Sequences whose earlier parents are already known.
-`merge.insert` receives fresh insertions and `merge.duplicate` receives one
-already materialized insertion. Both merge cases include the same actor-only
-frontier. Duplicate cases measure validation and deduplication.
+`merge.insert` receives fresh one-operation root Sequences created outside timing.
+`merge.duplicate` repeatedly receives an already merged Sequence. Duplicate cases measure validation and deduplication.
 
 The entire API-call loop is timed, including dispatch, target selection and result
 assignment. Preparation, payload generation, snapshots, serialization, fixture

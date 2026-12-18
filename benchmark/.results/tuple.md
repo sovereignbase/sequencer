@@ -1,69 +1,69 @@
 # Tuple benchmarks
 
-2026-12-12T17:47:54.716Z · local run
+2026-12-18T17:57:21.168Z · local run
 
-Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.
+Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.
 
 ## Throughput (ops/s)
 
-| Indices | Method / case | Projection | Static tuple | Tuple / Projection |
+| Indices | Method / case | List | Static tuple | Tuple / List |
 | ---: | --- | ---: | ---: | ---: |
-| 2 | create.empty | 1,990,850 | 1,923,944 | 0.97× |
-| 2 | create.sequence | 742,471 | 707,269 | 0.95× |
-| 2 | batch.insert | 1,414,509 | 705,816 | 0.50× |
-| 2 | replace.random | 1,080,700 | 999,359 | 0.92× |
-| 2 | apply.replace | 468,031 | 733,176 | 1.57× |
-| 2 | apply.duplicate | 1,332,996 | 1,253,092 | 0.94× |
-| 2 | merge.duplicate | 1,213,256 | 1,212,224 | 1.00× |
-| 2 | length | 47,571,029 | 40,314,741 | 0.85× |
-| 2 | value.random | 21,476,483 | 33,918,186 | 1.58× |
-| 2 | values | 7,398,371 | 6,170,850 | 0.83× |
-| 2 | sequence | 3,440,383 | 2,054,253 | 0.60× |
-| 4 | create.empty | 1,944,548 | 1,649,819 | 0.85× |
-| 4 | create.sequence | 528,156 | 490,758 | 0.93× |
-| 4 | batch.insert | 1,514,965 | 673,642 | 0.44× |
-| 4 | replace.random | 906,734 | 1,324,280 | 1.46× |
-| 4 | apply.replace | 560,171 | 843,565 | 1.51× |
-| 4 | apply.duplicate | 1,454,949 | 1,398,706 | 0.96× |
-| 4 | merge.duplicate | 1,149,341 | 1,091,758 | 0.95× |
-| 4 | length | 62,446,162 | 65,208,135 | 1.04× |
-| 4 | value.random | 18,666,467 | 46,019,545 | 2.47× |
-| 4 | values | 5,255,504 | 5,945,286 | 1.13× |
-| 4 | sequence | 3,062,979 | 1,514,224 | 0.49× |
-| 8 | create.empty | 1,631,345 | 1,654,866 | 1.01× |
-| 8 | create.sequence | 365,439 | 424,484 | 1.16× |
-| 8 | batch.insert | 1,882,618 | 435,373 | 0.23× |
-| 8 | replace.random | 805,339 | 1,063,418 | 1.32× |
-| 8 | apply.replace | 469,159 | 794,977 | 1.69× |
-| 8 | apply.duplicate | 1,178,409 | 1,248,603 | 1.06× |
-| 8 | merge.duplicate | 670,234 | 692,050 | 1.03× |
-| 8 | length | 27,244,736 | 27,320,528 | 1.00× |
-| 8 | value.random | 13,215,202 | 45,285,664 | 3.43× |
-| 8 | values | 3,583,124 | 3,908,290 | 1.09× |
-| 8 | sequence | 1,963,816 | 1,540,591 | 0.78× |
-| 100 | create.empty | 1,951,332 | 1,854,037 | 0.95× |
-| 100 | create.sequence | 56,820 | 76,472 | 1.35× |
-| 100 | batch.insert | 2,089,436 | 88,930 | 0.04× |
-| 100 | replace.random | 958,009 | 1,253,459 | 1.31× |
-| 100 | apply.replace | 623,300 | 900,192 | 1.44× |
-| 100 | apply.duplicate | 1,545,510 | 1,490,936 | 0.96× |
-| 100 | merge.duplicate | 144,654 | 126,158 | 0.87× |
-| 100 | length | 30,809,904 | 31,626,685 | 1.03× |
-| 100 | value.random | 9,984,433 | 43,102,721 | 4.32× |
-| 100 | values | 460,940 | 568,232 | 1.23× |
-| 100 | sequence | 157,984 | 160,245 | 1.01× |
+| 2 | create.empty | 147,657 | 149,451 | 1.01× |
+| 2 | create.sequence | 160,774 | 152,599 | 0.95× |
+| 2 | group.insert | 594,580 | 534,792 | 0.90× |
+| 2 | replace.random | 385,756 | 336,208 | 0.87× |
+| 2 | apply.replace | 205,312 | 260,544 | 1.27× |
+| 2 | apply.duplicate | 447,229 | 432,158 | 0.97× |
+| 2 | merge.duplicate | 1,104,750 | 997,938 | 0.90× |
+| 2 | length | 23,917,335 | 23,958,965 | 1.00× |
+| 2 | frame.random | 16,204,150 | 17,047,910 | 1.05× |
+| 2 | footage | 5,000,426 | 5,351,434 | 1.07× |
+| 2 | sequence | 1,315,123 | 1,163,038 | 0.88× |
+| 4 | create.empty | 164,684 | 158,206 | 0.96× |
+| 4 | create.sequence | 146,060 | 162,896 | 1.12× |
+| 4 | group.insert | 806,834 | 644,207 | 0.80× |
+| 4 | replace.random | 394,756 | 402,255 | 1.02× |
+| 4 | apply.replace | 245,304 | 233,782 | 0.95× |
+| 4 | apply.duplicate | 475,195 | 467,213 | 0.98× |
+| 4 | merge.duplicate | 910,121 | 797,686 | 0.88× |
+| 4 | length | 23,528,118 | 24,108,233 | 1.02× |
+| 4 | frame.random | 12,468,413 | 18,068,772 | 1.45× |
+| 4 | footage | 4,224,550 | 4,299,786 | 1.02× |
+| 4 | sequence | 1,228,815 | 1,099,914 | 0.90× |
+| 8 | create.empty | 173,747 | 151,628 | 0.87× |
+| 8 | create.sequence | 140,221 | 141,461 | 1.01× |
+| 8 | group.insert | 838,826 | 463,995 | 0.55× |
+| 8 | replace.random | 312,350 | 326,200 | 1.04× |
+| 8 | apply.replace | 168,503 | 247,692 | 1.47× |
+| 8 | apply.duplicate | 415,593 | 401,745 | 0.97× |
+| 8 | merge.duplicate | 623,687 | 627,197 | 1.01× |
+| 8 | length | 21,748,617 | 23,184,246 | 1.07× |
+| 8 | frame.random | 8,821,528 | 18,024,609 | 2.04× |
+| 8 | footage | 3,008,599 | 3,326,897 | 1.11× |
+| 8 | sequence | 1,079,165 | 908,032 | 0.84× |
+| 100 | create.empty | 168,062 | 163,401 | 0.97× |
+| 100 | create.sequence | 50,818 | 60,033 | 1.18× |
+| 100 | group.insert | 916,945 | 92,821 | 0.10× |
+| 100 | replace.random | 414,520 | 483,524 | 1.17× |
+| 100 | apply.replace | 235,528 | 285,630 | 1.21× |
+| 100 | apply.duplicate | 507,639 | 488,365 | 0.96× |
+| 100 | merge.duplicate | 131,090 | 87,815 | 0.67× |
+| 100 | length | 23,765,032 | 23,700,877 | 1.00× |
+| 100 | frame.random | 5,948,846 | 18,507,518 | 3.11× |
+| 100 | footage | 490,951 | 582,870 | 1.19× |
+| 100 | sequence | 150,936 | 163,832 | 1.09× |
 
 ## Memory and encoded size
 
 | Indices | Mode | Estimated allocated memory (KiB) | MessagePack (KiB) | MessagePack + gzip (KiB) |
 | ---: | --- | ---: | ---: | ---: |
-| 2 | Projection | 0.63 | 0.03 | 0.04 |
-| 2 | Static tuple | 0.68 | 0.04 | 0.05 |
-| 4 | Projection | 1.33 | 0.06 | 0.05 |
-| 4 | Static tuple | 0.90 | 0.06 | 0.07 |
-| 8 | Projection | 2.17 | 0.12 | 0.08 |
-| 8 | Static tuple | 1.34 | 0.10 | 0.09 |
-| 100 | Projection | 20.08 | 0.67 | 0.57 |
-| 100 | Static tuple | 11.29 | 0.51 | 0.35 |
+| 2 | List | 0.60 | 0.04 | 0.06 |
+| 2 | Static tuple | 0.64 | 0.04 | 0.06 |
+| 4 | List | 1.26 | 0.05 | 0.07 |
+| 4 | Static tuple | 0.82 | 0.05 | 0.07 |
+| 8 | List | 2.02 | 0.06 | 0.08 |
+| 8 | Static tuple | 1.18 | 0.07 | 0.09 |
+| 100 | List | 19.38 | 0.44 | 0.43 |
+| 100 | Static tuple | 10.01 | 0.43 | 0.34 |
 
-Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Batch insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates include live native allocations, exercised runtime buffers and JS array slots, including Footage arrays, for one instance. Referenced payload contents, unused WASM capacity and JS object headers are excluded.
+Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Grouped insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates include live native allocations, exercised runtime buffers and JS array slots, including Footage arrays, for one instance. Referenced payload contents, unused WASM capacity and JS object headers are excluded.

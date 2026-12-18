@@ -11,7 +11,12 @@ void Batch::flush() {
   writer.append(pending);
   has_pending = false;
 }
-void Batch::append(const Coordinates &c, Word attachment) {
+void Batch::append(const Coordinates &coordinates, Word attachment) {
+  auto c = coordinates;
+  if (mode == 3) {
+    c.anchor_diff = attachment - 1;
+    attachment = 0;
+  }
   if (has_pending && c.extension() && pending.session == c.session &&
       c.start == pending.start + Word(pending.diff) &&
       std::int64_t(pending.diff) + c.diff <= INT32_MAX &&

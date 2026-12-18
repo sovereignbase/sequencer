@@ -1,3 +1,4 @@
+import { watch, assertAccepted } from '../.shared/transport.ts'
 /** Identical editing traces compare individual binary Gossip with native batch output. */
 import { strict as assert } from 'node:assert'
 import { arch, cpus, platform } from 'node:os'
@@ -23,7 +24,7 @@ import type {
 import type { RuntimeMemoryResult } from '../.shared/types.ts'
 import { render } from './report.ts'
 
-export type Mode = 'individual' | 'batch'
+export type Mode = 'individual' | 'group'
 const workloads = [
   'append',
   'prepend',
@@ -117,33 +118,23 @@ function trace(
   return { actions, expected }
 }
 
-/** Runs an ordinary mutator with the same inclusive bounds as the editor. */
+/** Authors the same trace directly or inside one public group. */
 function authorEdits(
-  source: PublicProjection<string>,
+  source: PublicProjection<'text', string>,
   input: Trace,
   mode: Mode
-): Gossip<string, boolean, true> {
-  if (mode === 'batch')
-    return source.batch((edit) => {
-      for (const action of input.actions) {
-        if (action.kind === 'insert') edit.insert(action.text, action.at)
-        else if (action.kind === 'remove') edit.remove(action.at, action.end)
-        else edit.replace(action.text, action.at, action.end)
-      }
-    })
-  const gossip: Array<Gossip<string, boolean, true>[number]> = []
-  for (const action of input.actions) {
-    const result =
-      action.kind === 'insert'
-        ? source.insert(action.text, action.at, true)
-        : action.kind === 'remove'
-          ? source.remove(action.at, action.end, true)
-          : source.replace(action.text, action.at, action.end, true)
-    gossip.push(...result)
+): void {
+  const edits = () => {
+    for (const action of input.actions) {
+      if (action.kind === 'insert') source.insert(action.text, action.at)
+      else if (action.kind === 'remove')
+        source.remove(action.at, action.end + 1)
+      else source.replace(action.text, action.at, action.end + 1)
+    }
   }
-  return gossip
+  if (mode === 'group') source.group(edits)
+  else edits()
 }
-
 /** Times authoring and transport separately; only one receiver contributes to its memory estimate. */
 function measure(
   run: number,
@@ -151,80 +142,109 @@ function measure(
   mode: Mode,
   inputs: Trace[]
 ): Sample {
-  const initial = new PeerProjection<string>(9)
-  initial.apply([[1], [2], [9]])
+  const initial = new PeerProjection<'text', string>({
+    mode: 'text',
+    actorID: 9,
+  })
+  initial.apply([
+    initial.id,
+    Uint8Array.of(1),
+    Uint8Array.of(2),
+    Uint8Array.of(9),
+  ])
   initial.insert(initialText, 0)
-  const snapshot = initial.sequence(true, true)
+  const snapshot = initial.sequence()
   initial.destroy()
   const authors = inputs.map(
-    (_, i) => new PeerProjection<string>(i + 1, snapshot, undefined, true)
+    (_, i) =>
+      new PeerProjection<'text', string>({
+        mode: 'text',
+        actorID: i + 1,
+        trustedSequence: snapshot,
+      })
   )
-  let receiver = new Projection<string>(9, snapshot, undefined, true)
-  let decodedReceiver: Projection<string> | undefined
+  let receiver = new Projection<'text', string>({
+    mode: 'text',
+    actorID: 9,
+    trustedSequence: snapshot,
+  })
+  let decodedReceiver: Projection<'text', string> | undefined
   try {
+    for (const state of [...authors, receiver]) watch(state)
     globalThis.gc?.()
     let start = 0,
       authorMilliseconds = 0
-    const gossip: Gossip<string, boolean, true>[] = []
+    const gossip: Gossip<string, 'text'>[] = []
     for (let i = 0; i < authors.length; ++i) {
       start = performance.now()
-      gossip.push(authorEdits(authors[i], inputs[i], mode))
+      const channel = watch(authors[i])
+      channel.outgoing.length = 0
+      authorEdits(authors[i], inputs[i], mode)
       authorMilliseconds += performance.now() - start
+      gossip.push([
+        authors[i].id,
+        ...channel.outgoing
+          .splice(0)
+          .flatMap((packet) => (packet as readonly unknown[]).slice(1)),
+      ] as Gossip<string, 'text'>)
       // Causal authors receive preceding history before their own timed edits.
-      if (workload.startsWith('causal.') && i + 1 < authors.length)
-        assert(authors[i + 1].apply(gossip[i], true, true))
+      if (workload.startsWith('causal.') && i + 1 < authors.length) {
+        authors[i + 1].apply(gossip[i])
+        assertAccepted(authors[i + 1])
+      }
     }
     for (let i = 0; i < authors.length; ++i)
-      assert.equal(
-        authors[i].values(undefined, undefined, true),
-        inputs[i].expected
-      )
+      assert.equal(authors[i].footage(), inputs[i].expected)
     start = performance.now()
     const messages = gossip.map((value) => encode(value))
     const encodeMilliseconds = performance.now() - start
     start = performance.now()
     const decoded = messages.map((value) => decode(value))
     const decodeMilliseconds = performance.now() - start
-    const applied = []
     start = performance.now()
-    for (const value of gossip) applied.push(receiver.apply(value, true, true))
+    for (const value of gossip) receiver.apply(value)
     const applyMilliseconds = performance.now() - start
-    for (const result of applied) assert(result)
-    decodedReceiver = new Projection<string>(9, snapshot, undefined, true)
-    const received = []
+    assertAccepted(receiver)
+    decodedReceiver = new Projection<'text', string>({
+      mode: 'text',
+      actorID: 9,
+      trustedSequence: snapshot,
+    })
+    watch(decodedReceiver)
     start = performance.now()
-    for (const message of messages)
-      received.push(decodedReceiver.apply(decode(message), true, true))
+    for (const message of messages) decodedReceiver.apply(decode(message))
     const receiveMilliseconds = performance.now() - start
-    for (const result of received) assert(result)
-    assert.equal(
-      decodedReceiver.values(undefined, undefined, true),
-      receiver.values(undefined, undefined, true)
-    )
+    assertAccepted(decodedReceiver)
+    assert.equal(decodedReceiver.footage(), receiver.footage())
     decodedReceiver.destroy()
     decodedReceiver = undefined
     // Every active Actor sees the full history before the complete frontier exchange.
-    const replies: Array<Gossip<string, false, true>> = []
     for (const state of [...authors, receiver])
       for (const value of decoded) {
-        const result = state.apply(value, true, true)
-        assert(result)
-        if (result[1]) replies.push(result[1])
+        state.apply(value)
+        assertAccepted(state)
       }
+    const replies = [...authors, receiver].flatMap((state) =>
+      watch(state).outgoing.splice(0)
+    )
     for (const state of [...authors, receiver])
-      for (const reply of replies) assert(state.apply(reply, true, true))
+      for (const reply of replies) {
+        state.apply(reply)
+        assertAccepted(state)
+      }
     for (const author of authors)
-      assert.equal(
-        author.values(undefined, undefined, true),
-        receiver.values(undefined, undefined, true)
-      )
+      assert.equal(author.footage(), receiver.footage())
     for (const author of authors) author.destroy()
-    const checkpoint = receiver.sequence(true, true)
+    const checkpoint = receiver.sequence()
     const documentBytes = encode(checkpoint).byteLength
     if (run) {
       receiver.destroy()
       resetRuntime()
-      receiver = new Projection<string>(9, checkpoint, undefined, true)
+      receiver = new Projection<'text', string>({
+        mode: 'text',
+        actorID: 9,
+        trustedSequence: checkpoint,
+      })
     }
     return {
       run,
@@ -240,14 +260,18 @@ function measure(
         gossip.reduce(
           (n, value) =>
             n +
-            value.reduce(
-              (sum, entry) =>
-                sum +
-                (entry instanceof Uint8Array
-                  ? entry.byteLength
-                  : entry[0].byteLength),
-              0
-            ),
+            value
+              .slice(1)
+              .reduce(
+                (sum, entry) =>
+                  sum +
+                  (typeof entry === 'string'
+                    ? 0
+                    : entry instanceof Uint8Array
+                      ? entry.byteLength
+                      : entry[0].byteLength),
+                0
+              ),
           0
         ) / gossip.length,
       updateBytes:
@@ -303,8 +327,8 @@ async function main() {
           )
         )
       for (const mode of (run % 2
-        ? ['individual', 'batch']
-        : ['batch', 'individual']) as Mode[]) {
+        ? ['individual', 'group']
+        : ['group', 'individual']) as Mode[]) {
         resetRuntime()
         measure(0, workload, mode, inputs)
         report.samples.push(measure(run, workload, mode, inputs))

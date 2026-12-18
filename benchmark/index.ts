@@ -27,6 +27,7 @@ const usage = [
   '  npm run bench -- [options]',
   '',
   'Options:',
+  '  --mode <name>         list or text (default: list)',
   '  --suite <name>        lifecycle or throughput (default: both)',
   `  --start-strips <n>    Throughput starting size (default: ${defaults.initialStripCount})`,
   `  --burst-ms <n>        Throughput burst duration (default: ${defaults.burstMilliseconds})`,
@@ -52,6 +53,7 @@ const readInteger = (name: string, value: string | undefined): number => {
 }
 /** Resolves suite-specific scales, exact checkpoints and optional report output. */
 export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
+  let mode: BenchmarkConfig['mode'] = 'list'
   let suite: BenchmarkConfig['suite'] = defaults.suites[0]
   let {
     initialStripCount,
@@ -70,6 +72,11 @@ export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
     if (argument === '--help') {
       console.log(usage)
       process.exit(0)
+    } else if (argument === '--mode') {
+      const value = arguments_[++index]
+      if (value !== 'list' && value !== 'text')
+        throw new TypeError('--mode must be list or text.')
+      mode = value
     } else if (argument === '--suite') {
       const value = arguments_[++index]
       if (value !== 'lifecycle' && value !== 'throughput')
@@ -109,7 +116,7 @@ export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
   maximumStripCount ??= defaults.maximumStripCount[suite]
   outputPath =
     outputPath === undefined
-      ? `${defaults.outputDirectory}/${suite}.json`
+      ? `${defaults.outputDirectory}/${mode === 'list' ? '' : mode + '-'}${suite}.json`
       : outputPath
   if (initialStripCount <= 0 || burstMilliseconds <= 0 || maximumCalls <= 0)
     throw new RangeError(
@@ -143,6 +150,7 @@ export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
     ])
   ).sort((left, right) => left - right)
   return {
+    mode,
     suite,
     initialStripCount,
     burstMilliseconds,

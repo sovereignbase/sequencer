@@ -6,7 +6,7 @@ import { memoryUnit } from '../.shared/units.ts'
 export function render(report: Report, summary = false): string {
   const mean = (values: number[]) =>
     values.reduce((sum, value) => sum + value, 0) / values.length
-  const modes = ['projection', 'tuple'] as const
+  const modes = ['list', 'tuple'] as const
   const memory = memoryUnit(report.space.map((sample) => sample.allocatedBytes))
   const sizes = [...new Set(report.samples.map((sample) => sample.size))].sort(
     (a, b) => a - b
@@ -18,11 +18,11 @@ export function render(report: Report, summary = false): string {
     ...(summary ? [] : ['# Tuple benchmarks', '']),
     sourceLine(report),
     '',
-    `Arithmetic means of ${report.runs} runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.`,
+    `Arithmetic means of ${report.runs} runs. A List versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.`,
     '',
     summary ? '#### Throughput (ops/s)' : '## Throughput (ops/s)',
     '',
-    '| Indices | Method / case | Projection | Static tuple | Tuple / Projection |',
+    '| Indices | Method / case | List | Static tuple | Tuple / List |',
     '| ---: | --- | ---: | ---: | ---: |',
   ]
   for (const size of sizes) {
@@ -31,10 +31,10 @@ export function render(report: Report, summary = false): string {
         summary &&
         ![
           'create.sequence',
-          'batch.insert',
+          'group.insert',
           'replace.random',
           'apply.replace',
-          'value.random',
+          'frame.random',
         ].includes(operation)
       )
         continue
@@ -72,13 +72,13 @@ export function render(report: Report, summary = false): string {
         mean(samples.map((sample) => sample.allocatedBytes))
       )
       lines.push(
-        `| ${size} | ${mode === 'tuple' ? 'Static tuple' : 'Projection'} | ${allocated} | ${kib(samples.map((sample) => sample.msgpackBytes))} | ${kib(samples.map((sample) => sample.gzipBytes))} |`
+        `| ${size} | ${mode === 'tuple' ? 'Static tuple' : 'List'} | ${allocated} | ${kib(samples.map((sample) => sample.msgpackBytes))} | ${kib(samples.map((sample) => sample.gzipBytes))} |`
       )
     }
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Batch insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates include live native allocations, exercised runtime buffers and JS array slots, including Footage arrays, for one instance. Referenced payload contents, unused WASM capacity and JS object headers are excluded.`,
+    `Measured on ${report.environment}. Fixtures are hydrated compacted snapshots after one replacement per field. Each case warms up for ≥25 ms and measures ≥50 ms of API time; mutation bursts restart after 4,096 replacements. Grouped insertions use 512 fresh instances per burst, constructed outside timing. Peer authoring, encoding, result checks, destruction and explicit JS process garbage collection are outside API timings. Memory estimates include live native allocations, exercised runtime buffers and JS array slots, including Footage arrays, for one instance. Referenced payload contents, unused WASM capacity and JS object headers are excluded.`,
     ''
   )
   return lines.join('\n')

@@ -1,12 +1,14 @@
+import type { CoordinateInsertion } from '../../../.shared/sequence.ts'
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Hydrated traversal must preserve indexed reads and subsequent edits across fragments and competitors. */
 import { makeSequence } from '../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Insertion } from '../../../../src/typescript/types/type.ts'
 describe('sequence jump preoptimization', () => {
   it('hydrates successive fragment boundaries and their same-point competitors', () => {
     const frames = Array.from({ length: 256 }, (_, index) => index)
-    const insertions: Array<Insertion<number>> = [
+    const insertions: Array<CoordinateInsertion<number>> = [
       [[0, 0, 0, 100, 0, frames.length], frames],
     ]
     const expected = [...frames]
@@ -17,14 +19,22 @@ describe('sequence jump preoptimization', () => {
       insertions.push([[100, 0, at, 200, index * 2, 1], [-at - 1000]])
       expected.splice(index * 4 + 1, 0, -at, -at - 1000)
     }
-    const hydrated = new Projection<number>(1, makeSequence([], insertions))
-    expect(hydrated.values()).toEqual(expected)
-    expect(new Projection<number>(1, hydrated.sequence()).values()).toEqual(
-      expected
-    )
+    const hydrated = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: makeSequence([], insertions),
+    })
+    expect(hydrated.footage()).toEqual(expected)
+    expect(
+      new Projection<'list', number>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: hydrated.sequence(),
+      }).footage()
+    ).toEqual(expected)
     hydrated.insert([9999], 255)
     expected.splice(255, 0, 9999)
-    expect(hydrated.values()).toEqual(expected)
+    expect(hydrated.footage()).toEqual(expected)
   })
   /**
    * Verifies that reconstruction from a retained Sequence prebuilds valid
@@ -32,46 +42,66 @@ describe('sequence jump preoptimization', () => {
    */
   it('creates valid square-root-spaced jumps during reconstruction', () => {
     // Consecutive appends may coalesce; hydration must preserve all sixteen Frames.
-    const source = new Projection<number>(1)
+    const source = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
     for (let value = 0; value < 16; ++value)
-      source.insert([value], source.length())
+      source.insert([value], source.length)
     const sequence = source.sequence()
     // Hydration rebuilds whichever traversal structure the retained roots require.
-    const recreated = new Projection<number>(2, sequence)
+    const recreated = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: sequence,
+    })
     for (const position of [0, 4, 8, 12, 15, 7, 3, 11])
-      expect(recreated.value(position)).toBe(position)
+      expect(recreated.frame({ at: position })).toBe(position)
     // Jump preoptimization must not change any visible Footage.
-    expect(recreated.values()).toEqual(source.values())
+    expect(recreated.footage()).toEqual(source.footage())
   })
   it('retains valid jumps through local and remote edits inside prebuilt spans', () => {
-    const source = new Projection<number>(1)
+    const source = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
     const expected: number[] = []
     for (let i = 0; i < 16; ++i) {
       const frames = Array.from({ length: 8 }, (_, j) => i * 8 + j)
-      source.insert(frames, source.length())
+      source.insert(frames, source.length)
       expected.push(...frames)
     }
     const sequence = source.sequence()
-    const local = new Projection<number>(2, sequence)
-    const remote = new Projection<number>(3, sequence)
+    const local = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: sequence,
+    })
+    const remote = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: sequence,
+    })
     for (let i = 0; i < 64; ++i) {
       const index = (i * 37) % expected.length
       const removing = i % 3 === 0
       const update = removing
-        ? local.remove(index, index)
-        : local.insert([-i], index)
+        ? publish(local, () => local.remove(index, index + 1))
+        : publish(local, () => local.insert([-i], index))
       expected.splice(index, removing ? 1 : 0, ...(removing ? [] : [-i]))
-      const result = remote.apply(update)!
-      if (result[1]) local.apply(result[1])
+      const result = observe(remote, () => remote.apply(update))!
+      if (result.gossip) local.apply(result.gossip)
       for (const projection of [local, remote]) {
-        expect(projection.value(index)).toBe(expected[index])
-        expect(projection.values()).toEqual(expected)
+        expect(projection.frame({ at: index })).toBe(expected[index])
+        expect(projection.footage()).toEqual(expected)
         for (const position of [
           0,
           expected.length - 1,
           Math.floor(expected.length / 2),
         ])
-          expect(projection.value(position)).toBe(expected[position])
+          expect(projection.frame({ at: position })).toBe(expected[position])
       }
     }
   })

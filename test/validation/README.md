@@ -3,6 +3,7 @@
 | Cases                 | Contract                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Insertions            | Accept binary Cues and mode-specific Footage; reject malformed shapes, truncated fields and trailing bytes.                                 |
+| Byte views            | Reject detached views and Proxy wrappers. Read the actual byte length without application property access.                                  |
 | Application values    | Check each supplied Frame and attachment once. Skip missing `undefined` values; validate present `false`, `0`, `""` and `null` attachments. |
 | Tuples                | Pass the stable index decoded from Cues to the Footage predicate.                                                                           |
 | Acknowledgements      | Accept complete actor and Session frontiers; reject incomplete or overflowing integers.                                                     |

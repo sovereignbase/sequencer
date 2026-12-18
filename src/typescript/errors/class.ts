@@ -1,11 +1,9 @@
 /** Semantic error codes reported by the Sequencer public API. */
 export type SequencerErrorCode =
-  | 'INVALID_ATTACHMENTS'
   | 'FOOTAGE_VALIDATION_FAILED'
   | 'ATTACHMENT_VALIDATION_FAILED'
   | 'UNKNOWN_ERROR'
   | 'PROJECTION_DESTROYED'
-  | 'BATCH_CLOSED'
   | 'NATIVE_OPERATION_FAILED'
   | 'INVALID_CONFIGURATION'
   | 'CALLER_ERROR'

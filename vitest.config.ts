@@ -2,7 +2,7 @@ import { defineConfig as define_config } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
 
 /**
- * Runs the TypeScript unit, convergence, and generative stress suites against
+ * Runs the Projection, convergence, and generative stress suites against
  * the current source tree while publishing test and V8 coverage reports.
  */
 export default define_config({
@@ -11,7 +11,16 @@ export default define_config({
       {
         extends: true,
         test: {
-          include: ['test/unit/**/test.ts', 'test/convergence/**/test.ts'],
+          name: 'Projection',
+          include: ['test/Projection/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'convergence',
+          include: ['test/convergence/**/test.ts'],
           browser: {
             enabled: true,
             headless: true,

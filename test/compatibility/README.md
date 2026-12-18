@@ -1,18 +1,18 @@
 # Runtime compatibility
 
-Run `npm run test:compatibility` to build the package and execute the same public-API suite in Node (ESM and CommonJS), Bun, Deno, Edge Runtime, workerd, Chromium, Firefox, and WebKit.
+`npm run test:compatibility` builds the package and runs one public-API suite in
+Node (ESM and CommonJS), Bun, Deno, Edge Runtime, workerd, Chromium, Firefox and
+WebKit. Launchers only load and execute [.shared/suite.ts](.shared/suite.ts).
 
-The suite covers local editing, Footage identity, value types, ordered/shuffled/reverse delivery, duplicate apply/merge, concurrent insertion ordering, compaction, large snapshot export, repeated JSON snapshot/hydration, and indexed traversal after hydration. Runtime adapters only load and execute this shared suite; expectations live in `.shared/suite.ts`.
+Every runtime checks all five modes: edits, reverse and duplicate Gossip,
+snapshot hydration, grouping, rejection, length, frame and Footage reads.
+Additional cases cover inherited attachments, application array identity in
+Value mode, large lists and UTF-16 text, library errors, original causes and
+calls after destruction. Replication uses binary Cues; active Actors are
+registered before removals.
 
-Every runtime also verifies the exported `SequencerError`, its code, message and
-`cause`, and the error raised after destruction. Node verifies class identity
-against the exports of each package format separately.
-
-Text checks include UTF-16 string Gossip, text Splices and retained string snapshot hydration.
-Binary checks cover byte Gossip, batched edits, ACK exchange and byte snapshot hydration.
-Attachment checks cover inherited inserts, replacement attachments, acknowledged
-deletion, snapshot hydration and batch edits with numeric and binary words.
-
-JSON transport omits absent optional Footage fields, keeping masks as six-field tuples. Active receivers are registered before removals so compaction follows the acknowledgement model.
-
-Bun uses the executable on PATH, including the one installed by CI. If Bun is absent from PATH, the adapter resolves the npm package's executable from its `bin` metadata. Deno uses its installed npm launcher. workerd runs locally through Wrangler's Miniflare dependency. Browsers use Playwright's matching binaries; install them with `npx playwright install` if missing. A missing runtime or browser fails the suite instead of silently skipping its tests.
+Bun uses PATH or its npm package's executable metadata; Deno uses its installed
+npm launcher. workerd runs locally through Wrangler's Miniflare dependency.
+Browsers use matching Playwright binaries. Missing runtimes fail visibly rather
+than silently skipping checks. Results feed the generated HTML test report and
+README runtime list.

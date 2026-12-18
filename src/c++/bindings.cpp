@@ -56,11 +56,12 @@ struct Output {
   std::vector<EntryView> gossip;
   std::vector<std::uint8_t> bytes;
   // Descriptor pointers refer to source storage; source must outlive JavaScript consumption.
-  [[gnu::always_inline]] std::pair<Word, Word> expose(const Gossip &source, bool tuple = false) {
-    expose_binary(source, tuple);
+  [[gnu::always_inline]] std::pair<Word, Word> expose(const Gossip &source, Word mode = 0) {
+    expose_binary(source, mode);
     return {address(gossip.data()), Word(gossip.size())};
   }
-  [[gnu::noinline]] void expose_binary(const Gossip &source, bool tuple) {
+  [[gnu::noinline]] void expose_binary(const Gossip &source, Word mode) {
+    const auto tuple = mode >= 2;
     // Byte output tags: 3 Insertion, 4 ACK, 5 tuple Insertion with an offset prefix.
     bytes.clear();
     gossip.clear();
@@ -72,7 +73,8 @@ struct Output {
       auto begin = Word(bytes.size());
       const auto acknowledgement = e.acknowledgement_count != 0;
       if (tuple && !acknowledgement) {
-        const auto offset = e.insertion.content_start;
+        const auto offset =
+            mode == 3 ? e.insertion.coordinates.anchor_diff : e.insertion.content_start;
         bytes.resize(bytes.size() + sizeof(offset));
         std::memcpy(bytes.data() + begin, &offset, sizeof(offset));
         begin += sizeof(offset);
@@ -106,8 +108,12 @@ struct Output {
           writer.uint(Word(end - i));
           writer.uint(source[end].frontier[0]);
           WordsWriter<true> batch(bytes);
-          for (; i < end; ++i)
-            batch.append(source[i].insertion.coordinates);
+          for (; i < end; ++i) {
+            auto coordinates = source[i].insertion.coordinates;
+            if (mode == 3)
+              coordinates.anchor_diff = 0;
+            batch.append(coordinates);
+          }
           batch.flush();
         } else {
           const auto &c = e.insertion.coordinates;
@@ -117,7 +123,10 @@ struct Output {
                                 source[i + 1].frontier[2] == c.start - c.diff;
           if (combined)
             writer.byte(255);
-          writer.append(e.insertion.coordinates);
+          auto coordinates = e.insertion.coordinates;
+          if (mode == 3)
+            coordinates.anchor_diff = 0;
+          writer.append(coordinates);
           if (combined)
             writer.uint(source[++i].frontier[0]);
         }
@@ -143,8 +152,8 @@ struct Output {
     header[10] = Word(copied.size());
   }
   /** Publishes visible changes and acknowledgement Gossip. */
-  [[gnu::always_inline]] void expose_result(bool tuple) {
-    const auto [pointer, count] = expose(result.gossip, tuple);
+  [[gnu::always_inline]] void expose_result(Word mode) {
+    const auto [pointer, count] = expose(result.gossip, mode);
     header[3] = address(result.changes.data());
     header[4] = Word(result.changes.size());
     header[5] = pointer;
@@ -193,7 +202,7 @@ bool valid_prepared_coordinates(const Coordinates &c, Word mode) {
   if (!c.session || !c.diff || c.diff == INT32_MIN ||
       Word(c.diff < 0 ? -c.diff : c.diff) > UINT32_MAX - c.start)
     return false;
-  if (mode != 2)
+  if (mode < 2)
     return true;
   return c.session && c.start <= UINT32_MAX - 2 && c.anchor_diff != UINT32_MAX &&
          (c.diff == 1 ? !(c.anchor_session | c.anchor_start) : c.diff == -1 && c.anchor_session);
@@ -205,6 +214,7 @@ struct Reader {
   bool tuple = false;
   bool text = false;
   bool importing = true;
+  Word mode{};
   Word capacity = UINT32_MAX, extent = 0;
   std::pair<Insertion, std::span<const Word>> invalid() {
     valid = false;
@@ -450,6 +460,7 @@ struct Reader {
     return true;
   }
   std::pair<std::vector<Insertion>, std::vector<Word>> binary_sequence(Word content) {
+    mode = text ? 1 : 0;
     std::vector<Insertion> insertions;
     std::vector<Word> frontiers;
     if (input.empty() || input[0] > (input.size() - 1) * sizeof(Word)) {
@@ -468,8 +479,10 @@ struct Reader {
     const auto records = reader.records();
     const auto header = reader.byte();
     tuple = header & 128;
-    reader.compact = (header & 63) == 3;
-    if (((header & 63) != 1 && !reader.compact) || (!tuple && (header & 64))) {
+    mode = header & 32 ? 3 : header & 16 ? 4 : tuple ? 2 : text ? 1 : 0;
+    reader.compact = (header & 15) == 3;
+    if (((header & 15) != 1 && !reader.compact) || (!tuple && (header & 112)) ||
+        ((header & 48) == 48)) {
       valid = false;
       return {};
     }
@@ -597,14 +610,14 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_prepare(std::uint32_t kind, st
   reader.importing = false;
   reader.text = mode == 1;
   try {
-    if (mode > 2 || input.empty())
+    if (mode > 4 || input.empty())
       return nullptr;
     if (kind == Preparation::sequence) {
-      attachments_enabled = mode != 2;
+      attachments_enabled = mode < 2;
       if (!read_attachment_header(payloads))
         return nullptr;
       auto [records, frontiers] = reader.binary_sequence(1);
-      if (!reader.valid || reader.tuple != (mode == 2) ||
+      if (!reader.valid || reader.mode != mode ||
           (!snapshot_attachments.empty() && reader.bindings != snapshot_attachments.size()))
         return nullptr;
       prepared.records = std::move(records);
@@ -651,7 +664,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_prepare(std::uint32_t kind, st
     prepared.kind = kind;
     prepared.view = {preparation_generation, address(prepared.records.data()),
                      Word(prepared.records.size()),
-                     Word(prepared.pooled) | (Word(prepared.single_text) << 1)};
+                     Word(prepared.pooled) | (Word(prepared.single_text) << 1), prepared.bindings};
     return prepared.view.data();
   } catch (...) {
     prepared.kind = 0;
@@ -684,7 +697,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
   prepared.kind = 0;
   prepared.view[0] = ++preparation_generation;
   auto &p = *projections[id];
-  if ((kind != Preparation::acknowledgement && bool(p.tuple) != (prepared.mode == 2)) ||
+  if ((kind != Preparation::acknowledgement && p.mode != prepared.mode) ||
       (kind == Preparation::sequence && p.tuple && prepared.capacity != p.tuple->capacity))
     return out.header.data();
   if (p.tuple) {
@@ -746,7 +759,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
       p.frontier.observe(prepared.final_frontier);
   }
   out.header[0] = 4;
-  out.expose_result(bool(p.tuple));
+  out.expose_result(p.mode);
   out.expose_effects();
   out.header[12] = address(out.attachments.data());
   out.header[13] = Word(out.attachments.size());
@@ -758,13 +771,14 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
  * @param tuple Whether indices identify stable registers.
  * @param capacity Fixed register count, or UINT32_MAX for dynamic growth.
  */
-EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void runtime_create(std::uint32_t id, std::uint32_t actor,
-                                                           bool tuple, std::uint32_t capacity) {
+EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void
+runtime_create(std::uint32_t id, std::uint32_t actor, std::uint32_t mode, std::uint32_t capacity) {
   using namespace sequencer;
   if (projections.size() <= id)
     projections.resize(std::size_t(id) + 1);
   projections[id] =
-      std::make_unique<Projection>(actor, next_session(), next_session(), tuple, capacity);
+      std::make_unique<Projection>(actor, next_session(), next_session(), mode >= 2, capacity);
+  projections[id]->mode = mode;
 }
 /** Releases the native history at a handle, including its pending dependencies.
  * @param id Handle to release; absent handles are harmless.
@@ -786,7 +800,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_begin(std::uint32_t id,
     const auto &p = *projections[id];
     if ((require_tuple & 1) && !p.tuple)
       return 0;
-    return address(new Batch(id, p.increase_clock[0], p.decrease_clock[0]));
+    return address(new Batch(id, p.increase_clock[0], p.decrease_clock[0], p.mode));
   } catch (...) {
     return UINT32_MAX;
   }
@@ -842,7 +856,8 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_batch_edit(std::uint32_t handle, std:
         batch.append(p.insert(count, content, start, text).coordinates, attachment);
     } else if (operation == 5)
       batch.append(p.remove(start == UINT32_MAX ? 0 : start,
-                            end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end));
+                            end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end),
+                   attachment);
     else
       batch.append(p.replace(count, content, start == UINT32_MAX ? 0 : start,
                              end == UINT32_MAX ? std::int64_t(p.length()) - 1 : end, text),
@@ -923,6 +938,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     }
   }
   bool configured = false, tuple_enabled = false;
+  Word configured_mode = 0;
   Word tuple_capacity = UINT32_MAX;
   if (operation == 0 && (arg2 & 2)) {
     if (input.size() < 2) {
@@ -930,7 +946,8 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       return out.header.data();
     }
     configured = true;
-    tuple_enabled = input[0] != 0;
+    configured_mode = input[0];
+    tuple_enabled = configured_mode >= 2;
     tuple_capacity = input[1];
     input = input.subspan(2);
   }
@@ -952,7 +969,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       if (tuple_enabled && (header & 64))
         tuple_capacity = reader.uint();
     }
-    runtime_create(id, arg0, tuple_enabled, tuple_capacity);
+    runtime_create(id, arg0, configured_mode, tuple_capacity);
   }
   if (id >= projections.size() || !projections[id]) {
     out.header = {7, 0, 0, 1, 0, 0, 0};
@@ -969,8 +986,9 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     switch (operation) {
     case 0: {
       Reader r;
+      r.text = p.mode == 1;
       auto [g, f] = r.binary_sequence(arg1);
-      if (!(arg2 & 1) || !r.valid ||
+      if (!(arg2 & 1) || !r.valid || r.mode != p.mode ||
           (configured && ((r.tuple && (!tuple_enabled || r.capacity != tuple_capacity)) ||
                           (!r.tuple && !g.empty() && tuple_enabled))) ||
           (!configured && r.tuple != bool(p.tuple))) {
@@ -1042,13 +1060,13 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
   out.expose_effects();
   switch (kind) {
   case 2: {
-    const auto [pointer, count] = out.expose(out.entries, bool(p.tuple));
+    const auto [pointer, count] = out.expose(out.entries, p.mode);
     out.header[3] = pointer;
     out.header[4] = count;
     break;
   }
   case 4:
-    out.expose_result(bool(p.tuple));
+    out.expose_result(p.mode);
     break;
   case 5:
     if (out.sequence.footage.size() == 1 && out.sequence.shared_root) {
@@ -1096,7 +1114,12 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
  * @return Visible Frame count.
  */
 EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_length(std::uint32_t id) {
-  return sequencer::projections[id]->length();
+  const auto &p = *sequencer::projections[id];
+  return p.mode >= 3 ? p.tuple->count : p.length();
+}
+/** Returns the domain for memory diagnostics without retaining a second configuration. */
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_mode(std::uint32_t id) {
+  return sequencer::projections[id]->mode;
 }
 } // extern "C"
 namespace {
@@ -1123,7 +1146,7 @@ const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::u
   count &= 0x7fffffffu;
   if (p.tuple && count > 1) {
     out.entries = p.insert_batch(count, content, at, text);
-    const auto [pointer, entries] = out.expose(out.entries, true);
+    const auto [pointer, entries] = out.expose(out.entries, p.mode);
     out.header = {2, 0, 0, pointer, entries};
     static std::array<Word, 9> tuple_result;
     tuple_result[6] = UINT32_MAX;
@@ -1210,6 +1233,20 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_values(std::uint32_t id, std::
   } catch (...) {
     return nullptr;
   }
+}
+
+/** Returns the winning dictionary bindings and their local key indices. */
+EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_entries(std::uint32_t id) {
+  using namespace sequencer;
+  auto &p = *projections[id];
+  out.values.clear();
+  for (const auto key : p.tuple->occupied(0, p.frame_count ? p.frame_count - 1 : 0)) {
+    const auto value = p.tuple->value(key);
+    out.values.push_back({value.content, key, 1});
+  }
+  static std::array<Word, 2> entries;
+  entries = {address(out.values.data()), Word(out.values.size())};
+  return entries.data();
 }
 }
 

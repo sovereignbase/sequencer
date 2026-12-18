@@ -8,5 +8,6 @@ export const run = () =>
     'run',
     '--no-config',
     '--no-lock',
+    '--node-modules-dir=manual',
     entry,
   ])

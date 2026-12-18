@@ -14,8 +14,8 @@ struct Preparation {
   /** Attachment references in positive-record order; application values stay in JavaScript. */
   std::vector<Word> annotations;
   std::array<Word, 3> final_frontier{};
-  /** Generation, decoded records pointer/count and pooled/single-text flags. */
-  std::array<Word, 4> view{};
+  /** Generation, decoded records pointer/count, pooled/single-text flags and binding count. */
+  std::array<Word, 5> view{};
 
   void clear() {
     kind = bindings = admission = annotation = extent = 0;

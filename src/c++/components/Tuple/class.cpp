@@ -1,4 +1,5 @@
 #include "class.hpp"
+#include "../../auxiliary/competitionIsLarger.hpp"
 
 namespace sequencer {
 Tuple::Tuple(Word capacity) : capacity(capacity) {
@@ -57,12 +58,12 @@ Index Tuple::add(Insertion insertion, bool shared) {
   const auto &c = insertion.coordinates;
   if (c.diff > 0) {
     auto &entry = slot(c.anchor_diff);
+    if (entry.head == no_version)
+      ++count;
     versions[index].next = entry.head;
     versions[index].active = true;
     entry.head = index;
-    if (entry.winner == no_version ||
-        identity(c.session, c.start) > identity(versions[entry.winner].coordinates.session,
-                                                versions[entry.winner].coordinates.start))
+    if (entry.winner == no_version || competition_is_larger(versions[entry.winner].coordinates, c))
       entry.winner = index;
   }
   return index + 1;
@@ -79,12 +80,14 @@ void Tuple::erase(Index root, std::vector<Span> &released, std::vector<ContentCo
   while (*link != target)
     link = &versions[*link].next;
   *link = version.next;
+  if (entry.head == no_version)
+    --count;
   if (entry.winner == target) {
     entry.winner = entry.head;
     for (auto i = entry.head; i != no_version; i = versions[i].next) {
       const auto &a = versions[i].coordinates;
       const auto &b = versions[entry.winner].coordinates;
-      if (identity(a.session, a.start) > identity(b.session, b.start))
+      if (competition_is_larger(b, a))
         entry.winner = i;
     }
   }

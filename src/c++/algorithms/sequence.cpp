@@ -54,11 +54,15 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   if (!output.footage.capacity())
     output.footage.reserve(spans);
   WordsWriter<true> writer(output.bytes);
-  writer.byte(
-      std::uint8_t(3 | (tuple ? 128 : 0) | (tuple && tuple->capacity != UINT32_MAX ? 64 : 0)));
+  writer.byte(std::uint8_t(3 | (tuple ? 128 : 0) |
+                           (tuple && tuple->capacity != UINT32_MAX ? 64 : 0) |
+                           (mode == 3   ? 32
+                            : mode == 4 ? 16
+                                        : 0)));
   if (tuple)
     writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
-  writer.uint(frontier.size());
+  const auto local_actor = !frontier.knows(actor);
+  writer.uint(frontier.size() + Word(local_actor));
   // Preserve Actor membership even after all of its removal claims are compacted.
   frontier.for_each([&](Word actor, const auto &sessions, Word actor_key) {
     Word count = 1;
@@ -76,14 +80,31 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
     }
   });
+  if (local_actor) {
+    writer.uint(1);
+    writer.uint(actor);
+  }
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
+    std::vector<Word> keys;
+    if (mode == 3)
+      keys.resize(frame_count);
     for (Index index = 0; index < tuple->versions.size(); ++index) {
       const auto &insertion = tuple->versions[index];
-      const auto &c = insertion.coordinates;
+      auto c = insertion.coordinates;
       if (removed.get(c.diff > 0 ? c.session : c.anchor_session,
                       c.diff > 0 ? c.start : c.anchor_start))
         continue;
+      if (mode == 3) {
+        const auto key = c.anchor_diff;
+        if (key >= keys.size())
+          keys.resize(std::size_t(key) + 1);
+        if (!keys[key]) {
+          output.attachments.push_back(key);
+          keys[key] = Word(output.attachments.size());
+        }
+        c.anchor_diff = keys[key] - 1;
+      }
       if (c.diff > 0) {
         if (output.footage.empty())
           output.shared_root = index + 1;
@@ -216,7 +237,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     }
   }
   writer.finish();
-  if (!tuple && !writer.count && !frontier.size())
+  if (!tuple && !writer.count && !frontier.size() && !local_actor)
     output.bytes.clear();
 }
 [[gnu::noinline]] void Projection::sequence(Sequence &output) const {

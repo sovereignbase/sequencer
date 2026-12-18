@@ -1,41 +1,63 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Empty local views retain the history needed by disconnected peers. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
 import type { Gossip } from '../../../../src/typescript/types/type.ts'
-
 /** Compares bulk, bounded and indexed reads without inspecting native traversal state. */
 const expect_projection = (
-  projection: Projection<number>,
-  expected: number[]
+  projection: Projection<'list', number>,
+  expected: (number | undefined)[]
 ) => {
-  expect(projection.length()).toBe(expected.length)
-  expect(projection.values()).toEqual(expected)
+  expect(projection.length).toBe(expected.length)
+  expect(projection.footage()).toEqual(expected)
   for (let index = expected.length - 1; index >= 0; --index) {
-    expect(projection.value(index)).toBe(expected[index])
-    expect(projection.values(index, index)).toEqual([expected[index]])
+    expect(projection.frame({ at: index })).toBe(expected[index])
+    expect(projection.footage(index, index + 1)).toEqual([expected[index]])
   }
 }
-
 describe('local emptying and reordered gossip', () => {
   it.each([0, 1])(
     'retains the old anchor when a disconnected peer inserts at %i',
     (at) => {
-      const author = new Projection<number>(1)
-      const remote = new Projection<number>(2)
-      const replay = new Projection<number>(3)
+      const author = new Projection<'list', number>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: emptySequence,
+      })
+      const remote = new Projection<'list', number>({
+        mode: 'list',
+        actorID: 2,
+        trustedSequence: emptySequence,
+      })
+      const replay = new Projection<'list', number>({
+        mode: 'list',
+        actorID: 3,
+        trustedSequence: emptySequence,
+      })
       const replicas = [author, remote, replay]
       try {
         for (const projection of replicas)
-          projection.apply([[1], [2], [3], [4]])
-        const root = author.insert([1], 0)
+          projection.apply([
+            projection.id,
+            acknowledgement([1]),
+            acknowledgement([2]),
+            acknowledgement([3]),
+            acknowledgement([4]),
+          ])
+        const root = publish(author, () => author.insert([1], 0))
         remote.apply(root)
         replay.apply(root)
-        const removal = author.remove()
-        const insertion = author.insert([2], 0)
+        const removal = publish(author, () => author.remove())
+        const insertion = publish(author, () => author.insert([2], 0))
         // The disconnected Actors have not acknowledged the removed origin.
-        const restored = new Projection<number>(4, author.sequence())
+        const restored = new Projection<'list', number>({
+          mode: 'list',
+          actorID: 4,
+          trustedSequence: author.sequence(),
+        })
         replicas.push(restored)
-        const concurrent = remote.insert([3], at)
+        const concurrent = publish(remote, () => remote.insert([3], at))
         replay.apply(removal)
         replay.apply(insertion)
         replay.apply(concurrent)
@@ -43,7 +65,7 @@ describe('local emptying and reordered gossip', () => {
         remote.apply(removal)
         remote.apply(insertion)
         restored.apply(concurrent)
-        const expected = replay.values()
+        const expected = replay.footage()
         expect(expected).toHaveLength(2)
         expect(expected).toEqual(expect.arrayContaining([2, 3]))
         for (const projection of replicas) {
@@ -51,7 +73,11 @@ describe('local emptying and reordered gossip', () => {
           projection.apply(concurrent)
           projection.apply(insertion)
           expect_projection(projection, expected)
-          const hydrated = new Projection<number>(5, projection.sequence())
+          const hydrated = new Projection<'list', number>({
+            mode: 'list',
+            actorID: 5,
+            trustedSequence: projection.sequence(),
+          })
           try {
             expect_projection(hydrated, expected)
           } finally {
@@ -63,52 +89,71 @@ describe('local emptying and reordered gossip', () => {
       }
     }
   )
-
   it('keeps bulk and indexed reads convergent after disconnected edits and duplicate delivery', () => {
-    const seed = new Projection<number>(100)
+    const seed = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
     seed.insert([1, 2, 3, 4], 0)
     const snapshot = seed.sequence()
     seed.destroy()
     const peers = [1, 2, 3].map(
-      (actor) => new Projection<number>(actor, snapshot)
+      (actor) =>
+        new Projection<'list', number>({
+          mode: 'list',
+          actorID: actor,
+          trustedSequence: snapshot,
+        })
     )
-    for (const peer of peers) peer.apply([[1], [2], [3]])
-    const deltas: Gossip<number>[] = []
+    for (const peer of peers)
+      peer.apply([
+        peer.id,
+        acknowledgement([1]),
+        acknowledgement([2]),
+        acknowledgement([3]),
+      ])
+    const deltas: Gossip<number, 'list'>[] = []
     let state = 1
     const random = () => {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0
       return state >>> 8
     }
-    let expected: number[] | undefined
+    let expected: (number | undefined)[] | undefined
     try {
       for (let step = 0; step < 60; ++step) {
         const peer = peers[random() % 3]
-        const length = peer.length()
+        const length = peer.length
         const at = random() % (length + 1)
         const value = random() % 100
         const count = Math.min(random() % 3, length - at)
-        let delta: Gossip<number> | undefined
+        let delta: Gossip<number, 'list'> | undefined
         switch (random() % 5) {
           case 0:
-            delta = peer.insert([value], length)
+            delta = publish(peer, () => peer.insert([value], length))
             break
           case 1:
-            delta = peer.insert([value], 0)
+            delta = publish(peer, () => peer.insert([value], 0))
             break
           case 2:
             delta = count
-              ? peer.replace([value], at, at + count - 1)
-              : peer.insert([value], at)
+              ? publish(peer, () => peer.replace([value], at, at + count))
+              : publish(peer, () => peer.insert([value], at))
             break
           case 3:
-            if (length) delta = peer.remove(length - 1, length - 1)
+            if (length)
+              delta = publish(peer, () => peer.remove(length - 1, length))
             break
           case 4:
-            if (length) delta = peer.replace([value], at % length, at % length)
+            if (length)
+              delta = publish(peer, () =>
+                peer.replace([value], at % length, (at % length) + 1)
+              )
             break
         }
         if (delta) deltas.push(structuredClone(delta))
-        for (let index = 0; index < peer.length(); ++index) peer.value(index)
+        for (let index = 0; index < peer.length; ++index)
+          peer.frame({ at: index })
       }
       for (const [index, peer] of peers.entries()) {
         const order = deltas.slice()
@@ -116,18 +161,35 @@ describe('local emptying and reordered gossip', () => {
           const j = random() % (i + 1)
           ;[order[i], order[j]] = [order[j], order[i]]
         }
-        const replay = new Projection<number>(200 + index, snapshot)
+        const replay = new Projection<'list', number>({
+          mode: 'list',
+          actorID: 200 + index,
+          trustedSequence: snapshot,
+        })
         try {
-          replay.apply([[1], [2], [3]])
+          replay.apply([
+            replay.id,
+            acknowledgement([1]),
+            acknowledgement([2]),
+            acknowledgement([3]),
+          ])
           for (const delta of [...order, ...order]) {
-            expect(peer.apply(delta)).toBeDefined()
-            expect(replay.apply(delta)).toBeDefined()
+            expect(observe(peer, () => peer.apply(delta)).violations).toEqual(
+              []
+            )
+            expect(
+              observe(replay, () => replay.apply(delta)).violations
+            ).toEqual([])
           }
-          expected ??= replay.values()
+          expected ??= replay.footage()
           expect(expected).toHaveLength(14)
           expect_projection(replay, expected)
           expect_projection(peer, expected)
-          const hydrated = new Projection<number>(300 + index, peer.sequence())
+          const hydrated = new Projection<'list', number>({
+            mode: 'list',
+            actorID: 300 + index,
+            trustedSequence: peer.sequence(),
+          })
           try {
             expect_projection(hydrated, expected)
           } finally {

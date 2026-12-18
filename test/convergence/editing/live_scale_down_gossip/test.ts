@@ -1,3 +1,5 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Two live peers must retain indexed-read equivalence while a fragmented workload shrinks to empty. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
@@ -9,8 +11,8 @@ import {
   StripIndex,
 } from '../../../../benchmark/.shared/support.ts'
 type Runtime = {
-  state: Projection<number>
-  peer: Projection<number>
+  state: Projection<'list', number>
+  peer: Projection<'list', number>
   strips: StripIndex
   random: Random
   nextId: number
@@ -24,14 +26,14 @@ type Runtime = {
  * must remain identical.
  */
 const expectLivePeers = (runtime: Runtime): void => {
-  expect(runtime.peer.length()).toBe(runtime.state.length())
+  expect(runtime.peer.length).toBe(runtime.state.length)
   expect(
-    Array.from({ length: runtime.peer.length() }, (_, index) =>
-      runtime.peer.value(index)
+    Array.from({ length: runtime.peer.length }, (_, index) =>
+      runtime.peer.frame({ at: index })
     )
   ).toEqual(
-    Array.from({ length: runtime.state.length() }, (_, index) =>
-      runtime.state.value(index)
+    Array.from({ length: runtime.state.length }, (_, index) =>
+      runtime.state.frame({ at: index })
     )
   )
 }
@@ -42,11 +44,11 @@ const expectLivePeers = (runtime: Runtime): void => {
  */
 const gossip = (
   runtime: Runtime,
-  author: Projection<number>,
-  receiver: Projection<number>,
-  delta: Gossip<number>
+  author: Projection<'list', number>,
+  receiver: Projection<'list', number>,
+  delta: Gossip<number, 'list'>
 ): void => {
-  const acknowledgements = receiver.apply(delta)?.[1]
+  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
   if (acknowledgements) author.apply(acknowledgements)
   expectLivePeers(runtime)
 }
@@ -68,7 +70,7 @@ const insertAt = (runtime: Runtime, stripIndex: number): void => {
     runtime,
     runtime.state,
     runtime.peer,
-    runtime.state.insert(values, frameIndex)
+    publish(runtime.state, () => runtime.state.insert(values, frameIndex))
   )
   runtime.strips.insert(stripIndex, { id, length })
 }
@@ -82,7 +84,9 @@ const removeAt = (runtime: Runtime, stripIndex: number): void => {
     runtime,
     runtime.state,
     runtime.peer,
-    runtime.state.remove(frameIndex, frameIndex + strip.length - 1)
+    publish(runtime.state, () =>
+      runtime.state.remove(frameIndex, frameIndex + strip.length)
+    )
   )
   runtime.strips.remove(stripIndex)
 }
@@ -93,7 +97,7 @@ const removeAt = (runtime: Runtime, stripIndex: number): void => {
  * another complete Strip, and inserts a new Strip at a random boundary.
  */
 const primaryWorkload = (runtime: Runtime): void => {
-  runtime.state.value(runtime.random.integer(runtime.strips.frameCount))
+  runtime.state.frame({ at: runtime.random.integer(runtime.strips.frameCount) })
   let stripIndex = runtime.random.integer(runtime.strips.count)
   let frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   let strip = runtime.strips.at(stripIndex)
@@ -102,7 +106,9 @@ const primaryWorkload = (runtime: Runtime): void => {
     runtime,
     runtime.state,
     runtime.peer,
-    runtime.state.replace(values, frameIndex, frameIndex + strip.length - 1)
+    publish(runtime.state, () =>
+      runtime.state.replace(values, frameIndex, frameIndex + strip.length)
+    )
   )
   runtime.strips.replace(stripIndex, {
     id: values[0],
@@ -126,7 +132,9 @@ const peerReplacement = (runtime: Runtime): void => {
     runtime,
     runtime.peer,
     runtime.state,
-    runtime.peer.replace(values, frameIndex, frameIndex + strip.length - 1)
+    publish(runtime.peer, () =>
+      runtime.peer.replace(values, frameIndex, frameIndex + strip.length)
+    )
   )
   runtime.strips.replace(stripIndex, {
     id: values[0],
@@ -139,8 +147,16 @@ describe('live scale-down gossip', () => {
    * gradually reduced back to an empty Projection.
    */
   it('keeps every projection position converged while shrinking', () => {
-    const state = new Projection<number>(3)
-    const peer = new Projection<number>(4)
+    const state = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: emptySequence,
+    })
+    const peer = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 4,
+      trustedSequence: emptySequence,
+    })
     // Give reducing operations authored by each peer distinct identities.
     const runtime: Runtime = {
       state,

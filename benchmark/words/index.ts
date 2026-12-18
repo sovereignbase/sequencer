@@ -1,9 +1,11 @@
-/** Numeric and byte words through the same edits, transport and public API. */
+/** Current binary Cues through editing, transport, export and hydration. */
 import { strict as assert } from 'node:assert'
 import { arch, cpus, platform } from 'node:os'
 import { encode, decode } from '@msgpack/msgpack'
 import { gzipSync } from 'node:zlib'
+import type { Mode, Sequence } from '../../dist/index.js'
 import { Projection, resetRuntime } from '../.shared/runtime.ts'
+import { watch, assertAccepted } from '../.shared/transport.ts'
 import { writeReportFiles } from '../.shared/report.ts'
 import {
   runSource,
@@ -11,7 +13,6 @@ import {
   reportLink,
   type RunSource,
 } from '../.shared/readme.ts'
-import type { Gossip, Sequence } from '../../dist/index.js'
 import { render } from './report.ts'
 
 const workloads = ['append', 'prepend', 'random', 'concurrent'] as const
@@ -26,20 +27,19 @@ const operations = [
 ] as const
 export type Workload = (typeof workloads)[number]
 export type Operation = (typeof operations)[number]
-export type Mode = 'numeric' | 'binary'
 export type Report = RunSource & {
   environment: string
   runs: number
   edits: number
-  samples: Array<{
+  samples: {
     run: number
     workload: Workload
     mode: Mode
     operation: Operation
     calls: number
     milliseconds: number
-  }>
-  space: Array<{
+  }[]
+  space: {
     run: number
     workload: Workload
     mode: Mode
@@ -47,24 +47,41 @@ export type Report = RunSource & {
     documentBytes: number
     documentGzipBytes: number
     averageUpdateBytes: number
-  }>
+  }[]
 }
+type Peer = Projection<Mode, string>
 let observed: unknown
-
-/** Identical seeded positions and payloads; concurrent authors retain independent local views. */
-function fixture(workload: Workload, edits: number, binary: boolean) {
-  const state = new Projection<string>(9)
-  const members: Gossip<string> = [[1], [2], [3], [4], [9]]
-  state.apply(members)
-  const root = state.insert('initial text', 0, binary)
-  const initial = state.sequence(true, binary)
-  const authors =
-    workload === 'concurrent'
-      ? [1, 2, 3, 4].map(
-          (actor) => new Projection<string>(actor, initial, undefined, true)
-        )
-      : [state]
-  const updates: Gossip<string, boolean, boolean>[] = []
+function create(mode: Mode, actorID: number, trustedSequence?: unknown): Peer {
+  const projection = new Projection<Mode, string>({
+    mode,
+    actorID,
+    trustedSequence,
+    ...(mode === 'tuple' ? { maxLength: 100 } : {}),
+  })
+  watch(projection)
+  return projection
+}
+/** Fixed edit choices; concurrent authors retain independent views and active memberships. */
+function fixture(workload: Workload, edits: number, mode: Mode) {
+  const state = create(mode, 9)
+  state.apply([
+    state.id,
+    ...[1, 2, 3, 4, 9].map((actor) => Uint8Array.of(actor)),
+  ])
+  const base = state.sequence(),
+    output = watch(state)
+  output.outgoing.length = 0
+  state.insert(
+    mode === 'list' || mode === 'tuple' ? ['initial'] : 'initial',
+    mode === 'value' ? undefined : 0
+  )
+  const roots = output.outgoing.splice(0),
+    initial = state.sequence(),
+    authors =
+      workload === 'concurrent'
+        ? [1, 2, 3, 4].map((actor) => create(mode, actor, initial))
+        : [state],
+    updates: unknown[] = []
   let seed = 0x13579bdf
   const random = () => {
     seed ^= seed << 13
@@ -74,58 +91,72 @@ function fixture(workload: Workload, edits: number, binary: boolean) {
   }
   for (let i = 0; i < edits; ++i) {
     const author = authors[i % authors.length],
-      length = author.length()
-    const at =
-      workload === 'append'
-        ? length
-        : workload === 'prepend'
-          ? 0
-          : random() % (length + 1)
-    const mixed = workload === 'random' || workload === 'concurrent'
-    const text = String.fromCharCode(97 + (random() % 26))
-    updates.push(
-      mixed && at < length && i % 4 === 0
-        ? author.remove(at, Math.min(length - 1, at + (random() % 3)), binary)
-        : mixed && at < length && i % 4 === 1
-          ? author.replace(text + text, at, at, binary)
-          : author.insert(text, at, binary)
-    )
+      length = author.length,
+      at =
+        mode === 'value'
+          ? undefined
+          : mode === 'dict' || mode === 'tuple'
+            ? workload === 'prepend'
+              ? 0
+              : workload === 'append'
+                ? i % 100
+                : random() % 100
+            : workload === 'append'
+              ? length
+              : workload === 'prepend'
+                ? 0
+                : random() % (length + 1),
+      mixed = workload === 'random' || workload === 'concurrent',
+      text = String.fromCharCode(97 + (random() % 26)),
+      value = mode === 'list' || mode === 'tuple' ? [text] : text
+    if (mixed && length && i % 4 === 0)
+      author.remove(
+        at,
+        mode === 'dict' || mode === 'value'
+          ? undefined
+          : Math.min(length, (at as number) + 1)
+      )
+    else if (mode === 'dict' || mode === 'value') author.replace(text, at)
+    else if (mixed && (at as number) < length && i % 4 === 1)
+      author.replace(value, at, (at as number) + 1)
+    else author.insert(value, at)
+    updates.push(...watch(author).outgoing.splice(0))
   }
-  const gossip: Gossip<string, boolean, boolean> = [
-    ...members,
-    ...root,
-    ...updates.flat(),
+  const gossip = [
+    state.id,
+    ...[...roots, ...updates].flatMap((packet) =>
+      (packet as readonly unknown[]).slice(1)
+    ),
   ]
   if (workload === 'concurrent') {
-    assert(state.apply(updates.flat(), true, binary))
+    state.apply(gossip)
     for (const author of authors) author.destroy()
   }
-  const expected = state.values(undefined, undefined, true)
-  return { state, gossip, updates, expected }
+  assertAccepted(state)
+  return { state, base, gossip, updates, expected: view(state) }
 }
-
-/** API timing includes only the selected operation; construction and checks surround mutation calls. */
+/** Pure API and codec timings; setup, acceptance checks and destruction are untimed. */
 function measure(
   operation: Operation,
   work: ReturnType<typeof fixture>,
-  binary: boolean,
   minimum: number
 ) {
-  const snapshot = work.state.sequence(true, binary)
-  const encoded = encode(snapshot),
+  const mode = work.state.mode,
+    snapshot = work.state.sequence(),
+    encoded = encode(snapshot),
     message = encode(work.gossip)
   let calls = 0,
     milliseconds = 0
   do {
     const receiver =
       operation === 'apply' || operation === 'receive'
-        ? new Projection<string>(9)
+        ? create(mode, 9, work.base)
         : undefined
-    let created: Projection<string> | undefined
+    let created: Peer | undefined
     const start = performance.now()
     switch (operation) {
       case 'sequence':
-        observed = work.state.sequence(true, binary)
+        observed = work.state.sequence()
         break
       case 'encode':
         observed = encode(snapshot)
@@ -134,48 +165,57 @@ function measure(
         observed = decode(encoded)
         break
       case 'create':
-        observed = created = new Projection<string>(
-          9,
-          snapshot,
-          undefined,
-          true
-        )
+        observed = created = new Projection<Mode, string>({
+          mode,
+          actorID: 9,
+          trustedSequence: snapshot,
+          ...(mode === 'tuple' ? { maxLength: 100 } : {}),
+        })
         break
       case 'load':
-        observed = created = new Projection<string>(
-          9,
-          decode(encoded),
-          undefined,
-          true
-        )
+        observed = created = new Projection<Mode, string>({
+          mode,
+          actorID: 9,
+          trustedSequence: decode(encoded),
+          ...(mode === 'tuple' ? { maxLength: 100 } : {}),
+        })
         break
       case 'apply':
-        observed = receiver!.apply(work.gossip, true, binary)
+        receiver!.apply(work.gossip)
         break
       case 'receive':
-        observed = receiver!.apply(decode(message), true, binary)
+        receiver!.apply(decode(message))
         break
     }
     milliseconds += performance.now() - start
     ++calls
     if (receiver) {
-      assert(observed, 'Gossip must be accepted')
-      assert.equal(receiver.values(undefined, undefined, true), work.expected)
+      assertAccepted(receiver)
+      assert.deepEqual(view(receiver), work.expected)
       receiver.destroy()
     }
     if (created) {
-      assert.equal(created.values(undefined, undefined, true), work.expected)
+      assert.deepEqual(view(created), work.expected)
       created.destroy()
     }
   } while (calls < 10000 && milliseconds < minimum)
   return { calls, milliseconds }
 }
+function view(projection: Peer): unknown {
+  return projection.mode === 'dict'
+    ? new Map(
+        projection.footage(undefined, undefined, true) as [
+          string | number,
+          string,
+        ][]
+      )
+    : projection.footage()
+}
 
-/** Writes the complete report and refreshes only the binary-word README block. */
 async function main() {
   let runs = 3,
     edits = 6000,
-    modes: Mode[] = ['numeric', 'binary'],
+    modes: Mode[] = ['dict', 'list', 'text', 'tuple', 'value'],
     output: string | null = 'benchmark/.results/words.json'
   const args = process.argv.slice(2)
   for (let i = 0; i < args.length; ++i) {
@@ -193,9 +233,13 @@ async function main() {
     edits < 16 ||
     edits > 100000 ||
     !modes.length ||
-    modes.some((mode) => mode !== 'numeric' && mode !== 'binary')
+    modes.some(
+      (mode) => !['dict', 'list', 'text', 'tuple', 'value'].includes(mode)
+    )
   )
-    throw new RangeError('Runs must be positive; edits must be in 16..100000.')
+    throw new RangeError(
+      'Runs must be positive; edits must be in 16..100000; use supported Projection modes.'
+    )
   const report: Report = {
     ...runSource(),
     environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
@@ -208,58 +252,45 @@ async function main() {
     for (const workload of workloads)
       for (const mode of run % 2 ? modes : modes.toReversed()) {
         resetRuntime()
-        const binary = mode === 'binary',
-          work = fixture(workload, edits, binary)
-        try {
-          const snapshot: Sequence<string, true, boolean> = work.state.sequence(
-            true,
-            binary
-          )
-          const encoded = encode(snapshot)
-          report.space.push({
+        const work = fixture(workload, edits, mode),
+          snapshot = work.state.sequence(),
+          document = encode(snapshot)
+        report.space.push({
+          run,
+          workload,
+          mode,
+          metadataBytes: snapshot[1].byteLength,
+          documentBytes: document.byteLength,
+          documentGzipBytes: gzipSync(document, { level: 9 }).byteLength,
+          averageUpdateBytes: work.updates.length
+            ? work.updates.reduce<number>(
+                (sum, update) => sum + encode(update).byteLength,
+                0
+              ) / work.updates.length
+            : 0,
+        })
+        for (const operation of operations) {
+          globalThis.gc?.()
+          measure(operation, work, 5)
+          globalThis.gc?.()
+          report.samples.push({
             run,
             workload,
             mode,
-            metadataBytes:
-              snapshot[0] instanceof Uint8Array
-                ? snapshot[0].byteLength
-                : snapshot[0].length * 4,
-            documentBytes: encoded.byteLength,
-            documentGzipBytes: gzipSync(encoded, { level: 9 }).byteLength,
-            averageUpdateBytes:
-              work.updates.reduce(
-                (n, update) => n + encode(update).byteLength,
-                0
-              ) / edits,
+            operation,
+            ...measure(operation, work, 20),
           })
-          for (const operation of operations) {
-            globalThis.gc?.()
-            measure(operation, work, binary, 25)
-            globalThis.gc?.()
-            report.samples.push({
-              run,
-              workload,
-              mode,
-              operation,
-              ...measure(operation, work, binary, 50),
-            })
-          }
-          console.log(
-            `Words benchmark: run ${run}/${runs}, ${workload}, ${mode}`
-          )
-        } finally {
-          work.state.destroy()
         }
+        work.state.destroy()
+        console.log(`Cues benchmark: run ${run}/${runs}, ${workload}, ${mode}`)
       }
-  if (output) {
-    const files = await writeReportFiles(output, report, render(report))
-    if (files) {
-      await updateReadme(
-        'words:benchmarks',
-        `${render(report, true)}\n[Full words results](${reportLink(files.markdownPath)}).\n`
-      )
-      console.log(files.markdownPath)
-    }
-  } else console.log(render(report))
+  const paths = await writeReportFiles(output, report, render(report))
+  if (paths) {
+    await updateReadme(
+      'words:benchmarks',
+      `${render(report, true)}\n[Full Cues results](${reportLink(paths.markdownPath)}).\n`
+    )
+    console.log(paths.markdownPath)
+  }
 }
 await main()

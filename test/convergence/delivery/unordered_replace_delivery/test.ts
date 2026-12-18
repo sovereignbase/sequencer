@@ -1,3 +1,5 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Independent mixed edits must reconstruct one Projection through chronological, reverse and keyed Gossip order. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
@@ -44,18 +46,26 @@ const deliveryKeys = [
  * comparison.
  */
 /** Materializes indexed reads so bulk-export shortcuts cannot hide lookup disagreement. */
-const project = (sequence: Projection<string>): Array<string | undefined> =>
-  Array.from({ length: sequence.length() }, (_, index) => sequence.value(index))
+const project = (
+  sequence: Projection<'list', string>
+): Array<string | undefined> =>
+  Array.from({ length: sequence.length }, (_, index) =>
+    sequence.frame({ at: index })
+  )
 /**
  * Reconstructs one live replica from the retained base Sequence and applies
  * every mutation in exactly the supplied delivery order.
  */
 /** Replays the same canonical operation set into a fresh receiver in the requested order. */
 const deliver = (
-  retained: Sequence<string>,
-  mutations: Array<Gossip<string>>
-): Projection<string> => {
-  const receiver = new Projection<string>(10000, retained)
+  retained: Sequence<string, 'list'>,
+  mutations: Array<Gossip<string, 'list'>>
+): Projection<'list', string> => {
+  const receiver = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 10000,
+    trustedSequence: retained,
+  })
   for (const mutation of mutations) receiver.apply(mutation)
   return receiver
 }
@@ -66,15 +76,27 @@ describe('unordered replace delivery', () => {
    */
   it('converges in chronological, reverse, and mixed delivery order', () => {
     // Establish the shared retained origin.
-    const base = new Projection<string>(1)
+    const base = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
     base.insert(['base-0', 'base-1', 'base-2', 'base-3'], 0)
     const retained = base.sequence()
     // Fork two independent authors from the same retained Sequence.
     const replicas = [
-      new Projection<string>(1, retained),
-      new Projection<string>(2, retained),
+      new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: retained,
+      }),
+      new Projection<'list', string>({
+        mode: 'list',
+        actorID: 2,
+        trustedSequence: retained,
+      }),
     ]
-    const mutations: Array<Gossip<string>> = []
+    const mutations: Array<Gossip<string, 'list'>> = []
     // Author the deterministic concurrent workload.
     for (const [
       operationIndex,
@@ -82,12 +104,17 @@ describe('unordered replace delivery', () => {
     ] of operations.entries()) {
       const replicaIndex = replicaSelector % replicas.length
       const replica = replicas[replicaIndex]
-      const length = replica.length()
+      const length = replica.length
       if (kind === 'remove') {
         if (length !== 0) {
           const start = indexSelector % length
           mutations.push(
-            replica.remove(start, Math.min(length - 1, start + frameCount - 1))
+            publish(replica, () =>
+              replica.remove(
+                start,
+                Math.min(length - 1, start + frameCount - 1) + 1
+              )
+            )
           )
         }
         continue
@@ -103,12 +130,18 @@ describe('unordered replace delivery', () => {
           const start = indexSelector % length
           const count = Math.min(frameCount, length - start)
           mutations.push(
-            replica.replace(frames.slice(0, count), start, start + count - 1)
+            publish(replica, () =>
+              replica.replace(frames.slice(0, count), start, start + count)
+            )
           )
         }
         continue
       }
-      mutations.push(replica.insert(frames, indexSelector % (length + 1)))
+      mutations.push(
+        publish(replica, () =>
+          replica.insert(frames, indexSelector % (length + 1))
+        )
+      )
     }
     // Baseline reconstruction in workload creation order.
     const chronological = deliver(retained, mutations)
@@ -128,7 +161,7 @@ describe('unordered replace delivery', () => {
     )
     // Every delivery order must materialize the exact same visible Projection.
     for (const receiver of [reverse, mixed]) {
-      expect(receiver.length()).toBe(chronological.length())
+      expect(receiver.length).toBe(chronological.length)
       expect(project(receiver)).toEqual(project(chronological))
     }
   })

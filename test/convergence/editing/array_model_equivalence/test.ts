@@ -1,3 +1,5 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Plain arrays model visible edits and consumer Splices; acknowledgement membership selects both compaction modes. */
 import fc from 'fast-check'
 import { expect, it } from 'vitest'
@@ -14,31 +16,83 @@ const operation = fc.record({
   read: fc.boolean(),
 })
 it('reports a head insertion at zero after resolving a free original zero in the middle', () => {
-  const peers = [new Projection<string>(1), new Projection<string>(2)]
-  peers.map((peer) => peer.apply([[1], [2], [3]]))
+  const peers = [
+    new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    }),
+    new Projection<'list', string>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    }),
+  ]
+  peers.map((peer) =>
+    peer.apply([
+      peer.id,
+      acknowledgement([1]),
+      acknowledgement([2]),
+      acknowledgement([3]),
+    ])
+  )
   const deliver = (
     author: number,
-    update: ReturnType<Projection<string>['insert']>
+    update: import('../../../../src/typescript/class.js').Gossip<string, 'list'>
   ) => {
-    const result = peers[1 - author].apply(structuredClone(update))!
-    if (result[1]) peers[author].apply(result[1])
-    return result[0]
+    const result = observe(peers[1 - author], () =>
+      peers[1 - author].apply(structuredClone(update))
+    )!
+    if (result.gossip) peers[author].apply(result.gossip)
+    return result.changes
   }
   const initial = Array.from({ length: 41 }, (_, index) => `initial:${index}`)
-  deliver(0, peers[0].insert(initial.slice(), 0))
-  deliver(0, peers[0].remove(0, 1))
-  deliver(0, peers[0].insert(['X', 'Y', 'Z'], 0))
-  deliver(0, peers[0].replace(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 0, 7))
-  deliver(0, peers[0].insert(['U', 'V'], 21))
-  deliver(0, peers[0].remove(42, 42))
-  deliver(0, peers[0].remove(20, 21))
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].insert(initial.slice(), 0))
+  )
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].remove(0, 2))
+  )
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].insert(['X', 'Y', 'Z'], 0))
+  )
+  deliver(
+    0,
+    publish(peers[0], () =>
+      peers[0].replace(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 0, 8)
+    )
+  )
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].insert(['U', 'V'], 21))
+  )
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].remove(42, 43))
+  )
+  deliver(
+    0,
+    publish(peers[0], () => peers[0].remove(20, 22))
+  )
   for (const peer of peers) {
-    peer.values()
-    for (let index = peer.length() - 1; index >= 0; --index) peer.value(index)
-    peer.values(0, 1)
+    peer.footage()
+    for (let index = peer.length - 1; index >= 0; --index)
+      peer.frame({ at: index })
+    peer.footage(0, 2)
   }
-  deliver(1, peers[1].insert(['M'], 20))
-  expect(deliver(0, peers[0].insert(['H'], 0))).toEqual([[0, 0, ['H']]])
+  deliver(
+    1,
+    publish(peers[1], () => peers[1].insert(['M'], 20))
+  )
+  expect(
+    deliver(
+      0,
+      publish(peers[0], () => peers[0].insert(['H'], 0))
+    )
+  ).toEqual([[0, 0, ['H']]])
   const expected = [
     'H',
     'a',
@@ -54,9 +108,9 @@ it('reports a head insertion at zero after resolving a free original zero in the
     ...initial.slice(21, 40),
   ]
   for (const peer of peers) {
-    expect(peer.values()).toEqual(expected)
+    expect(peer.footage()).toEqual(expected)
     for (let index = expected.length - 1; index >= 0; --index)
-      expect(peer.value(index)).toBe(expected[index])
+      expect(peer.frame({ at: index })).toBe(expected[index])
   }
 })
 it.each([false, true])(
@@ -68,11 +122,27 @@ it.each([false, true])(
         fc.integer({ min: 0, max: 64 }),
         fc.array(operation, { minLength: 1, maxLength: 100, size: 'medium' }),
         (initialLength, operations) => {
-          let peers = [new Projection<string>(1), new Projection<string>(2)]
+          let peers = [
+            new Projection<'list', string>({
+              mode: 'list',
+              actorID: 1,
+              trustedSequence: emptySequence,
+            }),
+            new Projection<'list', string>({
+              mode: 'list',
+              actorID: 2,
+              trustedSequence: emptySequence,
+            }),
+          ]
           /** Reestablishes Actor membership after hydration; a silent third Actor blocks compaction. */
           const registerActors = () => {
             for (const peer of peers) {
-              peer.apply(compact ? [[1], [2]] : [[1], [2], [3]])
+              peer.apply([
+                peer.id,
+                acknowledgement([1]),
+                acknowledgement([2]),
+                ...(compact ? [] : [acknowledgement([3])]),
+              ])
             }
           }
           registerActors()
@@ -86,25 +156,31 @@ it.each([false, true])(
           ]
           if (initialLength)
             peers[1].apply(
-              structuredClone(peers[0].insert(expected.slice(), 0))
+              structuredClone(
+                publish(peers[0], () => peers[0].insert(expected.slice(), 0))
+              )
             )
           /** Verifies bulk and reverse indexed reads against the independent array model. */
-          const check = (peer: Projection<string>) => {
-            expect(peer.length()).toBe(expected.length)
-            expect(peer.values()).toEqual(expected)
+          const check = (peer: Projection<'list', string>) => {
+            expect(peer.length).toBe(expected.length)
+            expect(peer.footage()).toEqual(expected)
             const positions = Array.from(
               { length: expected.length },
               (_, index) => expected.length - 1 - index
             )
-            const read = positions.map((index) => peer.value(index))
+            const read = positions.map((index) => peer.frame({ at: index }))
             expect(read).toEqual(expected.slice().reverse())
           }
           for (const [step, op] of operations.entries()) {
             if (op.kind === 'hydrate') {
-              peers = peers.map((peer) => {
+              peers = peers.map((peer, index) => {
                 const sequence = structuredClone(peer.sequence())
                 peer.destroy()
-                return new Projection<string>(peer.actorID, sequence)
+                return new Projection<'list', string>({
+                  mode: 'list',
+                  actorID: index + 1,
+                  trustedSequence: sequence,
+                })
               })
               registerActors()
             } else {
@@ -133,25 +209,29 @@ it.each([false, true])(
               )
               const gossip =
                 op.kind === 'insert'
-                  ? author.insert(frames, start)
+                  ? publish(author, () => author.insert(frames, start))
                   : op.kind === 'remove'
-                    ? author.remove(start, end)
-                    : author.replace(frames, start, end)
+                    ? publish(author, () => author.remove(start, end + 1))
+                    : publish(author, () =>
+                        author.replace(frames, start, end + 1)
+                      )
               expected.splice(
                 start,
                 op.kind === 'insert' ? 0 : end - start + 1,
                 ...(op.kind === 'remove' ? [] : frames)
               )
               views[op.author] = expected.slice()
-              const result = receiver.apply(structuredClone(gossip))!
+              const result = observe(receiver, () =>
+                receiver.apply(structuredClone(gossip))
+              )!
               expect(result).toBeDefined()
               // Splice ends are exclusive; this view applies only reported remote mutations.
-              for (const [from, to, values] of result[0])
+              for (const [from, to, values] of result.changes)
                 views[1 - op.author].splice(from, to - from, ...(values ?? []))
-              if (result[1]) author.apply(result[1])
+              if (result.gossip) author.apply(result.gossip)
             }
             for (let index = 0; index < peers.length; ++index) {
-              expect(peers[index].length()).toBe(expected.length)
+              expect(peers[index].length).toBe(expected.length)
               expect(views[index]).toEqual(expected)
               if (op.read) {
                 check(peers[index])
@@ -161,7 +241,7 @@ it.each([false, true])(
                     expected.length - 1,
                     start + op.width - 1
                   )
-                  expect(peers[index].values(start, end)).toEqual(
+                  expect(peers[index].footage(start, end + 1)).toEqual(
                     expected.slice(start, end + 1)
                   )
                 }
@@ -172,8 +252,8 @@ it.each([false, true])(
           peers.map((peer) => peer.destroy())
         }
       ),
-      // Fixed replay seed covers 1,024 generated histories independently in each compaction mode.
-      { seed: 0x51ced, numRuns: 1024 }
+      // Every run explores 1,024 fresh histories independently in each compaction mode.
+      { numRuns: 1024 }
     )
   }
 )

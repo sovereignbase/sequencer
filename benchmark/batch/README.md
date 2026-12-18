@@ -1,6 +1,6 @@
 # Batch
 
-The same seeded edits compare ordinary binary Gossip with `Projection.batch()`.
+The same seeded edits compare ordinary binary Gossip with `Projection.group()`.
 Append, prepend, random text and two independent concurrent authors cover
 characters, words and mixed insert/remove/replace. Each author sends one
 MessagePack message in both modes. Footage is uncompressed.

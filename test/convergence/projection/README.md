@@ -2,7 +2,7 @@
 
 [Convergence](../README.md) · [All suites](../../README.md)
 
-Indexed reads and `values()` expose the same visible Frames irrespective of gates and jumps. Head and tail identify the first and last visible Frames. `gatePosition` tracks the visible start or boundary represented by the gate; remote edits retain that Strip while its content survives and follow surviving content when it is removed.
+Indexed reads and `footage()` expose the same visible Frames irrespective of gates and jumps. Head and tail identify the first and last visible Frames. `gatePosition` tracks the visible start or boundary represented by the gate; remote edits retain that Strip while its content survives and follow surviving content when it is removed.
 
 | Scenario                                                                 | Expectation                                                                                                       | Test                                             |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |

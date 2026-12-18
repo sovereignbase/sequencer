@@ -7,8 +7,51 @@ import fc from 'fast-check'
 import { Worker } from 'node:worker_threads'
 import { describe, it } from 'vitest'
 
+// Broad mixed-operation convergence with deterministic replay controls.
+describe('generative convergence stress', () => {
+  it(
+    'converges or reports a bounded replayable native hang',
+    { timeout: 120_000 },
+    async () => {
+      const run_count = positive_integer(process.env.SEQUENCER_STRESS_RUNS, 64)
+      const scenario_timeout = positive_integer(
+        process.env.SEQUENCER_STRESS_TIMEOUT,
+        1_500
+      )
+      const seed =
+        process.env.SEQUENCER_STRESS_SEED === undefined
+          ? undefined
+          : positive_integer(process.env.SEQUENCER_STRESS_SEED, 1)
+      const replay_path = process.env.SEQUENCER_STRESS_PATH
+
+      try {
+        await fc.assert(
+          fc.asyncProperty(scenario_arbitrary, (scenario) =>
+            run_scenario(scenario, scenario_timeout)
+          ),
+          {
+            numRuns: run_count,
+            ...(seed === undefined ? {} : { seed }),
+            verbose: 2,
+            endOnFailure: process.env.SEQUENCER_STRESS_SHRINK !== 'true',
+            ...(replay_path ? { path: replay_path } : {}),
+          }
+        )
+      } catch (failure) {
+        console.error(
+          `Replay with: $env:SEQUENCER_STRESS_SEED='<seed from fast-check>'; ` +
+            `$env:SEQUENCER_STRESS_PATH='<path from fast-check>'; ` +
+            `npm run test:stress`
+        )
+        throw failure
+      }
+    }
+  )
+})
+
 // Generate mixed concurrent mutations and an independent hostile delivery order.
 const scenario_arbitrary = fc.record({
+  mode: fc.constantFrom('dict', 'list', 'text', 'tuple', 'value'),
   native_seed: fc.integer({ min: 1, max: 0xffff_ffff }),
   replica_count: fc.integer({ min: 2, max: 5 }),
   base_frame_count: fc.integer({ min: 0, max: 6 }),
@@ -110,45 +153,3 @@ function run_scenario(
     })
   })
 }
-
-// Broad mixed-operation convergence with deterministic replay controls.
-describe('generative convergence stress', () => {
-  it(
-    'converges or reports a bounded replayable native hang',
-    { timeout: 120_000 },
-    async () => {
-      const run_count = positive_integer(process.env.SEQUENCER_STRESS_RUNS, 64)
-      const scenario_timeout = positive_integer(
-        process.env.SEQUENCER_STRESS_TIMEOUT,
-        1_500
-      )
-      const seed = positive_integer(
-        process.env.SEQUENCER_STRESS_SEED,
-        0x5e0eace
-      )
-      const replay_path = process.env.SEQUENCER_STRESS_PATH
-
-      try {
-        await fc.assert(
-          fc.asyncProperty(scenario_arbitrary, (scenario) =>
-            run_scenario(scenario, scenario_timeout)
-          ),
-          {
-            numRuns: run_count,
-            seed,
-            verbose: 2,
-            endOnFailure: process.env.SEQUENCER_STRESS_SHRINK !== 'true',
-            ...(replay_path ? { path: replay_path } : {}),
-          }
-        )
-      } catch (failure) {
-        console.error(
-          `Replay with: $env:SEQUENCER_STRESS_SEED='${seed}'; ` +
-            `$env:SEQUENCER_STRESS_PATH='<path from fast-check>'; ` +
-            `npm run test:stress`
-        )
-        throw failure
-      }
-    }
-  )
-})

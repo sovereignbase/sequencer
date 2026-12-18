@@ -163,7 +163,7 @@ export async function updateLifecycleReadme(
       'Method',
       management_names.map((operation) => [
         operation === 'create'
-          ? 'new Projection(actorID, sequence)'
+          ? 'new Projection({ mode, actorID, trustedSequence })'
           : `${operation}()`,
         (point) => point.replicas.A.management[operation].operationsPerSecond,
       ])
@@ -203,8 +203,11 @@ export async function updateLifecycleReadme(
     `Measured on Node ${report.environment.node}, V8 ${report.environment.v8},`,
     `${report.environment.platform} ${report.environment.architecture}, ${report.environment.cpu}.`,
     'Peer synchronization, encoding and explicit JS process garbage collection are outside API timings.',
-    `[Full lifecycle results](${link}) · [Throughput results](benchmark/.results/throughput.md).`,
+    `[Full lifecycle results](${link}) · [Throughput results](benchmark/.results/${report.config.mode === 'text' ? 'text-' : ''}throughput.md).`,
     '',
   ]
-  await updateReadme('projection:benchmarks', lines.join('\n'))
+  await updateReadme(
+    report.config.mode === 'text' ? 'text:lifecycle' : 'projection:benchmarks',
+    lines.join('\n')
+  )
 }

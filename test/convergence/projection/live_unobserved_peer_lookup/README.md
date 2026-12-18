@@ -127,7 +127,7 @@ Status updated
 Publish Friday
 ```
 
-Throughout all four rounds, neither peer calls `value()`. Their gates and traversal jumps must remain correct solely through `insert`, `replace`, `remove`, and `apply`.
+Throughout all four rounds, neither peer calls `frame()`. Their gates and traversal jumps must remain correct solely through `insert`, `replace`, `remove`, and `apply`.
 
 Only after the entire edit history has completed does the test read every Projection position. Both live replicas must expose the same eight Frames:
 
@@ -138,4 +138,4 @@ Status updated
 Publish Friday
 ```
 
-The final Frame is particularly important: a stale gate previously allowed traversal to continue beyond the structural tail at `value(7)`. No Sequence reconstruction is involved; the guarantee applies directly to the continuously running replicas.
+The final Frame is particularly important: a stale gate previously allowed traversal to continue beyond the structural tail at `frame({ at: 7 })`. No Sequence reconstruction is involved; the guarantee applies directly to the continuously running replicas.

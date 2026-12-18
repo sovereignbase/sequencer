@@ -20,7 +20,7 @@ export function render(report: Report, summary = false): string {
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.samples.map((s) => s.workload)))
-    for (const mode of ['individual', 'batch'] as const) {
+    for (const mode of ['individual', 'group'] as const) {
       const rows = report.samples.filter(
         (s) => s.workload === workload && s.mode === mode
       )
@@ -59,7 +59,7 @@ export function render(report: Report, summary = false): string {
       '| --- | --- | --- | ---: | ---: |'
     )
     for (const workload of new Set(report.samples.map((s) => s.workload)))
-      for (const mode of ['individual', 'batch'] as const)
+      for (const mode of ['individual', 'group'] as const)
         for (const operation of [
           'author',
           'apply',

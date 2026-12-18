@@ -1,0 +1,2845 @@
+{
+  "generatedAt": "2026-12-18T17:58:08.620Z",
+  "mode": "dict",
+  "environment": "Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+  "runs": 3,
+  "lifecycle": [
+    {
+      "run": 1,
+      "size": 8,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 445700,
+        "sequence": 416500,
+        "footage": 15700
+      },
+      "memoryBytes": 3376,
+      "documentBytes": 78,
+      "gzipBytes": 91,
+      "updateBytes": 0
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 1009600
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 392400
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 254500
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 356600
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 358500
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 283400
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 384200
+        }
+      },
+      "management": {
+        "create": 394000,
+        "sequence": 54900,
+        "footage": 4900
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 80,
+      "gzipBytes": 101,
+      "updateBytes": 46.61
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 2630900
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 2497800
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 1736900
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 1951600
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 2036100
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 1711700
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 2949000
+        }
+      },
+      "management": {
+        "create": 368300,
+        "sequence": 907200,
+        "footage": 8100
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 49.511
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 8153100
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 7549800
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 7878300
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 9610700
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 8893100
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 7670100
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 14002400
+        }
+      },
+      "management": {
+        "create": 249500,
+        "sequence": 1793300,
+        "footage": 7000
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 50.2179
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 463300,
+        "sequence": 465300,
+        "footage": 224700
+      },
+      "memoryBytes": 109264,
+      "documentBytes": 9149,
+      "gzipBytes": 4498,
+      "updateBytes": 0
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 101500
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 62200
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 83700
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 77500
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 97200
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 102100
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 151500
+        }
+      },
+      "management": {
+        "create": 500000,
+        "sequence": 289600,
+        "footage": 87000
+      },
+      "memoryBytes": 109240,
+      "documentBytes": 9181,
+      "gzipBytes": 4573,
+      "updateBytes": 50.44
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 792700
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 589000
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 542600
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 640400
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 901900
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 766800
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1303400
+        }
+      },
+      "management": {
+        "create": 476000,
+        "sequence": 236200,
+        "footage": 43600
+      },
+      "memoryBytes": 109536,
+      "documentBytes": 9540,
+      "gzipBytes": 4925,
+      "updateBytes": 51.939
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 6067900
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 4366700
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 4752100
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 5910800
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 5889600
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 6134900
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 10053600
+        }
+      },
+      "management": {
+        "create": 439500,
+        "sequence": 1053100,
+        "footage": 64000
+      },
+      "memoryBytes": 110248,
+      "documentBytes": 10506,
+      "gzipBytes": 6314,
+      "updateBytes": 52.3918
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 1883600,
+        "sequence": 1335500,
+        "footage": 521600
+      },
+      "memoryBytes": 620736,
+      "documentBytes": 59149,
+      "gzipBytes": 28554,
+      "updateBytes": 0
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 101200
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 56200
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 155000
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 69900
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 88600
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 92800
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 135300
+        }
+      },
+      "management": {
+        "create": 1838700,
+        "sequence": 761300,
+        "footage": 232700
+      },
+      "memoryBytes": 620712,
+      "documentBytes": 59178,
+      "gzipBytes": 28688,
+      "updateBytes": 50.69
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 556300
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 479300
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 498100
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 549900
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 487500
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 549200
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 949100
+        }
+      },
+      "management": {
+        "create": 2011300,
+        "sequence": 900700,
+        "footage": 239100
+      },
+      "memoryBytes": 621016,
+      "documentBytes": 59493,
+      "gzipBytes": 29347,
+      "updateBytes": 52.389
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 4984400
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3688700
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3964800
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4537000
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4461600
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 6102700
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 8059000
+        }
+      },
+      "management": {
+        "create": 1817800,
+        "sequence": 1560200,
+        "footage": 471800
+      },
+      "memoryBytes": 623776,
+      "documentBytes": 62314,
+      "gzipBytes": 31572,
+      "updateBytes": 52.8304
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 72700,
+        "sequence": 4000,
+        "footage": 2300
+      },
+      "memoryBytes": 3376,
+      "documentBytes": 78,
+      "gzipBytes": 92,
+      "updateBytes": 0
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 94200
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 46900
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 49600
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 69800
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 77500
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 60900
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 105800
+        }
+      },
+      "management": {
+        "create": 108900,
+        "sequence": 22500,
+        "footage": 4200
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 80,
+      "gzipBytes": 101,
+      "updateBytes": 46.61
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 489600
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 440800
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 458300
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 479100
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 4073200
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 711900
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1136600
+        }
+      },
+      "management": {
+        "create": 84700,
+        "sequence": 74300,
+        "footage": 5200
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 49.511
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 3809900
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3136900
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3497400
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4155000
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 7891100
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 4574100
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 7682500
+        }
+      },
+      "management": {
+        "create": 83700,
+        "sequence": 671800,
+        "footage": 7000
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 50.2179
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 344100,
+        "sequence": 196200,
+        "footage": 91100
+      },
+      "memoryBytes": 109264,
+      "documentBytes": 9149,
+      "gzipBytes": 4499,
+      "updateBytes": 0
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 65900
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 44700
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 57900
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 56000
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 73400
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 70800
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 109200
+        }
+      },
+      "management": {
+        "create": 325000,
+        "sequence": 230300,
+        "footage": 72400
+      },
+      "memoryBytes": 109240,
+      "documentBytes": 9181,
+      "gzipBytes": 4573,
+      "updateBytes": 50.44
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 520200
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 421600
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 399000
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 591600
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 605500
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 696400
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1160400
+        }
+      },
+      "management": {
+        "create": 361600,
+        "sequence": 217600,
+        "footage": 47300
+      },
+      "memoryBytes": 109536,
+      "documentBytes": 9540,
+      "gzipBytes": 4930,
+      "updateBytes": 51.939
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 4255700
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3234000
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3358000
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4308700
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4046400
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 4380400
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 7803400
+        }
+      },
+      "management": {
+        "create": 335900,
+        "sequence": 898100,
+        "footage": 60500
+      },
+      "memoryBytes": 110248,
+      "documentBytes": 10506,
+      "gzipBytes": 6315,
+      "updateBytes": 52.3918
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 1639800,
+        "sequence": 563800,
+        "footage": 241600
+      },
+      "memoryBytes": 620736,
+      "documentBytes": 59149,
+      "gzipBytes": 28559,
+      "updateBytes": 0
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 68000
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 45800
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 121500
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 49000
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 58800
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 60800
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 90700
+        }
+      },
+      "management": {
+        "create": 1658700,
+        "sequence": 687500,
+        "footage": 208200
+      },
+      "memoryBytes": 620712,
+      "documentBytes": 59178,
+      "gzipBytes": 28690,
+      "updateBytes": 50.69
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 509000
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 388700
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 434900
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 451200
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 536600
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 606900
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1071300
+        }
+      },
+      "management": {
+        "create": 1687800,
+        "sequence": 851300,
+        "footage": 248200
+      },
+      "memoryBytes": 621016,
+      "documentBytes": 59493,
+      "gzipBytes": 29354,
+      "updateBytes": 52.389
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 4633900
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3265600
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3583900
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4300600
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4929900
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 5169500
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 8892900
+        }
+      },
+      "management": {
+        "create": 1647300,
+        "sequence": 1560500,
+        "footage": 311700
+      },
+      "memoryBytes": 623776,
+      "documentBytes": 62314,
+      "gzipBytes": 31563,
+      "updateBytes": 52.8304
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 93500,
+        "sequence": 6400,
+        "footage": 3700
+      },
+      "memoryBytes": 3376,
+      "documentBytes": 78,
+      "gzipBytes": 91,
+      "updateBytes": 0
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 97900
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 59800
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 61100
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 61500
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 344200
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 82300
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 130000
+        }
+      },
+      "management": {
+        "create": 119700,
+        "sequence": 66000,
+        "footage": 10700
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 80,
+      "gzipBytes": 101,
+      "updateBytes": 46.61
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 535200
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 521600
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 463800
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 511600
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 891400
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 690800
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1158200
+        }
+      },
+      "management": {
+        "create": 97600,
+        "sequence": 78300,
+        "footage": 5800
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 49.511
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 3914400
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3387600
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3694600
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4524800
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4715600
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 4683900
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 8132700
+        }
+      },
+      "management": {
+        "create": 150600,
+        "sequence": 1273400,
+        "footage": 6700
+      },
+      "memoryBytes": 3304,
+      "documentBytes": 95,
+      "gzipBytes": 118,
+      "updateBytes": 50.2179
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 352900,
+        "sequence": 98500,
+        "footage": 36400
+      },
+      "memoryBytes": 109264,
+      "documentBytes": 9149,
+      "gzipBytes": 4500,
+      "updateBytes": 0
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 66000
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 48000
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 61700
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 58400
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 65800
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 59400
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 97500
+        }
+      },
+      "management": {
+        "create": 341100,
+        "sequence": 144400,
+        "footage": 41200
+      },
+      "memoryBytes": 109240,
+      "documentBytes": 9181,
+      "gzipBytes": 4574,
+      "updateBytes": 50.44
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 497300
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 493400
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 450300
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 489900
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 613500
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 661300
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 1093500
+        }
+      },
+      "management": {
+        "create": 359000,
+        "sequence": 211800,
+        "footage": 52100
+      },
+      "memoryBytes": 109536,
+      "documentBytes": 9540,
+      "gzipBytes": 4932,
+      "updateBytes": 51.939
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 4388800
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3583700
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3656600
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4458500
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4430500
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 4627100
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 8070900
+        }
+      },
+      "management": {
+        "create": 449600,
+        "sequence": 993100,
+        "footage": 75700
+      },
+      "memoryBytes": 110248,
+      "documentBytes": 10506,
+      "gzipBytes": 6315,
+      "updateBytes": 52.3918
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "edits": 0,
+      "metrics": {},
+      "management": {
+        "create": 1686900,
+        "sequence": 1507900,
+        "footage": 576700
+      },
+      "memoryBytes": 620736,
+      "documentBytes": 59149,
+      "gzipBytes": 28554,
+      "updateBytes": 0
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "edits": 100,
+      "metrics": {
+        "remove.random": {
+          "calls": 17,
+          "nanoseconds": 84600
+        },
+        "frame.random": {
+          "calls": 100,
+          "nanoseconds": 48200
+        },
+        "insert.random": {
+          "calls": 17,
+          "nanoseconds": 137300
+        },
+        "replace.random": {
+          "calls": 17,
+          "nanoseconds": 62700
+        },
+        "apply.remove": {
+          "calls": 17,
+          "nanoseconds": 77700
+        },
+        "apply.insert": {
+          "calls": 16,
+          "nanoseconds": 78000
+        },
+        "apply.replace": {
+          "calls": 16,
+          "nanoseconds": 119800
+        }
+      },
+      "management": {
+        "create": 1658300,
+        "sequence": 901500,
+        "footage": 307000
+      },
+      "memoryBytes": 620712,
+      "documentBytes": 59178,
+      "gzipBytes": 28688,
+      "updateBytes": 50.69
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "edits": 1000,
+      "metrics": {
+        "remove.random": {
+          "calls": 167,
+          "nanoseconds": 658700
+        },
+        "frame.random": {
+          "calls": 1000,
+          "nanoseconds": 424300
+        },
+        "insert.random": {
+          "calls": 167,
+          "nanoseconds": 473800
+        },
+        "replace.random": {
+          "calls": 167,
+          "nanoseconds": 473100
+        },
+        "apply.remove": {
+          "calls": 167,
+          "nanoseconds": 510400
+        },
+        "apply.insert": {
+          "calls": 166,
+          "nanoseconds": 528800
+        },
+        "apply.replace": {
+          "calls": 166,
+          "nanoseconds": 880200
+        }
+      },
+      "management": {
+        "create": 1661600,
+        "sequence": 887200,
+        "footage": 262100
+      },
+      "memoryBytes": 621016,
+      "documentBytes": 59493,
+      "gzipBytes": 29346,
+      "updateBytes": 52.389
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "edits": 10000,
+      "metrics": {
+        "remove.random": {
+          "calls": 1667,
+          "nanoseconds": 4882900
+        },
+        "frame.random": {
+          "calls": 10000,
+          "nanoseconds": 3375600
+        },
+        "insert.random": {
+          "calls": 1667,
+          "nanoseconds": 3541500
+        },
+        "replace.random": {
+          "calls": 1667,
+          "nanoseconds": 4267600
+        },
+        "apply.remove": {
+          "calls": 1667,
+          "nanoseconds": 4249400
+        },
+        "apply.insert": {
+          "calls": 1666,
+          "nanoseconds": 4417000
+        },
+        "apply.replace": {
+          "calls": 1666,
+          "nanoseconds": 7439300
+        }
+      },
+      "management": {
+        "create": 1689000,
+        "sequence": 1511700,
+        "footage": 419800
+      },
+      "memoryBytes": 623776,
+      "documentBytes": 62314,
+      "gzipBytes": 31563,
+      "updateBytes": 52.8304
+    }
+  ],
+  "throughput": [
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "create.empty",
+      "calls": 4096,
+      "milliseconds": 42.6758
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "create.sequence",
+      "calls": 4096,
+      "milliseconds": 49.4532
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 19.8843
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "apply.remove",
+      "calls": 2544,
+      "milliseconds": 10.331100000000003
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 23.952
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "apply.duplicate",
+      "calls": 4096,
+      "milliseconds": 11.2494
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "merge.duplicate",
+      "calls": 4096,
+      "milliseconds": 25.5093
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "sequence",
+      "calls": 4096,
+      "milliseconds": 10.4409
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "footage",
+      "calls": 12288,
+      "milliseconds": 13.6706
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "length",
+      "calls": 16384,
+      "milliseconds": 11.2239
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "frame.head",
+      "calls": 32768,
+      "milliseconds": 10.105200000000002
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "frame.middle",
+      "calls": 65536,
+      "milliseconds": 10.311199999999998
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "frame.random",
+      "calls": 32768,
+      "milliseconds": 10.2789
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "frame.sameIndex",
+      "calls": 40960,
+      "milliseconds": 10.355500000000001
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "frame.tail",
+      "calls": 45056,
+      "milliseconds": 10.470199999999998
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "replace.head",
+      "calls": 4096,
+      "milliseconds": 12.0393
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "replace.middle",
+      "calls": 4096,
+      "milliseconds": 11.3891
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "replace.random",
+      "calls": 4096,
+      "milliseconds": 12.0474
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "replace.sameIndex",
+      "calls": 4096,
+      "milliseconds": 21.6657
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 16.1244
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "insert.random",
+      "calls": 4096,
+      "milliseconds": 21.3008
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "remove.index",
+      "calls": 2672,
+      "milliseconds": 10.940100000000003
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "remove.all",
+      "calls": 365,
+      "milliseconds": 10.008499999999998
+    },
+    {
+      "run": 1,
+      "size": 8,
+      "operation": "attachments",
+      "calls": 12288,
+      "milliseconds": 11.491999999999999
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "create.empty",
+      "calls": 1056,
+      "milliseconds": 10.342999999999996
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "create.sequence",
+      "calls": 64,
+      "milliseconds": 15.7115
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 17.8122
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "apply.remove",
+      "calls": 3000,
+      "milliseconds": 14.5424
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 32.6636
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "apply.duplicate",
+      "calls": 4096,
+      "milliseconds": 19.1957
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "merge.duplicate",
+      "calls": 64,
+      "milliseconds": 14.6911
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "sequence",
+      "calls": 96,
+      "milliseconds": 10.301300000000001
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "footage",
+      "calls": 256,
+      "milliseconds": 11.3215
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "length",
+      "calls": 102400,
+      "milliseconds": 10.214
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "frame.head",
+      "calls": 61440,
+      "milliseconds": 10.162700000000001
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "frame.middle",
+      "calls": 69632,
+      "milliseconds": 10.405199999999999
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "frame.random",
+      "calls": 57344,
+      "milliseconds": 10.264299999999999
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "frame.sameIndex",
+      "calls": 61440,
+      "milliseconds": 10.018
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "frame.tail",
+      "calls": 69632,
+      "milliseconds": 10.2652
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "replace.head",
+      "calls": 8192,
+      "milliseconds": 15.1074
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 24.3305
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 14.6522
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 14.6745
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 13.9024
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "insert.random",
+      "calls": 4096,
+      "milliseconds": 23.6167
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "remove.index",
+      "calls": 6000,
+      "milliseconds": 10.1446
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "remove.all",
+      "calls": 6,
+      "milliseconds": 10.0418
+    },
+    {
+      "run": 1,
+      "size": 1000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 98.9277
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "create.empty",
+      "calls": 590,
+      "milliseconds": 10.045100000000001
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "create.sequence",
+      "calls": 10,
+      "milliseconds": 14.604800000000001
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 16.8372
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "apply.remove",
+      "calls": 6000,
+      "milliseconds": 20.2006
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 15.5535
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "apply.duplicate",
+      "calls": 8192,
+      "milliseconds": 17.5997
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "merge.duplicate",
+      "calls": 10,
+      "milliseconds": 11.0383
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 12.1901
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "footage",
+      "calls": 50,
+      "milliseconds": 10.8057
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "length",
+      "calls": 147456,
+      "milliseconds": 10.169500000000003
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "frame.head",
+      "calls": 81920,
+      "milliseconds": 10.023499999999999
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "frame.middle",
+      "calls": 90112,
+      "milliseconds": 10.436
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "frame.random",
+      "calls": 32768,
+      "milliseconds": 10.909
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "frame.sameIndex",
+      "calls": 53248,
+      "milliseconds": 10.2009
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "frame.tail",
+      "calls": 36864,
+      "milliseconds": 10.575400000000002
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "replace.head",
+      "calls": 4096,
+      "milliseconds": 17.2941
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "replace.middle",
+      "calls": 4096,
+      "milliseconds": 13.1618
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "replace.random",
+      "calls": 4096,
+      "milliseconds": 18.1909
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 18.084200000000003
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 15.939900000000002
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "insert.random",
+      "calls": 4096,
+      "milliseconds": 13.2039
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "remove.index",
+      "calls": 6000,
+      "milliseconds": 13.8778
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "remove.all",
+      "calls": 2,
+      "milliseconds": 15.6187
+    },
+    {
+      "run": 1,
+      "size": 6000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 569.2468
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "create.empty",
+      "calls": 4096,
+      "milliseconds": 33.5314
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "create.sequence",
+      "calls": 4096,
+      "milliseconds": 40.1084
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 16.7779
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "apply.remove",
+      "calls": 1848,
+      "milliseconds": 10.0256
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 13.7036
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "apply.duplicate",
+      "calls": 4096,
+      "milliseconds": 10.8981
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "merge.duplicate",
+      "calls": 4096,
+      "milliseconds": 12.5697
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 12.7643
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "footage",
+      "calls": 16384,
+      "milliseconds": 10.6621
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "length",
+      "calls": 24576,
+      "milliseconds": 10.2759
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "frame.head",
+      "calls": 69632,
+      "milliseconds": 10.358
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "frame.middle",
+      "calls": 90112,
+      "milliseconds": 10.046600000000002
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "frame.random",
+      "calls": 90112,
+      "milliseconds": 10.373999999999999
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "frame.sameIndex",
+      "calls": 94208,
+      "milliseconds": 10.349799999999998
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "frame.tail",
+      "calls": 98304,
+      "milliseconds": 10.310899999999998
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "replace.head",
+      "calls": 8192,
+      "milliseconds": 13.2239
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 12.7058
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 13.311
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "replace.sameIndex",
+      "calls": 4096,
+      "milliseconds": 13.0149
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 13.7347
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 16.012700000000002
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "remove.index",
+      "calls": 640,
+      "milliseconds": 11.9724
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "remove.all",
+      "calls": 612,
+      "milliseconds": 10.017399999999988
+    },
+    {
+      "run": 2,
+      "size": 8,
+      "operation": "attachments",
+      "calls": 16384,
+      "milliseconds": 10.8298
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "create.empty",
+      "calls": 1664,
+      "milliseconds": 10.172100000000004
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "create.sequence",
+      "calls": 64,
+      "milliseconds": 14.220600000000001
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 18.6657
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "apply.remove",
+      "calls": 5000,
+      "milliseconds": 11.870300000000002
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 14.2344
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "apply.duplicate",
+      "calls": 8192,
+      "milliseconds": 17.0719
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "merge.duplicate",
+      "calls": 64,
+      "milliseconds": 12.5989
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "sequence",
+      "calls": 128,
+      "milliseconds": 11.1685
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "footage",
+      "calls": 320,
+      "milliseconds": 10.808399999999999
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "length",
+      "calls": 106496,
+      "milliseconds": 10.148900000000003
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "frame.head",
+      "calls": 81920,
+      "milliseconds": 10.1657
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "frame.middle",
+      "calls": 77824,
+      "milliseconds": 10.157399999999999
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "frame.random",
+      "calls": 69632,
+      "milliseconds": 10.3213
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "frame.sameIndex",
+      "calls": 77824,
+      "milliseconds": 10.0595
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "frame.tail",
+      "calls": 90112,
+      "milliseconds": 10.3205
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "replace.head",
+      "calls": 8192,
+      "milliseconds": 12.906400000000001
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 15.1738
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 14.5137
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 13.4113
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 13.7978
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 17.6074
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "remove.index",
+      "calls": 6000,
+      "milliseconds": 10.1521
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "remove.all",
+      "calls": 10,
+      "milliseconds": 10.2593
+    },
+    {
+      "run": 2,
+      "size": 1000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 93.9241
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "create.empty",
+      "calls": 700,
+      "milliseconds": 10.0527
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "create.sequence",
+      "calls": 10,
+      "milliseconds": 14.005099999999999
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 15.2844
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "apply.remove",
+      "calls": 6000,
+      "milliseconds": 12.0572
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 19.8654
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "apply.duplicate",
+      "calls": 8192,
+      "milliseconds": 15.222999999999999
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "merge.duplicate",
+      "calls": 5,
+      "milliseconds": 22.2599
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "sequence",
+      "calls": 20,
+      "milliseconds": 10.6069
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "footage",
+      "calls": 50,
+      "milliseconds": 10.471699999999998
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "length",
+      "calls": 159744,
+      "milliseconds": 10.059499999999998
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "frame.head",
+      "calls": 94208,
+      "milliseconds": 10.2217
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "frame.middle",
+      "calls": 90112,
+      "milliseconds": 10.2081
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "frame.random",
+      "calls": 53248,
+      "milliseconds": 10.0634
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "frame.sameIndex",
+      "calls": 81920,
+      "milliseconds": 10.0589
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "frame.tail",
+      "calls": 86016,
+      "milliseconds": 10.3044
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "replace.head",
+      "calls": 4096,
+      "milliseconds": 12.749
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 15.4394
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 16.7224
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 14.595099999999999
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 15.216899999999999
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 19.5792
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "remove.index",
+      "calls": 6000,
+      "milliseconds": 17.0218
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "remove.all",
+      "calls": 2,
+      "milliseconds": 13.5985
+    },
+    {
+      "run": 2,
+      "size": 6000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 575.504
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "create.empty",
+      "calls": 4096,
+      "milliseconds": 25.2625
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "create.sequence",
+      "calls": 4096,
+      "milliseconds": 36.7833
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 15.3706
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "apply.remove",
+      "calls": 2416,
+      "milliseconds": 10.009599999999995
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 13.2609
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "apply.duplicate",
+      "calls": 8192,
+      "milliseconds": 16.0901
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "merge.duplicate",
+      "calls": 4096,
+      "milliseconds": 11.6356
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "sequence",
+      "calls": 8192,
+      "milliseconds": 10.9672
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "footage",
+      "calls": 16384,
+      "milliseconds": 10.9986
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "length",
+      "calls": 36864,
+      "milliseconds": 11.0171
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "frame.head",
+      "calls": 61440,
+      "milliseconds": 10.1501
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "frame.middle",
+      "calls": 90112,
+      "milliseconds": 10.0407
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "frame.random",
+      "calls": 94208,
+      "milliseconds": 10.4103
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "frame.sameIndex",
+      "calls": 94208,
+      "milliseconds": 10.026500000000002
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "frame.tail",
+      "calls": 69632,
+      "milliseconds": 10.238700000000001
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "replace.head",
+      "calls": 8192,
+      "milliseconds": 13.8134
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 13.7546
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 13.6932
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "replace.sameIndex",
+      "calls": 4096,
+      "milliseconds": 14.1086
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 15.491999999999999
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 15.8484
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "remove.index",
+      "calls": 1880,
+      "milliseconds": 12.1794
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "remove.all",
+      "calls": 530,
+      "milliseconds": 10.0062
+    },
+    {
+      "run": 3,
+      "size": 8,
+      "operation": "attachments",
+      "calls": 16384,
+      "milliseconds": 10.877300000000002
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "create.empty",
+      "calls": 1568,
+      "milliseconds": 10.756499999999999
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "create.sequence",
+      "calls": 64,
+      "milliseconds": 13.862
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 15.876
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "apply.remove",
+      "calls": 5000,
+      "milliseconds": 10.006699999999999
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 19.4598
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "apply.duplicate",
+      "calls": 8192,
+      "milliseconds": 17.2316
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "merge.duplicate",
+      "calls": 64,
+      "milliseconds": 11.3217
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "sequence",
+      "calls": 128,
+      "milliseconds": 11.315700000000001
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "footage",
+      "calls": 288,
+      "milliseconds": 10.1158
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "length",
+      "calls": 118784,
+      "milliseconds": 10.1037
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "frame.head",
+      "calls": 86016,
+      "milliseconds": 10.43
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "frame.middle",
+      "calls": 86016,
+      "milliseconds": 10.462100000000001
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "frame.random",
+      "calls": 69632,
+      "milliseconds": 10.6136
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "frame.sameIndex",
+      "calls": 65536,
+      "milliseconds": 10.3636
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "frame.tail",
+      "calls": 73728,
+      "milliseconds": 10.326099999999999
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "replace.head",
+      "calls": 8192,
+      "milliseconds": 16.4289
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 15.5412
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 14.5777
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 12.770199999999999
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 12.4986
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 15.1352
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "remove.index",
+      "calls": 7000,
+      "milliseconds": 10.335099999999999
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "remove.all",
+      "calls": 10,
+      "milliseconds": 10.3422
+    },
+    {
+      "run": 3,
+      "size": 1000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 99.6977
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "create.empty",
+      "calls": 685,
+      "milliseconds": 10.0042
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "create.sequence",
+      "calls": 10,
+      "milliseconds": 14.1726
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "group",
+      "calls": 4096,
+      "milliseconds": 15.2889
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "apply.remove",
+      "calls": 6000,
+      "milliseconds": 12.7436
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "apply.replace",
+      "calls": 4096,
+      "milliseconds": 21.9599
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "apply.duplicate",
+      "calls": 4096,
+      "milliseconds": 16.7523
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "merge.duplicate",
+      "calls": 10,
+      "milliseconds": 12.1234
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "sequence",
+      "calls": 20,
+      "milliseconds": 10.4311
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "footage",
+      "calls": 40,
+      "milliseconds": 10.2878
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "length",
+      "calls": 163840,
+      "milliseconds": 10.052900000000001
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "frame.head",
+      "calls": 81920,
+      "milliseconds": 10.036500000000002
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "frame.middle",
+      "calls": 73728,
+      "milliseconds": 10.2661
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "frame.random",
+      "calls": 40960,
+      "milliseconds": 10.180800000000001
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "frame.sameIndex",
+      "calls": 86016,
+      "milliseconds": 10.280100000000003
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "frame.tail",
+      "calls": 86016,
+      "milliseconds": 10.195500000000003
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "replace.head",
+      "calls": 4096,
+      "milliseconds": 11.8747
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "replace.middle",
+      "calls": 8192,
+      "milliseconds": 12.2668
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "replace.random",
+      "calls": 8192,
+      "milliseconds": 13.3954
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "replace.sameIndex",
+      "calls": 8192,
+      "milliseconds": 12.294699999999999
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "replace.tail",
+      "calls": 8192,
+      "milliseconds": 13.4205
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "insert.random",
+      "calls": 8192,
+      "milliseconds": 15.7131
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "remove.index",
+      "calls": 12000,
+      "milliseconds": 17.2563
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "remove.all",
+      "calls": 2,
+      "milliseconds": 13.519300000000001
+    },
+    {
+      "run": 3,
+      "size": 6000,
+      "operation": "attachments",
+      "calls": 4096,
+      "milliseconds": 528.9706
+    }
+  ]
+}

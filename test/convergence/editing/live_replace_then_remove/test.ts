@@ -1,3 +1,5 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Repeated live replacement and removal must have identical visible effects through local and remote paths. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
@@ -17,14 +19,16 @@ const frames = (value: number, length: number): Array<number> =>
  * equivalent.
  */
 const expectLivePeers = (
-  left: Projection<number>,
-  right: Projection<number>
+  left: Projection<'list', number>,
+  right: Projection<'list', number>
 ): void => {
-  expect(right.length()).toBe(left.length())
+  expect(right.length).toBe(left.length)
   expect(
-    Array.from({ length: right.length() }, (_, index) => right.value(index))
+    Array.from({ length: right.length }, (_, index) =>
+      right.frame({ at: index })
+    )
   ).toEqual(
-    Array.from({ length: left.length() }, (_, index) => left.value(index))
+    Array.from({ length: left.length }, (_, index) => left.frame({ at: index }))
   )
 }
 /**
@@ -33,11 +37,11 @@ const expectLivePeers = (
  * equivalence before the next mutation is created.
  */
 const gossip = (
-  author: Projection<number>,
-  receiver: Projection<number>,
-  delta: Gossip<number>
+  author: Projection<'list', number>,
+  receiver: Projection<'list', number>,
+  delta: Gossip<number, 'list'>
 ): void => {
-  const acknowledgements = receiver.apply(delta)?.[1]
+  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
   if (acknowledgements) author.apply(acknowledgements)
   expectLivePeers(author, receiver)
 }
@@ -47,39 +51,139 @@ describe('live replace then remove', () => {
    * visible Projection through both the local mutation path and remote apply path.
    */
   it('keeps the local and remotely applied structures equivalent', () => {
-    const primary = new Projection<number>(3)
-    const peer = new Projection<number>(4)
+    const primary = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: emptySequence,
+    })
+    const peer = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 4,
+      trustedSequence: emptySequence,
+    })
     // Give reducing operations authored by each peer distinct clock identities.
     // Establish, replace, remove, and rebuild the initial range.
-    gossip(primary, peer, primary.insert(frames(1, 86), 0))
-    gossip(primary, peer, primary.replace(frames(2, 86), 0, 85))
-    gossip(primary, peer, primary.remove(0, 85))
-    gossip(primary, peer, primary.insert(frames(3, 90), 0))
-    gossip(peer, primary, peer.replace(frames(4, 90), 0, 89))
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(1, 86), 0))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.replace(frames(2, 86), 0, 86))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.remove(0, 86))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(3, 90), 0))
+    )
+    gossip(
+      peer,
+      primary,
+      publish(peer, () => peer.replace(frames(4, 90), 0, 90))
+    )
     // Add a new head range, replace across the existing boundary, remove that
     // head again, and rebuild through a remote replacement.
-    gossip(primary, peer, primary.insert(frames(5, 77), 0))
-    gossip(primary, peer, primary.replace(frames(6, 90), 77, 166))
-    gossip(primary, peer, primary.remove(0, 76))
-    gossip(primary, peer, primary.insert(frames(7, 28), 0))
-    gossip(peer, primary, peer.replace(frames(8, 90), 28, 117))
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(5, 77), 0))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.replace(frames(6, 90), 77, 167))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.remove(0, 77))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(7, 28), 0))
+    )
+    gossip(
+      peer,
+      primary,
+      publish(peer, () => peer.replace(frames(8, 90), 28, 118))
+    )
     // Continue editing through the fragmented middle of the Projection.
-    gossip(primary, peer, primary.insert(frames(9, 3), 118))
-    gossip(primary, peer, primary.replace(frames(10, 28), 0, 27))
-    gossip(primary, peer, primary.remove(28, 117))
-    gossip(primary, peer, primary.insert(frames(11, 88), 31))
-    gossip(peer, primary, peer.replace(frames(12, 28), 0, 27))
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(9, 3), 118))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.replace(frames(10, 28), 0, 28))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.remove(28, 118))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(11, 88), 31))
+    )
+    gossip(
+      peer,
+      primary,
+      publish(peer, () => peer.replace(frames(12, 28), 0, 28))
+    )
     // Exercise another replacement/remove cycle spanning previously split
     // ranges before rebuilding the head again.
-    gossip(primary, peer, primary.insert(frames(13, 42), 0))
-    gossip(primary, peer, primary.replace(frames(14, 3), 70, 72))
-    gossip(primary, peer, primary.remove(73, 160))
-    gossip(primary, peer, primary.insert(frames(15, 96), 0))
-    gossip(peer, primary, peer.replace(frames(16, 96), 0, 95))
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(13, 42), 0))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.replace(frames(14, 3), 70, 73))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.remove(73, 161))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(15, 96), 0))
+    )
+    gossip(
+      peer,
+      primary,
+      publish(peer, () => peer.replace(frames(16, 96), 0, 96))
+    )
     // Finish by extending the tail, replacing the head, and removing a later
     // fragmented range. Live equivalence is checked after every step.
-    gossip(primary, peer, primary.insert(frames(17, 66), 169))
-    gossip(primary, peer, primary.replace(frames(18, 96), 0, 95))
-    gossip(primary, peer, primary.remove(138, 165))
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.insert(frames(17, 66), 169))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.replace(frames(18, 96), 0, 96))
+    )
+    gossip(
+      primary,
+      peer,
+      publish(primary, () => primary.remove(138, 166))
+    )
   })
 })

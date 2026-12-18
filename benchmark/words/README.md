@@ -1,14 +1,17 @@
-# Words
+# Binary Cues
 
-Run `npm run bench:words` to compare numeric and opt-in byte metadata after
-6,000 seeded edits. Append, prepend, random mixed edits and four independent
-concurrent authors retain the same Footage in both modes.
+`npm run bench:words` measures List, Text, Tuple, Dict and Value after 6,000
+seeded edits. Append, prepend, mixed random edits and four concurrent authors
+exercise Cues compression with actual public-API Gossip and Sequences. Tuple
+and Dict reuse 100 indices/keys; Value reuses its single position.
 
-Snapshot and update sizes include MessagePack encoding. Timings cover export,
-encoding, decoding, construction, complete loading, batch application and
-decoding followed by application. Preparation, checks, destruction and explicit
-JS process garbage collection stay outside timings. Each case warms for 25 ms
-and measures at least 50 ms, up to 10,000 calls. Reports use three runs by default.
+Snapshot and update sizes include MessagePack encoding. Footage is not
+compressed separately. Timings distinguish Sequence export, encode, decode,
+construction, decode plus construction, apply and decode plus apply. Inputs,
+checks, destruction and explicit JS process garbage collection stay outside
+API timings. Each case warms for 5 ms and measures at least 20 ms, up to 10,000
+calls. The default is three runs.
 
-`--runs`, `--edits`, `--modes`, `--output` and `--no-output` follow the other benchmark
-runners. JSON/Markdown reports and the README block refresh automatically.
+`--runs`, `--edits`, `--modes`, `--output` and `--no-output` override defaults.
+JSON/Markdown reports and the README block refresh automatically. Cues are always
+binary; there is no numeric-array compatibility path.

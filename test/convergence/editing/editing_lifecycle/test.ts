@@ -1,21 +1,26 @@
+import { emptySequence, publish } from '../../../.helpers/replica.ts'
 /** Visible length, bulk Footage and indexed reads must agree after local edits and hydration. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
 const expect_projection = <T>(
-  projection: Projection<T>,
+  projection: Projection<'list', T>,
   expected: Array<T>
 ): void => {
-  expect(projection.values()).toEqual(expected)
-  expect(projection.length()).toBe(expected.length)
+  expect(projection.footage()).toEqual(expected)
+  expect(projection.length).toBe(expected.length)
   expect(
-    Array.from({ length: projection.length() }, (_, index) =>
-      projection.value(index)
+    Array.from({ length: projection.length }, (_, index) =>
+      projection.frame({ at: index })
     )
   ).toEqual(expected)
 }
 describe('local editing lifecycle', () => {
   it('preserves visible values through local edits and reconstruction', () => {
-    let projection = new Projection<string>(1)
+    let projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
     projection.insert(['a', 'b', 'c'], 0)
     expect_projection(projection, ['a', 'b', 'c'])
     projection.insert(['d', 'e', 'f'], 3)
@@ -55,7 +60,7 @@ describe('local editing lifecycle', () => {
       'e',
       'f',
     ])
-    projection.insert(['p', 'q', 'r'], projection.length())
+    projection.insert(['p', 'q', 'r'], projection.length)
     expect_projection(projection, [
       'g',
       'h',
@@ -100,7 +105,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.replace(['v', 'w', 'x'], 0, 2)
+    projection.replace(['v', 'w', 'x'], 0, 3)
     expect_projection(projection, [
       'v',
       'w',
@@ -124,7 +129,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.remove(0, 2)
+    projection.remove(0, 3)
     expect_projection(projection, [
       'g',
       'h',
@@ -145,7 +150,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.remove(5, 8)
+    projection.remove(5, 9)
     expect_projection(projection, [
       'g',
       'h',
@@ -162,7 +167,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.replace(['y', 'z'], 10, 11)
+    projection.replace(['y', 'z'], 10, 12)
     expect_projection(projection, [
       'g',
       'h',
@@ -179,7 +184,11 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection = new Projection<string>(1, projection.sequence())
+    projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: projection.sequence(),
+    })
     expect_projection(projection, [
       'g',
       'h',

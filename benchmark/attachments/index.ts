@@ -1,3 +1,4 @@
+import { watch, assertAccepted } from '../.shared/transport.ts'
 /** Optional range metadata through the same public editing and persistence API. */
 import { strict as assert } from 'node:assert'
 import { arch, cpus, platform } from 'node:os'
@@ -16,7 +17,6 @@ import {
   reportLink,
   type RunSource,
 } from '../.shared/readme.ts'
-
 type Mode = 'disabled' | 'enabled' | 'single.range' | 'ranges'
 type Operation =
   | 'insert'
@@ -27,9 +27,8 @@ type Operation =
   | 'create'
   | 'create.empty'
   | 'attachments'
-  | 'value.attached'
-  | 'values.attached'
-  | 'values.attached.text'
+  | 'frame.attached'
+  | 'footage.attached'
 export type Report = RunSource & {
   environment: string
   runs: number
@@ -52,25 +51,24 @@ export type Report = RunSource & {
   }[]
 }
 let observed: unknown
-
 /** One contiguous text payload; metadata varies independently of its values. */
 function fixture(size: number, mode: Mode) {
-  const p = new Projection<string, number>(1, undefined, undefined, true, {
-    enabled: mode !== 'disabled',
-    inherited: false,
+  const p = new Projection<'text', string, number>({
+    mode: 'text',
+    actorID: 1,
+    trustedSequence: undefined,
+    ...(mode === 'disabled' ? {} : { attachments: { inheritance: false } }),
   })
   for (let start = 0; start < size; start += 32)
     p.insert(
       'x'.repeat(Math.min(32, size - start)),
       start,
-      true,
       mode === 'single.range' || (mode === 'ranges' && start % 64 === 0)
         ? 1
         : undefined
     )
   return p
 }
-
 /** Preparation and destruction stay outside API timing for every mode. */
 function measure(
   size: number,
@@ -79,34 +77,42 @@ function measure(
   minimum: number
 ) {
   const source = fixture(size, mode),
-    snapshot = source.sequence(true, true)
-  const update =
-    operation !== 'apply'
-      ? undefined
-      : mode === 'disabled' || mode === 'enabled'
-        ? source.insert('y', size, true)
-        : source.insert('y', size, true, 2)
+    snapshot = source.sequence()
+  let update: unknown
+  if (operation === 'apply') {
+    const channel = watch(source)
+    source.insert(
+      'y',
+      size,
+      mode === 'single.range' || mode === 'ranges' ? 2 : undefined
+    )
+    update = channel.outgoing.splice(0)[0]
+  }
   let calls = 0,
     milliseconds = 0
   const readonly =
     operation === 'sequence' ||
     operation === 'attachments' ||
-    operation === 'value.attached' ||
-    operation.startsWith('values.attached')
+    operation === 'frame.attached' ||
+    operation.startsWith('footage.attached')
   do {
     const p = readonly
       ? source
-      : new Projection<string, number>(2, snapshot, undefined, true, {
-          enabled: mode !== 'disabled',
-          inherited: true,
+      : new Projection<'text', string, number>({
+          mode: 'text',
+          actorID: 2,
+          trustedSequence: snapshot,
+          ...(mode === 'disabled'
+            ? {}
+            : { attachments: { inheritance: true } }),
         })
+    watch(p)
     const start = performance.now()
     switch (operation) {
       case 'insert':
         observed = p.insert(
           'z',
           size,
-          true,
           mode === 'single.range' || mode === 'ranges' ? 3 : undefined
         )
         break
@@ -114,47 +120,53 @@ function measure(
         observed = p.replace(
           'z',
           size >>> 1,
-          size >>> 1,
-          true,
+          (size >>> 1) + 1,
           mode === 'single.range' || mode === 'ranges' ? 3 : undefined
         )
         break
       case 'remove':
-        observed = p.remove(size >>> 1, size >>> 1, true)
+        observed = p.remove(size >>> 1, (size >>> 1) + 1)
         break
       case 'apply':
-        observed = p.apply(update, true, true)
+        observed = p.apply(update)
         break
       case 'sequence':
-        observed = p.sequence(true, true)
+        observed = p.sequence()
         break
       case 'create':
-        observed = new Projection<string, number>(3, snapshot, undefined, true)
+        observed = new Projection<'text', string, number>({
+          mode: 'text',
+          actorID: 3,
+          trustedSequence: snapshot,
+        })
         break
       case 'create.empty':
-        observed = new Projection<string, number>(
-          3,
-          undefined,
-          undefined,
-          true,
-          { enabled: mode !== 'disabled', inherited: true }
-        )
+        observed = new Projection<'text', string, number>({
+          mode: 'text',
+          actorID: 3,
+          trustedSequence: undefined,
+          ...(mode === 'disabled'
+            ? {}
+            : { attachments: { inheritance: true } }),
+        })
         break
       case 'attachments':
         observed = p.attachments()
         break
-      case 'value.attached':
-        observed = p.value(size >>> 1, true)
+      case 'frame.attached':
+        observed = p.frame({ at: size >>> 1, withAttachment: true })
         break
-      case 'values.attached':
-        observed = p.values(undefined, undefined, false, true)
-        break
-      case 'values.attached.text':
-        observed = p.values(undefined, undefined, true, true)
+      case 'footage.attached':
+        observed = p.footage(undefined, undefined, true)
         break
     }
     milliseconds += performance.now() - start
     ++calls
+    assertAccepted(p)
+    if (operation === 'apply' || operation === 'insert')
+      assert.equal(p.length, size + 1)
+    if (operation === 'remove') assert.equal(p.length, size - 1)
+    if (operation === 'replace') assert.equal(p.frame({ at: size >>> 1 }), 'z')
     if (operation === 'create' || operation === 'create.empty')
       (observed as InstanceType<typeof Projection>).destroy()
     if (!readonly) p.destroy()
@@ -162,7 +174,6 @@ function measure(
   source.destroy()
   return { calls, milliseconds }
 }
-
 let runs = 3,
   sizes = [100, 6000],
   output: string | null = 'benchmark/.results/attachments.json'
@@ -199,16 +210,23 @@ for (let run = 1; run <= runs; ++run)
       const before = measureRuntimeMemory().bytes,
         p = fixture(size, mode)
       const estimatedBytes = measureRuntimeMemory().bytes - before
-      const snapshot = p.sequence(true, true),
+      const snapshot = p.sequence(),
         bytes = encode(snapshot)
-      const copy = new Projection<string, number>(2, snapshot, undefined, true)
-      assert.deepEqual(copy.values(), p.values())
+      const copy = new Projection<'text', string, number>({
+        mode: 'text',
+        actorID: 2,
+        trustedSequence: snapshot,
+      })
+      assert.deepEqual(copy.footage(), p.footage())
       assert.deepEqual(copy.attachments(), p.attachments())
       copy.destroy()
-      const update =
-        mode === 'single.range' || mode === 'ranges'
-          ? p.insert('y', size, true, 2)
-          : p.insert('y', size, true)
+      const channel = watch(p)
+      p.insert(
+        'y',
+        size,
+        mode === 'single.range' || mode === 'ranges' ? 2 : undefined
+      )
+      const update = channel.outgoing.splice(0)[0]
       report.space.push({
         run,
         size,
@@ -228,9 +246,8 @@ for (let run = 1; run <= runs; ++run)
         'create',
         'create.empty',
         'attachments',
-        'value.attached',
-        'values.attached',
-        'values.attached.text',
+        'frame.attached',
+        'footage.attached',
       ] as const) {
         globalThis.gc?.()
         measure(size, mode, operation, 5)

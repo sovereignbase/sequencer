@@ -27,15 +27,14 @@ remove.tail
 replace.head
 replace.random
 replace.tail
-value.head
-value.random
-value.tail
+frame.head
+frame.random
+frame.tail
 ```
 
 The benchmark calls `Projection.insert`, `Projection.remove`, and
 `Projection.replace` directly. Their Gossip updates are immediately sent to the other
-peer with `apply`. If `apply` returns acknowledgements, those acknowledgements
-are immediately gossiped back to the sender with another `apply` call.
+peer with `apply`. Gossip event acknowledgements are immediately sent back with another `apply` call.
 
 Results use `method.case` names and alphabetical method/case order, matching
 throughput. Console and Markdown tables separate `method` and `case` columns.
@@ -56,7 +55,7 @@ At each checkpoint the benchmark validates the public Frame count and measures:
 ```text
 create(sequence)
 sequence
-values
+footage
 ```
 
 The measured Projection exports one compacted Sequence. Both peers are then
@@ -85,17 +84,17 @@ exported snapshots are counted only when retained by the measured runtime.
 The raw report also preserves a separate exported Sequence estimate:
 
 ```text
-4 bytes × Sequence frontier and insertion metadata words
+Sequence Cues byte length
 +
 8 bytes × JavaScript Footage array slots
 ```
 
 Storage measurements include V8 serialization, JSON, MessagePack, and level-nine
-gzip of JSON and MessagePack. Both transport encodings use numeric arrays.
+gzip of JSON and MessagePack. MessagePack preserves binary Cues; JSON serializes the actual typed-array representation.
 Encoding is kept outside timed API regions.
 Checkpoint logging never resets cumulative operation metrics.
 
-The final aggregate includes checkpoint `create`, `sequence`, and `values`
+The final aggregate includes checkpoint `create`, `sequence`, and `footage`
 calls; `create` also includes initial creation. Throughput uses total calls
 divided by total measured time. Separate memory and disk aggregates combine
 nonempty checkpoints across runs; bytes per unit use total bytes divided by

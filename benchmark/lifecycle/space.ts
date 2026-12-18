@@ -9,12 +9,10 @@ import type { EncodedSequenceSizes } from '../.shared/types.ts'
  * @returns JSON and MessagePack sizes, before and after level-nine gzip.
  */
 export function measureEncodedSequence(
-  sequence: Sequence<number>
+  sequence: Sequence<number, 'list' | 'text'>
 ): EncodedSequenceSizes {
-  // Numeric arrays preserve the wire coordinates independently of typed-array encodings.
-  const transport = [Array.from(sequence[0]), sequence[1]]
-  const json = Buffer.from(JSON.stringify(transport))
-  const messagePack = encode(transport)
+  const json = Buffer.from(JSON.stringify(sequence))
+  const messagePack = encode(sequence)
   return {
     jsonBytes: json.byteLength,
     jsonGzipBytes: gzipSync(json, { level: 9 }).byteLength,

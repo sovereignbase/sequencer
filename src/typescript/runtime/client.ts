@@ -1,17 +1,26 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
-import { isAcknowledgement, isInsertion, isSequence } from './validation.js'
-import { preparation } from './preparation.js'
+import {
+  isAcknowledgement,
+  isInsertion,
+  isSequence,
+  preparation,
+  incoming,
+  domains,
+} from './validation.js'
+import type { Autonymous } from '@sovereignbase/utils'
 import type { Projection } from '../class.js'
 import { Operation, type Opcode } from './protocol.js'
 import type {
   Attachments,
+  Change,
+  Gossip,
   Editor,
   Footage,
   Frame,
   Mode,
   Sequence,
-  Strip,
+  FootageResult,
 } from '../types/type.js'
 
 /** Footage bindings: undefined is released; null retains missing application content. */
@@ -23,6 +32,18 @@ type AttachmentState = {
 }
 type Bindings = Array<ReadonlyArray<unknown> | string | null | undefined> & {
   attachments?: WeakRef<AttachmentState>
+  dict?: { keys: Map<Autonymous, number>; positions: Autonymous[] }
+  batch?: LocalBatch
+}
+type LocalBatch = {
+  handle: number
+  depth: number
+  timer?: ReturnType<typeof setTimeout>
+  text: string
+  parts: ReadonlyArray<unknown>[]
+  values: unknown[]
+  annotations: unknown[]
+  indices?: Map<unknown, number>
 }
 let attachmentOwners: WeakMap<object, AttachmentState> | undefined
 // Attachment lookup is activated once, when the first enabled Projection is created.
@@ -35,6 +56,26 @@ function bindAttachment(
 ): void {
   if (value !== undefined) (s.values ??= [undefined])[token] = value
   else if (s.values) s.values[token] = undefined
+}
+function initializeAttachments<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  table: Bindings
+): AttachmentState {
+  const state: AttachmentState = {
+    values: undefined,
+    inherited: !!(
+      projection.attachmentConfig as { inheritance?: boolean } | undefined
+    )?.inheritance,
+    last: 0,
+    input: undefined,
+  }
+  if (!attachmentOwners) {
+    attachmentOwners = new WeakMap()
+    attachmentState = (content) => content.attachments?.deref()
+  }
+  attachmentOwners.set(projection, state)
+  table.attachments = new WeakRef(state)
+  return state
 }
 /** Interns opaque payloads for one outgoing packet without changing numeric values. */
 function indexPayload(
@@ -198,7 +239,8 @@ function readBytes(pointer: number, count: number): Uint8Array {
   return module.HEAPU8.slice(pointer, pointer + count)
 }
 /** Joins byte output descriptors with retained JavaScript Footage references. */
-function readGossip(
+function readGossip<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
   content: Bindings,
   pointer: number,
   count: number,
@@ -212,8 +254,18 @@ function readGossip(
     const coordinates = readBytes(heap[at + 1], heap[at + 2])
     if (tag === 4) entries.push(coordinates)
     else {
-      const source = content[heap[at + 3]] ?? undefined
+      const source = content[heap[at + 3]]
       const offset = tuple ? heap[(heap[at + 1] - 4) >>> 2] : 0
+      if (projection.mode === 'dict' || projection.mode === 'value') {
+        entries.push(
+          projection.mode === 'dict'
+            ? [coordinates, source, content.dict!.positions[offset]]
+            : source === undefined
+              ? [coordinates]
+              : [coordinates, source]
+        )
+        continue
+      }
       const footage =
         tuple && source && source.length !== 1
           ? source.slice(offset, offset + 1)
@@ -282,13 +334,14 @@ function readAttachedValues(
 }
 
 /** Consumes borrowed native output before another call may overwrite its storage. */
-function readResult<F, M extends Mode, A>(
+function readResult<F, M extends Mode, A, K extends Autonymous>(
   operation: Opcode,
-  projection: Projection<F, M, A>,
+  projection: Projection<M, F, A, K>,
   pointer: number
 ): unknown {
   const id = projection.wasmRef,
-    textMode = projection.mode === 'text'
+    textMode = projection.mode === 'text',
+    scalar = projection.mode === 'dict' || projection.mode === 'value'
   let heap = module.HEAPU32
   const header = pointer >>> 2,
     content = bindings[id]!,
@@ -352,7 +405,11 @@ function readResult<F, M extends Mode, A>(
       content[token] = undefined
       if (state?.values) state.values[token] = undefined
     }
-    while (content.length > 1 && content[content.length - 1] === undefined)
+    while (
+      !scalar &&
+      content.length > 1 &&
+      content[content.length - 1] === undefined
+    )
       content.pop()
     if (state?.values) {
       state.values.length = content.length
@@ -362,14 +419,30 @@ function readResult<F, M extends Mode, A>(
   }
   let result: unknown
   switch (kind) {
-    case 0:
-      break
     case 2:
-      result = readGossip(content, p0, n0, state)
+      if (projection.eventTarget)
+        result = readGossip(projection, content, p0, n0, state)
       break
     case 4: {
+      if (!projection.eventTarget) break
       const changes: unknown[] = []
       for (let at = p0 >>> 2, end = at + n0 * 5; at < end; at += 5) {
+        if (scalar || projection.mode === 'tuple') {
+          const value = heap[at + 2] ? content[heap[at + 2]] : undefined
+          changes.push(
+            projection.mode === 'dict'
+              ? heap[at + 2]
+                ? [content.dict!.positions[heap[at]], value]
+                : [content.dict!.positions[heap[at]]]
+              : projection.mode === 'value'
+                ? value
+                : [
+                    heap[at],
+                    (value as readonly unknown[] | undefined)?.[heap[at + 3]],
+                  ]
+          )
+          continue
+        }
         if (heap[at + 4] === 0) {
           changes.push([heap[at], heap[at + 1]])
           continue
@@ -391,10 +464,29 @@ function readResult<F, M extends Mode, A>(
             : [heap[at], heap[at + 1], items, attachment]
         )
       }
-      result = n1 ? [changes, readGossip(content, p1, n1, state)] : [changes]
+      result = n1
+        ? [changes, readGossip(projection, content, p1, n1, state)]
+        : [changes]
       break
     }
     case 5: {
+      if (scalar) {
+        const values: unknown[] = []
+        for (let at = p1 >>> 2, end = at + n1 * 3; at < end; at += 3)
+          for (let i = 0; i < heap[at + 2]; ++i)
+            values.push(heap[at] ? content[heap[at]] : undefined)
+        if (projection.mode === 'dict') {
+          const keys: Autonymous[] = []
+          for (
+            let at = heap[header + 12] >>> 2, end = at + heap[header + 13];
+            at < end;
+            ++at
+          )
+            keys.push(content.dict!.positions[heap[at]])
+          return [readBytes(p0, n0), values, keys]
+        }
+        return [readBytes(p0, n0), values.length > 1 ? values : values[0]]
+      }
       let attachments: unknown[] | undefined
       if (state) {
         let count = 0
@@ -462,8 +554,6 @@ function readResult<F, M extends Mode, A>(
         ...(attachments ? [attachments] : []),
       ]
     }
-    case 6:
-      break
     case 7: {
       if (p0 === 1)
         throw new SequencerError(
@@ -564,7 +654,11 @@ function readResult<F, M extends Mode, A>(
     }
   }
   if (trim) {
-    while (content.length > 1 && content[content.length - 1] === undefined)
+    while (
+      !scalar &&
+      content.length > 1 &&
+      content[content.length - 1] === undefined
+    )
       content.pop()
   }
   if (state?.values) {
@@ -584,206 +678,353 @@ function readResult<F, M extends Mode, A>(
  */
 
 /** Executes general ABI operations while leaving all Frame resolution to WASM. */
-function call<F, M extends Mode, A>(
-  operation: Exclude<
-    Opcode,
-    | typeof Operation.Apply
-    | typeof Operation.Merge
-    | typeof Operation.Insert
-    | typeof Operation.Sequence
-    | typeof Operation.Destroy
-  >,
-  projection: Projection<F, M, A>,
-  value?: unknown,
-  at?: unknown,
-  end?: unknown,
-  attachment?: unknown
-): unknown {
-  const id = projection.wasmRef,
-    validation =
-      projection.isValidFootage || projection.attachmentConfig?.validator
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const contents = bindings[id]!
-  const state = attachmentState(contents)
-  if (validation) {
-    if (operation === Operation.Replace) {
-      if (state)
-        attachment = selectAttachment(
-          state,
-          id,
-          (at as number | undefined) ?? 0,
-          attachment
-        )
-      validateLocal(
-        projection,
-        value as unknown[] | string,
-        (at as number | undefined) ?? 0,
-        attachment
-      )
-    }
-    if (bindings[id] !== contents)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
+function keyIndex(table: Bindings, key: Autonymous): number {
+  const dict = table.dict!
+  key = key === 0 ? 0 : key
+  let index = dict.keys.get(key)
+  if (index === undefined) {
+    index = dict.positions.length
+    dict.keys.set(key, index)
+    dict.positions.push(key)
   }
-  const snapshot = operation === Operation.Create ? at : undefined
-  const payloads =
-    Array.isArray(snapshot) && snapshot.length === 4 ? snapshot[3] : undefined
-  if (state && operation === Operation.Create) state.input = payloads
-  const attachedHeader = state && operation === Operation.Create ? 1 : 0
-  const configuration =
-    operation === Operation.Create && projection.mode === 'tuple' ? 2 : 0
-  const count =
-    (operation === Operation.Create &&
-    Array.isArray(snapshot) &&
-    snapshot[1] instanceof Uint8Array
-      ? 1 + Math.ceil(snapshot[1].length / 4)
-      : 0) +
-    configuration +
-    attachedHeader
-  let pointer = count ? module._runtime_reserve(count) : 0
+  return index
+}
+function collect<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>
+): LocalBatch {
+  const table = bindings[projection.wasmRef]!
+  if (table.batch?.handle) return table.batch
+  const handle = module._runtime_batch_begin(projection.wasmRef, 0) >>> 0
+  if (!handle || handle === 0xffffffff)
+    throw new SequencerError('NATIVE_OPERATION_FAILED')
+  const batch: LocalBatch = table.batch ?? {
+    handle: 0,
+    depth: 0,
+    text: '',
+    parts: [],
+    values: [],
+    annotations: [],
+  }
+  batch.handle = handle
+  table.batch = batch
+  if (projection.batchFor !== undefined)
+    batch.timer = setTimeout(() => flush(projection), projection.batchFor)
+  return batch
+}
+function flush<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>
+): void {
+  const table = bindings[projection.wasmRef],
+    batch = table?.batch
+  if (!batch) return
+  if (batch.timer !== undefined) clearTimeout(batch.timer)
+  delete table.batch
+  if (!batch.handle) return
+  const pointer = module._runtime_batch_end(batch.handle, 1) >>> 2
+  if (!pointer) throw new SequencerError('NATIVE_OPERATION_FAILED')
   const heap = module.HEAPU32,
-    base = (pointer >>> 2) + attachedHeader
-  if (attachedHeader)
-    heap[pointer >>> 2] = Array.isArray(payloads) ? payloads.length : 0
-  // UINT32_MAX represents omitted local range bounds, resolved against native length.
-  const absent = 0xffffffff
-  let a0 = 0,
-    a1 = 0,
-    a2 = 0
-  let footage: ReadonlyArray<unknown> | string | undefined
-  if (operation === Operation.Replace) {
-    a0 = (value as unknown[] | string).length
-    if (state && !validation) {
-      attachment = selectAttachment(
-        state,
-        id,
-        (at as number | undefined) ?? 0,
-        attachment
-      )
+    size = heap[pointer + 1] + heap[pointer + 3]
+  if (!size || !projection.eventTarget) return
+  const bytes = new Uint8Array(size)
+  bytes.set(
+    module.HEAPU8.subarray(heap[pointer], heap[pointer] + heap[pointer + 1])
+  )
+  bytes.set(
+    module.HEAPU8.subarray(
+      heap[pointer + 2],
+      heap[pointer + 2] + heap[pointer + 3]
+    ),
+    heap[pointer + 1]
+  )
+  const scalar = projection.mode === 'dict' || projection.mode === 'value'
+  let footage: unknown = projection.mode === 'text' ? batch.text : batch.values
+  if (!scalar && projection.mode !== 'text') {
+    if (batch.parts.length === 1) footage = batch.parts[0]
+    else
+      for (const part of batch.parts)
+        for (let i = 0; i < part.length; ++i) batch.values.push(part[i])
+  }
+  const entry = batch.annotations.length
+    ? [bytes, footage, batch.annotations]
+    : [bytes, footage]
+  projection.dispatchEvent('gossip', [
+    projection.id,
+    entry,
+  ] as unknown as Gossip<F, M, A, K>)
+}
+function changes<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  values: unknown[]
+): void {
+  if (values.length)
+    projection.dispatchEvent(
+      'change',
+      (projection.mode === 'value'
+        ? values[values.length - 1]
+        : values) as Change<F, M, A, K>
+    )
+}
+/** Authors local edits through the existing native algorithms. Parameters are already valid. */
+function author<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  operation: Opcode,
+  value: unknown,
+  at: unknown,
+  end: number | undefined,
+  attachment: unknown
+): void {
+  const id = projection.wasmRef,
+    table = bindings[id]!,
+    mode = projection.mode
+  const scalar = mode === 'dict' || mode === 'value'
+  const state =
+    attachmentState(table) ??
+    (attachment !== undefined
+      ? initializeAttachments(projection, table)
+      : undefined)
+  let start = (at as number | undefined) ?? 0
+  let key: Autonymous | undefined
+  if (mode === 'dict') {
+    key = (at === 0 ? 0 : at) as Autonymous
+    const known = table.dict!.keys.get(key)
+    if (operation === Operation.Remove && known === undefined) return
+    start = known ?? keyIndex(table, key)
+    end = start + 1
+    if (operation !== Operation.Remove) operation = Operation.Replace
+  } else if (mode === 'value') {
+    start = 0
+    end = 1
+    operation = value === undefined ? Operation.Remove : Operation.Replace
+  }
+  const count =
+    operation === Operation.Remove
+      ? 0
+      : scalar
+        ? 1
+        : (value as readonly unknown[] | string).length
+  if (!scalar && operation === Operation.Insert && !count) return
+  if (operation !== Operation.Insert && end === undefined)
+    end = module._runtime_length(id) >>> 0
+  if (operation !== Operation.Insert && start === end) {
+    if (!count) return
+    operation = Operation.Insert
+  }
+  if (scalar && operation === Operation.Remove) {
+    const pointer = module._runtime_value(id, start) >>> 2
+    if (!pointer || !module.HEAPU32[pointer]) return
+  }
+  if (state && count)
+    attachment = selectAttachment(state, id, start, attachment)
+  const flags =
+    (state ? 64 : 0) |
+    (state && !Object.is(state.values?.[state.last], attachment) ? 32 : 0)
+  const batch =
+    table.batch || projection.batchFor !== undefined
+      ? collect(projection)
+      : undefined
+  let annotation = 0
+  if (batch && (mode === 'dict' || attachment !== undefined)) {
+    batch.indices ??= new Map()
+    annotation = indexPayload(
+      batch.annotations,
+      batch.indices,
+      mode === 'dict' ? key : attachment
+    )
+  }
+  let token = table.length
+  const numericCount = count + (mode === 'text' ? 0x80000000 : 0)
+  let outgoing: unknown[] | undefined
+  if (batch) {
+    if (count) {
+      table.push(value as Bindings[number])
+      if (state) {
+        bindAttachment(state, token, attachment)
+        state.last = token
+      }
+      if (scalar) batch.values.push(value)
+      else if (mode === 'text') batch.text += value as string
+      else batch.parts.push(value as readonly unknown[])
     }
-    a1 = a0 ? contents.push(value as unknown[] | string) - 1 : contents.length
-    if (state && a0) bindAttachment(state, a1, attachment)
-    if (typeof value === 'string') a0 += 0x80000000
-    a2 = (at as number | undefined) ?? absent
-    pointer = (end as number | undefined) ?? absent
-  } else if (operation === Operation.Remove) {
-    a0 = (value as number | undefined) ?? absent
-    a1 = (at as number | undefined) ?? absent
-    a2 = contents.length
-  } else if (operation === Operation.Retire) {
-    a0 = value as number
+    const pointer =
+      module._runtime_batch_edit(
+        batch.handle,
+        operation | flags,
+        numericCount,
+        token,
+        start,
+        end === undefined ? 0xffffffff : end - 1,
+        table.length,
+        annotation
+      ) >>> 0
+    if (!pointer) throw new SequencerError('NATIVE_OPERATION_FAILED')
+    if (pointer !== 1) readResult(operation, projection, pointer)
+  } else if (operation === Operation.Insert) {
+    if (state && count) bindAttachment(state, token, attachment)
+    const pointer =
+      module._runtime_insert_binary(id, numericCount, token, start, flags) >>> 2
+    const heap = module.HEAPU32,
+      target = heap[pointer + 6]
+    if (!target || target === 0xffffffff) table.push(value as Bindings[number])
+    if (target === 0xffffffff)
+      outgoing = readResult(Operation.Insert, projection, heap[pointer + 7]) as
+        unknown[] | undefined
+    else {
+      if (projection.eventTarget) {
+        const bytes = readBytes(heap[pointer], heap[pointer + 1])
+        outgoing = [
+          attachment === undefined || !state
+            ? [bytes, value]
+            : [bytes, value, attachment],
+        ]
+      }
+      if (target) {
+        let prefix = table[target] as unknown[] | string
+        const extent = heap[pointer + 7]
+        if (extent & 0x80000000) {
+          const base = heap[pointer + 8]
+          table[target] = prefix = prefix.slice(
+            base,
+            base + (extent & 0x7fffffff)
+          )
+        }
+        if (mode === 'text')
+          table[target] = (prefix as string) + (value as string)
+        else
+          for (let i = 0, offset = prefix.length; i < count; ++i)
+            (prefix as unknown[])[offset + i] = (value as readonly unknown[])[i]
+      }
+      if (state) state.last = target || token
+    }
+    if (state?.values) state.values.length = table.length
   } else {
-    a0 = operation === Operation.Create ? (value as number) : 0
-    const sequence = operation === Operation.Create ? at : value
-    // Trusted hydration binds application values without running incoming predicates.
-    const valid =
-      Array.isArray(sequence) &&
-      (sequence.length === 3 ||
-        (state && sequence.length === 4 && Array.isArray(sequence[3]))) &&
-      sequence[1] instanceof Uint8Array &&
-      (projection.mode === 'text'
-        ? typeof sequence[2] === 'string'
-        : Array.isArray(sequence[2]))
-    a2 = valid ? 1 : 0
-    if (configuration) {
-      heap[base] = 1
-      heap[base + 1] = (end as number | undefined) ?? absent
-      a2 |= 2
+    if (count) {
+      table.push(value as Bindings[number])
+      if (state) {
+        bindAttachment(state, token, attachment)
+        state.last = token
+      }
     }
-    if (valid) {
-      const cues = sequence[1]
-      heap[base + configuration] = cues.length
-      module.HEAPU8.set(cues, (base + configuration + 1) * 4)
-      a2 |= 8
-      a1 = contents.length
-      footage = sequence[2]
-      if (projection.mode === 'text') a2 |= 4
-    }
+    const pointer =
+      operation === Operation.Remove
+        ? module._runtime_dispatch(
+            Operation.Remove | flags,
+            id,
+            start,
+            end! - 1,
+            table.length,
+            0,
+            0
+          )
+        : module._runtime_dispatch(
+            Operation.Replace | flags,
+            id,
+            numericCount,
+            token,
+            start,
+            end! - 1,
+            0
+          )
+    outgoing = readResult(operation, projection, pointer) as
+      unknown[] | undefined
   }
-
-  const resultPointer = module._runtime_dispatch(
-    operation |
-      (state ? 64 : 0) |
-      (operation === Operation.Replace &&
-      state &&
-      !Object.is(state.values?.[state.last], attachment)
-        ? 32
-        : 0),
-    id,
-    a0,
-    a1,
-    a2,
-    pointer,
-    count
-  )
-  if (
-    state &&
-    operation === Operation.Replace &&
-    (value as unknown[] | string).length
-  )
-    state.last = a1
-  if (
-    state &&
-    operation === Operation.Create &&
-    projection.attachmentConfig?.inheritance === undefined &&
-    module.HEAPU32[(resultPointer >>> 2) + 14] & 2
-  )
-    state.inherited = !!(module.HEAPU32[(resultPointer >>> 2) + 14] & 1)
-  if (footage !== undefined) {
-    // Native parsing counts only positive roots. Each binds the same flat array
-    // at its own native content_start; JavaScript never walks snapshot coordinates.
-    const roots = module.HEAPU32[(resultPointer >>> 2) + 11]
-    const count = roots & 0x80000000 ? 1 : roots
-    if (operation === Operation.Create && count) {
-      const table = new Array<Bindings[number]>(count + 1) as Bindings
-      table[0] = undefined
-      table.fill(footage, 1)
-      if (state) table.attachments = contents.attachments
-      bindings[id] = table
-    } else {
-      contents.length += count
-      contents.fill(footage, a1)
-    }
+  if (projection.eventTarget) {
+    if (scalar)
+      changes(projection, [
+        operation === Operation.Remove
+          ? mode === 'dict'
+            ? [key]
+            : undefined
+          : mode === 'dict'
+            ? [key, value]
+            : value,
+      ])
+    else if (mode === 'tuple') {
+      const updates: unknown[] = []
+      const limit = Math.max(
+        operation === Operation.Insert ? start : end!,
+        start + count
+      )
+      for (let i = start; i < limit; ++i)
+        updates.push([i, frame(projection, i)])
+      changes(projection, updates)
+    } else
+      changes(projection, [
+        operation === Operation.Remove
+          ? [start, end]
+          : attachment === undefined || !state
+            ? [start, operation === Operation.Insert ? start : end, value]
+            : [
+                start,
+                operation === Operation.Insert ? start : end,
+                value,
+                attachment,
+              ],
+      ])
+    if (outgoing?.length)
+      projection.dispatchEvent('gossip', [projection.id, ...outgoing] as Gossip<
+        F,
+        M,
+        A,
+        K
+      >)
   }
-  return readResult(operation, projection, resultPointer)
 }
 
 /** Binds opaque values to decoded native offsets, then consumes the preparation. */
-function complete<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  id: number,
-  entry: unknown,
+function complete<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
   snapshot: boolean
 ): [unknown[], unknown[]?] | undefined {
   const view = preparation,
-    generation = module.HEAPU32[view]
-  let heap = module.HEAPU32
-  const table = bindings[id]!,
-    first = table.length,
-    state = attachmentState(table)
-  const offset = snapshot ? 1 : 0
-  const packet = Array.isArray(entry) ? entry : undefined
-  const source = packet?.[offset + 1] as
-    ReadonlyArray<unknown> | string | undefined
-  const attachment = packet?.[offset + 2]
-  const pooled = !!(heap[view + 3] & 1),
-    singleText = !!(heap[view + 3] & 2)
+    generation = module.HEAPU32[view],
+    table = bindings[projection.wasmRef]!
+  const scalar = projection.mode === 'dict' || projection.mode === 'value'
+  const source = incoming.footage as readonly unknown[] | string | undefined,
+    annotation = incoming.attachments
+  const state =
+    attachmentState(table) ??
+    (!scalar && projection.mode !== 'tuple' && annotation !== undefined
+      ? initializeAttachments(projection, table)
+      : undefined)
+  const packed = incoming.packed,
+    pooled = !!(module.HEAPU32[view + 3] & 1),
+    singleText = !!(module.HEAPU32[view + 3] & 2)
+  const previousKeys = table.dict?.positions.length ?? 0
+  if (projection.mode === 'dict') {
+    const heap = module.HEAPU32
+    for (
+      let at = heap[view + 1] >>> 2, end = at + heap[view + 2] * 9;
+      at < end;
+      at += 9
+    ) {
+      const key =
+        snapshot || packed
+          ? (annotation as readonly Autonymous[])[heap[at + 2]]
+          : (annotation as Autonymous)
+      heap[at + 2] = keyIndex(table, key)
+    }
+  }
   const pointer = module._runtime_continue(
-    id,
+    projection.wasmRef,
     generation,
-    first,
+    table.length,
     state ? 64 : 0
   )
-  if (!module.HEAPU32[pointer >>> 2]) return undefined
-  heap = module.HEAPU32
-  if (state) state.input = pooled ? attachment : undefined
-  let sourceOffset = 0
+  if (!module.HEAPU32[pointer >>> 2]) {
+    if (table.dict) {
+      for (let i = previousKeys; i < table.dict.positions.length; ++i)
+        table.dict.keys.delete(table.dict.positions[i])
+      table.dict.positions.length = previousKeys
+    }
+    incoming.values.length = 0
+    incoming.footage = incoming.attachments = undefined
+    return undefined
+  }
+  const heap = module.HEAPU32
+  if (state)
+    state.input = pooled ? (annotation as readonly unknown[]) : undefined
+  let offset = 0,
+    positive = 0
   for (
     let at = heap[view + 1] >>> 2, end = at + heap[view + 2] * 9;
     at < end;
@@ -793,32 +1034,36 @@ function complete<F, M extends Mode, A>(
     if (diff <= 0) continue
     if (heap[at + 6]) {
       const token = heap[at + 6]
-      table[token] = singleText
-        ? ((source as string | undefined)?.slice(
-            sourceOffset,
-            sourceOffset + diff
-          ) ?? null)
-        : (source ?? null)
-      if (state && !pooled) bindAttachment(state, token, attachment)
+      table[token] = (
+        scalar
+          ? incoming.values[positive]
+          : singleText
+            ? ((source as string | undefined)?.slice(offset, offset + diff) ??
+              null)
+            : (source ?? null)
+      ) as Bindings[number]
+      if (state && !pooled) bindAttachment(state, token, annotation)
     }
-    sourceOffset += diff
+    offset += diff
+    ++positive
   }
-  const result = readResult(
+  incoming.values.length = 0
+  incoming.footage = incoming.attachments = undefined
+  return readResult(
     snapshot ? Operation.Merge : Operation.Apply,
     projection,
     pointer
-  ) as [unknown[], unknown[]?]
-  if (projection.mode === 'tuple')
-    result[0] = (result[0] as unknown[][]).map((change) => [
-      change[0],
-      (change[2] as unknown[] | undefined)?.[0],
-    ])
-  return result
+  ) as [unknown[], unknown[]?] | undefined
 }
 
 /** Returns a fully cleared handle to the free list exactly once. */
 function release(id: number): void {
   if (!bindings[id]) return
+  const batch = bindings[id]!.batch
+  if (batch) {
+    if (batch.timer !== undefined) clearTimeout(batch.timer)
+    if (batch.handle) module._runtime_batch_end(batch.handle, 0)
+  }
   module._runtime_dispatch(Operation.Destroy, id, 0, 0, 0, 0, 0)
   bindings[id] = undefined
   free.push(id)
@@ -833,74 +1078,115 @@ function release(id: number): void {
  * ╚═╝  ╚═╝╚══════╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝
  */
 
+/** High-water handle; released handles are reused before allocating another. */
+let nextProjection = 0
+/** Per-Projection binding tables; token zero is reserved for absent content. */
+const bindings: Array<Bindings | undefined> = []
+/** Released handles available after native history and JavaScript bindings are cleared. */
+const free: number[] = []
+/** Best-effort collection fallback; explicit destroy supplies deterministic release. */
+const finalizer = new FinalizationRegistry<number>(release)
+
 /** Applies each incoming entry independently after native and application validation. */
-export function apply<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
+export function apply<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
   gossip: unknown
-): unknown {
+): void {
   const id = projection.wasmRef
-  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
-  if (!Array.isArray(gossip) || gossip[0] !== projection.id) return undefined
-  const changes: unknown[] = [],
-    outgoing: unknown[] = []
-  let accepted = gossip.length === 1
-  for (let at = 1; at < gossip.length; ++at) {
-    const entry = gossip[at]
-    const table: Bindings | undefined = bindings[id]
-    const valid =
-      entry instanceof Uint8Array
-        ? isAcknowledgement(entry)
-        : isInsertion(entry, projection)
-    if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
-    if (!valid) {
-      if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+  if (id < 0) throw new SequencerError('PROJECTION_DESTROYED')
+  let violated = false
+  const reject = () => {
+    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+    incoming.values.length = 0
+    incoming.footage = incoming.attachments = undefined
+    if (!violated) {
+      violated = true
+      projection.dispatchEvent('violation', gossip)
+    }
+  }
+  let count: number
+  try {
+    if (!Array.isArray(gossip) || gossip[0] !== projection.id) {
+      reject()
+      return
+    }
+    count = gossip.length
+  } catch {
+    reject()
+    return
+  }
+  for (let at = 1; at < count; ++at) {
+    let entry: unknown
+    try {
+      entry = (gossip as unknown[])[at]
+    } catch {
+      reject()
       continue
     }
-    const result = complete(projection, id, entry, false)
-    if (!result) continue
-    accepted = true
-    for (const change of result[0]) changes.push(change)
-    if (result[1]) for (const entry of result[1]) outgoing.push(entry)
+    if (
+      !(Array.isArray(entry)
+        ? isInsertion(entry, projection)
+        : isAcknowledgement(entry))
+    ) {
+      reject()
+      continue
+    }
+    if (projection.wasmRef !== id) return
+    const result = complete(projection, false)
+    if (!result && projection.eventTarget) {
+      reject()
+      continue
+    }
+    if (result) {
+      changes(projection, result[0])
+      if (result[1]?.length)
+        projection.dispatchEvent('gossip', [
+          projection.id,
+          ...result[1],
+        ] as Gossip<F, M, A, K>)
+    }
   }
-  return accepted
-    ? outgoing.length
-      ? [changes, [projection.id, ...outgoing]]
-      : [changes]
-    : undefined
 }
-
 /** Returns half-open ranges using the same native spans as Footage reads. */
-export function attachments<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
+export function attachments<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
   start = 0,
-  end = 0xffffffff
-): Attachments<A> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
+  end?: number
+): unknown[] {
+  const table = bindings[projection.wasmRef]!
+  if (projection.mode === 'dict') {
+    const pointer = module._runtime_entries(projection.wasmRef) >>> 2,
+      heap = module.HEAPU32,
+      result: Autonymous[] = []
+    for (
+      let at = heap[pointer] >>> 2, end = at + heap[pointer + 1] * 3;
+      at < end;
+      at += 3
     )
-  const state = attachmentState(bindings[id]!)
-  const result: Array<number | A> = []
-  if (!state) return result
-  const pointer = module._runtime_values(id, start, end) >>> 2
-  if (!pointer)
-    throw new SequencerError(
-      'NATIVE_OPERATION_FAILED',
-      'Projection.attachments() failed in the native runtime.'
-    )
+      result.push(table.dict!.positions[heap[at + 1]])
+    return result
+  }
+  const result: unknown[] = [],
+    state = attachmentState(table)
+  if (!state || end === start) return result
+  const pointer =
+    module._runtime_values(
+      projection.wasmRef,
+      start,
+      end === undefined ? 0xffffffff : end - 1
+    ) >>> 2
+  if (!pointer) throw new SequencerError('NATIVE_OPERATION_FAILED')
   const heap = module.HEAPU32
   let position = start
   for (
-    let i = heap[pointer] >>> 2, end = i + heap[pointer + 1] * 3;
-    i < end;
-    i += 3
+    let at = heap[pointer] >>> 2, end = at + heap[pointer + 1] * 3;
+    at < end;
+    at += 3
   ) {
-    const value = state.values?.[heap[i]] as A | undefined,
-      count = heap[i + 2]
+    const value = state.values?.[heap[at]],
+      count = heap[at + 2],
+      last = result.length - 3
     if (value !== undefined) {
-      const last = result.length - 3
       if (
         last >= 0 &&
         result[last + 1] === position &&
@@ -913,463 +1199,303 @@ export function attachments<F, M extends Mode, A>(
   }
   return result
 }
-
-/** High-water handle; released handles are reused before allocating another. */
-let nextProjection = 0
-/** Per-Projection binding tables; token zero is reserved for absent content. */
-const bindings: Array<Bindings | undefined> = []
-/** Released handles available after native history and JavaScript bindings are cleared. */
-const free: number[] = []
-/** Best-effort collection fallback; explicit destroy supplies deterministic release. */
-const finalizer = new FinalizationRegistry<number>(release)
-
-/**
- * Allocates matching native history and JavaScript bindings.
- * @param projection Projection whose collection may release the handle.
- * @param actorID Actor used for Acknowledgements.
- * @param sequence Optional trusted retained state.
- * @returns Native handle, registered only after successful hydration.
- */
-export function create<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
+/** Allocates matching native history and JavaScript bindings. Trusted Footage is not revalidated. */
+export function create<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
   actorID: number,
-  sequence?: unknown,
-  maxLength?: number
+  snapshot?: unknown
 ): number {
-  // Seed once per runtime; individual Projections receive fresh native Session clocks.
   if (nextProjection === 0)
     module._runtime_seed(crypto.getRandomValues(new Uint32Array(1))[0])
-  const id = free.pop() ?? nextProjection++
+  const id = free.pop() ?? nextProjection++,
+    mode = domains[projection.mode]
   projection.wasmRef = id
-  bindings[id] = [null]
+  const table = (bindings[id] = [undefined] as Bindings)
+  if (mode === 3) table.dict = { keys: new Map(), positions: [] }
   try {
-    const encoded = attachmentSnapshot(sequence)
-    if (projection.attachmentConfig || encoded) {
-      const state: AttachmentState = {
-        values: undefined,
-        inherited: !!projection.attachmentConfig?.inheritance,
-        last: 0,
-        input: undefined,
-      }
-      if (attachmentOwners === undefined) {
-        attachmentOwners = new WeakMap()
-        attachmentState = (content) => content.attachments?.deref()
-      }
-      attachmentOwners.set(projection, state)
-      bindings[id]!.attachments = new WeakRef(state)
+    const sequence = snapshot as readonly unknown[] | undefined
+    if (
+      mode < 2 &&
+      (projection.attachmentConfig || attachmentSnapshot(snapshot))
+    ) {
+      initializeAttachments(projection, table)
     }
+    if (mode === 3 && sequence)
+      for (const key of sequence[3] as readonly Autonymous[])
+        keyIndex(table, key)
+    const capacity = mode === 4 ? 1 : (projection.maxLength ?? 0xffffffff)
     if (sequence === undefined)
-      module._runtime_create(
+      module._runtime_create(id, actorID, mode, capacity)
+    else {
+      const state = attachmentState(table),
+        cues = sequence[1] as Uint8Array,
+        attached = state ? 1 : 0
+      const count = attached + 3 + Math.ceil(cues.length / 4)
+      const pointer = module._runtime_reserve(count),
+        base = (pointer >>> 2) + attached,
+        heap = module.HEAPU32
+      if (state) {
+        state.input = sequence[3] as readonly unknown[] | undefined
+        heap[pointer >>> 2] = state.input?.length ?? 0
+      }
+      heap[base] = mode
+      heap[base + 1] = capacity
+      heap[base + 2] = cues.length
+      module.HEAPU8.set(cues, (base + 3) * 4)
+      const result = module._runtime_dispatch(
+        Operation.Create | (state ? 64 : 0),
         id,
         actorID,
-        projection.mode === 'tuple' ? 1 : 0,
-        maxLength ?? 0xffffffff
+        1,
+        11 | (mode === 1 ? 4 : 0),
+        pointer,
+        count
       )
-    else call(Operation.Create, projection, actorID, sequence, maxLength)
+      const roots = module.HEAPU32[(result >>> 2) + 11],
+        total = roots & 0x7fffffff
+      if (
+        state &&
+        (projection.attachmentConfig as { inheritance?: boolean } | undefined)
+          ?.inheritance === undefined &&
+        module.HEAPU32[(result >>> 2) + 14] & 2
+      )
+        state.inherited = !!(module.HEAPU32[(result >>> 2) + 14] & 1)
+      if (mode >= 3) {
+        const pool = sequence[2]
+        for (let i = 0; i < total; ++i)
+          table.push(
+            (mode === 3 || total > 1
+              ? (pool as readonly unknown[])?.[i]
+              : pool) as Bindings[number]
+          )
+      } else {
+        table.length = (roots & 0x80000000 ? 1 : total) + 1
+        table.fill(sequence[2] as Bindings[number], 1)
+      }
+      readResult(Operation.Create, projection, result)
+    }
+    finalizer.register(projection, id, projection)
+    return id
   } catch (error) {
-    // Failed hydration must release both sides before this handle can be reused.
     release(id)
+    attachmentOwners?.delete(projection)
+    projection.wasmRef = -1
     throw error
   }
-  finalizer.register(projection, id, projection)
-  return id
 }
 /** Releases a live handle and cancels its owner's collection callback. */
-export function destroy<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
+export function destroy<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>
 ): void {
+  flush(projection)
   finalizer.unregister(projection)
-  if (attachmentOwners !== undefined) {
-    const state = attachmentOwners.get(projection)
-    if (state !== undefined) {
-      if (state.values !== undefined) state.values = undefined
-      if (state.input !== undefined) state.input = undefined
-      attachmentOwners.delete(projection)
-    }
+  const state = attachmentOwners?.get(projection)
+  if (state) {
+    state.values = undefined
+    state.input = undefined
+    attachmentOwners!.delete(projection)
   }
   release(projection.wasmRef)
+  projection.wasmRef = -1
 }
-
-/** Collects native coordinates while retaining application Footage in JavaScript. */
-export function group<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  edit: (editor: Editor<F, A>) => void
-): Array<
-  Uint8Array | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  let state = attachmentState(bindings[id]!)
-  let outgoing: unknown[] | undefined
-  let outgoingIndices: Map<unknown, number> | undefined
-  let firstAttachment = 0
-  let handle = 0
-  let firstGossip:
-    | Array<
-        | Uint8Array
-        | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-      >
-    | undefined
-  let active = true,
-    owner: Projection<F, M, A> | undefined = projection,
-    text = '',
-    parts: Array<ReadonlyArray<F | undefined>> | undefined,
-    size = 0
-  const mutate = (
-    operation: Opcode,
-    values?: ReadonlyArray<F | undefined> | string,
-    start?: number,
-    end?: number,
-    attachment?: unknown
-  ) => {
-    if (!active) throw new SequencerError('BATCH_CLOSED', 'Batch has finished.')
-    const projection = owner!,
-      id = projection.wasmRef
-    if (id < 0)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
-      )
-    const contentBefore = bindings[id]
-    if (values !== undefined && values.length) {
-      if (state)
-        attachment = selectAttachment(state, id, start ?? 0, attachment)
-      if (projection.isValidFootage || projection.attachmentConfig?.validator) {
-        validateLocal(projection, values, start ?? 0, attachment)
-        if (bindings[id] !== contentBefore)
-          throw new SequencerError(
-            'PROJECTION_DESTROYED',
-            'Projection has been destroyed.'
-          )
-      }
-    }
-    let flags = 0,
-      annotation = 0
-    if (state) {
-      flags = 64
-      if (values !== undefined && values.length) {
-        if (!Object.is(state.values?.[state.last], attachment)) flags |= 32
-        if (attachment !== undefined) {
-          outgoing ??= []
-          outgoingIndices ??= new Map()
-          annotation = indexPayload(outgoing, outgoingIndices, attachment)
-        }
-      }
-    }
-    if (!handle) {
-      if (firstGossip === undefined && operation === Operation.Insert) {
-        if (values!.length > 1)
-          handle = module._runtime_batch_begin(id, 1) >>> 0
-        if (!handle) {
-          firstGossip = insert(
-            projection,
-            values! as Footage<F, M>,
-            start!,
-            attachment as A,
-            true
-          ) as Array<
-            | Uint8Array
-            | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-          >
-          firstAttachment = annotation
-          size = values!.length
-          if (projection.mode === 'text') text = values as string
-          else parts = [values as ReadonlyArray<F | undefined>]
-          return
-        }
-      }
-      if (!handle) handle = module._runtime_batch_begin(id, 0) >>> 0
-      if (handle === 0xffffffff) {
-        handle = 0
-        throw new SequencerError(
-          'NATIVE_OPERATION_FAILED',
-          'Projection.group() could not start.'
-        )
-      }
-      if (firstGossip) {
-        const words = firstGossip[0][0] as Uint8Array
-        const pointer = module._runtime_reserve(Math.ceil(words.length / 4))
-        module.HEAPU8.set(words, pointer)
-        module._runtime_batch_append(
-          handle,
-          pointer,
-          words.length,
-          firstAttachment
-        )
-        firstGossip = undefined
-      }
-    }
-    if (values !== undefined) {
-      if (values.length) {
-        size += values.length
-        if (projection.mode === 'text') text += values as string
-        else (parts ??= []).push(values as ReadonlyArray<F | undefined>)
-      }
-    }
-    let content = 0,
-      count = 0
-    if (values !== undefined) {
-      content = bindings[id]!.push(values) - 1
-      if (state) {
-        bindAttachment(state, content, attachment)
-        state.last = content
-      }
-      count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
-    }
-    const pointer = module._runtime_batch_edit(
-      handle,
-      operation | flags,
-      count,
-      content,
-      start ?? 0xffffffff,
-      end ?? 0xffffffff,
-      bindings[id]!.length,
-      annotation
-    )
-    if (!pointer)
-      throw new SequencerError(
-        'NATIVE_OPERATION_FAILED',
-        'Projection.group() failed in the native runtime.'
-      )
-    if (pointer !== 1) {
-      const heap = module.HEAPU32,
-        header = pointer >>> 2
-      if (
-        !state &&
-        operation === Operation.Insert &&
-        projection.mode === 'text'
-      ) {
-        const at = heap[header + 7] >>> 2,
-          content = bindings[id]!,
-          token = heap[at],
-          footage = content[token] as string | null | undefined
-        // A complete private text root needs only concatenation and the suffix release.
-        if (footage != null && footage.length === heap[at + 4]) {
-          content[token] = footage + values
-          content.pop()
-          return
-        }
-      }
-      readResult(operation, projection, pointer)
-    }
-  }
-  try {
-    edit({
-      insert: (values, at, attachment) =>
-        mutate(Operation.Insert, values, at, undefined, attachment),
-      remove: (start, end) => mutate(Operation.Remove, undefined, start, end),
-      replace: (values, start, end, attachment) =>
-        mutate(Operation.Replace, values, start, end, attachment),
-    })
-    active = false
-    if (!handle) return firstGossip ?? []
-    const pointer = module._runtime_batch_end(handle, 1) >>> 2
-    handle = 0
-    if (!pointer)
-      throw new SequencerError(
-        'NATIVE_OPERATION_FAILED',
-        'Projection.group() could not finish.'
-      )
-    const heap = module.HEAPU32,
-      first = heap[pointer],
-      firstSize = heap[pointer + 1],
-      second = heap[pointer + 2],
-      secondSize = heap[pointer + 3]
-    const words = new Uint8Array(firstSize + secondSize)
-    words.set(module.HEAPU8.subarray(first, first + firstSize))
-    words.set(module.HEAPU8.subarray(second, second + secondSize), firstSize)
-    if (!size) return [[words]]
-    let footage: ReadonlyArray<F | undefined> | string = text
-    if (parts !== undefined) {
-      if (parts.length === 1) footage = parts[0]
-      else {
-        const joined: Array<F | undefined> = []
-        for (const part of parts)
-          for (let i = 0; i < part.length; ++i) joined.push(part[i])
-        footage = joined
-      }
-    }
-    return [
-      [words, footage, ...(outgoing?.length ? [outgoing] : [])],
-    ] as unknown as Array<
-      | Uint8Array
-      | [Uint8Array, (ReadonlyArray<F | undefined> | string)?, unknown?]
-    >
-  } finally {
-    active = false
-    owner = undefined
-    text = ''
-    parts = undefined
-    firstGossip = undefined
-    outgoing = undefined
-    outgoingIndices = undefined
-    state = undefined
-    if (handle) module._runtime_batch_end(handle, 0)
-  }
-}
-
-/** Resolves one visible Frame natively, then reads its JavaScript binding slot. */
-export function frame<
-  F,
-  M extends Mode,
-  A,
-  WithAttachment extends boolean = false,
->(
-  projection: Projection<F, M, A>,
-  at: number,
-  withAttachment?: WithAttachment
-): Frame<F, A, WithAttachment> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const pointer = module._runtime_value(id, at) >>> 2
-  if (!pointer)
-    return (withAttachment ? [undefined] : undefined) as Frame<
-      F,
-      A,
-      WithAttachment
-    >
-  // Native allocation may grow memory; acquire the current view after the call.
-  const heap = module.HEAPU32
-  const content = bindings[id]!,
-    token = heap[pointer]
-  const value = content[token]?.[heap[pointer + 1]] as F | undefined
-  if (!withAttachment) return value as Frame<F, A, WithAttachment>
-  const attachment = attachmentState(content)?.values?.[token]
-  return (attachment === undefined ? [value] : [value, attachment]) as Frame<
-    F,
-    A,
-    WithAttachment
-  >
-}
-
-/** Authors trusted local Frames through the dedicated six-word result path. */
-export function insert<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  values: Footage<F, M>,
-  at: number,
-  attachment?: A,
-  resolved = false
+/** Reads visible Footage, optionally paired with its keys or attachment segments. */
+export function footage<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  start = 0,
+  end?: number,
+  withAttachments = false
 ): unknown {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
+  const table = bindings[projection.wasmRef]!
+  if (projection.mode === 'value') return frame(projection, 0)
+  if (projection.mode === 'dict') {
+    const pointer = module._runtime_entries(projection.wasmRef) >>> 2,
+      heap = module.HEAPU32,
+      result: unknown[] = []
+    for (
+      let at = heap[pointer] >>> 2, end = at + heap[pointer + 1] * 3;
+      at < end;
+      at += 3
     )
-  const content = bindings[id]!
-  const state = attachmentState(content)
-  let options = 0
-  if (state) {
-    attachment = resolved
-      ? attachment
-      : (selectAttachment(state, id, at, attachment) as A | undefined)
-    options = 64 | (Object.is(state.values?.[state.last], attachment) ? 0 : 32)
-  }
-  if (
-    !resolved &&
-    (projection.isValidFootage || projection.attachmentConfig?.validator)
-  ) {
-    validateLocal(projection, values, at, attachment)
-    if (bindings[id] !== content)
-      throw new SequencerError(
-        'PROJECTION_DESTROYED',
-        'Projection has been destroyed.'
+      result.push(
+        withAttachments
+          ? [table.dict!.positions[heap[at + 1]], table[heap[at]]]
+          : table[heap[at]]
       )
+    return result
   }
-  const count = values.length + (typeof values === 'string' ? 0x80000000 : 0)
-  const incoming = content.length
-  if (state) bindAttachment(state, incoming, attachment)
+  const text = projection.mode === 'text'
+  if (end === start) return withAttachments ? [] : text ? '' : []
   const pointer =
-    module._runtime_insert_binary(id, count, incoming, at, options) >>> 2
-  const heap = module.HEAPU32
-  const token = heap[pointer + 6]
-  // An extension reads its suffix directly; only retained or general results need a binding.
-  if (!token || token === 0xffffffff) content.push(values)
-  // Tuple batches contain one canonical Insertion per stable index.
-  if (token === 0xffffffff)
-    return readResult(Operation.Insert, projection, heap[pointer + 7])
-  const coordinates = readBytes(heap[pointer], heap[pointer + 1])
-  // A nonzero target means the suffix extends an existing canonical Insertion.
-  // Gossip retains the caller's suffix; only the internal binding is concatenated.
-  if (token) {
-    let footage = content[token] as unknown[] | string
-    const extent = heap[pointer + 7]
-    if (extent & 0x80000000) {
-      // Preserve caller arrays and retained snapshots before extending private Footage.
-      const base = heap[pointer + 8]
-      footage = footage.slice(base, base + (extent & 0x7fffffff))
-      content[token] = footage
-    }
-    if (projection.mode === 'text')
-      content[token] = (footage as string) + (values as string)
-    else {
-      const end = footage.length
-      for (let i = 0; i < values.length; ++i)
-        (footage as unknown[])[end + i] = values[i]
-    }
-  }
-  if (state) {
-    state.last = token && token !== 0xffffffff ? token : incoming
-    if (state.values) state.values.length = content.length
-  }
-  return [
-    attachment === undefined || !state
-      ? [coordinates, values]
-      : [coordinates, values, attachment],
-  ]
+    module._runtime_values(
+      projection.wasmRef,
+      start,
+      end === undefined ? 0xffffffff : end - 1
+    ) >>> 2
+  if (!pointer) throw new SequencerError('NATIVE_OPERATION_FAILED')
+  const heap = module.HEAPU32,
+    spans = heap[pointer],
+    count = heap[pointer + 1]
+  if (!count) return withAttachments ? [] : text ? '' : []
+  return withAttachments
+    ? readAttachedValues(table, spans, count, text)
+    : text
+      ? readText(table, spans, count)
+      : readValues(table, spans, count)
 }
-
-/** Reads the maintained Frame count through the dedicated scalar export. */
-export function length<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
-): number {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  return module._runtime_length(id) >>> 0
-}
-
-/** Merges a whole validated snapshot, without copying its Cues a second time. */
-export function merge<F, M extends Mode, A>(
-  projection: Projection<F, M, A>,
-  snapshot: unknown
+/** Resolves one visible Frame natively, then reads its JavaScript binding slot. */
+export function frame<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  at: Autonymous = 0,
+  withAttachment = false
 ): unknown {
-  const id = projection.wasmRef
-  if (id < 0 || !bindings[id]) throw new SequencerError('PROJECTION_DESTROYED')
-  const table = bindings[id]
-  const valid = isSequence(snapshot, projection)
-  if (bindings[id] !== table) throw new SequencerError('PROJECTION_DESTROYED')
-  if (!valid) {
-    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
-    return undefined
-  }
-  const result = complete(projection, id, snapshot, true)
-  if (result?.[1]) result[1] = [projection.id, ...result[1]]
-  return result
+  at = at === 0 ? 0 : at
+  const table = bindings[projection.wasmRef]!,
+    mode = projection.mode
+  const index = mode === 'dict' ? table.dict!.keys.get(at) : (at as number)
+  if (index === undefined) return withAttachment ? [at, undefined] : undefined
+  const pointer = module._runtime_value(projection.wasmRef, index) >>> 2
+  const heap = module.HEAPU32,
+    token = pointer ? heap[pointer] : 0
+  let value = !token
+    ? undefined
+    : mode === 'dict' || mode === 'value'
+      ? table[token]
+      : table[token]?.[heap[pointer + 1]]
+  if (value === undefined && pointer && mode === 'text') value = '\0'
+  if (!withAttachment) return value
+  if (mode === 'dict') return [at, value]
+  const attachment = attachmentState(table)?.values?.[token]
+  return attachment === undefined ? [value] : [value, attachment]
 }
-
-/** Exports native spans with Footage in the Projection's mode. */
-export function sequence<F, M extends Mode, A>(
-  projection: Projection<F, M, A>
-): Sequence<F, M, A> {
-  const id = projection.wasmRef
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
+/** Authors synchronous edits as one packed Gossip. Completed edits survive callback failure. */
+export function group<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  edit: (editor: Editor<F, M, A, K>) => void
+): void {
+  const table = bindings[projection.wasmRef]!
+  const batch = (table.batch ??= {
+    handle: 0,
+    depth: 0,
+    text: '',
+    parts: [],
+    values: [],
+    annotations: [],
+  })
+  ++batch.depth
+  try {
+    edit(projection)
+  } finally {
+    if (
+      --batch.depth === 0 &&
+      (projection.batchFor === undefined || !batch.handle)
     )
-  return [
+      flush(projection)
+  }
+}
+/** Authors trusted local Frames through the dedicated six-word result path. */
+export function insert<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  value: Footage<F, M>,
+  at: Autonymous,
+  attachment?: A
+): void {
+  author(projection, Operation.Insert, value, at, undefined, attachment)
+}
+/** Reads the maintained length without structural traversal. */
+export function length<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>
+): number {
+  return projection.mode === 'value'
+    ? frame(projection, 0) === undefined
+      ? 0
+      : 1
+    : module._runtime_length(projection.wasmRef) >>> 0
+}
+/** Merges a whole validated snapshot, without copying its Cues a second time. */
+export function merge<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  snapshot: unknown
+): void {
+  const id = projection.wasmRef
+  if (id < 0) throw new SequencerError('PROJECTION_DESTROYED')
+  if (!isSequence(snapshot, projection)) {
+    if (preparation) module._runtime_drop(module.HEAPU32[preparation])
+    incoming.values.length = 0
+    incoming.footage = incoming.attachments = undefined
+    projection.dispatchEvent('violation', snapshot)
+    return
+  }
+  if (projection.wasmRef !== id) return
+  const result = complete(projection, true)
+  if (!result) {
+    if (projection.eventTarget) projection.dispatchEvent('violation', snapshot)
+    return
+  }
+  changes(projection, result[0])
+  if (result[1]?.length)
+    projection.dispatchEvent('gossip', [projection.id, ...result[1]] as Gossip<
+      F,
+      M,
+      A,
+      K
+    >)
+}
+/** Authors masks over a half-open range, a dictionary key or the scalar value. */
+export function remove<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  start?: Autonymous,
+  end?: number
+): void {
+  if (projection.mode === 'dict' && start === undefined) {
+    const keys = attachments(projection) as Autonymous[]
+    group(projection, () => {
+      for (const key of keys)
+        author(
+          projection,
+          Operation.Remove,
+          undefined,
+          key,
+          undefined,
+          undefined
+        )
+    })
+  } else author(projection, Operation.Remove, undefined, start, end, undefined)
+}
+/** Replaces observed content through the same removal and insertion rules. */
+export function replace<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  value: Footage<F, M>,
+  start?: Autonymous,
+  end?: number,
+  attachment?: A
+): void {
+  author(projection, Operation.Replace, value, start, end, attachment)
+}
+/** Retires an Actor from future compaction requirements. */
+export function retire<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>,
+  actorID: number
+): void {
+  readResult(
+    Operation.Retire,
+    projection,
+    module._runtime_dispatch(
+      Operation.Retire,
+      projection.wasmRef,
+      actorID,
+      0,
+      0,
+      0,
+      0
+    )
+  )
+}
+/** Exports native spans with Footage in the Projection's mode. */
+export function sequence<F, M extends Mode, A, K extends Autonymous>(
+  projection: Projection<M, F, A, K>
+): Sequence<F, M, A, K> {
+  const id = projection.wasmRef
+  const result = [
     projection.id,
     ...(readResult(
       Operation.Sequence,
@@ -1384,66 +1510,10 @@ export function sequence<F, M extends Mode, A>(
         0
       )
     ) as unknown[]),
-  ] as unknown as Sequence<F, M, A>
+  ] as unknown as Sequence<F, M, A, K>
+  projection.dispatchEvent('sequence', result)
+  return result
 }
-
-/** Reads an inclusive visible range without mutation descriptors or input storage. */
-export function strip<
-  F,
-  M extends Mode,
-  A,
-  WithAttachments extends boolean = false,
->(
-  projection: Projection<F, M, A>,
-  start?: number,
-  end?: number,
-  withAttachments?: WithAttachments
-): Strip<F, M, A, WithAttachments> {
-  const id = projection.wasmRef,
-    textMode = projection.mode === 'text'
-  if (id < 0)
-    throw new SequencerError(
-      'PROJECTION_DESTROYED',
-      'Projection has been destroyed.'
-    )
-  const pointer =
-    module._runtime_values(id, start ?? 0, end ?? 0xffffffff) >>> 2
-  if (!pointer)
-    throw new SequencerError(
-      'NATIVE_OPERATION_FAILED',
-      'Projection.strip() failed in the native runtime.'
-    )
-  const heap = module.HEAPU32
-  const spans = heap[pointer],
-    count = heap[pointer + 1]
-  if (!count)
-    return (withAttachments ? [] : textMode ? '' : []) as Strip<
-      F,
-      M,
-      A,
-      WithAttachments
-    >
-  const content = bindings[id]!
-  if (withAttachments)
-    return readAttachedValues(content, spans, count, textMode) as Strip<
-      F,
-      M,
-      A,
-      WithAttachments
-    >
-  if (textMode)
-    return readText(content, spans, count) as Strip<F, M, A, WithAttachments>
-  return readValues(content, spans, count) as Strip<F, M, A, WithAttachments>
-}
-
-/**
- * ██████╗ ██╗ █████╗  ██████╗ ███╗   ██╗ ██████╗ ███████╗████████╗██╗ ██████╗███████╗
- * ██╔══██╗██║██╔══██╗██╔════╝ ████╗  ██║██╔═══██╗██╔════╝╚══██╔══╝██║██╔════╝██╔════╝
- * ██║  ██║██║███████║██║  ███╗██╔██╗ ██║██║   ██║███████╗   ██║   ██║██║     ███████╗
- * ██║  ██║██║██╔══██║██║   ██║██║╚██╗██║██║   ██║╚════██║   ██║   ██║██║     ╚════██║
- * ██████╔╝██║██║  ██║╚██████╔╝██║ ╚████║╚██████╔╝███████║   ██║   ██║╚██████╗███████║
- * ╚═════╝ ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝   ╚═╝   ╚═╝ ╚═════╝╚══════╝
- */
 
 /** Memory diagnostics for retained native and JavaScript state. */
 export const runtime = { memory }
@@ -1454,24 +1524,36 @@ function memory(includeText = true): {
   wasmBytes: number
   javascriptBytes: number
 } {
-  const arrays = new Set<ReadonlyArray<unknown>>([bindings, free])
-  const strings = new Set<string>()
+  const arrays = new Set<ReadonlyArray<unknown>>([bindings, free]),
+    strings = new Set<string>()
+  let javascriptBytes = 0
   for (let id = 0; id < bindings.length; ++id) {
-    const content = bindings[id]
-    if (!content) continue
-    arrays.add(content)
-    for (const footage of content)
+    const table = bindings[id]
+    if (!table) continue
+    arrays.add(table)
+    const state = attachmentState(table)
+    if (state?.values) arrays.add(state.values)
+    if (table.dict) {
+      arrays.add(table.dict.positions)
+      javascriptBytes += table.dict.keys.size * 16
+    }
+    if (table.batch) {
+      const batch = table.batch
+      arrays.add(batch.parts)
+      arrays.add(batch.values)
+      arrays.add(batch.annotations)
+      javascriptBytes += (batch.indices?.size ?? 0) * 16
+      if (includeText && batch.text) strings.add(batch.text)
+    }
+    if (module._runtime_mode(id) >= 3) continue
+    for (const footage of table) {
       if (typeof footage === 'string') {
         if (includeText) strings.add(footage)
-      } else if (footage) arrays.add(footage)
-  }
-  let javascriptBytes = 0
-  for (const content of bindings) {
-    const s = content && attachmentState(content)
-    if (s?.values) arrays.add(s.values)
+      } else if (Array.isArray(footage)) arrays.add(footage)
+    }
   }
   for (const array of arrays) javascriptBytes += array.length * 8
   for (const text of strings) javascriptBytes += text.length * 2
-  const wasmBytes = module.HEAPU32.buffer.byteLength
+  const wasmBytes = module._runtime_allocated()
   return { bytes: wasmBytes + javascriptBytes, wasmBytes, javascriptBytes }
 }

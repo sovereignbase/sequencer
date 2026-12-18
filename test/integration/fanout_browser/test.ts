@@ -1,42 +1,91 @@
-/** Browser-local replicas must converge from opposite delivery orders using the public bundle. */
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { browserRuntime, loadProjection } from '../../.helpers/browser.ts'
+
+describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+  'Browser convergence in %s mode',
+  (mode) => {
+    it('converges after opposite Gossip delivery orders', async () => {
+      const page = await runtime.browser.newPage()
+      try {
+        await loadProjection(page, runtime.source)
+        const result = await page.evaluate((mode) => {
+          const { Projection } = window,
+            base = new Projection({ mode, actorID: 1 })
+          base.insert(
+            mode === 'list' || mode === 'tuple' ? ['base'] : 'base',
+            mode === 'value' ? undefined : 0
+          )
+          const retained = base.sequence(),
+            left = new Projection({
+              mode,
+              actorID: 2,
+              trustedSequence: retained,
+            }),
+            right = new Projection({
+              mode,
+              actorID: 3,
+              trustedSequence: retained,
+            }),
+            forward = new Projection({
+              mode,
+              actorID: 4,
+              trustedSequence: retained,
+            }),
+            reverse = new Projection({
+              mode,
+              actorID: 5,
+              trustedSequence: retained,
+            }),
+            fromLeft: unknown[] = [],
+            fromRight: unknown[] = [],
+            violations: unknown[] = []
+          left.addEventListener('gossip', (event) =>
+            fromLeft.push(event.detail)
+          )
+          right.addEventListener('gossip', (event) =>
+            fromRight.push(event.detail)
+          )
+          for (const p of [forward, reverse])
+            p.addEventListener('violation', (event) =>
+              violations.push(event.detail)
+            )
+          try {
+            left.replace(
+              mode === 'list' || mode === 'tuple' ? ['left'] : 'left',
+              mode === 'value' ? undefined : 0
+            )
+            right.replace(
+              mode === 'list' || mode === 'tuple' ? ['right'] : 'right',
+              mode === 'value' ? undefined : 0
+            )
+            for (const packet of [...fromLeft, ...fromRight])
+              forward.apply(packet)
+            for (const packet of [...fromRight, ...fromLeft])
+              reverse.apply(packet)
+            return {
+              forward: forward.footage(),
+              reverse: reverse.footage(),
+              length: forward.length,
+              violations,
+            }
+          } finally {
+            for (const p of [base, left, right, forward, reverse]) p.destroy()
+          }
+        }, mode)
+        expect(result.violations).toEqual([])
+        expect(result.forward).toEqual(result.reverse)
+        expect(result.length).toBeGreaterThan(0)
+      } finally {
+        await page.close()
+      }
+    })
+  }
+)
+
 let runtime: Awaited<ReturnType<typeof browserRuntime>>
 beforeAll(async () => {
   runtime = await browserRuntime()
 })
 afterAll(async () => {
   await runtime?.browser.close()
-})
-it('converges after opposite Gossip delivery orders in a browser', async () => {
-  const page = await runtime.browser.newPage()
-  try {
-    await loadProjection(page, runtime.source)
-    const projections = await page.evaluate(async () => {
-      const { Projection } = window
-      const base = new Projection<string>(1)
-      await base.insert(['base'], 0)
-      const retained = await base.sequence()
-      // Both authors fork the same retained origin before observing the other's edit.
-      const left = new Projection<string>(2, retained)
-      const right = new Projection<string>(3, retained)
-      const leftGossip = await left.insert(['left'], 1)
-      const rightGossip = await right.insert(['right'], 1)
-      const forward = new Projection<string>(4, retained)
-      const reverse = new Projection<string>(5, retained)
-      await forward.apply(leftGossip)
-      await forward.apply(rightGossip)
-      await reverse.apply(rightGossip)
-      await reverse.apply(leftGossip)
-      return {
-        forward: await forward.values(),
-        reverse: await reverse.values(),
-      }
-    })
-    expect(projections.forward).toEqual(projections.reverse)
-    expect(projections.forward[0]).toBe('base')
-    expect(projections.forward.slice(1).sort()).toEqual(['left', 'right'])
-  } finally {
-    await page.close()
-  }
 })

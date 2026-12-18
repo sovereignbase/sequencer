@@ -10,13 +10,13 @@ export const operation_names = [
   'replace.head',
   'replace.random',
   'replace.tail',
-  'value.head',
-  'value.random',
-  'value.tail',
+  'frame.head',
+  'frame.random',
+  'frame.tail',
 ] as const
 
 /** Checkpoint-only management calls, measured independently from continuous edits. */
-export const management_names = ['create', 'sequence', 'values'] as const
+export const management_names = ['create', 'sequence', 'footage'] as const
 /** Stable presentation order for both continuous and checkpoint metric families. */
 export const aggregate_names = [...operation_names, ...management_names].sort()
 
@@ -33,6 +33,8 @@ export type MetricScope = 'scaleUp' | 'scaleDown' | 'fullLifecycle'
 
 /** Reproducible workload controls and reporting bounds, validated before a suite starts. */
 export type BenchmarkConfig = {
+  /** Footage domain for ordered-sequence workloads. */
+  mode: 'list' | 'text'
   /** Selects mixed acknowledged lifecycles or independent API-call bursts. */
   suite: 'lifecycle' | 'throughput'
   /** Throughput fixture's authored workload-group count; native extensions may coalesce roots. */
@@ -100,8 +102,8 @@ export type MemoryResult = {
   bytes: number
   bytesPerStrip: number | null
   bytesPerFrame: number | null
-  measurement: 'estimated-sequence-words-plus-js-footage-slots'
-  sequenceMetadataWordBytes: number
+  measurement: 'estimated-sequence-cues-plus-js-footage-slots'
+  cuesBytes: number
   javascriptFootageSlotBytes: number
 }
 

@@ -13,6 +13,8 @@ class Projection {
 public:
   /** Actor identifier used in Acknowledgements. */
   const Word actor;
+  /** Footage domain: list, text, tuple, dictionary or scalar value. */
+  Word mode{};
   /** Indexed Strip arena; index zero is the absent-link sentinel. */
   Strips strips;
   Index structural_head{} /**< First Strip in Structural Order, including hidden history. */,

@@ -33,7 +33,7 @@ After every Gossip round they must nevertheless expose the same document at ever
 ```text
 left.projectionFrameCount === right.projectionFrameCount
 
-left.value(position) === right.value(position)
+left.frame({ at: position }) === right.frame({ at: position })
 ```
 
 After the complete edit history, both peers must read:

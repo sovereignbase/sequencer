@@ -1,12 +1,10 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Arrival reordering, hydration and duplicate prefix replay must preserve the same visible Projection. */
-import { describe, it } from 'vitest'
+import { expect, describe, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
 import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
-import {
-  deliver,
-  expect_converged,
-  shuffle_mutations,
-} from '../../../.helpers/replica.ts'
+import { deliver, shuffle_mutations } from '../../../.helpers/replica.ts'
 describe('restart and redelivery', () => {
   /**
    * Verifies that convergence survives hostile delivery order, reconstruction from
@@ -14,10 +12,23 @@ describe('restart and redelivery', () => {
    */
   it('converges through hostile delivery, create, and stale redelivery', () => {
     // Begin from an empty retained Sequence.
-    const retained: Sequence<string> = [[], []]
+    const retained: Sequence<string, 'list'> = emptySequence
     // Five independent actors each create one concurrent root insertion.
-    const mutations: Array<Gossip<string>> = [41, 42, 43, 44, 45].map((actor) =>
-      new Projection<string>(actor).insert([`actor-${actor}`], 0)
+    const mutations: Array<Gossip<string, 'list'>> = [41, 42, 43, 44, 45].map(
+      (actor) => {
+        const projection = new Projection<'list', string>({
+          mode: 'list',
+          actorID: actor,
+          trustedSequence: emptySequence,
+        })
+        try {
+          return publish(projection, () =>
+            projection.insert([`actor-${actor}`], 0)
+          )
+        } finally {
+          projection.destroy()
+        }
+      }
     )
     // Reference reconstruction in collection order.
     const ordered = deliver(retained, mutations)
@@ -38,10 +49,20 @@ describe('restart and redelivery', () => {
      */
     for (const mutation of mutations) restarted.apply(mutation)
     // Recreate one actor directly from the final retained Sequence.
-    const compacted_on_create = new Projection<string>(43, restarted.sequence())
+    const compacted_on_create = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 43,
+      trustedSequence: restarted.sequence(),
+    })
     // Arrival order, restart, redelivery, and create-time normalization must all
     // preserve the exact same visible Projection.
-    expect_converged(ordered, restarted)
-    expect_converged(ordered, compacted_on_create)
+    expect(restarted.footage()).toEqual(ordered.footage())
+    expect(compacted_on_create.footage()).toEqual(ordered.footage())
+    expect(new Set(ordered.footage())).toEqual(
+      new Set([41, 42, 43, 44, 45].map((actor) => `actor-${actor}`))
+    )
+    ordered.destroy()
+    restarted.destroy()
+    compacted_on_create.destroy()
   })
 })

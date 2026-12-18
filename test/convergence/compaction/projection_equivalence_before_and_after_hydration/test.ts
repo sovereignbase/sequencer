@@ -1,80 +1,102 @@
+import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import {
+  insertion,
+  acknowledgement,
+  gossipInsertions,
+} from '../../../.shared/cues.ts'
 /** Acknowledged export compaction must preserve visible content, retained child order and subsequent editing. */
 import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-
 it.each([false, true])(
   'retains repeated middle replacements before an older mask with compaction %s',
   (compact) => {
     const session = 4294967294
-    const state = new Projection<number>(
-      1,
-      makeSequence(
+    const state = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: makeSequence(
         [],
         [
           [[0, 0, 0, session, 0, 1], [1]],
           [[session, 0, 1, session, 2, 79], new Array(79).fill(79)],
           [[session, 2, 79, session, 82, 1], [1]],
         ]
-      )
-    )
+      ),
+    })
     // A membership-only claim from another Actor keeps all masks unacknowledged.
-    if (!compact) state.apply([[2]])
-    for (let i = 0; i < 8; ++i) state.replace([i], 1, 1)
+    if (!compact) state.apply([state.id, acknowledgement([2])])
+    for (let i = 0; i < 8; ++i) state.replace([i], 1, 2)
     const expected = [1, 7, ...new Array(78).fill(79), 1]
-    expect(state.length()).toBe(81)
-    expect(state.values()).toEqual(expected)
-    const restored = new Projection<number>(3, state.sequence())
-    expect(restored.values()).toEqual(expected)
+    expect(state.length).toBe(81)
+    expect(state.footage()).toEqual(expected)
+    const restored = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: state.sequence(),
+    })
+    expect(restored.footage()).toEqual(expected)
     restored.destroy()
     state.destroy()
   }
 )
-import type { Insertion } from '../../../../src/typescript/types/type.ts'
 describe('projection equivalence before and after hydration', () => {
   it.each([false, true])(
     'preserves distant acknowledged removals with an unacknowledged mask, binary %s',
     (binary) => {
       const peers = [1, 2, 3].map(
-        (actor) => new Projection<string>(actor, undefined, undefined, true)
+        (actor) =>
+          new Projection<'text', string>({
+            mode: 'text',
+            actorID: actor,
+            trustedSequence: [emptySequence[0], emptySequence[1], ''],
+          })
       )
-      let hydrated: Projection<string> | undefined
+      let hydrated: Projection<'text', string> | undefined
       try {
-        for (const peer of peers) peer.apply([[1], [2], [3]])
+        for (const peer of peers)
+          peer.apply([
+            peer.id,
+            acknowledgement([1]),
+            acknowledgement([2]),
+            acknowledgement([3]),
+          ])
         const local = peers[0],
           text = 'abcdefghijklmnopqrstuvwxyz'.repeat(160)
         const roots = [
-          ...local.insert(text, 0, true),
-          ...local.insert('H', 0, true),
+          local.id,
+          ...publish(local, () => local.insert(text, 0)).slice(1),
+          ...publish(local, () => local.insert('H', 0)).slice(1),
         ]
-        for (const peer of peers.slice(1)) peer.apply(roots, true, true)
+        for (const peer of peers.slice(1)) peer.apply(roots)
         const removals = [
-          ...local.remove(101, 120, true),
-          ...local.remove(2981, 3000, true),
+          local.id,
+          ...publish(local, () => local.remove(101, 121)).slice(1),
+          ...publish(local, () => local.remove(2981, 3001)).slice(1),
         ]
         for (const peer of peers.slice(1)) {
-          const reply = peer.apply(removals, true, true)!
-          local.apply(reply[1], true, true)
+          const reply = observe(peer, () => peer.apply(removals))!
+          local.apply(reply.gossip)
         }
         // Actor 3 has acknowledged the earlier Session, but not this new removal.
-        local.apply(peers[1].remove(50, 59, true), true, true)
-        const expected = local.values(undefined, undefined, true)
+        local.apply(publish(peers[1], () => peers[1].remove(50, 60)))
+        const expected = local.footage(undefined, undefined)
         expect(expected.length).toBe(text.length + 1 - 50)
         expect(
-          sequenceInsertions(local.sequence()).filter(
-            ([words]) => (words[5] | 0) < 0
+          sequenceMetadata(local.sequence()[1]).insertions.filter(
+            (words) => (words[5] | 0) < 0
           )
         ).toHaveLength(1)
-        hydrated = new Projection<string>(
-          4,
-          local.sequence(true, binary),
-          undefined,
-          true
-        )
-        expect(hydrated.values(undefined, undefined, true)).toBe(expected)
+        hydrated = new Projection<'text', string>({
+          mode: 'text',
+          actorID: 4,
+          trustedSequence: local.sequence(),
+        })
+        expect(hydrated.footage(undefined, undefined)).toBe(expected)
         const middle = Math.floor(expected.length / 2)
-        hydrated.insert('Z', middle, true)
-        expect(hydrated.values(undefined, undefined, true)).toBe(
+        hydrated.insert('Z', middle)
+        expect(hydrated.footage(undefined, undefined)).toBe(
           expected.slice(0, middle) + 'Z' + expected.slice(middle)
         )
       } finally {
@@ -86,63 +108,87 @@ describe('projection equivalence before and after hydration', () => {
   it.each([false, true])(
     'preserves repeated head replacements and the next edit with compaction %s',
     (compact) => {
-      const projection = new Projection<string>(1)
+      const projection = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: emptySequence,
+      })
       // Keep masks in the exported history while exercising the same visible edits.
-      if (!compact) projection.apply([[2]])
+      if (!compact) projection.apply([projection.id, acknowledgement([2])])
       projection.insert(['a', 'b'], 0)
-      projection.replace(['x', 'y'], 0, 0)
-      projection.replace(['z'], 0, 1)
+      projection.replace(['x', 'y'], 0, 1)
+      projection.replace(['z'], 0, 2)
       const snapshot = structuredClone(projection.sequence())
       expect(
         sequenceInsertions(snapshot).some(
           (entry) => ((entry[0] as ReadonlyArray<number>)[5] | 0) < 0
         )
       ).toBe(!compact)
-      const hydrated = new Projection<string>(1, snapshot)
+      const hydrated = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: snapshot,
+      })
       hydrated.insert(['head'], 0)
-      expect(hydrated.values()).toEqual(['head', 'z', 'b'])
-      expect(hydrated.value(1)).toBe('z')
+      expect(hydrated.footage()).toEqual(['head', 'z', 'b'])
+      expect(hydrated.frame({ at: 1 })).toBe('z')
     }
   )
   it.each([false, true])(
     'preserves insertion order with compaction %s',
     (compact) => {
-      const base = new Projection<string>(1)
-      const root = base.insert(['tail'], 0)
-      const original = new Projection<string>(2)
+      const base = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: emptySequence,
+      })
+      const root = publish(base, () => base.insert(['tail'], 0))
+      const original = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 2,
+        trustedSequence: emptySequence,
+      })
       original.apply(root)
-      const branch = original.insert(['old'], 0)
-      const local = new Projection<string>(3)
-      const remote = new Projection<string>(4)
+      const branch = publish(original, () => original.insert(['old'], 0))
+      const local = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 3,
+        trustedSequence: emptySequence,
+      })
+      const remote = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 4,
+        trustedSequence: emptySequence,
+      })
       for (const projection of [local, remote]) {
         projection.apply(root)
         projection.apply(branch)
       }
       // The active remote has not received the removal, so its mask cannot compact.
-      local.apply([[remote.actorID]])
-      const removal = local.remove(0, 0)
-      const insertion = local.insert(['X'], 0)
-      const concurrent = remote.insert(['Y'], 1)
+      local.apply([local.id, acknowledgement([4])])
+      const removal = publish(local, () => local.remove(0, 1))
+      const insertion = publish(local, () => local.insert(['X'], 0))
+      const concurrent = publish(remote, () => remote.insert(['Y'], 1))
       local.apply(concurrent)
       // The local edit uses the removed region's free endpoint.
-      expect((insertion[0] as Insertion<string>)[0].slice(0, 3)).toEqual([
-        (removal[0] as Insertion<string>)[0][3],
-        (removal[0] as Insertion<string>)[0][4],
+      expect(gossipInsertions(insertion)[0][0].slice(0, 3)).toEqual([
+        gossipInsertions(removal)[0][0][3],
+        gossipInsertions(removal)[0][0][4],
         1,
       ])
-      const before = local.values()
+      const before = local.footage()
       expect(before).toEqual(['Y', 'X', 'tail'])
       if (compact) {
         // Both active replicas have now received the complete removal Session.
-        const result = remote.apply(removal)!
-        local.apply(result[1])
+        const result = observe(remote, () => remote.apply(removal))!
+        local.apply(result.gossip)
       }
       const snapshot = local.sequence()
       expect(
         sequenceInsertions(snapshot).some(
           (entry) =>
             (entry[0] as ReadonlyArray<number>)[3] ===
-              (removal[0] as Insertion<string>)[0][3] &&
+              gossipInsertions(removal)[0][0][3] &&
             ((entry[0] as ReadonlyArray<number>)[5] | 0) < 0
         )
       ).toBe(!compact)
@@ -151,21 +197,30 @@ describe('projection equivalence before and after hydration', () => {
           sequenceInsertions(snapshot).some(
             (entry) =>
               (entry[0] as ReadonlyArray<number>)[3] ===
-              (branch[0] as Insertion<string>)[0][3]
+              gossipInsertions(branch)[0][0][3]
           )
         ).toBe(false)
-      expect(local.values()).toEqual(before)
-      const hydrated = new Projection<string>(5, snapshot)
-      expect(hydrated.values()).toEqual(before)
-      expect(new Projection<string>(5, hydrated.sequence()).values()).toEqual(
-        before
-      )
+      expect(local.footage()).toEqual(before)
+      const hydrated = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 5,
+        trustedSequence: snapshot,
+      })
+      expect(hydrated.footage()).toEqual(before)
+      expect(
+        new Projection<'list', string>({
+          mode: 'list',
+          actorID: 5,
+          trustedSequence: hydrated.sequence(),
+        }).footage()
+      ).toEqual(before)
     }
   )
   it('preserves children at distinct points collapsed by compaction', () => {
-    const projection = new Projection<string>(
-      1,
-      makeSequence(
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: makeSequence(
         [],
         [
           [
@@ -175,13 +230,13 @@ describe('projection equivalence before and after hydration', () => {
           [[100, 0, 1, 200, 0, 1], ['A']],
           [[100, 0, 2, 300, 0, 1], ['B']],
         ]
-      )
-    )
-    expect(projection.values()).toEqual(['a', 'A', 'b', 'B', 'c', 'tail'])
-    projection.remove(4, 4)
-    projection.remove(2, 2)
-    projection.remove(0, 0)
-    expect(projection.values()).toEqual(['A', 'B', 'tail'])
+      ),
+    })
+    expect(projection.footage()).toEqual(['a', 'A', 'b', 'B', 'c', 'tail'])
+    projection.remove(4, 5)
+    projection.remove(2, 3)
+    projection.remove(0, 1)
+    expect(projection.footage()).toEqual(['A', 'B', 'tail'])
     // Export may discard eligible history, but the live Projection and retained child ordering stay unchanged.
     const snapshot = projection.sequence()
     expect(
@@ -190,21 +245,27 @@ describe('projection equivalence before and after hydration', () => {
       )
     ).toBe(true)
     expect(sequenceInsertions(snapshot)[0][1]).toEqual(['tail'])
-    const hydrated = new Projection<string>(1, snapshot)
-    expect(hydrated.values()).toEqual(['A', 'B', 'tail'])
+    const hydrated = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: snapshot,
+    })
+    expect(hydrated.footage()).toEqual(['A', 'B', 'tail'])
     hydrated.insert(['X'], 1)
-    expect(hydrated.values()).toEqual(['A', 'X', 'B', 'tail'])
-    expect(new Projection<string>(1, hydrated.sequence()).values()).toEqual([
-      'A',
-      'X',
-      'B',
-      'tail',
-    ])
+    expect(hydrated.footage()).toEqual(['A', 'X', 'B', 'tail'])
+    expect(
+      new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: hydrated.sequence(),
+      }).footage()
+    ).toEqual(['A', 'X', 'B', 'tail'])
   })
   it('retains children when the only compactable mask is fully overlapped', () => {
-    const projection = new Projection<string>(
-      1,
-      makeSequence(
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: makeSequence(
         [
           [1, 300, 2],
           [2, 300, 2],
@@ -218,9 +279,9 @@ describe('projection equivalence before and after hydration', () => {
           [[100, 0, 0, 300, 0, 4294967294]],
           [[300, 0, 2, 400, 0, 1], ['X']],
         ]
-      )
-    )
-    expect(projection.values()).toEqual(['X'])
+      ),
+    })
+    expect(projection.footage()).toEqual(['X'])
     // Export may discard eligible history, but the live Projection and retained child ordering stay unchanged.
     const snapshot = projection.sequence()
     expect(
@@ -233,12 +294,19 @@ describe('projection equivalence before and after hydration', () => {
         (entry) => (entry[0] as ReadonlyArray<number>)[3] === 200
       )
     ).toBe(true)
-    expect(new Projection<string>(3, snapshot).values()).toEqual(['X'])
+    expect(
+      new Projection<'list', string>({
+        mode: 'list',
+        actorID: 3,
+        trustedSequence: snapshot,
+      }).footage()
+    ).toEqual(['X'])
   })
   it('compacts an acknowledged mask while retaining an overlapping unacknowledged mask', () => {
-    const projection = new Projection<string>(
-      1,
-      makeSequence(
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: makeSequence(
         [
           [1, 200, 2],
           [2, 200, 2],
@@ -252,9 +320,9 @@ describe('projection equivalence before and after hydration', () => {
           [[100, 0, 1, 300, 0, 4294967294]],
           [[300, 0, 2, 400, 0, 1], ['X']],
         ]
-      )
-    )
-    expect(projection.values()).toEqual(['X', 'd'])
+      ),
+    })
+    expect(projection.footage()).toEqual(['X', 'd'])
     // Export may discard eligible history, but the live Projection and retained child ordering stay unchanged.
     const snapshot = projection.sequence()
     expect(
@@ -266,21 +334,29 @@ describe('projection equivalence before and after hydration', () => {
       sequenceInsertions(snapshot).find(
         (entry) => (entry[0] as ReadonlyArray<number>)[3] === 300
       )?.[0][5]
-    ).toBe(-1 >>> 0)
+    ).toBe(-1)
     expect(sequenceInsertions(snapshot)[0][1]).toEqual([undefined, 'd'])
-    const hydrated = new Projection<string>(1, snapshot)
-    expect(hydrated.values()).toEqual(['X', 'd'])
-    expect(new Projection<string>(1, hydrated.sequence()).values()).toEqual([
-      'X',
-      'd',
-    ])
+    const hydrated = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: snapshot,
+    })
+    expect(hydrated.footage()).toEqual(['X', 'd'])
+    expect(
+      new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: hydrated.sequence(),
+      }).footage()
+    ).toEqual(['X', 'd'])
   })
   it.each([false, true])(
     'retains children of an overlapping mask after its whole target compacts, binary %s',
     (binary) => {
-      const projection = new Projection<string>(
-        1,
-        makeSequence(
+      const projection = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: makeSequence(
           [
             [1, 200, 4],
             [2, 200, 4],
@@ -295,19 +371,20 @@ describe('projection equivalence before and after hydration', () => {
             [[300, 0, 2, 400, 0, 1], ['X']],
             [[100, 0, 4, 500, 0, 1], ['Y']],
           ]
-        )
-      )
-      const hydrated = new Projection<string>(
-        1,
-        projection.sequence(false, binary)
-      )
-      expect(projection.values()).toEqual(['X', 'Y'])
-      expect(hydrated.values()).toEqual(['X', 'Y'])
+        ),
+      })
+      const hydrated = new Projection<'list', string>({
+        mode: 'list',
+        actorID: 1,
+        trustedSequence: projection.sequence(),
+      })
+      expect(projection.footage()).toEqual(['X', 'Y'])
+      expect(hydrated.footage()).toEqual(['X', 'Y'])
       expect(
         sequenceInsertions(projection.sequence()).map(([words]) => words[3])
       ).toEqual([400, 500])
       hydrated.insert(['Z'], 1)
-      expect(hydrated.values()).toEqual(['X', 'Z', 'Y'])
+      expect(hydrated.footage()).toEqual(['X', 'Z', 'Y'])
       hydrated.destroy()
       projection.destroy()
     }

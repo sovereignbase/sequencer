@@ -1,0 +1,210 @@
+import fc from 'fast-check'
+import { describe, expect, it } from 'vitest'
+import {
+  Projection,
+  SequencerError,
+  type Mode,
+} from '../../src/typescript/class.js'
+
+describe.each(modes())('Projection.insert() in %s mode', (mode) => {
+  it('accepts exactly the generated Footage shapes supported by the mode', () => {
+    fc.assert(
+      fc.property(anyValue(), (value) => {
+        const projection = create(mode)
+        try {
+          const edit = () =>
+            projection.insert(
+              value,
+              mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+            )
+          if (
+            mode === 'text'
+              ? typeof value === 'string'
+              : mode === 'list' || mode === 'tuple'
+                ? Array.isArray(value)
+                : true
+          ) {
+            expect(edit).not.toThrow()
+            expect(projection.footage()).toEqual(
+              mode === 'dict' ? [value] : value
+            )
+          } else {
+            expect(edit).toThrow(SequencerError)
+            expect(projection.length).toBe(0)
+          }
+        } finally {
+          projection.destroy()
+        }
+      }),
+      { numRuns: 300 }
+    )
+  })
+
+  it('preserves application objects by reference', () => {
+    if (mode === 'text') {
+      const projection = create(mode)
+      try {
+        projection.insert('😀\0', 0)
+        expect(projection.footage()).toBe('😀\0')
+      } finally {
+        projection.destroy()
+      }
+      return
+    }
+    const projection = create(mode),
+      value = {
+        file: ['a', 'b'],
+        toString() {
+          throw new Error('opaque')
+        },
+      }
+    try {
+      projection.insert(
+        mode === 'list' || mode === 'tuple' ? [value] : value,
+        mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+      )
+      expect(
+        projection.frame(mode === 'dict' ? { at: 'key' } : undefined)
+      ).toBe(value)
+    } finally {
+      projection.destroy()
+    }
+  })
+})
+
+describe('Projection.insert() dictionary keys', () => {
+  it('keeps numeric and string keys distinct and normalizes negative zero', () => {
+    const projection = new Projection<'dict', number>({
+      mode: 'dict',
+      actorID: 1,
+    })
+    try {
+      projection.insert(10, 1)
+      projection.insert(20, '1')
+      projection.insert(30, -0)
+      expect(projection.length).toBe(3)
+      expect(projection.frame({ at: 1 })).toBe(10)
+      expect(projection.frame({ at: '1' })).toBe(20)
+      expect(projection.frame({ at: 0, withAttachment: true })).toEqual([0, 30])
+      expect(projection.attachments().some((key) => Object.is(key, -0))).toBe(
+        false
+      )
+    } finally {
+      projection.destroy()
+    }
+  })
+})
+
+describe('Projection.insert() invalid positions', () => {
+  it.each(['list', 'text', 'tuple'] as const)(
+    'rejects invalid insertion boundaries in %s mode',
+    (mode) => {
+      const projection = create(mode)
+      try {
+        fc.assert(
+          fc.property(
+            fc.oneof(
+              fc.integer({ min: -100, max: -1 }),
+              fc.integer({ min: 1, max: 100 }),
+              fc.constantFrom(NaN, Infinity, 0x100000000, 0.5, '0', undefined)
+            ),
+            (at) => {
+              if (
+                mode === 'tuple' &&
+                typeof at === 'number' &&
+                Number.isInteger(at) &&
+                at >= 0 &&
+                at < 0xffffffff
+              )
+                return
+              expect(() =>
+                projection.insert(mode === 'text' ? 'x' : ['x'], at as never)
+              ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+              expect(projection.length).toBe(0)
+            }
+          )
+        )
+      } finally {
+        projection.destroy()
+      }
+    }
+  )
+
+  it('rejects writes beyond fixed Tuple capacity without growing the extent', () => {
+    const projection = new Projection({
+      mode: 'tuple',
+      actorID: 1,
+      maxLength: 2,
+    })
+    try {
+      expect(() => projection.insert([1, 2], 1)).toThrowError(
+        expect.objectContaining({ code: 'CALLER_ERROR' })
+      )
+      expect(projection.footage()).toEqual([undefined, undefined])
+    } finally {
+      projection.destroy()
+    }
+  })
+
+  it('rejects an insertion position in Value mode', () => {
+    const projection = create('value')
+    try {
+      expect(() => projection.insert('x', 0 as never)).toThrowError(
+        expect.objectContaining({ code: 'CALLER_ERROR' })
+      )
+      expect(projection.length).toBe(0)
+    } finally {
+      projection.destroy()
+    }
+  })
+})
+
+describe('Projection.insert() validation side effects', () => {
+  it('rejects a non-array input in a fixed Tuple', () => {
+    const projection = new Projection({
+      mode: 'tuple',
+      actorID: 1,
+      maxLength: 2,
+    })
+    try {
+      expect(() => projection.insert('bad' as never, 0)).toThrowError(
+        expect.objectContaining({ code: 'CALLER_ERROR' })
+      )
+      expect(projection.footage()).toEqual([undefined, undefined])
+    } finally {
+      projection.destroy()
+    }
+  })
+
+  it('does not author through a handle destroyed by the application predicate', () => {
+    const projection = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      isValidFootage(value, owner): value is number {
+        owner.destroy()
+        return typeof value === 'number'
+      },
+    })
+    expect(() => projection.insert([1], 0)).toThrowError(
+      expect.objectContaining({ code: 'PROJECTION_DESTROYED' })
+    )
+    expect(() => projection.length).toThrowError(
+      expect.objectContaining({ code: 'PROJECTION_DESTROYED' })
+    )
+    expect(() => projection.destroy()).not.toThrow()
+  })
+})
+
+function modes() {
+  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+}
+function anyValue(): fc.Arbitrary<unknown> {
+  return fc.oneof(
+    fc.anything(),
+    fc.bigInt(),
+    fc.constantFrom(undefined, null, Symbol(), () => {})
+  )
+}
+function create(mode: Mode) {
+  return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
+}

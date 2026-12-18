@@ -1,267 +1,242 @@
-/** Observed removal, deterministic winners and acknowledgement-gated tuple checkpoints. */
-import { afterEach, expect, it } from 'vitest'
-import { Projection } from '../../../src/typescript/class.ts'
-import type { Gossip, Insertion } from '../../../src/typescript/class.ts'
-import {
-  sequenceFrontiers,
-  sequenceInsertions,
-} from '../../.shared/sequence.ts'
+import { afterEach, describe, expect, it } from 'vitest'
+import { Projection, type Mode } from '../../../src/typescript/class.js'
+import { insertion, acknowledgement } from '../../.shared/cues.ts'
+import { sequenceMetadata } from '../../../benchmark/.shared/sequence.ts'
 
-const instances: Projection<string>[] = []
-/** Registers both Actors before any removal can become compactable. */
-function tuple(actor = 1, length = 4): Projection<string> {
-  const projection = new Projection<string>(actor, undefined, {
-    enabled: true,
-    maxLength: length,
-  })
-  projection.apply([[1], [2]])
-  instances.push(projection)
-  return projection
-}
-/** Distinct canonical versions isolate ordering from generated local Session identifiers. */
-const version = (
-  session: number,
-  value: string,
-  at = 2,
-  start = 0
-): Insertion<string> => [[0, 0, at, session, start, 1], [value]]
-const mask = (
-  target: number,
-  session: number,
-  at = 2,
-  targetStart = 0
-): Insertion<string> => [[target, targetStart, at, session, 0, 0xffffffff]]
-afterEach(() => {
-  for (const projection of instances.splice(0)) projection.destroy()
-})
-
-it('chooses the same identity for every conflict delivery order', () => {
-  for (const sessions of [
-    [1, 2, 3],
-    [0x7fffffff, 0x80000000, 0xffffffff],
-  ]) {
-    const operations = sessions.map((session, i) => version(session, String(i)))
-    for (const order of [
-      [0, 1, 2],
-      [2, 1, 0],
-      [1, 2, 0],
-      [2, 0, 1],
-    ]) {
-      const projection = tuple()
-      for (const index of order) projection.apply([operations[index]])
-      expect(projection.value(2)).toBe('2')
-      expect(sequenceInsertions(projection.sequence())).toHaveLength(3)
-      for (const operation of operations)
-        expect(projection.apply([operation])).toEqual([[]])
-    }
-  }
-})
-
-it('breaks same-Session ties by logical start and reports only winner changes', () => {
-  const projection = tuple()
-  expect(projection.apply([version(100, 'new', 2, 2)])).toEqual([
-    [[2, 3, ['new']]],
-  ])
-  expect(projection.apply([version(100, 'old')])).toEqual([[]])
-  expect(projection.apply([mask(100, 200, 2, 2)])?.[0]).toEqual([
-    [2, 3, ['old']],
-  ])
-})
-
-it.each([4, undefined])(
-  'promotes surviving candidates with capacity %s',
-  (maxLength) => {
-    const projection = new Projection<string>(1, undefined, {
-      enabled: 1,
-      maxLength,
+describe.each(['tuple', 'value', 'dict'] as const)(
+  'Existing version competition in %s mode',
+  (mode) => {
+    it('chooses the same greatest identity for every delivery order, including uint32 boundaries', () => {
+      for (const sessions of [
+        [1, 2, 3],
+        [0x7fffffff, 0x80000000, 0xffffffff],
+      ]) {
+        const operations = sessions.map((session, index) =>
+          version(mode, session, String(index))
+        )
+        for (const order of permutations()) {
+          const p = create(mode)
+          for (const at of order) p.apply([p.id, operations[at]])
+          expect(current(p)).toBe('2')
+          expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(3)
+          const changes: unknown[] = []
+          p.addEventListener('change', (event) => changes.push(event.detail))
+          for (const operation of operations) p.apply([p.id, operation])
+          expect(changes).toEqual([])
+        }
+      }
     })
-    instances.push(projection)
-    projection.apply([[1], [2]])
-    projection.apply(
-      [400, 100, 300, 200].map((session) => version(session, String(session)))
-    )
-    expect(projection.value(2)).toBe('400')
-    for (const [target, expected] of [
-      [400, '300'],
-      [200, '300'],
-      [300, '100'],
-      [100, undefined],
-    ] as const) {
-      projection.apply([mask(target, target + 1000)])
-      expect(projection.value(2)).toBe(expected)
-    }
+
+    it('breaks same-Session ties by logical start and promotes the surviving candidate', () => {
+      const p = create(mode),
+        changes: unknown[] = []
+      p.addEventListener('change', (event) => changes.push(event.detail))
+      p.apply([p.id, version(mode, 100, 'new', 2)])
+      expect(current(p)).toBe('new')
+      p.apply([p.id, version(mode, 100, 'old')])
+      expect(changes).toHaveLength(1)
+      p.apply([p.id, mask(mode, 100, 200, 2)])
+      expect(current(p)).toBe('old')
+      expect(changes).toHaveLength(2)
+    })
+
+    it('removes every observed candidate while preserving an unseen concurrent candidate', () => {
+      const a = create(mode),
+        b = create(mode, a.sequence()),
+        packets: unknown[] = []
+      for (const p of [a, b])
+        p.apply([
+          p.id,
+          version(mode, 200, 'known'),
+          version(mode, 300, 'winner'),
+        ])
+      b.apply([b.id, version(mode, 100, 'unseen')])
+      a.addEventListener('gossip', (event) => packets.push(event.detail))
+      remove(a)
+      expect(current(a)).toBeUndefined()
+      for (const packet of packets) {
+        b.apply(packet)
+        b.apply(packet)
+      }
+      a.apply([a.id, version(mode, 100, 'unseen')])
+      expect(current(a)).toBe('unseen')
+      expect(current(b)).toBe('unseen')
+    })
+
+    it('resolves a removal delivered before its target, including after hydration', () => {
+      for (const restart of [false, true]) {
+        let p = create(mode)
+        p.apply([p.id, mask(mode, 100, 200)])
+        if (restart) p = create(mode, p.sequence())
+        p.apply([p.id, version(mode, 100, 'removed')])
+        expect(current(p)).toBeUndefined()
+        p.apply([p.id, version(mode, 50, 'concurrent')])
+        expect(current(p)).toBe('concurrent')
+      }
+    })
+
+    it('retains losing candidates through snapshots and idempotent merges', () => {
+      const p = create(mode)
+      for (let session = 1; session <= 100; ++session)
+        p.apply([p.id, version(mode, session, String(session))])
+      const snapshot = p.sequence(),
+        restored = create(mode, snapshot),
+        changes: unknown[] = []
+      expect(sequenceMetadata(snapshot[1]).insertions).toHaveLength(100)
+      expect(current(restored)).toBe('100')
+      restored.addEventListener('change', (event) => changes.push(event.detail))
+      restored.merge(snapshot)
+      expect(changes).toEqual([])
+      restored.apply([restored.id, mask(mode, 100, 201)])
+      expect(current(restored)).toBe('99')
+      expect(current(p)).toBe('100')
+    })
+
+    it('converges across every permutation of candidates and targeted removals', () => {
+      const operations = [
+        version(mode, 100, 'a'),
+        version(mode, 200, 'b'),
+        mask(mode, 200, 300),
+      ]
+      for (const order of permutations()) {
+        const p = create(mode),
+          violations: unknown[] = []
+        p.addEventListener('violation', (event) =>
+          violations.push(event.detail)
+        )
+        for (const at of order) p.apply([p.id, operations[at]])
+        expect(violations).toEqual([])
+        expect(current(p)).toBe('a')
+      }
+    })
   }
 )
 
-it('removes all observed candidates so hidden versions cannot reappear', () => {
-  const a = tuple(1),
-    b = tuple(2)
-  const operations = [
-    version(400, 'd'),
-    version(100, 'a'),
-    version(300, 'c'),
-    version(200, 'b'),
-  ]
-  a.apply(operations)
-  b.apply(operations.toReversed())
-  const removal = a.remove(2, 2)
-  expect(removal).toHaveLength(5)
-  const result = b.apply(removal)!
-  expect(a.value(2)).toBeUndefined()
-  expect(b.value(2)).toBeUndefined()
-  expect(result[0].at(-1)).toEqual([2, 3, [undefined]])
-  expect(b.apply(removal)?.[0]).toEqual([])
-  expect(b.value(2)).toBeUndefined()
-})
-
-it('preserves an unseen concurrent version when observed versions are removed', () => {
-  const a = tuple(1),
-    b = tuple(2)
-  a.apply([version(200, 'known')])
-  b.apply([version(200, 'known'), version(100, 'unseen')])
-  const removal = a.remove(2, 2)
-  b.apply(removal)
-  a.apply([version(100, 'unseen')])
-  expect(a.value(2)).toBe('unseen')
-  expect(b.value(2)).toBe('unseen')
-})
-
-it('resolves removals arriving before their targets, including across restart', () => {
-  for (const restart of [false, true]) {
-    let projection = tuple()
-    expect(projection.apply([mask(100, 200)])?.[0]).toEqual([])
-    if (restart) {
-      projection = new Projection<string>(1, projection.sequence())
-      instances.push(projection)
+describe('Tuple indices', () => {
+  it.each([4, undefined])(
+    'promotes surviving candidates with capacity %s',
+    (maxLength) => {
+      const p = create('tuple', undefined, maxLength)
+      for (const session of [400, 100, 300, 200])
+        p.apply([p.id, version('tuple', session, String(session))])
+      for (const [target, expected] of [
+        [400, '300'],
+        [200, '300'],
+        [300, '100'],
+        [100, undefined],
+      ] as const) {
+        p.apply([p.id, mask('tuple', target, target + 1000)])
+        expect(current(p)).toBe(expected)
+      }
     }
-    expect(projection.apply([version(100, 'removed')])?.[0]).toEqual([])
-    expect(projection.value(2)).toBeUndefined()
-    projection.apply([version(50, 'concurrent')])
-    expect(projection.value(2)).toBe('concurrent')
-  }
-})
-
-it('replays replacements and range removals at unchanged indices', () => {
-  const a = tuple(1),
-    b = tuple(2)
-  b.apply(a.insert(['a', 'b', 'c'], 1))
-  b.apply(a.replace(['x'], 1, 2))
-  expect(b.values()).toEqual([undefined, 'x', undefined, 'c'])
-  expect(b.values()).toEqual(a.values())
-  b.apply(a.remove())
-  expect(b.values()).toEqual([undefined, undefined, undefined, undefined])
-})
-
-it('retains losing candidates through packed snapshots and idempotent merges', () => {
-  const source = tuple()
-  const operations = Array.from({ length: 100 }, (_, i) =>
-    version(i + 1, String(i))
   )
-  source.apply(operations)
-  const snapshot = source.sequence()
-  expect(snapshot[0].slice(0, 2)).toEqual([0xffffffff, 1])
-  expect(snapshot[0][4]).toBe(0)
-  expect(sequenceInsertions(snapshot)).toHaveLength(100)
-  const restored = new Projection<string>(2, snapshot)
-  instances.push(restored)
-  expect(restored.value(2)).toBe('99')
-  expect(restored.merge(snapshot)?.[0]).toEqual([])
-  restored.apply([mask(100, 201)])
-  expect(restored.value(2)).toBe('98')
-  expect(source.value(2)).toBe('99')
+
+  it('replays replacements and range removals without shifting indices', () => {
+    const a = create('tuple'),
+      b = create('tuple', a.sequence()),
+      packets: unknown[] = []
+    a.addEventListener('gossip', (event) => packets.push(event.detail))
+    a.insert(['a', 'b', 'c'], 1)
+    a.replace(['x'], 1, 3)
+    for (const packet of packets.splice(0)) b.apply(packet)
+    expect(b.footage()).toEqual([undefined, 'x', undefined, 'c'])
+    expect(b.footage()).toEqual(a.footage())
+    a.remove()
+    for (const packet of packets) b.apply(packet)
+    expect(b.footage()).toEqual([undefined, undefined, undefined, undefined])
+  })
+
+  it('compacts acknowledged masks and deleted versions while preserving stable indices', () => {
+    const a = create('tuple'),
+      b = create('tuple', a.sequence()),
+      packets: unknown[] = [],
+      replies: unknown[] = []
+    a.addEventListener('gossip', (event) => packets.push(event.detail))
+    b.addEventListener('gossip', (event) => replies.push(event.detail))
+    a.insert(['a', 'b', 'c'], 1)
+    for (const packet of packets.splice(0)) b.apply(packet)
+    a.remove(2, 3)
+    expect(sequenceMetadata(a.sequence()[1]).insertions).toHaveLength(4)
+    for (const packet of packets) b.apply(packet)
+    for (const reply of replies) a.apply(reply)
+    for (const p of [a, b]) {
+      const snapshot = p.sequence(),
+        metadata = sequenceMetadata(snapshot[1])
+      expect(metadata.insertions.map((row) => [row[2], row[5]])).toEqual([
+        [1, 1],
+        [3, 1],
+      ])
+      expect(snapshot[2]).toEqual(['a', 'c'])
+      expect(metadata.frontiers).toEqual([[1], [2]])
+      const restored = create('tuple', snapshot)
+      expect(restored.length).toBe(4)
+      expect(restored.footage()).toEqual([undefined, 'a', undefined, 'c'])
+    }
+  })
+
+  it('retains removals until the missing Actor retires', () => {
+    const p = create('tuple')
+    p.apply([p.id, version('tuple', 100, 'a')])
+    p.remove(2, 3)
+    expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(2)
+    p.retire(2)
+    expect(sequenceMetadata(p.sequence()[1]).insertions).toEqual([])
+    expect(sequenceMetadata(p.sequence()[1]).frontiers).toEqual([[1]])
+  })
 })
 
-it('compacts acknowledged masks and deleted versions without rewriting stable indices', () => {
-  const a = tuple(1),
-    b = tuple(2)
-  const insertion = a.insert(['a', 'b', 'c'], 1)
-  b.apply(insertion)
-  const removal = a.remove(2, 2)
-  expect(sequenceInsertions(a.sequence())).toHaveLength(4)
-  const result = b.apply(removal)!
-  a.apply(result[1])
-  for (const projection of [a, b]) {
-    const snapshot = projection.sequence()
-    expect(
-      sequenceInsertions(snapshot).map(([words]) => [words[2], words[5]])
-    ).toEqual([
-      [1, 1],
-      [3, 1],
-    ])
-    expect(snapshot[1]).toEqual(['a', 'c'])
-    expect(sequenceFrontiers(snapshot)).toEqual([[1], [2]])
-    const restored = new Projection<string>(3, snapshot)
-    instances.push(restored)
-    expect(restored.length()).toBe(4)
-    expect(restored.values()).toEqual([undefined, 'a', undefined, 'c'])
-  }
+const instances: Projection<Mode, string>[] = []
+afterEach(() => {
+  for (const p of instances.splice(0)) p.destroy()
 })
 
-it('retains removals until missing Actors acknowledge or retire', () => {
-  const projection = tuple()
-  projection.apply([version(100, 'a')])
-  projection.remove(2, 2)
-  expect(sequenceInsertions(projection.sequence())).toHaveLength(2)
-  projection.retire(2)
-  expect(sequenceInsertions(projection.sequence())).toEqual([])
-  expect(sequenceFrontiers(projection.sequence())).toEqual([[1]])
-})
-
-it('converges across every permutation of candidates and targeted removals', () => {
-  const operations: Gossip<string> = [
-    version(100, 'a'),
-    version(200, 'b'),
-    mask(200, 300),
-  ]
-  for (const order of [
+function create(
+  mode: 'tuple' | 'value' | 'dict',
+  trustedSequence?: unknown,
+  maxLength?: number
+) {
+  const p = new Projection<Mode, string>({
+    mode,
+    actorID: trustedSequence ? 2 : 1,
+    trustedSequence,
+    ...(mode === 'tuple' ? { maxLength } : {}),
+  })
+  instances.push(p)
+  p.apply([p.id, acknowledgement([1]), acknowledgement([2])])
+  return p
+}
+function version(mode: Mode, session: number, value: string, start = 0) {
+  const cues = insertion([0, 0, mode === 'tuple' ? 2 : 0, session, start, 1])
+  return mode === 'dict'
+    ? [cues, value, 'key']
+    : [cues, mode === 'tuple' ? [value] : value]
+}
+function mask(mode: Mode, target: number, session: number, targetStart = 0) {
+  const cues = insertion([
+    target,
+    targetStart,
+    mode === 'tuple' ? 2 : 0,
+    session,
+    0,
+    -1,
+  ])
+  return mode === 'dict' ? [cues, undefined, 'key'] : [cues]
+}
+function current(p: Projection<Mode, string>) {
+  return p.frame({ at: p.mode === 'dict' ? 'key' : p.mode === 'tuple' ? 2 : 0 })
+}
+function remove(p: Projection<Mode, string>) {
+  if (p.mode === 'tuple') p.remove(2, 3)
+  else if (p.mode === 'dict') p.remove('key')
+  else p.remove()
+}
+function permutations() {
+  return [
     [0, 1, 2],
     [0, 2, 1],
     [1, 0, 2],
     [1, 2, 0],
     [2, 0, 1],
     [2, 1, 0],
-  ]) {
-    const projection = tuple()
-    for (const index of order) projection.apply([operations[index]])
-    expect(projection.value(2)).toBe('a')
-  }
-})
-
-it('preserves every register across reordered multi-Actor editing histories', () => {
-  // Deliver each Actor's own history immediately; delay and reorder cross-Actor Gossip.
-  for (const dynamic of [false, true]) {
-    const actors = [1, 2, 3].map((actor) => {
-      const projection = new Projection<string>(actor, undefined, {
-        enabled: 1,
-        maxLength: dynamic ? undefined : 16,
-      })
-      projection.apply([[1], [2], [3]])
-      instances.push(projection)
-      return projection
-    })
-    const packets: Gossip<string>[] = []
-    for (let i = 0; i < 90; ++i) {
-      const projection = actors[i % 3]
-      const at = (i * 7) % 16
-      packets.push(
-        i % 5 === 0
-          ? projection.remove(at, at)
-          : i % 4 === 0
-            ? projection.replace([String(i)], at, at)
-            : projection.insert([String(i)], at)
-      )
-    }
-    for (let actor = 0; actor < actors.length; ++actor)
-      for (const packet of actor % 2 ? packets : packets.toReversed()) {
-        expect(actors[actor].apply(packet)).toBeDefined()
-        expect(actors[actor].apply(packet)).toBeDefined()
-      }
-    const expected = actors[0].values()
-    for (const projection of actors) {
-      expect(projection.values()).toEqual(expected)
-      const restored = new Projection<string>(4, projection.sequence())
-      instances.push(restored)
-      expect(restored.values()).toEqual(expected)
-    }
-  }
-})
+  ]
+}

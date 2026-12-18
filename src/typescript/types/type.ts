@@ -4,15 +4,15 @@ import type { DeepReadonly, Autonymous } from '@sovereignbase/utils'
 /** */
 
 /** Validates incoming Footage at a stable key. */
-export type MapFootageValidator<K extends Autonymous, F> = (
+export type DictFootageValidator<K extends Autonymous, F> = (
   key: K,
   footage: unknown,
   projection: Projection<'dict', F, never, K>
 ) => footage is F
 //
 
-/** Validates incoming array Footage. */
-export type ArrayFootageValidator<F, A> = (
+/** Validates an incoming List value. */
+export type ListFootageValidator<F, A> = (
   footage: unknown,
   projection: Projection<'list', F, A>
 ) => footage is F
@@ -26,7 +26,7 @@ export type TupleFootageValidator<F> = (
 ) => footage is F
 //
 
-/** Validates incoming Footage at a stable index. */
+/** Validates incoming Value Footage. */
 export type ValueFootageValidator<F> = (
   footage: unknown,
   projection: Projection<'value', F>
@@ -34,8 +34,8 @@ export type ValueFootageValidator<F> = (
 //
 
 export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
-  dict: MapFootageValidator<K, F>
-  list: ArrayFootageValidator<F, A>
+  dict: DictFootageValidator<K, F>
+  list: ListFootageValidator<F, A>
   tuple: TupleFootageValidator<F>
   text: never
   value: ValueFootageValidator<F>
@@ -58,7 +58,7 @@ export type Configuration<
   M extends Mode,
   F,
   A = never,
-  K extends Autonymous = string,
+  K extends Autonymous = Autonymous,
 > = {
   mode: M
 
@@ -69,13 +69,21 @@ export type Configuration<
       /** Projects a dynamic dictionary of key-value pairs. */
       mode: 'dict'
 
+      /** Validates dictionary keys. */
+      attachments?: {
+        validator?: (
+          key: unknown,
+          projection: Projection<'dict', F, never, K>
+        ) => key is K
+      }
+
       /** Identifies the local actor. */
       actorID: number
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
-      /** Batch edits for specified amount of milliseconds before emitting  */
+      /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number
     }
   | {
@@ -100,7 +108,7 @@ export type Configuration<
         validator?: AttachmentValidator<F, A>
       }
 
-      /** Batch edits for specified amount of milliseconds before emitting  */
+      /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number
     }
   | {
@@ -125,7 +133,7 @@ export type Configuration<
         validator?: AttachmentValidator<F, A>
       }
 
-      /** Batch edits for specified amount of milliseconds before emitting  */
+      /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number
     }
   | {
@@ -141,7 +149,7 @@ export type Configuration<
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
-      /** Batch edits for specified amount of milliseconds before emitting  */
+      /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number
     }
   | {
@@ -154,7 +162,7 @@ export type Configuration<
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
-      /** Batch edits for specified amount of milliseconds before emitting  */
+      /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number
     }
 )
@@ -180,10 +188,14 @@ export type AttachmentsParams = {
 }
 
 /** */
-export type FrameParams<M, WithAttachment extends boolean = false> = {
-  at?: M extends 'dict' ? Autonymous : number
+export type FrameParams<
+  M extends Mode,
+  WithAttachment extends boolean = false,
+  K extends Autonymous = Autonymous,
+> = {
+  at?: M extends 'dict' ? K : M extends 'value' ? 0 : number
   withAttachment?: WithAttachment
-} & (M extends 'tuple'
+} & (M extends 'tuple' | 'value'
   ? true extends WithAttachment
     ? never
     : { withAttachment?: never }
@@ -205,28 +217,55 @@ export type Frame<
   T,
   A = never,
   WithAttachments extends boolean = false,
+  M extends Mode = 'list',
+  K extends Autonymous = Autonymous,
 > = WithAttachments extends true
-  ? readonly [value: T | undefined, attachment?: A]
-  : T | undefined
+  ? M extends 'dict'
+    ? readonly [key: K, value: T | undefined]
+    : readonly [
+        value: M extends 'text' ? string | undefined : T | undefined,
+        attachment?: A,
+      ]
+  : M extends 'text'
+    ? string | undefined
+    : T | undefined
 //
 
 /** Range read; requested segments pair consecutive values with their shared attachment. */
-export type Strip<
+export type FootageResult<
   T,
   M extends Mode = 'list',
   A = never,
   WithAttachments extends boolean = false,
-> = WithAttachments extends true
-  ? ReadonlyArray<
-      readonly [values: M extends 'text' ? string : Array<T>, attachment?: A]
-    >
-  : M extends 'text'
-    ? string
-    : Array<T>
+  K extends Autonymous = Autonymous,
+> = M extends 'value'
+  ? T | undefined
+  : M extends 'dict'
+    ? WithAttachments extends true
+      ? ReadonlyArray<readonly [key: K, value: T]>
+      : Array<T>
+    : WithAttachments extends true
+      ? ReadonlyArray<
+          readonly [
+            values: M extends 'text' ? string : Array<T | undefined>,
+            attachment?: A,
+          ]
+        >
+      : M extends 'text'
+        ? string
+        : Array<T | undefined>
 //
 
 /** Attachments covering a half-open range of frames. [inclusiveStart, exclusiveEnd, attachment inclusiveStart, exclusiveEnd, attachment, ...]*/
-export type Attachments<A> = ReadonlyArray<number | A>
+export type Attachments<
+  A,
+  M extends Mode = 'list',
+  K extends Autonymous = Autonymous,
+> = M extends 'dict'
+  ? ReadonlyArray<K>
+  : M extends 'tuple' | 'value'
+    ? never
+    : ReadonlyArray<number | A>
 
 /**
  * ███████╗██████╗ ██╗████████╗
@@ -240,72 +279,69 @@ export type Attachments<A> = ReadonlyArray<number | A>
 /**
  * Changes applied in order to reproduce the visible effect on a Projection.
  *
- * In array and text modes, each entry removes the range from
+ * In list and text modes, each entry removes the range from
  * inclusiveStart to exclusiveEnd and inserts Footage at inclusiveStart.
  * Attachments apply to the inserted Footage.
  *
  * In tuple mode, each entry assigns a value at a stable index.
  * Removed values become undefined without shifting other indices.
+ *
+ * In Dict mode, [key, value] writes a key and [key] removes it.
+ * In Value mode, Change is the resolved value; undefined clears it.
  */
-export type Change<F, M extends Mode, A = never> = ReadonlyArray<
-  M extends 'dict'
-    ? DeepReadonly<
-        [
-          /** Stable key of the affected value. */
-          key: string,
-
-          /** Resolved value, or undefined if no value remains. */
-          value?: F,
-        ]
-      >
-    : M extends 'tuple'
-      ? DeepReadonly<
-          [
-            /** Stable index of the affected value. */
-            index: number,
-
-            /** Resolved value, or undefined if no value remains. */
-            value?: F,
-          ]
-        >
-      : M extends 'value'
-        ? DeepReadonly<F>
-        : DeepReadonly<
+export type Change<
+  F,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = M extends 'value'
+  ? F | undefined
+  : ReadonlyArray<
+      M extends 'dict'
+        ? DeepReadonly<
             [
-              /** First affected position. */
-              inclusiveStart: number,
+              /** Stable key of the affected value. */
+              key: K,
 
-              /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
-              exclusiveEnd: number,
-
-              /** Inserted Footage. Omitted for pure removals. */
-              footage?: Footage<F, M>,
-
-              /** Attachment associated with the inserted Footage. */
-              ...attachment: [A] extends [never] ? [] : [attachment?: A],
+              /** Resolved value, or undefined if no value remains. */
+              value?: F,
             ]
           >
->
+        : M extends 'tuple'
+          ? DeepReadonly<
+              [
+                /** Stable index of the affected value. */
+                index: number,
+
+                /** Resolved value, or undefined if no value remains. */
+                value?: F,
+              ]
+            >
+          : DeepReadonly<
+              [
+                /** First affected position. */
+                inclusiveStart: number,
+
+                /** Exclusive removal boundary. Equal to inclusiveStart for pure insertions. */
+                exclusiveEnd: number,
+
+                /** Inserted Footage. Omitted for pure removals. */
+                footage?: Footage<F, M>,
+
+                /** Attachment associated with the inserted Footage. */
+                ...attachment: [A] extends [never] ? [] : [attachment?: A],
+              ]
+            >
+    >
 //
 
 /** Local edits collected by `Projection.group()`. */
-export type Editor<T, A = never> = {
-  /** Inserts nonempty values at a visible boundary, or at stable tuple indices. */
-  insert<Values extends Array<T> | (string extends T ? string : never)>(
-    values: Values,
-    at: number,
-    attachment?: A
-  ): void
-  /** Removes an inclusive range; omitted bounds select the whole Projection. */
-  remove(startAt?: number, endWith?: number): void
-  /** Replaces an inclusive range; omitted bounds select the whole Projection. */
-  replace<Values extends Array<T> | (string extends T ? string : never)>(
-    values: Values,
-    startAt?: number,
-    endWith?: number,
-    attachment?: A
-  ): void
-}
+export type Editor<
+  T,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = Pick<Projection<M, T, A, K>, 'insert' | 'remove' | 'replace'>
 
 /**
  * ██████╗ ███████╗██████╗ ██╗     ██╗ ██████╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
@@ -344,16 +380,19 @@ export type Cues = Uint8Array
  * Footage representation determined by the projection mode.
  *
  * - Text: UTF-16 code units represented as a string.
- * - Array and tuple: application-defined values.
+ * - List and tuple: application-defined values.
+ * - Dict and Value: a single application-defined value.
  *
  * Missing values are represented by NUL in text mode
- * and undefined in array and tuple modes.
+ * and undefined in list and tuple modes.
  */
 export type Footage<F, M extends Mode> = M extends 'value'
-  ? F
-  : M extends 'text'
-    ? string
-    : ReadonlyArray<F | undefined>
+  ? F | undefined
+  : M extends 'dict'
+    ? F
+    : M extends 'text'
+      ? string
+      : ReadonlyArray<F | undefined>
 //
 
 /**
@@ -366,21 +405,28 @@ export type Footage<F, M extends Mode> = M extends 'value'
  *
  * Negative Insertions mask existing Frames without adding Footage.
  *
- * Attachments are supported in array and text modes only.
+ * List and text Insertions may carry attachments; Dict Insertions carry keys.
  */
-export type Insertion<F, M extends Mode, A = never> = Readonly<
+export type Insertion<
+  F,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = Readonly<
   [
     /** Anchor, insertion identity and signed Frame effect. */
     cues: Cues,
 
     /** Footage in original Frame order. */
-    footage?: Footage<F, M>,
+    footage?: M extends 'dict' | 'value' ? F | ReadonlyArray<F> : Footage<F, M>,
 
-    ...attachments: M extends 'tuple'
-      ? []
-      : [A] extends [never]
+    ...attachments: M extends 'dict'
+      ? [key?: K | ReadonlyArray<K>]
+      : M extends 'tuple' | 'value'
         ? []
-        : [attachment?: A],
+        : [A] extends [never]
+          ? []
+          : [attachment?: A],
   ]
 >
 //
@@ -402,12 +448,17 @@ export type Acknowledgement = Uint8Array
  * Multiple Insertions may be packed into a single entry.
  * Entries may be delivered more than once or out of causal order.
  */
-export type Gossip<F, M extends Mode, A = never> = Readonly<
+export type Gossip<
+  F,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = Readonly<
   [
     /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
     id: Base64URLString,
 
-    ...entries: Array<Acknowledgement | Insertion<F, M, A>>,
+    ...entries: Array<Acknowledgement | Insertion<F, M, A, K>>,
   ]
 >
 //
@@ -440,7 +491,12 @@ export type Gossip<F, M extends Mode, A = never> = Readonly<
  * @typeParam M - Projection mode.
  * @typeParam A - Attachment value type.
  */
-export type Sequence<F, M extends Mode, A = never> = Readonly<
+export type Sequence<
+  F,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = Readonly<
   [
     /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
     id: Base64URLString,
@@ -449,13 +505,19 @@ export type Sequence<F, M extends Mode, A = never> = Readonly<
     cues: Cues,
 
     /** Retained Footage in Cue order. */
-    footage: Footage<F, M>,
+    footage: M extends 'dict'
+      ? ReadonlyArray<F>
+      : M extends 'value'
+        ? F | ReadonlyArray<F> | undefined
+        : Footage<F, M>,
 
-    ...attachments: M extends 'tuple'
-      ? []
-      : [A] extends [never]
+    ...attachments: M extends 'dict'
+      ? [keys: ReadonlyArray<K>]
+      : M extends 'tuple' | 'value'
         ? []
-        : [attachments?: ReadonlyArray<A>],
+        : [A] extends [never]
+          ? []
+          : [attachments?: ReadonlyArray<A>],
   ]
 >
 
@@ -469,15 +531,20 @@ export type Sequence<F, M extends Mode, A = never> = Readonly<
  */
 
 /** Maps Projection event names to their detail payloads. */
-export type ProjectionEventMap<F, M extends Mode, A = never> = {
+export type ProjectionEventMap<
+  F,
+  M extends Mode,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = {
   /** Changes to the visible Projection. */
-  change: Change<F, M, A>
+  change: Change<F, M, A, K>
 
   /** Insertions and Acknowledgements to be shared with replicas. */
-  gossip: Gossip<F, M, A>
+  gossip: Gossip<F, M, A, K>
 
   /** Exported state of the Projection. */
-  sequence: Sequence<F, M, A>
+  sequence: Sequence<F, M, A, K>
 
   /** Reference to an object that failed validation. Compare it against sender objects with a known sender identity and take appropriate action. */
   violation: unknown
@@ -496,10 +563,13 @@ export type ProjectionEventListener<
   M extends Mode,
   A,
   K extends keyof ProjectionEventMap<F, M, A>,
+  Key extends Autonymous = Autonymous,
 > =
-  | ((event: ProjectionEvent<ProjectionEventMap<F, M, A>[K]>) => void)
+  | ((event: ProjectionEvent<ProjectionEventMap<F, M, A, Key>[K]>) => void)
   | {
-      handleEvent(event: ProjectionEvent<ProjectionEventMap<F, M, A>[K]>): void
+      handleEvent(
+        event: ProjectionEvent<ProjectionEventMap<F, M, A, Key>[K]>
+      ): void
     }
 //
 
@@ -509,6 +579,7 @@ export type ProjectionEventListenerFor<
   M extends Mode,
   A,
   K extends string,
+  Key extends Autonymous = Autonymous,
 > = K extends keyof ProjectionEventMap<F, M, A>
-  ? ProjectionEventListener<F, M, A, K>
+  ? ProjectionEventListener<F, M, A, K, Key>
   : EventListenerOrEventListenerObject

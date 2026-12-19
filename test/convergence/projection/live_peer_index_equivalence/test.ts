@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Every indexed read must agree after each live Gossip exchange despite independent traversal caches. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 /**
  * Verifies that two live peers expose exactly the same visible Projection.
  *

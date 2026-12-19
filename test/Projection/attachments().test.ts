@@ -153,7 +153,7 @@ describe('Projection.attachments() in dict mode', () => {
           { maxLength: 20 }
         ),
         (entries) => {
-          const projection = create('dict'),
+          const projection = create('map'),
             model = new Map(entries)
           try {
             for (const [key, value] of entries) projection.insert(value, key)
@@ -180,7 +180,7 @@ describe('Projection.attachments() in dict mode', () => {
 
 describe('Projection.attachments() validation', () => {
   it('rejects Dict positional range arguments', () => {
-    const projection = create('dict')
+    const projection = create('map')
     try {
       expect(() =>
         projection.attachments({ inclusiveStart: 0 } as never)
@@ -193,7 +193,7 @@ describe('Projection.attachments() validation', () => {
     }
   })
 
-  it.each(['tuple', 'dict', 'value'] as const)(
+  it.each(['tuple', 'map', 'value'] as const)(
     'rejects an explicit attachment on %s edits',
     (mode) => {
       const projection = create(mode)
@@ -240,8 +240,8 @@ describe('Projection.attachments() validation', () => {
   )
 
   it('rejects a Dict key through its application validator', () => {
-    const projection = new Projection<'dict', number>({
-      mode: 'dict',
+    const projection = new Projection<'map', number>({
+      mode: 'map',
       actorID: 1,
       attachments: {
         validator: (key): key is string => typeof key === 'string',

@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Snapshot reconstruction must preserve the resolved order of several concurrent root subtrees. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('concurrent root sequence', () => {
   /**

@@ -5,7 +5,7 @@ import module from '../../../src/typescript/wasm/index.js'
 import { insertion } from '../../.shared/cues.ts'
 
 describe('Runtime memory estimates', () => {
-  it.each(['dict', 'list', 'tuple', 'value'] as const)(
+  it.each(['map', 'list', 'tuple', 'value'] as const)(
     'excludes application value contents in %s mode',
     (mode) => {
       const projection = new Projection<Mode, unknown>({ mode, actorID: 1 }),
@@ -156,7 +156,7 @@ describe('Runtime memory estimates', () => {
   })
 })
 
-describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'Pending batch memory in %s mode',
   (mode) => {
     it('includes queued library containers and releases them on flush and destruction', () => {

@@ -8,7 +8,7 @@ import {
 import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 describe.each(['ordered', 'reverse', 'shuffled'] as const)(
   'snapshot/live tail append with %s delivery',
   (delivery) => {

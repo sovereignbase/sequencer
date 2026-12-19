@@ -10,4 +10,4 @@ Network input is untrusted and must be validated by `apply` and `merge`.
 
 ### Rule 2: Keep the public model consistent
 
-Public signatures follow the configured dict, list, text, tuple or value mode. Gossip and Sequence carry the Projection identifier and binary Cues. Reuse the existing conflict and causality algorithms; do not retain obsolete wire formats or duplicate validation paths.
+Public signatures follow the configured map, list, text, tuple or value mode. Gossip and Sequence carry the Projection identifier and binary Cues. Reuse the existing conflict and causality algorithms; do not retain obsolete wire formats or duplicate validation paths.

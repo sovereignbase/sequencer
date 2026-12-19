@@ -1,4 +1,4 @@
-import type { Sequence } from './types/data.js'
+import type { Footage, Sequence } from './types/data.js'
 
 import type {
   Editor,
@@ -66,10 +66,12 @@ export class Projection<
   public eventTarget?: EventTarget
 
   /** */
-  public readonly attachmentConfig?: Exclude<
-    Configuration<Mode, F, A, K>,
-    { mode: 'tuple' } | { mode: 'value' }
-  >['attachments']
+  public readonly isValidAttachment?: NonNullable<
+    Exclude<
+      Configuration<Mode, F, A, K>,
+      { mode: 'tuple' | 'value' }
+    >['attachments']
+  >['validator']
 
   /** Validates application values using the configured mode signature. */
   public readonly isValidFootage?: FootageValidator<M, F, A, K>
@@ -146,13 +148,18 @@ export class Projection<
             'INVALID_CONFIGURATION',
             'Invalid attachment configuration.'
           )
-        this.attachmentConfig = options
+        this.isValidAttachment = options.validator
       }
       this.id =
         Array.isArray(trustedSequence) && isIdentifier(trustedSequence[0])
           ? trustedSequence[0]
           : generateIdentifier()
-      this.wasmRef = create(this, actorID, trustedSequence)
+      this.wasmRef = create(
+        this,
+        actorID,
+        trustedSequence,
+        'attachments' in config ? config.attachments : undefined
+      )
     } catch (cause) {
       throw unknownError(cause, 'constructor')
     }
@@ -195,7 +202,7 @@ export class Projection<
             'CALLER_ERROR',
             'Map keys do not have range positions.'
           )
-      } else assertRange(this, inclusiveStart, exclusiveEnd)
+      } else this.assertRange(inclusiveStart, exclusiveEnd)
       return attachments(
         this,
         inclusiveStart,
@@ -224,7 +231,7 @@ export class Projection<
           'withAttachment must be a boolean and is not supported in tuple or value mode.'
         )
       if (this.mode === 'map') {
-        if (at !== undefined) assertKey(this, at)
+        if (at !== undefined) this.assertKey(at)
       } else if (
         at !== undefined &&
         (typeof at !== 'number' ||
@@ -272,7 +279,7 @@ export class Projection<
             'CALLER_ERROR',
             'Ranges are not supported in this mode.'
           )
-      } else assertRange(this, inclusiveStart, exclusiveEnd)
+      } else this.assertRange(inclusiveStart, exclusiveEnd)
       return footage(
         this,
         inclusiveStart,
@@ -323,7 +330,7 @@ export class Projection<
   ): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (this.mode === 'map') assertKey(this, at)
+      if (this.mode === 'map') this.assertKey(at)
       else if (this.mode === 'value') {
         if (at !== undefined)
           throw new SequencerError(
@@ -341,7 +348,7 @@ export class Projection<
           : at > this.length)
       )
         throw new SequencerError('CALLER_ERROR', 'Invalid insertion position.')
-      assertFootage(this, value, at ?? 0, attachment)
+      this.assertFootage(value, at ?? 0, attachment)
       insert(this, value, at ?? 0, attachment)
     } catch (cause) {
       throw unknownError(cause, 'insert')
@@ -359,13 +366,13 @@ export class Projection<
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
-            'mapionary keys do not have range ends.'
+            'Map keys do not have range ends.'
           )
-        if (start !== undefined) assertKey(this, start)
+        if (start !== undefined) this.assertKey(start)
       } else if (this.mode === 'value') {
         if (start !== undefined || end !== undefined)
           throw new SequencerError('CALLER_ERROR', 'value mode has no range.')
-      } else assertRange(this, start, end)
+      } else this.assertRange(start, end)
       remove(this, start, end)
     } catch (cause) {
       throw unknownError(cause, 'remove')
@@ -385,14 +392,14 @@ export class Projection<
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
-            'mapionary keys do not have range ends.'
+            'Map keys do not have range ends.'
           )
-        assertKey(this, start)
+        this.assertKey(start)
       } else if (this.mode === 'value') {
         if (start !== undefined || end !== undefined)
           throw new SequencerError('CALLER_ERROR', 'value mode has no range.')
-      } else assertRange(this, start, end)
-      assertFootage(this, value, start ?? 0, attachment)
+      } else this.assertRange(start, end)
+      this.assertFootage(value, start ?? 0, attachment)
       if (
         this.mode === 'tuple' &&
         this.maxLength !== undefined &&
@@ -562,31 +569,24 @@ export class Projection<
    */
 
   /** */
-  private assertKey<M extends Mode, F, A, K extends Autonymous>(
-    projection: Projection<M, F, A, K>,
-    key: unknown
-  ): void {
+  private assertKey(key: unknown): void {
     if (
       typeof key !== 'string' &&
       (typeof key !== 'number' || !Number.isFinite(key))
     )
       throw new SequencerError(
         'CALLER_ERROR',
-        'mapionary keys must be strings or finite numbers.'
+        'Map keys must be strings or finite numbers.'
       )
-    const validator = projection.attachmentConfig?.validator as
+    const validator = this.isValidAttachment as
       ((key: unknown, owner: unknown) => boolean) | undefined
-    if (validator && !validator(key, projection))
+    if (validator && !validator(key, this))
       throw new SequencerError('ATTACHMENT_VALIDATION_FAILED')
   }
 
   /** */
-  private assertRange<M extends Mode, F, A, K extends Autonymous>(
-    projection: Projection<M, F, A, K>,
-    start: unknown,
-    end: unknown
-  ): void {
-    const length = projection.length
+  private assertRange(start: unknown, end: unknown): void {
+    const length = this.length
     if (
       (start !== undefined &&
         (typeof start !== 'number' ||
@@ -607,13 +607,12 @@ export class Projection<
       )
   }
 
-  private assertFootage<M extends Mode, F, A, K extends Autonymous>(
-    projection: Projection<M, F, A, K>,
+  private assertFootage(
     value: unknown,
     at: unknown,
     attachment: unknown
   ): void {
-    const { mode, isValidFootage } = projection
+    const { mode, isValidFootage } = this
     if (mode === 'text') {
       if (typeof value !== 'string')
         throw new SequencerError(
@@ -631,10 +630,10 @@ export class Projection<
                 value: unknown,
                 owner: unknown
               ) => boolean
-            )(at, value, projection)
+            )(at, value, this)
           : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
               value,
-              projection
+              this
             ))
       )
         throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
@@ -656,10 +655,10 @@ export class Projection<
                     value: unknown,
                     owner: unknown
                   ) => boolean
-                )((at as number) + i, frame, projection)
+                )((at as number) + i, frame, this)
               : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
                   frame,
-                  projection
+                  this
                 ))
           )
             throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
@@ -671,14 +670,16 @@ export class Projection<
           'CALLER_ERROR',
           'This mode does not support attachments.'
         )
-      const validator = projection.attachmentConfig?.validator as
+      const validator = this.isValidAttachment as
         ((value: unknown, owner: unknown) => boolean) | undefined
-      if (validator && !validator(attachment, projection))
+      if (validator && !validator(attachment, this))
         throw new SequencerError('ATTACHMENT_VALIDATION_FAILED')
     }
-    if (projection.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+    if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
   }
 }
 
+export type * from './types/data.js'
+export type * from './types/parameters.js'
 export type * from './types/runtime.js'
 export { SequencerError, type SequencerErrorCode } from './errors/class.js'

@@ -10,7 +10,7 @@ import {
 import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 const root: CoordinateInsertion<string> = [
   [0, 0, 0, 100, 0, 2],
   ['a', 'b'],

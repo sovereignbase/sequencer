@@ -14,14 +14,11 @@ import { Operation, type Opcode } from './protocol.js'
 import type {
   Attachments,
   Change,
-  Gossip,
   Editor,
-  Footage,
-  Frame,
-  Mode,
-  Sequence,
   FootageResult,
-} from '../types/type.js'
+} from '../types/runtime.js'
+import type { Footage, Gossip, Sequence } from '../types/data.js'
+import type { Configuration, Mode } from '../types/parameters.js'
 
 /** Footage bindings: undefined is released; null retains missing application content. */
 type AttachmentState = {
@@ -32,7 +29,7 @@ type AttachmentState = {
 }
 type Bindings = Array<ReadonlyArray<unknown> | string | null | undefined> & {
   attachments?: WeakRef<AttachmentState>
-  dict?: { keys: Map<Autonymous, number>; positions: Autonymous[] }
+  mapState?: { keys: Map<Autonymous, number>; positions: Autonymous[] }
   batch?: LocalBatch
 }
 type LocalBatch = {
@@ -59,13 +56,12 @@ function bindAttachment(
 }
 function initializeAttachments<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  table: Bindings
+  table: Bindings,
+  inherited = false
 ): AttachmentState {
   const state: AttachmentState = {
     values: undefined,
-    inherited: !!(
-      projection.attachmentConfig as { inheritance?: boolean } | undefined
-    )?.inheritance,
+    inherited,
     last: 0,
     input: undefined,
   }
@@ -256,10 +252,10 @@ function readGossip<F, M extends Mode, A, K extends Autonymous>(
     else {
       const source = content[heap[at + 3]]
       const offset = tuple ? heap[(heap[at + 1] - 4) >>> 2] : 0
-      if (projection.mode === 'dict' || projection.mode === 'value') {
+      if (projection.mode === 'map' || projection.mode === 'value') {
         entries.push(
-          projection.mode === 'dict'
-            ? [coordinates, source, content.dict!.positions[offset]]
+          projection.mode === 'map'
+            ? [coordinates, source, content.mapState!.positions[offset]]
             : source === undefined
               ? [coordinates]
               : [coordinates, source]
@@ -341,7 +337,7 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
 ): unknown {
   const id = projection.wasmRef,
     textMode = projection.mode === 'text',
-    scalar = projection.mode === 'dict' || projection.mode === 'value'
+    scalar = projection.mode === 'map' || projection.mode === 'value'
   let heap = module.HEAPU32
   const header = pointer >>> 2,
     content = bindings[id]!,
@@ -430,10 +426,10 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
         if (scalar || projection.mode === 'tuple') {
           const value = heap[at + 2] ? content[heap[at + 2]] : undefined
           changes.push(
-            projection.mode === 'dict'
+            projection.mode === 'map'
               ? heap[at + 2]
-                ? [content.dict!.positions[heap[at]], value]
-                : [content.dict!.positions[heap[at]]]
+                ? [content.mapState!.positions[heap[at]], value]
+                : [content.mapState!.positions[heap[at]]]
               : projection.mode === 'value'
                 ? value
                 : [
@@ -475,14 +471,14 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
         for (let at = p1 >>> 2, end = at + n1 * 3; at < end; at += 3)
           for (let i = 0; i < heap[at + 2]; ++i)
             values.push(heap[at] ? content[heap[at]] : undefined)
-        if (projection.mode === 'dict') {
+        if (projection.mode === 'map') {
           const keys: Autonymous[] = []
           for (
             let at = heap[header + 12] >>> 2, end = at + heap[header + 13];
             at < end;
             ++at
           )
-            keys.push(content.dict!.positions[heap[at]])
+            keys.push(content.mapState!.positions[heap[at]])
           return [readBytes(p0, n0), values, keys]
         }
         return [readBytes(p0, n0), values.length > 1 ? values : values[0]]
@@ -679,13 +675,13 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
 
 /** Executes general ABI operations while leaving all Frame resolution to WASM. */
 function keyIndex(table: Bindings, key: Autonymous): number {
-  const dict = table.dict!
+  const map = table.mapState!
   key = key === 0 ? 0 : key
-  let index = dict.keys.get(key)
+  let index = map.keys.get(key)
   if (index === undefined) {
-    index = dict.positions.length
-    dict.keys.set(key, index)
-    dict.positions.push(key)
+    index = map.positions.length
+    map.keys.set(key, index)
+    map.positions.push(key)
   }
   return index
 }
@@ -736,7 +732,7 @@ function flush<F, M extends Mode, A, K extends Autonymous>(
     ),
     heap[pointer + 1]
   )
-  const scalar = projection.mode === 'dict' || projection.mode === 'value'
+  const scalar = projection.mode === 'map' || projection.mode === 'value'
   let footage: unknown = projection.mode === 'text' ? batch.text : batch.values
   if (!scalar && projection.mode !== 'text') {
     if (batch.parts.length === 1) footage = batch.parts[0]
@@ -776,7 +772,7 @@ function author<F, M extends Mode, A, K extends Autonymous>(
   const id = projection.wasmRef,
     table = bindings[id]!,
     mode = projection.mode
-  const scalar = mode === 'dict' || mode === 'value'
+  const scalar = mode === 'map' || mode === 'value'
   const state =
     attachmentState(table) ??
     (attachment !== undefined
@@ -784,9 +780,9 @@ function author<F, M extends Mode, A, K extends Autonymous>(
       : undefined)
   let start = (at as number | undefined) ?? 0
   let key: Autonymous | undefined
-  if (mode === 'dict') {
+  if (mode === 'map') {
     key = (at === 0 ? 0 : at) as Autonymous
-    const known = table.dict!.keys.get(key)
+    const known = table.mapState!.keys.get(key)
     if (operation === Operation.Remove && known === undefined) return
     start = known ?? keyIndex(table, key)
     end = start + 1
@@ -823,12 +819,12 @@ function author<F, M extends Mode, A, K extends Autonymous>(
       ? collect(projection)
       : undefined
   let annotation = 0
-  if (batch && (mode === 'dict' || attachment !== undefined)) {
+  if (batch && (mode === 'map' || attachment !== undefined)) {
     batch.indices ??= new Map()
     annotation = indexPayload(
       batch.annotations,
       batch.indices,
-      mode === 'dict' ? key : attachment
+      mode === 'map' ? key : attachment
     )
   }
   let token = table.length
@@ -931,10 +927,10 @@ function author<F, M extends Mode, A, K extends Autonymous>(
     if (scalar)
       changes(projection, [
         operation === Operation.Remove
-          ? mode === 'dict'
+          ? mode === 'map'
             ? [key]
             : undefined
-          : mode === 'dict'
+          : mode === 'map'
             ? [key, value]
             : value,
       ])
@@ -978,7 +974,7 @@ function complete<F, M extends Mode, A, K extends Autonymous>(
   const view = preparation,
     generation = module.HEAPU32[view],
     table = bindings[projection.wasmRef]!
-  const scalar = projection.mode === 'dict' || projection.mode === 'value'
+  const scalar = projection.mode === 'map' || projection.mode === 'value'
   const source = incoming.footage as readonly unknown[] | string | undefined,
     annotation = incoming.attachments
   const state =
@@ -989,8 +985,8 @@ function complete<F, M extends Mode, A, K extends Autonymous>(
   const packed = incoming.packed,
     pooled = !!(module.HEAPU32[view + 3] & 1),
     singleText = !!(module.HEAPU32[view + 3] & 2)
-  const previousKeys = table.dict?.positions.length ?? 0
-  if (projection.mode === 'dict') {
+  const previousKeys = table.mapState?.positions.length ?? 0
+  if (projection.mode === 'map') {
     const heap = module.HEAPU32
     for (
       let at = heap[view + 1] >>> 2, end = at + heap[view + 2] * 9;
@@ -1011,10 +1007,10 @@ function complete<F, M extends Mode, A, K extends Autonymous>(
     state ? 64 : 0
   )
   if (!module.HEAPU32[pointer >>> 2]) {
-    if (table.dict) {
-      for (let i = previousKeys; i < table.dict.positions.length; ++i)
-        table.dict.keys.delete(table.dict.positions[i])
-      table.dict.positions.length = previousKeys
+    if (table.mapState) {
+      for (let i = previousKeys; i < table.mapState.positions.length; ++i)
+        table.mapState.keys.delete(table.mapState.positions[i])
+      table.mapState.positions.length = previousKeys
     }
     incoming.values.length = 0
     incoming.footage = incoming.attachments = undefined
@@ -1154,7 +1150,7 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
   end?: number
 ): unknown[] {
   const table = bindings[projection.wasmRef]!
-  if (projection.mode === 'dict') {
+  if (projection.mode === 'map') {
     const pointer = module._runtime_entries(projection.wasmRef) >>> 2,
       heap = module.HEAPU32,
       result: Autonymous[] = []
@@ -1163,7 +1159,7 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
       at < end;
       at += 3
     )
-      result.push(table.dict!.positions[heap[at + 1]])
+      result.push(table.mapState!.positions[heap[at + 1]])
     return result
   }
   const result: unknown[] = [],
@@ -1203,7 +1199,11 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
 export function create<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
   actorID: number,
-  snapshot?: unknown
+  snapshot?: unknown,
+  attachments?: Exclude<
+    Configuration<Mode, F, A, K>,
+    { mode: 'tuple' | 'value' }
+  >['attachments']
 ): number {
   if (nextProjection === 0)
     module._runtime_seed(crypto.getRandomValues(new Uint32Array(1))[0])
@@ -1211,14 +1211,15 @@ export function create<F, M extends Mode, A, K extends Autonymous>(
     mode = domains[projection.mode]
   projection.wasmRef = id
   const table = (bindings[id] = [undefined] as Bindings)
-  if (mode === 3) table.dict = { keys: new Map(), positions: [] }
+  if (mode === 3) table.mapState = { keys: new Map(), positions: [] }
   try {
-    const sequence = snapshot as readonly unknown[] | undefined
-    if (
-      mode < 2 &&
-      (projection.attachmentConfig || attachmentSnapshot(snapshot))
-    ) {
-      initializeAttachments(projection, table)
+    const sequence = snapshot as readonly unknown[] | undefined,
+      inheritance =
+        attachments && 'inheritance' in attachments
+          ? attachments.inheritance
+          : undefined
+    if (mode < 2 && (attachments || attachmentSnapshot(snapshot))) {
+      initializeAttachments(projection, table, inheritance)
     }
     if (mode === 3 && sequence)
       for (const key of sequence[3] as readonly Autonymous[])
@@ -1255,8 +1256,7 @@ export function create<F, M extends Mode, A, K extends Autonymous>(
         total = roots & 0x7fffffff
       if (
         state &&
-        (projection.attachmentConfig as { inheritance?: boolean } | undefined)
-          ?.inheritance === undefined &&
+        inheritance === undefined &&
         module.HEAPU32[(result >>> 2) + 14] & 2
       )
         state.inherited = !!(module.HEAPU32[(result >>> 2) + 14] & 1)
@@ -1307,7 +1307,7 @@ export function footage<F, M extends Mode, A, K extends Autonymous>(
 ): unknown {
   const table = bindings[projection.wasmRef]!
   if (projection.mode === 'value') return frame(projection, 0)
-  if (projection.mode === 'dict') {
+  if (projection.mode === 'map') {
     const pointer = module._runtime_entries(projection.wasmRef) >>> 2,
       heap = module.HEAPU32,
       result: unknown[] = []
@@ -1318,7 +1318,7 @@ export function footage<F, M extends Mode, A, K extends Autonymous>(
     )
       result.push(
         withAttachments
-          ? [table.dict!.positions[heap[at + 1]], table[heap[at]]]
+          ? [table.mapState!.positions[heap[at + 1]], table[heap[at]]]
           : table[heap[at]]
       )
     return result
@@ -1351,19 +1351,19 @@ export function frame<F, M extends Mode, A, K extends Autonymous>(
   at = at === 0 ? 0 : at
   const table = bindings[projection.wasmRef]!,
     mode = projection.mode
-  const index = mode === 'dict' ? table.dict!.keys.get(at) : (at as number)
+  const index = mode === 'map' ? table.mapState!.keys.get(at) : (at as number)
   if (index === undefined) return withAttachment ? [at, undefined] : undefined
   const pointer = module._runtime_value(projection.wasmRef, index) >>> 2
   const heap = module.HEAPU32,
     token = pointer ? heap[pointer] : 0
   let value = !token
     ? undefined
-    : mode === 'dict' || mode === 'value'
+    : mode === 'map' || mode === 'value'
       ? table[token]
       : table[token]?.[heap[pointer + 1]]
   if (value === undefined && pointer && mode === 'text') value = '\0'
   if (!withAttachment) return value
-  if (mode === 'dict') return [at, value]
+  if (mode === 'map') return [at, value]
   const attachment = attachmentState(table)?.values?.[token]
   return attachment === undefined ? [value] : [value, attachment]
 }
@@ -1446,7 +1446,7 @@ export function remove<F, M extends Mode, A, K extends Autonymous>(
   start?: Autonymous,
   end?: number
 ): void {
-  if (projection.mode === 'dict' && start === undefined) {
+  if (projection.mode === 'map' && start === undefined) {
     const keys = attachments(projection) as Autonymous[]
     group(projection, () => {
       for (const key of keys)
@@ -1533,9 +1533,9 @@ function memory(includeText = true): {
     arrays.add(table)
     const state = attachmentState(table)
     if (state?.values) arrays.add(state.values)
-    if (table.dict) {
-      arrays.add(table.dict.positions)
-      javascriptBytes += table.dict.keys.size * 16
+    if (table.mapState) {
+      arrays.add(table.mapState.positions)
+      javascriptBytes += table.mapState.keys.size * 16
     }
     if (table.batch) {
       const batch = table.batch

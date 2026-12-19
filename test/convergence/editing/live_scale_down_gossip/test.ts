@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Two live peers must retain indexed-read equivalence while a fragmented workload shrinks to empty. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 import {
   deriveSeed,
   Random,

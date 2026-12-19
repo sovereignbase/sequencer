@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Disconnected replacement histories must converge after chronological and stable keyed delivery. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 /**
  * Deterministic concurrent workload.
  */

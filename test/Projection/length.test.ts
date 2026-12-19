@@ -32,7 +32,7 @@ describe('Projection.length', () => {
     )
   })
   it('counts dictionary keys independently of their values', () => {
-    const projection = new Projection({ mode: 'dict', actorID: 1 })
+    const projection = new Projection({ mode: 'map', actorID: 1 })
     try {
       projection.insert(undefined, 'a')
       projection.insert([], 'b')

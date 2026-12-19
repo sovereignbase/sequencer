@@ -19,7 +19,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
             start = Math.min(a, b, initial.length),
             end = Math.min(Math.max(a, b), initial.length)
           try {
-            if (mode === 'dict') {
+            if (mode === 'map') {
               for (const [key, value] of initial.entries())
                 projection.insert(value, key)
               projection.replace(inserted, start)
@@ -87,18 +87,18 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
     const projection = new Projection<Mode, unknown, unknown>({
       mode,
       actorID: 1,
-      isValidFootage: mode === 'dict' || mode === 'tuple' ? indexed : scalar,
+      isValidFootage: mode === 'map' || mode === 'tuple' ? indexed : scalar,
     })
     try {
       projection.insert(
         mode === 'list' || mode === 'tuple' ? [1] : 1,
-        mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
       )
       const before = projection.footage()
       expect(() =>
         projection.replace(
           mode === 'list' || mode === 'tuple' ? ['bad'] : 'bad',
-          mode === 'dict' ? 'key' : undefined
+          mode === 'map' ? 'key' : undefined
         )
       ).toThrow(SequencerError)
       expect(projection.footage()).toEqual(before)
@@ -109,21 +109,21 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
 })
 
 describe('Projection.replace() unsupported ranges', () => {
-  it.each(['dict', 'value'] as const)(
+  it.each(['map', 'value'] as const)(
     'rejects an end position in %s mode',
     (mode) => {
       const projection = create(mode)
       try {
-        projection.insert('before', mode === 'dict' ? 'key' : undefined)
+        projection.insert('before', mode === 'map' ? 'key' : undefined)
         expect(() =>
           projection.replace(
             'after',
-            mode === 'dict' ? 'key' : undefined,
+            mode === 'map' ? 'key' : undefined,
             1 as never
           )
         ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
         expect(projection.footage()).toEqual(
-          mode === 'dict' ? ['before'] : 'before'
+          mode === 'map' ? ['before'] : 'before'
         )
       } finally {
         projection.destroy()
@@ -179,7 +179,7 @@ describe('Projection.replace() fixed Tuple default range', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function values() {
   return fc.array(fc.integer({ min: 0, max: 25 }), { maxLength: 12 })

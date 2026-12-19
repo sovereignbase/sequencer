@@ -2,7 +2,7 @@ import { emptySequence, publish } from '../../../.helpers/replica.ts'
 /** Virtual-root competitors must converge while keeping each root's descendants contiguous. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('concurrent root ordering', () => {
   /**

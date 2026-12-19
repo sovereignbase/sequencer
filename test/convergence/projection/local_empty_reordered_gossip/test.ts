@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Empty local views retain the history needed by disconnected peers. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 /** Compares bulk, bounded and indexed reads without inspecting native traversal state. */
 const expect_projection = (
   projection: Projection<'list', number>,

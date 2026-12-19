@@ -15,7 +15,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
           const edit = () =>
             projection.insert(
               value,
-              mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
             )
           if (
             mode === 'text'
@@ -26,7 +26,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
           ) {
             expect(edit).not.toThrow()
             expect(projection.footage()).toEqual(
-              mode === 'dict' ? [value] : value
+              mode === 'map' ? [value] : value
             )
           } else {
             expect(edit).toThrow(SequencerError)
@@ -61,11 +61,11 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
     try {
       projection.insert(
         mode === 'list' || mode === 'tuple' ? [value] : value,
-        mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
       )
-      expect(
-        projection.frame(mode === 'dict' ? { at: 'key' } : undefined)
-      ).toBe(value)
+      expect(projection.frame(mode === 'map' ? { at: 'key' } : undefined)).toBe(
+        value
+      )
     } finally {
       projection.destroy()
     }
@@ -74,8 +74,8 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
 
 describe('Projection.insert() dictionary keys', () => {
   it('keeps numeric and string keys distinct and normalizes negative zero', () => {
-    const projection = new Projection<'dict', number>({
-      mode: 'dict',
+    const projection = new Projection<'map', number>({
+      mode: 'map',
       actorID: 1,
     })
     try {
@@ -196,7 +196,7 @@ describe('Projection.insert() validation side effects', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function anyValue(): fc.Arbitrary<unknown> {
   return fc.oneof(

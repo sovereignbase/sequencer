@@ -3,7 +3,7 @@ import { Projection, type Mode } from '../../../src/typescript/class.js'
 import { insertion, acknowledgement } from '../../.shared/cues.ts'
 import { sequenceMetadata } from '../../../benchmark/.shared/sequence.ts'
 
-describe.each(['tuple', 'value', 'dict'] as const)(
+describe.each(['tuple', 'value', 'map'] as const)(
   'Existing version competition in %s mode',
   (mode) => {
     it('chooses the same greatest identity for every delivery order, including uint32 boundaries', () => {
@@ -191,7 +191,7 @@ afterEach(() => {
 })
 
 function create(
-  mode: 'tuple' | 'value' | 'dict',
+  mode: 'tuple' | 'value' | 'map',
   trustedSequence?: unknown,
   maxLength?: number
 ) {
@@ -207,7 +207,7 @@ function create(
 }
 function version(mode: Mode, session: number, value: string, start = 0) {
   const cues = insertion([0, 0, mode === 'tuple' ? 2 : 0, session, start, 1])
-  return mode === 'dict'
+  return mode === 'map'
     ? [cues, value, 'key']
     : [cues, mode === 'tuple' ? [value] : value]
 }
@@ -220,14 +220,14 @@ function mask(mode: Mode, target: number, session: number, targetStart = 0) {
     0,
     -1,
   ])
-  return mode === 'dict' ? [cues, undefined, 'key'] : [cues]
+  return mode === 'map' ? [cues, undefined, 'key'] : [cues]
 }
 function current(p: Projection<Mode, string>) {
-  return p.frame({ at: p.mode === 'dict' ? 'key' : p.mode === 'tuple' ? 2 : 0 })
+  return p.frame({ at: p.mode === 'map' ? 'key' : p.mode === 'tuple' ? 2 : 0 })
 }
 function remove(p: Projection<Mode, string>) {
   if (p.mode === 'tuple') p.remove(2, 3)
-  else if (p.mode === 'dict') p.remove('key')
+  else if (p.mode === 'map') p.remove('key')
   else p.remove()
 }
 function permutations() {

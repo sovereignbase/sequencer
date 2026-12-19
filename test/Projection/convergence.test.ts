@@ -17,7 +17,7 @@ describe.each(modes())('Projection convergence in %s mode', (mode) => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function history() {
   return fc.record({
@@ -68,7 +68,7 @@ function replay(mode: Mode, history: History) {
     projection.addEventListener('change', (event) => {
       let consumer = consumers.get(projection)
       if (mode === 'value') consumer = event.detail
-      else if (mode === 'dict') {
+      else if (mode === 'map') {
         const values = consumer as Map<string | number, unknown>
         for (const entry of event.detail as unknown[][]) {
           if (entry.length === 1) values.delete(entry[0] as string | number)
@@ -196,7 +196,7 @@ function edit(
 ): unknown {
   const { kind, index, width, value } = operation,
     mode = peer.mode
-  if (mode === 'dict') {
+  if (mode === 'map') {
     const key = index % 8,
       expected = new Map(before as Map<number, unknown>)
     if (kind === 1) {
@@ -250,7 +250,7 @@ function edit(
   return expected
 }
 function view(peer: Peer): unknown {
-  return peer.mode === 'dict'
+  return peer.mode === 'map'
     ? new Map(
         peer.footage(undefined, undefined, true) as [string | number, unknown][]
       )

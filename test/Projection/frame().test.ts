@@ -41,7 +41,7 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
           )
           const valid =
             at === undefined ||
-            (mode === 'dict'
+            (mode === 'map'
               ? typeof at === 'string' ||
                 (typeof at === 'number' && Number.isFinite(at))
               : typeof at === 'number' &&
@@ -78,7 +78,7 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
         )
       else
         expect(projection.frame({ withAttachment: true })).toEqual(
-          mode === 'dict' ? [0, 'x'] : ['x', 'bold']
+          mode === 'map' ? [0, 'x'] : ['x', 'bold']
         )
     } finally {
       projection.destroy()
@@ -87,7 +87,7 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
 })
 
 describe('Projection.frame() attachment flags', () => {
-  it.each(['list', 'text', 'dict'] as const)(
+  it.each(['list', 'text', 'map'] as const)(
     'rejects non-boolean flags in %s mode',
     (mode) => {
       const projection = create(mode)
@@ -113,7 +113,7 @@ describe('Projection.frame() attachment flags', () => {
 
 describe('Projection.frame() absent Dict entries', () => {
   it('returns the requested key with an absent value only when attachments are requested', () => {
-    const projection = create('dict')
+    const projection = create('map')
     try {
       expect(projection.frame({ at: 'missing', withAttachment: true })).toEqual(
         ['missing', undefined]
@@ -166,7 +166,7 @@ describe('Projection.frame() missing Text Footage', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function anyValue(): fc.Arbitrary<unknown> {
   return fc.oneof(

@@ -3,7 +3,7 @@ import { Projection, type Mode } from '../../../../src/typescript/class.js'
 import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
 import { acknowledgement } from '../../../.shared/cues.ts'
 
-describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'Packed and ordinary Gossip in %s mode',
   (mode) => {
     it('converges during offline edits and drops every eligible mask after complete acknowledgements', () => {
@@ -36,7 +36,7 @@ describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
           acknowledgement([2]),
           acknowledgement([3]),
         ])
-        if (mode === 'dict')
+        if (mode === 'map')
           for (let at = 0; at < 8; ++at) first.insert(String(at), at)
         else
           first.insert(
@@ -86,9 +86,9 @@ describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
 
         for (const queue of outgoing.values()) queue.length = 0
         first.replace(
-          mode === 'text' || mode === 'dict' || mode === 'value' ? '!' : ['!'],
+          mode === 'text' || mode === 'map' || mode === 'value' ? '!' : ['!'],
           mode === 'value' ? undefined : 0,
-          mode === 'dict' || mode === 'value'
+          mode === 'map' || mode === 'value'
             ? undefined
             : Math.min(1, first.length)
         )
@@ -100,7 +100,7 @@ describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
         for (const peer of peers) {
           peer.remove(
             mode === 'value' ? undefined : 0,
-            mode === 'dict' || mode === 'value' ? undefined : 1
+            mode === 'map' || mode === 'value' ? undefined : 1
           )
           finalMasks.push(...outgoing.get(peer)!.splice(0))
         }
@@ -135,7 +135,7 @@ describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
 
 type Peer = Projection<Mode, string>
 function view(peer: Peer): unknown {
-  return peer.mode === 'dict'
+  return peer.mode === 'map'
     ? new Map(
         peer.footage(undefined, undefined, true) as [string | number, string][]
       )
@@ -143,12 +143,12 @@ function view(peer: Peer): unknown {
 }
 function edit(peer: Peer, selector: number, ordinal: number, value: string) {
   const mode = peer.mode,
-    scalar = mode === 'dict' || mode === 'value',
+    scalar = mode === 'map' || mode === 'value',
     length = peer.length,
     at =
       mode === 'value'
         ? undefined
-        : mode === 'dict' || mode === 'tuple'
+        : mode === 'map' || mode === 'tuple'
           ? selector % 8
           : selector % (length + 1),
     input = mode === 'text' || scalar ? value : [value]

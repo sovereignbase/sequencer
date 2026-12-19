@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Late concurrent children must survive tail replacement history and restart. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('tail replace remove', () => {
   it('keeps late insertions visible inside repeated tail replacement history', () => {

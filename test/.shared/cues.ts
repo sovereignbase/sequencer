@@ -1,5 +1,5 @@
 import { sequenceMetadata } from '../../benchmark/.shared/sequence.ts'
-import type { Gossip } from '../../src/typescript/types/type.js'
+import type { Gossip } from '../../src/typescript/types/data.js'
 import type { CoordinateInsertion } from './sequence.ts'
 
 /** Canonical coordinate fixtures, independent of the runtime encoder. */

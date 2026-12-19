@@ -61,7 +61,7 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
       expect(compacted[2]).toEqual(
         mode === 'text' ? '' : mode === 'value' ? undefined : []
       )
-      if (mode === 'dict') expect(compacted[3]).toEqual([])
+      if (mode === 'map') expect(compacted[3]).toEqual([])
       const restored = create(mode, compacted)
       try {
         expect(restored.footage()).toEqual(author.footage())
@@ -98,7 +98,7 @@ describe('Projection.sequence() scalar Footage', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function create(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
@@ -108,7 +108,7 @@ function create(mode: Mode, trustedSequence?: unknown) {
   })
 }
 function populate(p: ReturnType<typeof create>, values: number[]) {
-  if (p.mode === 'dict')
+  if (p.mode === 'map')
     for (const [key, value] of values.entries()) p.insert(value, key)
   else
     p.insert(

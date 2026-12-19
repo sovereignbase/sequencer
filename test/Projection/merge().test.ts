@@ -35,7 +35,7 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
             for (const [index, value] of values.entries())
               source.insert(
                 input(mode, value),
-                mode === 'dict'
+                mode === 'map'
                   ? index
                   : mode === 'value'
                     ? undefined
@@ -78,7 +78,7 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
           try {
             projection.insert(
               input(mode, 1),
-              mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
             )
             const before = projection.footage()
             expect(() => projection.merge(invalid)).not.toThrow()
@@ -172,7 +172,7 @@ describe('Projection.merge() validator lifetime', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function create(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
@@ -189,7 +189,7 @@ function input(mode: Mode, value: unknown): unknown {
       : value
 }
 function view(p: ReturnType<typeof create>): unknown {
-  return p.mode === 'dict'
+  return p.mode === 'map'
     ? new Map(
         p.footage(undefined, undefined, true) as [string | number, unknown][]
       )

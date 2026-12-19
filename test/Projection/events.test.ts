@@ -122,7 +122,7 @@ describe('Projection event platform failures', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function create(mode: Mode) {
   return new Projection<Mode, number, unknown>({ mode, actorID: 1 })
@@ -134,7 +134,7 @@ function write(projection: ReturnType<typeof create>, value: number) {
       : projection.mode === 'list' || projection.mode === 'tuple'
         ? [value]
         : value,
-    projection.mode === 'dict' ? 0 : undefined
+    projection.mode === 'map' ? 0 : undefined
   )
 }
 function frame(mode: Mode, value: number) {
@@ -143,7 +143,7 @@ function frame(mode: Mode, value: number) {
 function change(mode: Mode, value: number) {
   return mode === 'value'
     ? value
-    : mode === 'dict' || mode === 'tuple'
+    : mode === 'map' || mode === 'tuple'
       ? [[0, value]]
       : [[0, 0, mode === 'text' ? String(value) : [value]]]
 }

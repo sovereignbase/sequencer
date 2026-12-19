@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Distinct historical anchors must reproduce author-time relationships without requiring same-anchor competition. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('author-time view equivalence', () => {
   /**

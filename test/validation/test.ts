@@ -746,7 +746,7 @@ describe('Randomized incoming data', () => {
 describe('Mode-specific incoming shapes', () => {
   it('rejects a Dict snapshot without parallel value and key pools', () => {
     const source = track(
-      new Projection<'dict', number>({ mode: 'dict', actorID: 1 })
+      new Projection<'map', number>({ mode: 'map', actorID: 1 })
     )
     source.insert(1, 'key')
     const snapshot = source.sequence()
@@ -764,7 +764,7 @@ describe('Mode-specific incoming shapes', () => {
   it.each([NaN, Infinity, -Infinity, {}, [], null, undefined])(
     'rejects invalid Dict key %s',
     (key) => {
-      const projection = track(new Projection({ mode: 'dict', actorID: 1 }))
+      const projection = track(new Projection({ mode: 'map', actorID: 1 }))
       expect(isInsertion([root(), 1, key], projection)).toBe(false)
       expect(projection.length).toBe(0)
     }
@@ -800,7 +800,7 @@ describe('Mode-specific incoming shapes', () => {
     expect(projection.length).toBe(0)
   })
 
-  it.each(['dict', 'value'] as const)(
+  it.each(['map', 'value'] as const)(
     'rejects malformed or oversized packed value pools in %s mode',
     (mode) => {
       const source = track(new Projection({ mode, actorID: 1 })),
@@ -816,8 +816,8 @@ describe('Mode-specific incoming shapes', () => {
         packet = detail.slice()
       })
       source.group((edit) => {
-        edit.insert(1, mode === 'dict' ? 'a' : undefined)
-        edit.replace(2, mode === 'dict' ? 'b' : undefined)
+        edit.insert(1, mode === 'map' ? 'a' : undefined)
+        edit.replace(2, mode === 'map' ? 'b' : undefined)
       })
       const entry = packet[1] as unknown[]
       expect(
@@ -835,8 +835,8 @@ describe('Mode-specific incoming shapes', () => {
 
   it('stops Dict validation if the key predicate replaces the preparation', () => {
     const projection = track(
-      new Projection<'dict', number>({
-        mode: 'dict',
+      new Projection<'map', number>({
+        mode: 'map',
         actorID: 1,
         attachments: {
           validator: (key): key is string => {
@@ -958,8 +958,8 @@ describe('Missing Footage and validation reentrancy', () => {
 
   it('rejects a malformed Dict key pool and applies key predicates to standalone values', () => {
     const projection = track(
-      new Projection<'dict', number>({
-        mode: 'dict',
+      new Projection<'map', number>({
+        mode: 'map',
         actorID: 1,
         isValidFootage: (key, value): value is number =>
           key === 'allowed' && typeof value === 'number',
@@ -970,7 +970,7 @@ describe('Missing Footage and validation reentrancy', () => {
     expect(isInsertion([root(), 42, 'blocked'], projection)).toBe(false)
     const source = track(
       new Projection({
-        mode: 'dict',
+        mode: 'map',
         actorID: 2,
         trustedSequence: projection.sequence(),
       })

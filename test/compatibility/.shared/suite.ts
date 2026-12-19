@@ -174,13 +174,13 @@ export function runSuite(
         same(restored.attachments(), p.attachments())
       },
     ])
-  for (const mode of ['dict', 'value'] as const)
+  for (const mode of ['map', 'value'] as const)
     cases.push([
       `${mode}: scalar array identity`,
       () => {
         const p = create(mode),
           value = ['file-part-1', 'file-part-2']
-        p.insert(value, mode === 'dict' ? 0 : undefined)
+        p.insert(value, mode === 'map' ? 0 : undefined)
         equal(p.frame(), value)
         const restored = create(mode, 2, p.sequence())
         equal(restored.frame(), value)
@@ -259,7 +259,7 @@ export function runSuite(
 }
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function equal(actual: unknown, expected: unknown) {
   if (!Object.is(actual, expected))
@@ -269,7 +269,7 @@ function same(actual: unknown, expected: unknown) {
   equal(JSON.stringify(actual), JSON.stringify(expected))
 }
 function view(projection: Projection<Mode, unknown, unknown>) {
-  return projection.mode === 'dict'
+  return projection.mode === 'map'
     ? projection.footage(undefined, undefined, true)
     : projection.footage()
 }
@@ -280,6 +280,6 @@ function write(projection: Projection<Mode, unknown, unknown>, value: number) {
       : projection.mode === 'list' || projection.mode === 'tuple'
         ? [value]
         : value,
-    projection.mode === 'dict' ? 0 : undefined
+    projection.mode === 'map' ? 0 : undefined
   )
 }

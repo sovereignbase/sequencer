@@ -76,7 +76,7 @@ describe('Runtime lifetime', () => {
     collector.owners.delete(collected)
     collector.cleanup(handle)
     collector.cleanup(handle)
-    const replacement = new Projection({ mode: 'dict', actorID: 3 }),
+    const replacement = new Projection({ mode: 'map', actorID: 3 }),
       independent = new Projection({ mode: 'text', actorID: 4 })
     try {
       expect(collector.owners.get(replacement)).toBe(handle)

@@ -32,7 +32,7 @@ it('releases a child after its delayed parent reaches the third browser', async 
   }
 })
 
-describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'BroadcastChannel fanout in %s mode',
   (mode) => {
     it('converges with independent editor timers and different receiver delays', async () => {

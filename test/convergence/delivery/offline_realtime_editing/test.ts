@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Delayed branches must preserve their causal relationships while online and offline editing histories interleave. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver, shuffle_mutations } from '../../../.helpers/replica.ts'
 import type { Replica } from '../../../.helpers/replica.ts'
 /** Three causally connected online histories and three branches forked from the same offline origin. */

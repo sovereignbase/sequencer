@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { browserRuntime, loadProjection } from '../../.helpers/browser.ts'
 
-describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'Browser convergence in %s mode',
   (mode) => {
     it('converges after opposite Gossip delivery orders', async () => {

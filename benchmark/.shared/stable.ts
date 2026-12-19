@@ -22,7 +22,7 @@ import {
 import { memoryUnit } from './units.ts'
 import { measure } from './support.ts'
 
-type Mode = 'dict' | 'tuple' | 'value'
+type Mode = 'map' | 'tuple' | 'value'
 type Peer = Projection<Mode, number>
 type Metric = { calls: number; nanoseconds: number }
 type Point = {
@@ -92,7 +92,7 @@ function populate(projection: Peer, size: number) {
   })
 }
 function view(projection: Peer): unknown {
-  return projection.mode === 'dict'
+  return projection.mode === 'map'
     ? new Map(
         projection.footage(undefined, undefined, true) as [number, number][]
       )
@@ -103,7 +103,7 @@ function expected(
   model: Map<number, number>,
   size: number
 ): unknown {
-  return mode === 'dict'
+  return mode === 'map'
     ? model
     : mode === 'value'
       ? model.get(0)
@@ -369,7 +369,7 @@ function throughput(
       'insert.random',
       'remove.index',
       ...(mode === 'value' ? [] : ['remove.all']),
-      ...(mode === 'dict' ? ['attachments'] : []),
+      ...(mode === 'map' ? ['attachments'] : []),
     ],
     samples: Sample[] = []
   for (const operation of operations) {

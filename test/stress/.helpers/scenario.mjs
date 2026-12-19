@@ -15,7 +15,7 @@ function create(actorID, trustedSequence) {
   return projection
 }
 function signature(projection) {
-  return mode === 'dict'
+  return mode === 'map'
     ? JSON.stringify(
         projection
           .footage(undefined, undefined, true)
@@ -55,7 +55,7 @@ try {
       { length: scenario.base_frame_count },
       (_, index) => `base-${index}`
     )
-    if (mode === 'dict')
+    if (mode === 'map')
       for (const [key, value] of values.entries()) base.insert(value, key)
     else
       base.insert(
@@ -83,8 +83,8 @@ try {
       projection = replicas[replicaIndex],
       size = projection.length,
       value = `r${replicaIndex}-o${operationIndex}`
-    if (mode === 'dict' || mode === 'value') {
-      const at = mode === 'dict' ? operation.index_selector % 8 : undefined
+    if (mode === 'map' || mode === 'value') {
+      const at = mode === 'map' ? operation.index_selector % 8 : undefined
       if (operation.kind === 'remove') projection.remove(at)
       else projection.replace(value, at)
       continue

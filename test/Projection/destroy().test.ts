@@ -47,5 +47,5 @@ describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }

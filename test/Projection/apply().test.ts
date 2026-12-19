@@ -40,7 +40,7 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
           for (const [key, value] of edits)
             sender.insert(
               input(mode, value),
-              mode === 'dict'
+              mode === 'map'
                 ? key
                 : mode === 'value'
                   ? undefined
@@ -78,7 +78,7 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
           try {
             sender.insert(
               input(mode, value),
-              mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
             )
             expect(packets).toHaveLength(1)
             const entry = packets[0].find(Array.isArray) as unknown[]
@@ -123,7 +123,7 @@ describe.each(validatedModes())(
         mode,
         actorID: 2,
         trustedSequence: sender.sequence(),
-        isValidFootage: mode === 'dict' || mode === 'tuple' ? indexed : scalar,
+        isValidFootage: mode === 'map' || mode === 'tuple' ? indexed : scalar,
       })
       const violations: unknown[] = []
       sender.addEventListener('gossip', (event) => packets.push(event.detail))
@@ -135,11 +135,11 @@ describe.each(validatedModes())(
         sender.group((edit) => {
           edit.insert(
             input(mode, 1),
-            mode === 'dict' ? 'a' : mode === 'value' ? undefined : 0
+            mode === 'map' ? 'a' : mode === 'value' ? undefined : 0
           )
           edit.insert(
             input(mode, 'invalid'),
-            mode === 'dict' ? 'b' : mode === 'value' ? undefined : 1
+            mode === 'map' ? 'b' : mode === 'value' ? undefined : 1
           )
         })
         expect(packets).toHaveLength(1)
@@ -158,9 +158,9 @@ describe.each(validatedModes())(
 
 describe('Projection.apply() dictionary keys', () => {
   it('replaces all observed competitors when the key is not the first local key', () => {
-    const a = new Projection<'dict', number>({ mode: 'dict', actorID: 1 }),
-      b = new Projection<'dict', number>({
-        mode: 'dict',
+    const a = new Projection<'map', number>({ mode: 'map', actorID: 1 }),
+      b = new Projection<'map', number>({
+        mode: 'map',
         actorID: 2,
         trustedSequence: a.sequence(),
       }),
@@ -196,9 +196,9 @@ describe('Projection.apply() dictionary keys', () => {
   })
 
   it('distinguishes an assigned undefined value from an absent key in change events', () => {
-    const a = new Projection<'dict', unknown>({ mode: 'dict', actorID: 1 }),
-      b = new Projection<'dict', unknown>({
-        mode: 'dict',
+    const a = new Projection<'map', unknown>({ mode: 'map', actorID: 1 }),
+      b = new Projection<'map', unknown>({
+        mode: 'map',
         actorID: 2,
         trustedSequence: a.sequence(),
       }),
@@ -279,8 +279,8 @@ describe.each(['list', 'text'] as const)(
 
 describe('Projection.apply() rejected native targets', () => {
   it('rejects a Dict removal aimed at another key and leaves subsequent entries applicable', () => {
-    const projection = new Projection<'dict', number>({
-        mode: 'dict',
+    const projection = new Projection<'map', number>({
+        mode: 'map',
         actorID: 1,
       }),
       violations: unknown[] = []
@@ -350,10 +350,10 @@ describe('Projection.apply() rejected native targets', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function validatedModes() {
-  return ['dict', 'list', 'tuple', 'value'] as const
+  return ['map', 'list', 'tuple', 'value'] as const
 }
 function create(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
@@ -391,14 +391,14 @@ function input(mode: Mode, value: unknown): unknown {
   return mode === 'list' || mode === 'tuple' ? [value] : value
 }
 function view(p: ReturnType<typeof create>): unknown {
-  return p.mode === 'dict'
+  return p.mode === 'map'
     ? new Map(
         p.footage(undefined, undefined, true) as [string | number, unknown][]
       )
     : p.footage()
 }
 function model(mode: Mode, edits: [string | number, unknown][]): unknown {
-  if (mode === 'dict') return new Map(edits)
+  if (mode === 'map') return new Map(edits)
   if (mode === 'text') return edits.map((row) => row[1]).join('')
   if (mode === 'list') return edits.map((row) => row[1])
   if (mode === 'tuple') return [edits[edits.length - 1][1]]

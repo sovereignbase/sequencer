@@ -7,7 +7,7 @@ import {
 /** Visible insertion boundaries must resolve to historical endpoints that survive removal, replay and hydration. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 describe('safe local anchor selection', () => {
   it.each([
     [1000, 1001],

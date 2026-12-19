@@ -2,7 +2,7 @@ import { emptySequence, publish } from '../../../.helpers/replica.ts'
 /** Delivering one complete root subtree first must not interleave it with a later competing subtree. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('concurrent root subtree', () => {
   /**

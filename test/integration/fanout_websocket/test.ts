@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { WebSocket as RelaySocket, WebSocketServer } from 'ws'
 import { browserRuntime, preparePeers } from '../../.helpers/browser.ts'
 
-describe.each(['dict', 'list', 'text', 'tuple', 'value'] as const)(
+describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'WebSocket fanout in %s mode',
   (mode) => {
     it('converges through a stateless binary relay and independent editor timers', async () => {

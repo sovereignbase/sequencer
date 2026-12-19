@@ -95,7 +95,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
       at =
         mode === 'value'
           ? undefined
-          : mode === 'dict' || mode === 'tuple'
+          : mode === 'map' || mode === 'tuple'
             ? workload === 'prepend'
               ? 0
               : workload === 'append'
@@ -112,11 +112,11 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
     if (mixed && length && i % 4 === 0)
       author.remove(
         at,
-        mode === 'dict' || mode === 'value'
+        mode === 'map' || mode === 'value'
           ? undefined
           : Math.min(length, (at as number) + 1)
       )
-    else if (mode === 'dict' || mode === 'value') author.replace(text, at)
+    else if (mode === 'map' || mode === 'value') author.replace(text, at)
     else if (mixed && (at as number) < length && i % 4 === 1)
       author.replace(value, at, (at as number) + 1)
     else author.insert(value, at)
@@ -202,7 +202,7 @@ function measure(
   return { calls, milliseconds }
 }
 function view(projection: Peer): unknown {
-  return projection.mode === 'dict'
+  return projection.mode === 'map'
     ? new Map(
         projection.footage(undefined, undefined, true) as [
           string | number,
@@ -215,7 +215,7 @@ function view(projection: Peer): unknown {
 async function main() {
   let runs = 3,
     edits = 6000,
-    modes: Mode[] = ['dict', 'list', 'text', 'tuple', 'value'],
+    modes: Mode[] = ['map', 'list', 'text', 'tuple', 'value'],
     output: string | null = 'benchmark/.results/words.json'
   const args = process.argv.slice(2)
   for (let i = 0; i < args.length; ++i) {
@@ -234,7 +234,7 @@ async function main() {
     edits > 100000 ||
     !modes.length ||
     modes.some(
-      (mode) => !['dict', 'list', 'text', 'tuple', 'value'].includes(mode)
+      (mode) => !['map', 'list', 'text', 'tuple', 'value'].includes(mode)
     )
   )
     throw new RangeError(

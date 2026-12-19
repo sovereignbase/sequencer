@@ -11,7 +11,7 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
         try {
           projection.insert(
             value,
-            mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+            mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
           )
           expect(projection.footage()).toEqual(expected(mode, value))
           restored = new Projection({
@@ -36,9 +36,9 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
         try {
           projection.insert(
             first,
-            mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+            mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
           )
-          projection.replace(second, mode === 'dict' ? 'key' : undefined)
+          projection.replace(second, mode === 'map' ? 'key' : undefined)
           expect(projection.footage()).toEqual(
             mode === 'tuple'
               ? [
@@ -86,7 +86,7 @@ describe('Projection.footage() mode restrictions', () => {
     }
   )
 
-  it.each(['dict', 'value'] as const)(
+  it.each(['map', 'value'] as const)(
     'rejects positional ranges in %s mode',
     (mode) => {
       const projection = create(mode)
@@ -159,7 +159,7 @@ describe.each(['list', 'text', 'tuple'] as const)(
 )
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function contents(mode: Mode): fc.Arbitrary<unknown> {
   return mode === 'text'
@@ -172,5 +172,5 @@ function create(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
 }
 function expected(mode: Mode, value: unknown): unknown {
-  return mode === 'dict' ? [value] : value
+  return mode === 'map' ? [value] : value
 }

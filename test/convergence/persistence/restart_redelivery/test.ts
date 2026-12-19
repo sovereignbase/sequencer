@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Arrival reordering, hydration and duplicate prefix replay must preserve the same visible Projection. */
 import { expect, describe, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver, shuffle_mutations } from '../../../.helpers/replica.ts'
 describe('restart and redelivery', () => {
   /**

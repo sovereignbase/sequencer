@@ -3,7 +3,7 @@ import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Remote edits must maintain valid lookup state without intermediate reads repairing the local gate. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 /**
  * Delivers one locally authored mutation to the live peer and returns any
  * acknowledgement to its author.

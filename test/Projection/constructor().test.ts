@@ -40,7 +40,7 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
     try {
       source.insert(
         mode === 'list' || mode === 'tuple' ? [1] : mode === 'text' ? '1' : 1,
-        mode === 'dict' ? 'key' : mode === 'value' ? undefined : 0
+        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
       )
       restored = new Projection({
         mode,
@@ -155,7 +155,7 @@ describe('Projection.constructor() invalid options', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function invalidActor(): fc.Arbitrary<unknown> {
   return fc

@@ -73,10 +73,10 @@ export type Configuration<
   isValidFootage?: FootageValidator<M, F, A, K>
 } & (
   | {
-      /** Projects a dynamic Mapionary of key-value pairs. */
+      /** Projects a dynamic Map of key-value pairs. */
       mode: 'map'
 
-      /** Validates Mapionary keys. */
+      /** Validates Map keys. */
       attachments?: {
         validator?: (
           key: unknown,

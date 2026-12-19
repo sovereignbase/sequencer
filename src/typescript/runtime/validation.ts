@@ -1,10 +1,6 @@
 import type { Projection } from '../class.js'
-import type {
-  Acknowledgement,
-  Insertion,
-  Mode,
-  Sequence,
-} from '../types/type.js'
+import type { Acknowledgement, Insertion, Sequence } from '../types/data.js'
+import type { Mode } from '../types/parameters.js'
 import type { Autonymous } from '@sovereignbase/utils'
 import module from '../wasm/index.js'
 
@@ -32,7 +28,7 @@ export const domains = {
   list: 0,
   text: 1,
   tuple: 2,
-  dict: 3,
+  map: 3,
   value: 4,
 } as const
 
@@ -169,7 +165,7 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
       pointer = module.HEAPU32[view + 1] >>> 2,
       count = module.HEAPU32[view + 2]
     const validator = projection.isValidFootage
-    const keyValidator = projection.attachmentConfig?.validator as
+    const keyValidator = projection.isValidAttachment as
       ((value: unknown, owner: unknown) => boolean) | undefined
     if (mode === 3) {
       const keys = snapshot || packed ? attachment : [attachment]

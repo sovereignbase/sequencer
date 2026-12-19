@@ -22,7 +22,7 @@ export function seed(mode: Mode, empty = false) {
   })
   try {
     if (!empty) {
-      if (mode === 'dict')
+      if (mode === 'map')
         for (let at = 0; at < 12; ++at) projection.insert(`base:${at}`, at)
       else
         projection.insert(
@@ -81,7 +81,7 @@ export function edit(peer: TestPeer, editor: number, ordinal: number) {
   peer.authoring = true
   try {
     if (mode === 'value') p.replace(value)
-    else if (mode === 'dict') {
+    else if (mode === 'map') {
       if (editor === 2) p.remove(ordinal)
       else p.replace(value, editor === 0 ? 100 + ordinal : ordinal)
     } else if (mode === 'tuple') {
@@ -100,7 +100,7 @@ export function edit(peer: TestPeer, editor: number, ordinal: number) {
 }
 /** Dictionary order is unspecified; compare entries by numeric key. */
 export function view(peer: TestPeer): unknown {
-  return peer.state.mode === 'dict'
+  return peer.state.mode === 'map'
     ? (peer.state.footage(undefined, undefined, true) as [number, unknown][])
         .slice()
         .sort((a, b) => a[0] - b[0])

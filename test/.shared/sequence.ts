@@ -1,4 +1,4 @@
-import type { Sequence } from '../../src/typescript/types/type.js'
+import type { Sequence } from '../../src/typescript/types/data.js'
 import { sequenceMetadata } from '../../benchmark/.shared/sequence.ts'
 import type { Coordinates } from './cues.ts'
 

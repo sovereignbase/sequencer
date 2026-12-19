@@ -10,7 +10,7 @@ Sequencer provides a total order guarantee for distributed editing. It allows in
 
 ## Contents
 
-- [Dict mode](#dict-mode) · [Usage](#dict-usage) · [Benchmarks](#dict-benchmarks)
+- [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)
 - [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)
 - [Text mode](#text-mode) · [Usage](#text-usage) · [Benchmarks](#text-benchmarks)
 - [Tuple mode](#tuple-mode) · [Usage](#tuple-usage) · [Benchmarks](#tuple-benchmarks)
@@ -18,38 +18,38 @@ Sequencer provides a total order guarantee for distributed editing. It allows in
 - [Gossip and snapshots](#gossip-and-snapshots) · [Group](#group) · [Attachments](#attachments)
 - [Validation](#validation) · [Errors](#errors) · [Tests](#tests) · [Credits](#credits) · [License](#license)
 
-## Dict mode
+## Map mode
 
-An unordered dictionary. Writing a key replaces its observed value; concurrent
+An unordered map. Writing a key replaces its observed value; concurrent
 writes use the same deterministic ordering as Tuple values. Numeric and string
 keys are distinct.
 
-<a id="dict-usage"></a>
+<a id="map-usage"></a>
 
 ### Usage
 
 ```ts
 import { Projection } from '@sovereignbase/sequencer'
 
-const dict = new Projection<'dict', string>({ mode: 'dict', actorID: 1 })
-dict.insert('Ada', 'name')
-dict.replace('Lovelace', 'name')
-console.log(dict.frame({ at: 'name' })) // 'Lovelace'
-console.log(dict.attachments()) // ['name']
-console.log(dict.footage()) // ['Lovelace']
-console.log(dict.footage(undefined, undefined, true)) // [['name', 'Lovelace']]
-dict.remove('name')
-dict.destroy()
+const map = new Projection<'map', string>({ mode: 'map', actorID: 1 })
+map.insert('Ada', 'name')
+map.replace('Lovelace', 'name')
+console.log(map.frame({ at: 'name' })) // 'Lovelace'
+console.log(map.attachments()) // ['name']
+console.log(map.footage()) // ['Lovelace']
+console.log(map.footage(undefined, undefined, true)) // [['name', 'Lovelace']]
+map.remove('name')
+map.destroy()
 ```
 
 Separate key and value reads do not promise matching order. Request entries when
 the association matters. `remove()` clears all keys.
 
-<a id="dict-benchmarks"></a>
+<a id="map-benchmarks"></a>
 
 ### Benchmarks
 
-<!-- BEGIN GENERATED:dict:benchmarks -->
+<!-- BEGIN GENERATED:map:benchmarks -->
 
 2026-12-19T10:18:47.634Z · local run
 
@@ -97,9 +97,9 @@ the association matters. `remove()` clears all keys.
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Lifecycle checkpoints compact, destroy and recreate both peers. Memory estimates cover one instance's native allocation and JS containers; application payload contents and the separate peer runtime are excluded. Peer authoring, synchronization, encoding and explicit JS process garbage collection are outside API timings.
 
-[Full dict results](benchmark/.results/dict.md).
+[Full map results](benchmark/.results/map.md).
 
-<!-- END GENERATED:dict:benchmarks -->
+<!-- END GENERATED:map:benchmarks -->
 
 ## List mode
 
@@ -639,22 +639,22 @@ clone to preserve them. Footage remains application data in JavaScript.
 
 | Workload   | Mode  | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |
 | ---------- | ----- | -----------: | ----------------: | ------------: | -----------: | ---------: | ----------------: |
-| append     | dict  |        90.38 |             35.04 |         58.38 |        4,266 |        309 |                27 |
+| append     | map   |        90.38 |             35.04 |         58.38 |        4,266 |        309 |                27 |
 | append     | list  |        11.78 |              4.91 |         37.98 |        2,753 |      1,372 |                69 |
 | append     | text  |         5.92 |              3.64 |         36.98 |       27,995 |     60,468 |                80 |
 | append     | tuple |        29.18 |              5.37 |         38.30 |        3,489 |        875 |                69 |
 | append     | value |        62.31 |             23.01 |         55.61 |        7,046 |        349 |                28 |
-| prepend    | dict  |        62.31 |             23.01 |         58.61 |        5,355 |        357 |                27 |
+| prepend    | map   |        62.31 |             23.01 |         58.61 |        5,355 |        357 |                27 |
 | prepend    | list  |        11.78 |              4.91 |         37.99 |        2,747 |        549 |                74 |
 | prepend    | text  |         5.92 |              3.65 |         36.99 |       29,743 |      1,571 |                91 |
 | prepend    | tuple |        11.78 |              4.92 |         37.31 |        2,877 |        920 |                83 |
 | prepend    | value |        62.31 |             23.01 |         55.61 |        5,467 |        350 |                29 |
-| random     | dict  |        59.55 |             33.55 |         52.96 |        6,316 |        442 |                35 |
+| random     | map   |        59.55 |             33.55 |         52.96 |        6,316 |        442 |                35 |
 | random     | list  |        40.51 |             27.78 |         45.54 |        5,148 |        420 |                34 |
 | random     | text  |        38.95 |             27.43 |         44.77 |       17,449 |        388 |                32 |
 | random     | tuple |        46.84 |             27.47 |         45.29 |        6,567 |        460 |                42 |
 | random     | value |        44.73 |             18.32 |         49.61 |        6,047 |        485 |                32 |
-| concurrent | dict  |        63.73 |             33.60 |         56.96 |        4,688 |        393 |                43 |
+| concurrent | map   |        63.73 |             33.60 |         56.96 |        4,688 |        393 |                43 |
 | concurrent | list  |        36.83 |             21.18 |         44.97 |        4,543 |        385 |                31 |
 | concurrent | text  |        33.93 |             20.86 |         44.11 |       19,282 |        568 |                43 |
 | concurrent | tuple |        44.50 |             22.90 |         40.98 |        4,311 |        588 |                47 |
@@ -752,7 +752,7 @@ List and Text `change` events contain Splices in these forms:
 [start, end, footage, attachment]
 ```
 
-Absent attachments omit the field. Dict changes use `[key, value]` or `[key]`
+Absent attachments omit the field. map changes use `[key, value]` or `[key]`
 for deletion; Tuple changes use `[index, value?]`; Value changes carry the new
 value directly. Attachment-specific storage is allocated only when used.
 
@@ -805,7 +805,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 ## Validation
 
 Predicates receive one application value and the Projection; Tuple predicates
-also receive the stable index first, and Dict predicates receive the key first.
+also receive the stable index first, and map predicates receive the key first.
 Text accepts strings directly. Undefined placeholders are not passed to predicates.
 
 ```ts
@@ -818,7 +818,7 @@ const tuple = new Projection<'tuple', string>({
 })
 ```
 
-List and Text attachment predicates belong in `attachments.validator`; Dict
+List and Text attachment predicates belong in `attachments.validator`; map
 uses it to validate keys. Local invalid edits throw before mutation. Remote
 validation rejects the whole Insertion, packed group or merged Sequence;
 other entries in the same Gossip can still apply. `violation` carries the
@@ -834,14 +834,14 @@ application predicates.
 | `PROJECTION_DESTROYED`         | An operation requires a live Projection.                                              |
 | `NATIVE_OPERATION_FAILED`      | The native runtime reported a failure.                                                |
 | `FOOTAGE_VALIDATION_FAILED`    | A local application value was rejected.                                               |
-| `ATTACHMENT_VALIDATION_FAILED` | A local attachment or Dict key was rejected.                                          |
+| `ATTACHMENT_VALIDATION_FAILED` | A local attachment or map key was rejected.                                           |
 | `UNKNOWN_ERROR`                | An unexpected error; the public call is named and `cause` retains the original error. |
 
 ## Tests
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-19T17:05:28.709Z · local run
+2026-12-19T17:56:48.177Z · local run
 
 The latest verification passed 608 Vitest tests and 342 compatibility checks.
 Coverage was not collected in the latest Vitest run.
@@ -850,7 +850,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-19T17:05:47.290Z · local run
+2026-12-19T17:53:03.925Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

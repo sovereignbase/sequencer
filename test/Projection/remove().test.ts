@@ -22,7 +22,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
             end = Math.min(Math.max(a, b), values.length)
           try {
             populate(projection, values)
-            if (mode === 'dict') {
+            if (mode === 'map') {
               projection.remove(start)
               const expected = new Map(values.map((value, key) => [key, value]))
               expected.delete(start)
@@ -93,7 +93,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
           (selector) => {
             const valid =
               selector === undefined ||
-              (mode === 'dict'
+              (mode === 'map'
                 ? typeof selector === 'string' ||
                   (typeof selector === 'number' && Number.isFinite(selector))
                 : mode === 'value'
@@ -120,7 +120,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
 
 describe('Projection.remove() Dict range restrictions', () => {
   it('rejects a range end instead of treating a dictionary key as a position', () => {
-    const projection = create('dict')
+    const projection = create('map')
     try {
       projection.insert('x', 'key')
       expect(() => projection.remove('key', 1 as never)).toThrowError(
@@ -134,7 +134,7 @@ describe('Projection.remove() Dict range restrictions', () => {
 })
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function create(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
@@ -143,7 +143,7 @@ function text(values: readonly number[]) {
   return values.map((value) => String.fromCharCode(65 + value)).join('')
 }
 function populate(p: ReturnType<typeof create>, values: number[]) {
-  if (p.mode === 'dict')
+  if (p.mode === 'map')
     for (const [key, value] of values.entries()) p.insert(value, key)
   else
     p.insert(

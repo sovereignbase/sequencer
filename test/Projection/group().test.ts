@@ -21,13 +21,13 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
           violations.push(event.detail)
         )
         try {
-          sender.group(() => sender.remove(mode === 'dict' ? 'key' : undefined))
+          sender.group(() => sender.remove(mode === 'map' ? 'key' : undefined))
           expect(gossip).toHaveLength(1)
           receiver.apply(decode(encode(gossip[0])))
           expect(violations).toEqual([])
           expect(receiver.footage()).toEqual(sender.footage())
           expect(
-            receiver.frame(mode === 'dict' ? { at: 'key' } : undefined)
+            receiver.frame(mode === 'map' ? { at: 'key' } : undefined)
           ).toBeUndefined()
         } finally {
           receiver.destroy()
@@ -55,7 +55,7 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
                 write(sender, value)
                 expect(
                   sender.frame(
-                    mode === 'dict'
+                    mode === 'map'
                       ? { at: 'key' }
                       : mode === 'tuple' || mode === 'value'
                         ? undefined
@@ -253,7 +253,7 @@ describe.each(['list', 'text'] as const)(
 )
 
 function modes() {
-  return ['dict', 'list', 'text', 'tuple', 'value'] as const
+  return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function create(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
   return new Projection<Mode, unknown, unknown>({
@@ -270,7 +270,7 @@ function write(p: ReturnType<typeof create>, value: number): void {
       : p.mode === 'list' || p.mode === 'tuple'
         ? [value]
         : value,
-    p.mode === 'dict'
+    p.mode === 'map'
       ? 'key'
       : p.mode === 'value'
         ? undefined

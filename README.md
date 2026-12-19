@@ -38,7 +38,7 @@ console.log(map.frame({ at: 'name' })) // 'Lovelace'
 console.log(map.attachments()) // ['name']
 console.log(map.footage()) // ['Lovelace']
 console.log(map.footage({ withAttachments: true })) // [['name', 'Lovelace']]
-map.remove('name')
+map.remove({ start: 'name' })
 map.destroy()
 ```
 
@@ -116,7 +116,7 @@ list.insert({ value: ['Hello', 'World'], at: 0 })
 list.replace(['Dude'], 1, 2)
 console.log(list.frame()) // 'Hello'
 console.log(list.footage()) // ['Hello', 'Dude']
-list.remove(0, 1)
+list.remove({ start: 0, end: 1 })
 console.log(list.length) // 1
 list.destroy()
 ```
@@ -455,7 +455,7 @@ const tuple = new Projection<'tuple', string>({
 })
 tuple.insert({ value: ['hello'], at: 2 })
 tuple.replace(['world'], 2, 3)
-tuple.remove(2, 3)
+tuple.remove({ start: 2, end: 3 })
 console.log(tuple.footage()) // [undefined, undefined, undefined, undefined]
 tuple.destroy()
 ```
@@ -845,7 +845,7 @@ application predicates.
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-19T18:38:16.839Z · local run
+2026-12-19T18:49:32.600Z · local run
 
 The latest verification passed 611 Vitest tests and 342 compatibility checks.
 Coverage was not collected in the latest Vitest run.
@@ -854,7 +854,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-19T18:38:53.874Z · local run
+2026-12-19T18:50:02.684Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

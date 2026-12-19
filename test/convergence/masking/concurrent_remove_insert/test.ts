@@ -25,7 +25,9 @@ describe('concurrent remove and insert', () => {
       trustedSequence: retained,
     })
     // Remove only the original `b`.
-    const deletion = publish(deleting, () => deleting.remove(1, 2))
+    const deletion = publish(deleting, () =>
+      deleting.remove({ start: 1, end: 2 })
+    )
     // Concurrently insert at the boundary immediately after `b`.
     const insertion = publish(inserting, () =>
       inserting.insert({ value: ['beside'], at: 2 })

@@ -59,7 +59,7 @@ describe('contiguous insertion extensions', () => {
             author.insert({ value: ['x', 'y', 'z'], at: 2 })
           ),
           publish(author, () => author.insert({ value: ['u', 'v'], at: 5 })),
-          publish(author, () => author.remove(2, 4)),
+          publish(author, () => author.remove({ start: 2, end: 4 })),
           publish(author, () => author.replace(['X'], 2, 3)),
         ]
         const expected = ['a', 'b', 'X', 'u', 'v']
@@ -142,7 +142,9 @@ describe('contiguous insertion extensions', () => {
         source.insert({ value: ['d', 'e'], at: 3 })
       )
       // Fragment the receiver while the author still sees an intact extension endpoint.
-      const deletion = publish(target, () => target.remove(1, 2))
+      const deletion = publish(target, () =>
+        target.remove({ start: 1, end: 2 })
+      )
       expect(
         observe(target, () => target.apply(structuredClone(extension))).changes
       ).toEqual([[2, 2, ['d', 'e']]])
@@ -355,7 +357,7 @@ describe('contiguous insertion extensions', () => {
       const initial = publish(local, () =>
         local.insert({ value: ['a', 'b', 'c'], at: 0 })
       )
-      const removal = publish(local, () => local.remove(1, 2))
+      const removal = publish(local, () => local.remove({ start: 1, end: 2 }))
       const extension = publish(local, () =>
         local.insert({ value: ['d', 'e'], at: local.length })
       )

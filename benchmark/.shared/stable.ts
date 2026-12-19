@@ -205,7 +205,7 @@ function lifecycle(
                     ? 'apply.insert'
                     : 'apply.replace'
       if (kind >= 3) {
-        if (kind === 3) peer.remove(index, until)
+        if (kind === 3) peer.remove({ start: index, end: until })
         else if (kind === 4) peer.insert({ value: valueInput, at: index })
         else peer.replace(valueInput, index, until)
         const packets = watch(peer).outgoing.splice(0)
@@ -222,7 +222,7 @@ function lifecycle(
           metrics,
           operation,
           measure(() => {
-            if (kind === 0) state.remove(index, until)
+            if (kind === 0) state.remove({ start: index, end: until })
             else if (kind === 1) state.insert({ value: valueInput, at: index })
             else state.replace(valueInput, index, until)
           }).nanoseconds
@@ -306,7 +306,7 @@ function burst(
     for (let i = 0; i < authorCount; ++i) {
       const at = operation === 'apply.remove' ? i : indices[i]
       if (operation === 'apply.remove')
-        peer.remove(slot(mode, at), end(mode, at))
+        peer.remove({ start: slot(mode, at), end: end(mode, at) })
       else peer.replace(values[i], slot(mode, at), end(mode, at))
       updates.push(...watch(peer).outgoing.splice(0))
     }
@@ -322,7 +322,7 @@ function burst(
       state.insert({ value: values[i], at: slot(mode, at) })
     else if (operation === 'remove.all') state.remove()
     else if (operation.startsWith('remove.'))
-      state.remove(slot(mode, i), end(mode, i))
+      state.remove({ start: slot(mode, i), end: end(mode, i) })
     else if (operation === 'apply.remove' || operation === 'apply.replace')
       state.apply(updates[i])
     else if (operation === 'apply.duplicate') state.apply(updates[0])

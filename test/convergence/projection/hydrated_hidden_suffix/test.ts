@@ -75,7 +75,7 @@ it.each([17, 28, 31])(
       source.insert({ value: [index], at: source.length })
     // Unreported frontiers from an active Actor retains structural masks through hydration.
     source.apply([source.id, acknowledgement([2])])
-    source.remove(visibleCount)
+    source.remove({ start: visibleCount })
     const snapshot = source.sequence()
     expect(
       sequenceInsertions(snapshot).some(

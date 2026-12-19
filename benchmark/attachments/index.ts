@@ -127,7 +127,7 @@ function measure(
         )
         break
       case 'remove':
-        observed = p.remove(size >>> 1, (size >>> 1) + 1)
+        observed = p.remove({ start: size >>> 1, end: (size >>> 1) + 1 })
         break
       case 'apply':
         observed = p.apply(update)

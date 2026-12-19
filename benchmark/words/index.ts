@@ -110,12 +110,13 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
       text = String.fromCharCode(97 + (random() % 26)),
       value = mode === 'list' || mode === 'tuple' ? [text] : text
     if (mixed && length && i % 4 === 0)
-      author.remove(
-        at,
-        mode === 'map' || mode === 'value'
-          ? undefined
-          : Math.min(length, (at as number) + 1)
-      )
+      author.remove({
+        start: at,
+        end:
+          mode === 'map' || mode === 'value'
+            ? undefined
+            : Math.min(length, (at as number) + 1),
+      })
     else if (mode === 'map' || mode === 'value') author.replace(text, at)
     else if (mixed && (at as number) < length && i % 4 === 1)
       author.replace(value, at, (at as number) + 1)

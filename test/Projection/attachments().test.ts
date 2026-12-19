@@ -322,7 +322,7 @@ describe.each(['list', 'text'] as const)(
                   ...values.map((value) => ({ value, attachment }))
                 )
               } else {
-                source.remove(at, end)
+                source.remove({ start: at, end })
                 model.splice(at, end - at)
               }
               for (const packet of packets.splice(0)) receiver.apply(packet)

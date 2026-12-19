@@ -152,7 +152,10 @@ describe('local/remote replacement equivalence', () => {
         state,
         peer,
         publish(state, () =>
-          state.remove(removalFrame, removalFrame + removed.length)
+          state.remove({
+            start: removalFrame,
+            end: removalFrame + removed.length,
+          })
         )
       )
       strips.remove(removalIndex)

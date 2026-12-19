@@ -32,7 +32,7 @@ describe('projection gate stability', () => {
       publish(author, () => author.insert({ value: ['head'], at: 0 }))
     )
     expectGate(receiver, 3)
-    receiver.apply(publish(author, () => author.remove(0, 1)))
+    receiver.apply(publish(author, () => author.remove({ start: 0, end: 1 })))
     expectGate(receiver, 2)
     receiver.apply(
       publish(author, () =>
@@ -41,7 +41,9 @@ describe('projection gate stability', () => {
     )
     expectGate(receiver, 2)
     receiver.apply(
-      publish(author, () => author.remove(author.length - 1, author.length))
+      publish(author, () =>
+        author.remove({ start: author.length - 1, end: author.length })
+      )
     )
     expectGate(receiver, 2)
     receiver.apply(
@@ -101,9 +103,9 @@ describe('projection gate stability', () => {
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
     receiver.frame({ at: 2 })
-    receiver.apply(publish(author, () => author.remove(2, 4)))
+    receiver.apply(publish(author, () => author.remove({ start: 2, end: 4 })))
     expectGate(receiver, 2)
-    receiver.apply(publish(author, () => author.remove(2, 4)))
+    receiver.apply(publish(author, () => author.remove({ start: 2, end: 4 })))
     expectGate(receiver, 0)
     expect(receiver.footage()).toEqual(author.footage())
   })
@@ -128,7 +130,9 @@ describe('projection gate stability', () => {
       publish(author, () => author.insert({ value: ['head'], at: 0 }))
     )
     expectGate(receiver, 57)
-    author.apply(publish(receiver, () => receiver.remove(57, 58)))
+    author.apply(
+      publish(receiver, () => receiver.remove({ start: 57, end: 58 }))
+    )
     const expected = [
       'head',
       ...Array.from({ length: 55 }, (_, index) => String(index)),
@@ -174,7 +178,7 @@ describe('projection gate stability', () => {
       for (const update of children) receiver.apply(update)
       // Gate lies in surviving child content; only removed original Frames before it shift the index.
       receiver.frame({ at: position })
-      const removal = publish(author, () => author.remove(0, 6))
+      const removal = publish(author, () => author.remove({ start: 0, end: 6 }))
       receiver.apply(removal)
       expectGate(receiver, expected)
       expect(receiver.footage()).toEqual(['x', 'y0', 'z', 'y1'])

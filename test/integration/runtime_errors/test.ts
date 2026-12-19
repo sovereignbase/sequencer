@@ -43,7 +43,8 @@ const operations = [
   [
     'group',
     '_runtime_batch_begin',
-    (p: Projection<'list', string>) => p.group((edit) => edit.remove(0, 1)),
+    (p: Projection<'list', string>) =>
+      p.group((edit) => edit.remove({ start: 0, end: 1 })),
   ],
   [
     'insert',
@@ -59,7 +60,7 @@ const operations = [
   [
     'remove',
     '_runtime_dispatch',
-    (p: Projection<'list', string>) => p.remove(0, 1),
+    (p: Projection<'list', string>) => p.remove({ start: 0, end: 1 }),
   ],
   [
     'replace',

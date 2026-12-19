@@ -67,7 +67,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.remove(0, 2))
+      publish(state, () => state.remove({ start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -92,7 +92,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.remove(0, 2))
+      publish(state, () => state.remove({ start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -117,7 +117,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.remove(4, 6))
+      publish(state, () => state.remove({ start: 4, end: 6 }))
     )
     gossip(
       state,

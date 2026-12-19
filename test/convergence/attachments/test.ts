@@ -47,7 +47,7 @@ describe.each(['list', 'text'] as const)(
         expect(restored.footage({ withAttachments: true })).toEqual(segments)
         expect(restored.attachments()).toEqual(a.attachments())
 
-        a.remove(0, 1)
+        a.remove({ start: 0, end: 1 })
         for (const packet of fromA.splice(0)) b.apply(packet)
         for (const packet of fromB.splice(0)) a.apply(packet)
         expect(a.footage({ withAttachments: true })).toEqual([segments[1]])

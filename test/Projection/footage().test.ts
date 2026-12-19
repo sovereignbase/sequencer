@@ -125,7 +125,7 @@ describe('Projection.footage() attachment segments', () => {
     try {
       projection.insert({ value: text, at: 0, attachment: 'a' })
       projection.insert({ value: 'y', at: text.length, attachment: 'b' })
-      projection.remove(1, text.length)
+      projection.remove({ start: 1, end: text.length })
       expect(projection.footage({ withAttachments: true })).toEqual([
         ['x', 'a'],
         ['y', 'b'],

@@ -99,10 +99,10 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         for (const queue of outgoing.values()) queue.length = 0
         const finalMasks: unknown[] = []
         for (const peer of peers) {
-          peer.remove(
-            mode === 'value' ? undefined : 0,
-            mode === 'map' || mode === 'value' ? undefined : 1
-          )
+          peer.remove({
+            start: mode === 'value' ? undefined : 0,
+            end: mode === 'map' || mode === 'value' ? undefined : 1,
+          })
           finalMasks.push(...outgoing.get(peer)!.splice(0))
         }
         for (const peer of peers)
@@ -154,10 +154,11 @@ function edit(peer: Peer, selector: number, ordinal: number, value: string) {
           : selector % (length + 1),
     input = mode === 'text' || scalar ? value : [value]
   if (scalar) {
-    if (ordinal % 3 === 1) peer.remove(at)
+    if (ordinal % 3 === 1) peer.remove({ start: at })
     else peer.replace(input, at)
   } else if (!length || at === length || ordinal % 3 === 0)
     peer.insert({ value: input, at })
-  else if (ordinal % 3 === 1) peer.remove(at, (at as number) + 1)
+  else if (ordinal % 3 === 1)
+    peer.remove({ start: at, end: (at as number) + 1 })
   else peer.replace(input, at, (at as number) + 1)
 }

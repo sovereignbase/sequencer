@@ -129,7 +129,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.remove(0, 3)
+    projection.remove({ start: 0, end: 3 })
     expect_projection(projection, [
       'g',
       'h',
@@ -150,7 +150,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.remove(5, 9)
+    projection.remove({ start: 5, end: 9 })
     expect_projection(projection, [
       'g',
       'h',

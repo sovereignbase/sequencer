@@ -200,7 +200,7 @@ function edit(
     const key = index % 8,
       expected = new Map(before as Map<number, unknown>)
     if (kind === 1) {
-      peer.remove(key)
+      peer.remove({ start: key })
       expected.delete(key)
     } else {
       peer.replace(value, key)
@@ -218,7 +218,7 @@ function edit(
       end = Math.min(8, at + width),
       expected = (before as unknown[]).slice()
     if (kind === 1) {
-      peer.remove(at, end)
+      peer.remove({ start: at, end })
       expected.fill(undefined, at, end)
     } else {
       peer.replace([value], at, end)
@@ -235,7 +235,7 @@ function edit(
     end = Math.min(length, at + width),
     input = mode === 'text' ? String.fromCharCode(65 + (value & 15)) : [value]
   if (kind === 0) peer.insert({ value: input, at })
-  else if (kind === 1) peer.remove(at, end)
+  else if (kind === 1) peer.remove({ start: at, end })
   else peer.replace(input, at, end)
   const remove = kind === 0 ? 0 : end - at,
     inserted = kind === 1 ? (mode === 'text' ? '' : []) : input

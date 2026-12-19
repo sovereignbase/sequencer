@@ -17,6 +17,7 @@ import type {
   FrameParams,
   FootageParams,
   InsertParams,
+  RemoveParams,
 } from './types/parameters.js'
 
 import {
@@ -354,24 +355,22 @@ export class Projection<
   }
 
   /** Removes a half-open range, a map key, or the current value. */
-  public remove(
-    start?: M extends 'map' ? K : M extends 'value' ? never : number,
-    end?: M extends 'map' | 'value' ? never : number
-  ): void {
+  public remove(params?: RemoveParams<M, K>): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+      const { start, end } = params ?? {}
       if (this.mode === 'map') {
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
             'Map keys do not have range ends.'
           )
-        if (start !== undefined) this.assertKey(start)
+        if (start !== undefined) void this.assertKey(start)
       } else if (this.mode === 'value') {
         if (start !== undefined || end !== undefined)
           throw new SequencerError('CALLER_ERROR', 'value mode has no range.')
-      } else this.assertRange(start, end)
-      remove(this, start, end)
+      } else void this.assertRange(start, end)
+      void remove(this, start, end)
     } catch (cause) {
       throw unknownError(cause, 'remove')
     }

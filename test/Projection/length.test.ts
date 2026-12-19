@@ -38,7 +38,7 @@ describe('Projection.length', () => {
       projection.insert({ value: [], at: 'b' })
       projection.insert({ value: 'replacement', at: 'a' })
       expect(projection.length).toBe(2)
-      projection.remove('a')
+      projection.remove({ start: 'a' })
       expect(projection.length).toBe(1)
     } finally {
       projection.destroy()

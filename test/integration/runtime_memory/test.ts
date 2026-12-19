@@ -125,7 +125,7 @@ describe('Runtime memory estimates', () => {
         [insertion([0, 0, 0, 100, 0, 4]), ['a']],
       ])
       const before = runtime.memory().javascriptBytes
-      projection.remove(3, 4)
+      projection.remove({ start: 3, end: 4 })
       expect(runtime.memory().javascriptBytes).toBeLessThanOrEqual(before)
       expect(projection.footage()).toEqual(['a', undefined, undefined])
     } finally {

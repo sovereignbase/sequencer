@@ -115,10 +115,10 @@ describe('overlapping remove ownership', () => {
           const start = indexSelector % length
           gossip.push(
             publish(replica, () =>
-              replica.remove(
+              replica.remove({
                 start,
-                Math.min(length - 1, start + frameCount - 1) + 1
-              )
+                end: Math.min(length - 1, start + frameCount - 1) + 1,
+              })
             )
           )
         }

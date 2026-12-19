@@ -354,7 +354,7 @@ describe('Incoming validation', () => {
     })
     sender.group((editor) => {
       editor.insert({ value: [1, 2], at: 0 })
-      editor.remove(1, 2)
+      editor.remove({ start: 1, end: 2 })
     })
     const entry = (gossip as unknown[])[1] as readonly [
       Uint8Array,
@@ -713,7 +713,7 @@ describe('Randomized incoming data', () => {
                 const at = edit.position % model.length,
                   count = Math.min(edit.width, model.length - at)
                 if (edit.operation === 1) {
-                  editor.remove(at, at + count)
+                  editor.remove({ start: at, end: at + count })
                   model.splice(at, count)
                 } else {
                   editor.replace(edit.values, at, at + count)
@@ -912,7 +912,7 @@ describe('Missing Footage and validation reentrancy', () => {
           ? '\0'.repeat(4) + 'x\0'
           : [undefined, undefined, undefined, undefined, 'x', undefined]
       )
-      projection.remove(0, 1)
+      projection.remove({ start: 0, end: 1 })
       expect(projection.footage()).toEqual(
         mode === 'text'
           ? '\0'.repeat(3) + 'x\0'
@@ -1052,7 +1052,7 @@ describe('Omitted incoming Footage ownership', () => {
   it('partially removes an absent List binding without materializing it', () => {
     const projection = track(new Projection({ mode: 'list', actorID: 1 }))
     projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 4])]])
-    projection.remove(1, 2)
+    projection.remove({ start: 1, end: 2 })
     expect(projection.footage()).toEqual([undefined, undefined, undefined])
   })
 

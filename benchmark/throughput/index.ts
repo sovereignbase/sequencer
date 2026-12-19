@@ -223,7 +223,7 @@ function prepare(
     for (let index = 0; index < count; ++index) {
       const at = sender.length - 1
       if (operation === 'apply.remove' || operation === 'apply.duplicateRemove')
-        sender.remove(at, at + 1)
+        sender.remove({ start: at, end: at + 1 })
       else if (
         operation === 'apply.replace' ||
         operation === 'apply.duplicateReplace'
@@ -283,7 +283,7 @@ function prepare(
       case 'remove.random':
       case 'remove.sameIndex': {
         const at = position(operation, index)
-        return state.remove(at, at + 1)
+        return state.remove({ start: at, end: at + 1 })
       }
       case 'replace.head':
       case 'replace.tail':

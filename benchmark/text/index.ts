@@ -107,7 +107,7 @@ function prepare(
   )
     state.insert({ value: input, at: 0 })
   if (operation === 'sequence.edited') {
-    state.remove(middle, middle + 1)
+    state.remove({ start: middle, end: middle + 1 })
     --expectedLength
   } else if (operation === 'sequence.masked') {
     const silent = new PeerProjection<Representation, string>({
@@ -119,7 +119,7 @@ function prepare(
     silent.destroy()
     for (let index = 31; index >= 0; --index) {
       const at = index * Math.floor(text.length / 32)
-      state.remove(at, at + 1)
+      state.remove({ start: at, end: at + 1 })
     }
     expectedLength -= 32
   }
@@ -140,7 +140,7 @@ function prepare(
           return state.remove()
         case 'remove.middle':
           expectedLength = text.length - 1
-          return state.remove(middle, middle + 1)
+          return state.remove({ start: middle, end: middle + 1 })
         case 'replace.middle':
           return state.replace(
             mode === 'text' ? 'y' : ['y'],

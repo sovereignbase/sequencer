@@ -223,3 +223,9 @@ export type InsertParams<
   at?: M extends 'map' ? K : M extends 'value' ? never : number
   attachment?: M extends 'tuple' | 'map' | 'value' ? never : A
 }
+
+/** */
+export type RemoveParams<M extends Mode, K extends Autonymous = Autonymous> = {
+  start?: M extends 'map' ? K : M extends 'value' ? never : number
+  end?: M extends 'map' | 'value' ? never : number
+}

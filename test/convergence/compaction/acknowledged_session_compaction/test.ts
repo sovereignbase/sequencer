@@ -31,7 +31,7 @@ it.each([false, true])(
       for (const peer of [author, remote])
         peer.apply([peer.id, acknowledgement([1]), acknowledgement([2])])
       const received = observe(remote, () =>
-        remote.apply(publish(author, () => author.remove(1, 2)))
+        remote.apply(publish(author, () => author.remove({ start: 1, end: 2 })))
       )!
       author.apply(received.gossip)
       const snapshot = author.sequence()
@@ -158,9 +158,9 @@ it('keeps all masks until every active Actor reports the complete removal Sessio
   for (const peer of [author, remote])
     peer.apply([peer.id, acknowledgement([1]), acknowledgement([2])])
   try {
-    const first = publish(author, () => author.remove(0, 1))
+    const first = publish(author, () => author.remove({ start: 0, end: 1 }))
     author.apply(observe(remote, () => remote.apply(first)).gossip)
-    const second = publish(author, () => author.remove(0, 1))
+    const second = publish(author, () => author.remove({ start: 0, end: 1 }))
     const retained = author.sequence()
     expect(
       sequenceInsertions(retained).filter((entry) => (entry[0][5] | 0) < 0)
@@ -193,7 +193,7 @@ it.each(['empty', 'prefix', 'complete'] as const)(
     try {
       author.insert({ value: ['a', 'b'], at: 0 })
       author.insert({ value: ['c', 'd', 'e', 'f'], at: 2 })
-      author.remove(1, 4)
+      author.remove({ start: 1, end: 4 })
       const snapshot = structuredClone(author.sequence())
       expect(snapshot[2]).toEqual(['a', 'e', 'f'])
       // The joining Actor receives this checkpoint's coordinates, never a prefix
@@ -320,7 +320,7 @@ it.each([false, true])(
       )
       snapshotAuthor.apply(prefix)
       snapshotAuthor.apply(extension)
-      snapshotAuthor.remove(1, 3)
+      snapshotAuthor.remove({ start: 1, end: 3 })
       const snapshot = snapshotAuthor.sequence()
       expect(
         sequenceInsertions(snapshot).some((entry) => (entry[0][5] | 0) < 0)
@@ -349,7 +349,7 @@ it('keeps an exported compacted snapshot isolated from later removals', () => {
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['a', 'b', 'c'], at: 0 })
-  author.remove(0, 1)
+  author.remove({ start: 0, end: 1 })
   const restored = new Projection<'list', string>({
     mode: 'list',
     actorID: 2,
@@ -357,10 +357,10 @@ it('keeps an exported compacted snapshot isolated from later removals', () => {
   })
   try {
     restored.apply([restored.id, acknowledgement([3])])
-    restored.remove(0, 1)
+    restored.remove({ start: 0, end: 1 })
     const snapshot = restored.sequence()
     const retained = structuredClone(snapshot)
-    restored.remove(0, 1)
+    restored.remove({ start: 0, end: 1 })
     expect(snapshot).toEqual(retained)
     const hydrated = new Projection<'list', string>({
       mode: 'list',
@@ -423,7 +423,7 @@ it("accepts a disconnected author's suffix while its acknowledgement blocks comp
       )
     ).toBe(true)
     const retained = structuredClone(suffix)
-    remover.remove(0, 1)
+    remover.remove({ start: 0, end: 1 })
     expect(suffix).toEqual(retained)
     expect(remover.footage()).toEqual(['Y'])
   } finally {

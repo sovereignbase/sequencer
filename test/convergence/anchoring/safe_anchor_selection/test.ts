@@ -78,7 +78,9 @@ describe('safe local anchor selection', () => {
     projection.apply([projection.id, acknowledgement([2])])
     projection.insert({ value: ['a'], at: 0 })
     projection.insert({ value: ['b', 'c', 'd', 'e', 'f', 'g'], at: 0 })
-    const removal = publish(projection, () => projection.remove(0, 6))
+    const removal = publish(projection, () =>
+      projection.remove({ start: 0, end: 6 })
+    )
     projection.insert({ value: ['tail'], at: 1 })
     const update = publish(projection, () =>
       projection.insert({ value: ['head'], at: 0 })
@@ -139,7 +141,7 @@ describe('safe local anchor selection', () => {
         author.insert({ value: ['p', 'q', 'r', 's'], at: 3 })
       )
     )
-    const removal = publish(author, () => author.remove(0, 7))
+    const removal = publish(author, () => author.remove({ start: 0, end: 7 }))
     deliver(author, editor, removal)
     const update = publish(editor, () =>
       editor.insert({ value: ['head'], at: 0 })
@@ -220,7 +222,9 @@ describe('safe local anchor selection', () => {
         editor,
         publish(author, () => author.insert({ value: frames('e', 30), at: 8 }))
       )
-      const removal = publish(author, () => author.remove(8, 38))
+      const removal = publish(author, () =>
+        author.remove({ start: 8, end: 38 })
+      )
       deliver(author, editor, removal)
       deliver(
         author,
@@ -230,7 +234,7 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.remove(110, 121))
+        publish(author, () => author.remove({ start: 110, end: 121 }))
       )
       expect(author.footage()).toEqual([...prefix, ...retained, ...suffix])
       author.frame({ at: 0 })
@@ -301,7 +305,7 @@ describe('safe local anchor selection', () => {
     deliver(
       editor,
       author,
-      publish(editor, () => editor.remove(2, 3))
+      publish(editor, () => editor.remove({ start: 2, end: 3 }))
     )
     const surviving =
       gossipInsertions(right)[0][0][3] > gossipInsertions(left)[0][0][3]
@@ -414,7 +418,7 @@ describe('safe local anchor selection', () => {
     deliver(
       author,
       editor,
-      publish(author, () => author.remove(0, 1))
+      publish(author, () => author.remove({ start: 0, end: 1 }))
     )
     expect(editor.footage()).toEqual(['b', 'x', 'a'])
     const update = publish(editor, () => editor.replace(['y'], 1, 2))
@@ -459,7 +463,7 @@ describe('safe local anchor selection', () => {
     projection.insert({ value: ['b'], at: 1 })
     projection.insert({ value: ['c'], at: 2 })
     projection.insert({ value: ['x'], at: 2 })
-    projection.remove(1, 2)
+    projection.remove({ start: 1, end: 2 })
     const update = publish(projection, () => projection.replace(['y'], 1, 2))
     const removal = gossipInsertions(update)[0]
     expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
@@ -519,7 +523,7 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.remove(1, 2))
+        publish(author, () => author.remove({ start: 1, end: 2 }))
       )
       const update = publish(editor, () => editor.replace(['y'], 1, 2))
       expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([

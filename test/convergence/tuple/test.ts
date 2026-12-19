@@ -155,7 +155,7 @@ describe('Tuple indices', () => {
     b.addEventListener('gossip', (event) => replies.push(event.detail))
     a.insert({ value: ['a', 'b', 'c'], at: 1 })
     for (const packet of packets.splice(0)) b.apply(packet)
-    a.remove(2, 3)
+    a.remove({ start: 2, end: 3 })
     expect(sequenceMetadata(a.sequence()[1]).insertions).toHaveLength(4)
     for (const packet of packets) b.apply(packet)
     for (const reply of replies) a.apply(reply)
@@ -177,7 +177,7 @@ describe('Tuple indices', () => {
   it('retains removals until the missing Actor retires', () => {
     const p = create('tuple')
     p.apply([p.id, version('tuple', 100, 'a')])
-    p.remove(2, 3)
+    p.remove({ start: 2, end: 3 })
     expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(2)
     p.retire(2)
     expect(sequenceMetadata(p.sequence()[1]).insertions).toEqual([])
@@ -226,8 +226,8 @@ function current(p: Projection<Mode, string>) {
   return p.frame({ at: p.mode === 'map' ? 'key' : p.mode === 'tuple' ? 2 : 0 })
 }
 function remove(p: Projection<Mode, string>) {
-  if (p.mode === 'tuple') p.remove(2, 3)
-  else if (p.mode === 'map') p.remove('key')
+  if (p.mode === 'tuple') p.remove({ start: 2, end: 3 })
+  else if (p.mode === 'map') p.remove({ start: 'key' })
   else p.remove()
 }
 function permutations() {

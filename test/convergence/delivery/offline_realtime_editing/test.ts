@@ -142,7 +142,9 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
     ),
   ]
   online.push(
-    accepted(publish(online_1, () => online_1.remove(online_1.length - 1)))
+    accepted(
+      publish(online_1, () => online_1.remove({ start: online_1.length - 1 }))
+    )
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
@@ -191,7 +193,11 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
         offline_1.insert({ value: ['offline-trash'], at: offline_1.length })
       )
     ),
-    accepted(publish(offline_1, () => offline_1.remove(offline_1.length - 1))),
+    accepted(
+      publish(offline_1, () =>
+        offline_1.remove({ start: offline_1.length - 1 })
+      )
+    ),
     accepted(
       publish(offline_1, () =>
         offline_1.insert({ value: ['offline-1-2'], at: offline_1.length })
@@ -236,7 +242,11 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
         offline_3.insert({ value: ['offline-trash'], at: offline_3.length })
       )
     ),
-    accepted(publish(offline_3, () => offline_3.remove(offline_3.length - 1))),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.remove({ start: offline_3.length - 1 })
+      )
+    ),
     accepted(
       publish(offline_3, () =>
         offline_3.insert({ value: ['offline-old'], at: offline_3.length })

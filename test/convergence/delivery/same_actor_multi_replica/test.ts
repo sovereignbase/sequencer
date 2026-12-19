@@ -90,7 +90,7 @@ describe('same actor in multiple replicas', () => {
     const rightInsert = publish(right, () =>
       right.insert({ value: ['right-0', 'right-1'], at: 3 })
     )
-    const rightRemove = publish(right, () => right.remove(1, 3))
+    const rightRemove = publish(right, () => right.remove({ start: 1, end: 3 }))
     expect(gossipInsertions(leftInsert)[0][0][3]).not.toBe(
       gossipInsertions(rightInsert)[0][0][3]
     )

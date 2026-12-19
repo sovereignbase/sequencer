@@ -84,17 +84,17 @@ export function edit(peer: TestPeer, editor: number, ordinal: number) {
   try {
     if (mode === 'value') p.replace(value)
     else if (mode === 'map') {
-      if (editor === 2) p.remove(ordinal)
+      if (editor === 2) p.remove({ start: ordinal })
       else p.replace(value, editor === 0 ? 100 + ordinal : ordinal)
     } else if (mode === 'tuple') {
-      if (editor === 2) p.remove(ordinal, ordinal + 1)
+      if (editor === 2) p.remove({ start: ordinal, end: ordinal + 1 })
       else p.replace([value], ordinal, ordinal + 1)
     } else {
       const input = mode === 'text' ? value : [value],
         at = ordinal % p.length
       if (editor === 0) p.insert({ value: input, at: p.length })
       else if (editor === 1) p.replace(input, at, at + 1)
-      else p.remove(at, at + 1)
+      else p.remove({ start: at, end: at + 1 })
     }
   } finally {
     peer.authoring = false

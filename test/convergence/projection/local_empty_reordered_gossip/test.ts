@@ -150,7 +150,9 @@ describe('local emptying and reordered gossip', () => {
             break
           case 3:
             if (length)
-              delta = publish(peer, () => peer.remove(length - 1, length))
+              delta = publish(peer, () =>
+                peer.remove({ start: length - 1, end: length })
+              )
             break
           case 4:
             if (length)

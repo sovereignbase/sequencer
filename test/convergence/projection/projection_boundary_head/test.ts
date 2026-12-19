@@ -19,7 +19,7 @@ describe('head projection boundary', () => {
     const insertion = publish(author, () =>
       author.insert({ value: ['a', 'b', 'c'], at: 0 })
     )
-    const removal = publish(author, () => author.remove(0, 1))
+    const removal = publish(author, () => author.remove({ start: 0, end: 1 }))
     const applied = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,

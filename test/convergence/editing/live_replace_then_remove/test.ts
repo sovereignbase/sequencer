@@ -76,7 +76,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.remove(0, 86))
+      publish(primary, () => primary.remove({ start: 0, end: 86 }))
     )
     gossip(
       primary,
@@ -103,7 +103,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.remove(0, 77))
+      publish(primary, () => primary.remove({ start: 0, end: 77 }))
     )
     gossip(
       primary,
@@ -129,7 +129,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.remove(28, 118))
+      publish(primary, () => primary.remove({ start: 28, end: 118 }))
     )
     gossip(
       primary,
@@ -156,7 +156,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.remove(73, 161))
+      publish(primary, () => primary.remove({ start: 73, end: 161 }))
     )
     gossip(
       primary,
@@ -183,7 +183,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.remove(138, 166))
+      publish(primary, () => primary.remove({ start: 138, end: 166 }))
     )
   })
 })

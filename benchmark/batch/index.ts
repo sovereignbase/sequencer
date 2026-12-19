@@ -129,7 +129,7 @@ function authorEdits(
       if (action.kind === 'insert')
         source.insert({ value: action.text, at: action.at })
       else if (action.kind === 'remove')
-        source.remove(action.at, action.end + 1)
+        source.remove({ start: action.at, end: action.end + 1 })
       else source.replace(action.text, action.at, action.end + 1)
     }
   }

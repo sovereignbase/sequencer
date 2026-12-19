@@ -74,15 +74,21 @@ describe('projection equivalence before and after hydration', () => {
         for (const peer of peers.slice(1)) peer.apply(roots)
         const removals = [
           local.id,
-          ...publish(local, () => local.remove(101, 121)).slice(1),
-          ...publish(local, () => local.remove(2981, 3001)).slice(1),
+          ...publish(local, () => local.remove({ start: 101, end: 121 })).slice(
+            1
+          ),
+          ...publish(local, () =>
+            local.remove({ start: 2981, end: 3001 })
+          ).slice(1),
         ]
         for (const peer of peers.slice(1)) {
           const reply = observe(peer, () => peer.apply(removals))!
           local.apply(reply.gossip)
         }
         // Actor 3 has acknowledged the earlier Session, but not this new removal.
-        local.apply(publish(peers[1], () => peers[1].remove(50, 60)))
+        local.apply(
+          publish(peers[1], () => peers[1].remove({ start: 50, end: 60 }))
+        )
         const expected = local.footage({})
         expect(expected.length).toBe(text.length + 1 - 50)
         expect(
@@ -170,7 +176,7 @@ describe('projection equivalence before and after hydration', () => {
       }
       // The active remote has not received the removal, so its mask cannot compact.
       local.apply([local.id, acknowledgement([4])])
-      const removal = publish(local, () => local.remove(0, 1))
+      const removal = publish(local, () => local.remove({ start: 0, end: 1 }))
       const insertion = publish(local, () =>
         local.insert({ value: ['X'], at: 0 })
       )
@@ -241,9 +247,9 @@ describe('projection equivalence before and after hydration', () => {
       ),
     })
     expect(projection.footage()).toEqual(['a', 'A', 'b', 'B', 'c', 'tail'])
-    projection.remove(4, 5)
-    projection.remove(2, 3)
-    projection.remove(0, 1)
+    projection.remove({ start: 4, end: 5 })
+    projection.remove({ start: 2, end: 3 })
+    projection.remove({ start: 0, end: 1 })
     expect(projection.footage()).toEqual(['A', 'B', 'tail'])
     // Export may discard eligible history, but the live Projection and retained child ordering stay unchanged.
     const snapshot = projection.sequence()

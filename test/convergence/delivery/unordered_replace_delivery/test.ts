@@ -110,10 +110,10 @@ describe('unordered replace delivery', () => {
           const start = indexSelector % length
           mutations.push(
             publish(replica, () =>
-              replica.remove(
+              replica.remove({
                 start,
-                Math.min(length - 1, start + frameCount - 1) + 1
-              )
+                end: Math.min(length - 1, start + frameCount - 1) + 1,
+              })
             )
           )
         }

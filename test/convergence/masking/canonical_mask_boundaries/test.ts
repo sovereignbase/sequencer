@@ -153,7 +153,9 @@ it('retains an offline insertion inside a coalesced deleted prefix', () => {
     actorID: 2,
     trustedSequence: seed(),
   })
-  const removal = publish(receiver, () => receiver.remove(0, 63))
+  const removal = publish(receiver, () =>
+    receiver.remove({ start: 0, end: 63 })
+  )
   receiver.apply(publish(author, () => author.insert({ value: [999], at: 32 })))
   author.apply(removal)
   expect(receiver.footage()).toEqual([999, 63])
@@ -221,7 +223,7 @@ it('keeps a gate in another root subtree across a fragmented remote removal', ()
   })
   receiver.apply([receiver.id, [insertion([100, 0, 1, 200, 0, 1]), ['X']]])
   expect(receiver.frame({ at: 0 })).toBe('B')
-  receiver.apply(publish(author, () => author.remove(1, 3)))
+  receiver.apply(publish(author, () => author.remove({ start: 1, end: 3 })))
   expect(receiver.footage()).toEqual(['B', 'X'])
 })
 it('omits a retained mask whose entire range is represented by compacted removal', () => {
@@ -261,7 +263,8 @@ it('compacts separate removals that together consume an entire original Footage'
     trustedSequence: emptySequence,
   })
   projection.insert({ value: ['a', 'b', 'c'], at: 0 })
-  for (let index = 0; index < 3; ++index) projection.remove(0, 1)
+  for (let index = 0; index < 3; ++index)
+    projection.remove({ start: 0, end: 1 })
   expect(sequenceInsertions(projection.sequence())).toEqual([])
   expect(projection.footage()).toEqual([])
 })

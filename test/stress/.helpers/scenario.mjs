@@ -86,7 +86,7 @@ try {
       value = `r${replicaIndex}-o${operationIndex}`
     if (mode === 'map' || mode === 'value') {
       const at = mode === 'map' ? operation.index_selector % 8 : undefined
-      if (operation.kind === 'remove') projection.remove(at)
+      if (operation.kind === 'remove') projection.remove({ start: at })
       else projection.replace(value, at)
       continue
     }
@@ -102,7 +102,7 @@ try {
               { length: operation.frame_count },
               (_, frame) => `${value}-f${frame}`
             )
-    if (operation.kind === 'remove') projection.remove(at, end)
+    if (operation.kind === 'remove') projection.remove({ start: at, end })
     else if (operation.kind === 'replace' && size)
       projection.replace(input, at, end)
     else projection.insert({ value: input, at: Number.isNaN(at) ? 0 : at })

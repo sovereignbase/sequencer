@@ -53,7 +53,7 @@ it('reports a head insertion at zero after resolving a free original zero in the
   )
   deliver(
     0,
-    publish(peers[0], () => peers[0].remove(0, 2))
+    publish(peers[0], () => peers[0].remove({ start: 0, end: 2 }))
   )
   deliver(
     0,
@@ -71,11 +71,11 @@ it('reports a head insertion at zero after resolving a free original zero in the
   )
   deliver(
     0,
-    publish(peers[0], () => peers[0].remove(42, 43))
+    publish(peers[0], () => peers[0].remove({ start: 42, end: 43 }))
   )
   deliver(
     0,
-    publish(peers[0], () => peers[0].remove(20, 22))
+    publish(peers[0], () => peers[0].remove({ start: 20, end: 22 }))
   )
   for (const peer of peers) {
     peer.footage()
@@ -215,7 +215,9 @@ it.each([false, true])(
                       author.insert({ value: frames, at: start })
                     )
                   : op.kind === 'remove'
-                    ? publish(author, () => author.remove(start, end + 1))
+                    ? publish(author, () =>
+                        author.remove({ start, end: end + 1 })
+                      )
                     : publish(author, () =>
                         author.replace(frames, start, end + 1)
                       )

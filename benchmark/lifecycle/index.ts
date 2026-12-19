@@ -136,7 +136,7 @@ const removeAt = (
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const strip = runtime.strips.at(stripIndex)
   timeOperation(runtime, direction, operationName, () =>
-    runtime.state.remove(frameIndex, frameIndex + strip.length)
+    runtime.state.remove({ start: frameIndex, end: frameIndex + strip.length })
   )
   synchronize(runtime.state, runtime.peer)
   runtime.strips.remove(stripIndex)

@@ -29,7 +29,7 @@ describe('overlapping remove gate', () => {
         })
     )
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(replicas[2], () => replicas[2].remove(0, 2)),
+      publish(replicas[2], () => replicas[2].remove({ start: 0, end: 2 })),
       publish(
         // Mask owns the original base Frames.
         replicas[0],
@@ -44,11 +44,11 @@ describe('overlapping remove gate', () => {
       publish(replicas[1], () =>
         replicas[1].replace(['replacement-0', 'replacement-1'], 0, 2)
       ),
-      publish(replicas[1], () => replicas[1].remove(0, 2)),
+      publish(replicas[1], () => replicas[1].remove({ start: 0, end: 2 })),
       publish(
         // A later mask owns replacement content, not the earlier base.
         replicas[2],
-        () => replicas[2].remove(2, 3)
+        () => replicas[2].remove({ start: 2, end: 3 })
       ),
     ]
     // Baseline reconstruction in collection order.

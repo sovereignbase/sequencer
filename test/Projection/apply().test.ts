@@ -212,7 +212,7 @@ describe('Projection.apply() dictionary keys', () => {
       for (const packet of packets.splice(0)) b.apply(packet)
       expect(b.length).toBe(1)
       expect(changes).toEqual([[['key', undefined]]])
-      a.remove('key')
+      a.remove({ start: 'key' })
       for (const packet of packets.splice(0)) b.apply(packet)
       expect(b.length).toBe(0)
       expect(changes).toEqual([[['key', undefined]], [['key']]])

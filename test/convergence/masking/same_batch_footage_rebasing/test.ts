@@ -38,7 +38,7 @@ it.each(['apply', 'merge'] as const)(
         ...publish(author, () =>
           author.insert({ value: ['a', 'b', 'c', 'd', 'e'], at: 0 })
         ).slice(1),
-        ...publish(author, () => author.remove(0, 3)).slice(1),
+        ...publish(author, () => author.remove({ start: 0, end: 3 })).slice(1),
       ]
       const before: Array<string | undefined> = receiver.footage()
       const result =

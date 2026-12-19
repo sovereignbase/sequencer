@@ -88,7 +88,7 @@ describe('sequence jump preoptimization', () => {
       const index = (i * 37) % expected.length
       const removing = i % 3 === 0
       const update = removing
-        ? publish(local, () => local.remove(index, index + 1))
+        ? publish(local, () => local.remove({ start: index, end: index + 1 }))
         : publish(local, () => local.insert({ value: [-i], at: index }))
       expected.splice(index, removing ? 1 : 0, ...(removing ? [] : [-i]))
       const result = observe(remote, () => remote.apply(update))!

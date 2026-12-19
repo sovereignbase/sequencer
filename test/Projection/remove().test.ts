@@ -23,7 +23,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
           try {
             populate(projection, values)
             if (mode === 'map') {
-              projection.remove(start)
+              projection.remove({ start })
               const expected = new Map(values.map((value, key) => [key, value]))
               expected.delete(start)
               expect(
@@ -39,7 +39,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
               expect(projection.footage()).toBeUndefined()
               expect(projection.length).toBe(0)
             } else {
-              projection.remove(start, end)
+              projection.remove({ start, end })
               const expected =
                 mode === 'tuple'
                   ? values.map((value, index) =>
@@ -103,9 +103,9 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
                     selector >= 0 &&
                     selector <= 3)
             if (!valid) {
-              expect(() => projection.remove(selector as never)).toThrow(
-                SequencerError
-              )
+              expect(() =>
+                projection.remove({ start: selector as never })
+              ).toThrow(SequencerError)
               expect(projection.footage()).toEqual(before)
             }
           }
@@ -123,9 +123,9 @@ describe('Projection.remove() Dict range restrictions', () => {
     const projection = create('map')
     try {
       projection.insert({ value: 'x', at: 'key' })
-      expect(() => projection.remove('key', 1 as never)).toThrowError(
-        expect.objectContaining({ code: 'CALLER_ERROR' })
-      )
+      expect(() =>
+        projection.remove({ start: 'key', end: 1 as never })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       expect(projection.frame({ at: 'key' })).toBe('x')
     } finally {
       projection.destroy()

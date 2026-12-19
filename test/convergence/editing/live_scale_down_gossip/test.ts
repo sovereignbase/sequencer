@@ -87,7 +87,10 @@ const removeAt = (runtime: Runtime, stripIndex: number): void => {
     runtime.state,
     runtime.peer,
     publish(runtime.state, () =>
-      runtime.state.remove(frameIndex, frameIndex + strip.length)
+      runtime.state.remove({
+        start: frameIndex,
+        end: frameIndex + strip.length,
+      })
     )
   )
   runtime.strips.remove(stripIndex)

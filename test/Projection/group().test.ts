@@ -21,7 +21,9 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
           violations.push(event.detail)
         )
         try {
-          sender.group(() => sender.remove(mode === 'map' ? 'key' : undefined))
+          sender.group(() =>
+            sender.remove({ start: mode === 'map' ? 'key' : undefined })
+          )
           expect(gossip).toHaveLength(1)
           receiver.apply(decode(encode(gossip[0])))
           expect(violations).toEqual([])

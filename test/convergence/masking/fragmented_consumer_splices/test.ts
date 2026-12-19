@@ -77,8 +77,8 @@ it('reports replacement splices against the view left by preceding removals', ()
 })
 it('omits zero-effect mask fragments after earlier overlapping removals', () => {
   const { author, receiver } = fixture()
-  receiver.remove(1, 2)
-  receiver.remove(3, 4)
+  receiver.remove({ start: 1, end: 2 })
+  receiver.remove({ start: 3, end: 4 })
   const view = receiver.footage().slice()
   const result = observe(receiver, () =>
     receiver.apply(structuredClone(publish(author, () => author.remove())))

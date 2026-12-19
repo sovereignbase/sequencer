@@ -28,7 +28,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
               expected.delete(start)
               expect(
                 new Map(
-                  projection.footage(undefined, undefined, true) as [
+                  projection.footage({ withAttachments: true }) as [
                     number,
                     number,
                   ][]

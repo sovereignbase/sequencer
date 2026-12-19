@@ -137,7 +137,7 @@ type Peer = Projection<Mode, string>
 function view(peer: Peer): unknown {
   return peer.mode === 'map'
     ? new Map(
-        peer.footage(undefined, undefined, true) as [string | number, string][]
+        peer.footage({ withAttachments: true }) as [string | number, string][]
       )
     : peer.footage()
 }

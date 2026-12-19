@@ -200,3 +200,13 @@ export type FrameParams<
   : true extends WithAttachment
     ? { withAttachment: WithAttachment }
     : unknown)
+
+/** */
+export type FootageParams<
+  M extends Mode,
+  WithAttachments extends boolean = false,
+> = {
+  inclusiveStart?: M extends 'map' | 'value' ? never : number
+  exclusiveEnd?: M extends 'map' | 'value' ? never : number
+  withAttachments?: M extends 'tuple' | 'value' ? never : WithAttachments
+}

@@ -204,7 +204,7 @@ function measure(
 function view(projection: Peer): unknown {
   return projection.mode === 'map'
     ? new Map(
-        projection.footage(undefined, undefined, true) as [
+        projection.footage({ withAttachments: true }) as [
           string | number,
           string,
         ][]

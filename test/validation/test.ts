@@ -268,7 +268,7 @@ describe('Incoming validation', () => {
     expect(decode).toHaveBeenCalledOnce()
     expect(frames).toEqual([1, 2, 3])
     expect(check.mock.calls.map((call) => call[0])).toEqual(['a', 'b'])
-    expect(p.footage(undefined, undefined, true)).toEqual([
+    expect(p.footage({ withAttachments: true })).toEqual([
       [[1, 2], 'a'],
       [[3], 'b'],
     ])
@@ -1084,7 +1084,7 @@ describe('Omitted incoming Footage ownership', () => {
     })
     const entry = packet[1] as unknown[]
     target.apply([target.id, [entry[0], undefined, entry[2]]])
-    expect(target.footage(undefined, undefined, true)).toEqual([
+    expect(target.footage({ withAttachments: true })).toEqual([
       ['\0', 'a'],
       ['\0', 'b'],
     ])

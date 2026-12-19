@@ -94,7 +94,7 @@ function populate(projection: Peer, size: number) {
 function view(projection: Peer): unknown {
   return projection.mode === 'map'
     ? new Map(
-        projection.footage(undefined, undefined, true) as [number, number][]
+        projection.footage({ withAttachments: true }) as [number, number][]
       )
     : projection.footage()
 }

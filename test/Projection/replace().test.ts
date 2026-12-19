@@ -29,7 +29,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
               expected.set(start, inserted)
               expect(
                 new Map(
-                  projection.footage(undefined, undefined, true) as [
+                  projection.footage({ withAttachments: true }) as [
                     number,
                     unknown,
                   ][]

@@ -167,7 +167,7 @@ export function runSuite(
         p.insert(mode === 'text' ? 'c' : ['c'], 2)
         same(p.attachments(), [0, 3, 'bold'])
         same(p.frame({ at: 1, withAttachment: true }), ['b', 'bold'])
-        same(p.footage(undefined, undefined, true), [
+        same(p.footage({ withAttachments: true }), [
           [mode === 'text' ? 'abc' : ['a', 'b', 'c'], 'bold'],
         ])
         const restored = create(mode, 2, p.sequence())
@@ -270,7 +270,7 @@ function same(actual: unknown, expected: unknown) {
 }
 function view(projection: Projection<Mode, unknown, unknown>) {
   return projection.mode === 'map'
-    ? projection.footage(undefined, undefined, true)
+    ? projection.footage({ withAttachments: true })
     : projection.footage()
 }
 function write(projection: Projection<Mode, unknown, unknown>, value: number) {

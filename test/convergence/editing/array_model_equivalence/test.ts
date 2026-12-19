@@ -81,7 +81,7 @@ it('reports a head insertion at zero after resolving a free original zero in the
     peer.footage()
     for (let index = peer.length - 1; index >= 0; --index)
       peer.frame({ at: index })
-    peer.footage(0, 2)
+    peer.footage({ inclusiveStart: 0, exclusiveEnd: 2 })
   }
   deliver(
     1,
@@ -241,9 +241,12 @@ it.each([false, true])(
                     expected.length - 1,
                     start + op.width - 1
                   )
-                  expect(peers[index].footage(start, end + 1)).toEqual(
-                    expected.slice(start, end + 1)
-                  )
+                  expect(
+                    peers[index].footage({
+                      inclusiveStart: start,
+                      exclusiveEnd: end + 1,
+                    })
+                  ).toEqual(expected.slice(start, end + 1))
                 }
               }
             }

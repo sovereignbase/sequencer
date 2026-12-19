@@ -307,7 +307,10 @@ function prepare(
               : operation === 'footage.random'
                 ? Math.floor(positions[index] * (lastStart + 1))
                 : fixedRangeStart
-        return state.footage(at, at + rangeLength)
+        return state.footage({
+          inclusiveStart: at,
+          exclusiveEnd: at + rangeLength,
+        })
       }
       case 'footage':
         return state.footage()

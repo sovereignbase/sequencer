@@ -112,7 +112,7 @@ describe.each(['list', 'text'] as const)(
         source.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0, 'bold')
         receiver.merge(source.sequence())
         expect(receiver.attachments()).toEqual([0, 2, 'bold'])
-        expect(receiver.footage(undefined, undefined, true)).toEqual([
+        expect(receiver.footage({ withAttachments: true })).toEqual([
           [mode === 'text' ? 'ab' : ['a', 'b'], 'bold'],
         ])
       } finally {
@@ -191,7 +191,7 @@ function input(mode: Mode, value: unknown): unknown {
 function view(p: ReturnType<typeof create>): unknown {
   return p.mode === 'map'
     ? new Map(
-        p.footage(undefined, undefined, true) as [string | number, unknown][]
+        p.footage({ withAttachments: true }) as [string | number, unknown][]
       )
     : p.footage()
 }

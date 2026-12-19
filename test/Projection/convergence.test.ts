@@ -252,7 +252,7 @@ function edit(
 function view(peer: Peer): unknown {
   return peer.mode === 'map'
     ? new Map(
-        peer.footage(undefined, undefined, true) as [string | number, unknown][]
+        peer.footage({ withAttachments: true }) as [string | number, unknown][]
       )
     : peer.footage()
 }

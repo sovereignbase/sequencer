@@ -162,7 +162,7 @@ describe('Projection.attachments() in dict mode', () => {
             )
             expect(
               new Map(
-                projection.footage(undefined, undefined, true) as [
+                projection.footage({ withAttachments: true }) as [
                   string | number,
                   unknown,
                 ][]
@@ -339,8 +339,8 @@ describe.each(['list', 'text'] as const)(
                   trustedSequence: before,
                 })
               try {
-                expect(restored.footage(undefined, undefined, true)).toEqual(
-                  source.footage(undefined, undefined, true)
+                expect(restored.footage({ withAttachments: true })).toEqual(
+                  source.footage({ withAttachments: true })
                 )
                 expect(previous.sequence()[2]).toEqual(before[2])
               } finally {
@@ -376,7 +376,7 @@ describe('Projection attachment payload identity', () => {
         edit.insert('a', 0, -0)
         edit.insert('b', 1, 0)
       })
-      expect(target.footage(undefined, undefined, true)).toEqual([
+      expect(target.footage({ withAttachments: true })).toEqual([
         ['a', -0],
         ['b', 0],
       ])

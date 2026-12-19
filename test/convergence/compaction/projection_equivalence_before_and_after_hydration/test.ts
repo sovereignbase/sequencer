@@ -81,7 +81,7 @@ describe('projection equivalence before and after hydration', () => {
         }
         // Actor 3 has acknowledged the earlier Session, but not this new removal.
         local.apply(publish(peers[1], () => peers[1].remove(50, 60)))
-        const expected = local.footage(undefined, undefined)
+        const expected = local.footage({})
         expect(expected.length).toBe(text.length + 1 - 50)
         expect(
           sequenceMetadata(local.sequence()[1]).insertions.filter(
@@ -93,10 +93,10 @@ describe('projection equivalence before and after hydration', () => {
           actorID: 4,
           trustedSequence: local.sequence(),
         })
-        expect(hydrated.footage(undefined, undefined)).toBe(expected)
+        expect(hydrated.footage({})).toBe(expected)
         const middle = Math.floor(expected.length / 2)
         hydrated.insert('Z', middle)
-        expect(hydrated.footage(undefined, undefined)).toBe(
+        expect(hydrated.footage({})).toBe(
           expected.slice(0, middle) + 'Z' + expected.slice(middle)
         )
       } finally {

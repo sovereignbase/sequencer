@@ -186,8 +186,8 @@ describe('Projection.apply() dictionary keys', () => {
       expect(violations).toEqual([])
       expect(a.frame({ at: 'shared' })).toBe(3)
       expect(b.frame({ at: 'shared' })).toBe(3)
-      expect(new Map(b.footage(undefined, undefined, true))).toEqual(
-        new Map(a.footage(undefined, undefined, true))
+      expect(new Map(b.footage({ withAttachments: true }))).toEqual(
+        new Map(a.footage({ withAttachments: true }))
       )
     } finally {
       b.destroy()
@@ -301,7 +301,7 @@ describe('Projection.apply() rejected native targets', () => {
       projection.apply(packet)
       expect(violations).toHaveLength(1)
       expect(violations[0]).toBe(packet)
-      expect(new Map(projection.footage(undefined, undefined, true))).toEqual(
+      expect(new Map(projection.footage({ withAttachments: true }))).toEqual(
         new Map([
           ['known', 1],
           ['other', 2],
@@ -393,7 +393,7 @@ function input(mode: Mode, value: unknown): unknown {
 function view(p: ReturnType<typeof create>): unknown {
   return p.mode === 'map'
     ? new Map(
-        p.footage(undefined, undefined, true) as [string | number, unknown][]
+        p.footage({ withAttachments: true }) as [string | number, unknown][]
       )
     : p.footage()
 }

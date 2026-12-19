@@ -104,7 +104,7 @@ export function runHistory(config: History) {
       end = Math.min(actual.length, start + 4)
     observations.push({
       context: `${context}: bounded reads`,
-      actual: projection.footage(start, end),
+      actual: projection.footage({ inclusiveStart: start, exclusiveEnd: end }),
       expected: actual.slice(start, end),
     })
     return actual

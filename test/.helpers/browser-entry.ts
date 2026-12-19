@@ -101,7 +101,7 @@ export function edit(peer: TestPeer, editor: number, ordinal: number) {
 /** Dictionary order is unspecified; compare entries by numeric key. */
 export function view(peer: TestPeer): unknown {
   return peer.state.mode === 'map'
-    ? (peer.state.footage(undefined, undefined, true) as [number, unknown][])
+    ? (peer.state.footage({ withAttachments: true }) as [number, unknown][])
         .slice()
         .sort((a, b) => a[0] - b[0])
     : peer.state.footage()

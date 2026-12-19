@@ -13,7 +13,9 @@ const expect_projection = (
   expect(projection.footage()).toEqual(expected)
   for (let index = expected.length - 1; index >= 0; --index) {
     expect(projection.frame({ at: index })).toBe(expected[index])
-    expect(projection.footage(index, index + 1)).toEqual([expected[index]])
+    expect(
+      projection.footage({ inclusiveStart: index, exclusiveEnd: index + 1 })
+    ).toEqual([expected[index]])
   }
 }
 describe('local emptying and reordered gossip', () => {

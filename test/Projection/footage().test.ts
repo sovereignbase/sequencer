@@ -1,5 +1,5 @@
 import fc from 'fast-check'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { Projection, type Mode } from '../../src/typescript/class.js'
 
 describe.each(modes())('Projection.footage() in %s mode', (mode) => {
@@ -78,7 +78,7 @@ describe('Projection.footage() mode restrictions', () => {
       const projection = create(mode)
       try {
         expect(() =>
-          projection.footage(undefined, undefined, true as never)
+          projection.footage({ withAttachments: true as never })
         ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       } finally {
         projection.destroy()
@@ -86,22 +86,19 @@ describe('Projection.footage() mode restrictions', () => {
     }
   )
 
-  it.each(['map', 'value'] as const)(
-    'rejects positional ranges in %s mode',
-    (mode) => {
-      const projection = create(mode)
-      try {
-        expect(() => projection.footage(0 as never)).toThrowError(
-          expect.objectContaining({ code: 'CALLER_ERROR' })
-        )
-        expect(() => projection.footage(undefined, 0 as never)).toThrowError(
-          expect.objectContaining({ code: 'CALLER_ERROR' })
-        )
-      } finally {
-        projection.destroy()
-      }
+  it.each(['map', 'value'] as const)('rejects ranges in %s mode', (mode) => {
+    const projection = create(mode)
+    try {
+      expect(() =>
+        projection.footage({ inclusiveStart: 0 as never })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+      expect(() =>
+        projection.footage({ exclusiveEnd: 0 as never })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+    } finally {
+      projection.destroy()
     }
-  )
+  })
 
   it.each(['list', 'text'] as const)(
     'returns unattached content as a single segment in %s mode',
@@ -110,9 +107,7 @@ describe('Projection.footage() mode restrictions', () => {
       const value = mode === 'text' ? 'abc' : ['a', 'b', 'c']
       try {
         projection.insert(value, 0)
-        expect(projection.footage(undefined, undefined, true)).toEqual([
-          [value],
-        ])
+        expect(projection.footage({ withAttachments: true })).toEqual([[value]])
       } finally {
         projection.destroy()
       }
@@ -131,11 +126,22 @@ describe('Projection.footage() attachment segments', () => {
       projection.insert(text, 0, 'a')
       projection.insert('y', text.length, 'b')
       projection.remove(1, text.length)
-      expect(projection.footage(undefined, undefined, true)).toEqual([
+      expect(projection.footage({ withAttachments: true })).toEqual([
         ['x', 'a'],
         ['y', 'b'],
       ])
-      expect(projection.footage(0, 1, true)).toEqual([['x', 'a']])
+      const plain = projection.footage({ inclusiveStart: 0, exclusiveEnd: 1 })
+      const attached = projection.footage({
+        inclusiveStart: 0,
+        exclusiveEnd: 1,
+        withAttachments: true,
+      })
+      expectTypeOf(plain).toEqualTypeOf<string>()
+      expectTypeOf(attached).toEqualTypeOf<
+        ReadonlyArray<readonly [string, string?]>
+      >()
+      expect(plain).toBe('x')
+      expect(attached).toEqual([['x', 'a']])
     } finally {
       projection.destroy()
     }
@@ -143,14 +149,57 @@ describe('Projection.footage() attachment segments', () => {
 })
 
 describe.each(['list', 'text', 'tuple'] as const)(
-  'Projection.footage() empty ranges in %s mode',
+  'Projection.footage() ranges in %s mode',
   (mode) => {
+    it('reads named ranges, defaults omitted bounds and rejects bounds outside Footage', () => {
+      fc.assert(
+        fc.property(
+          contents(mode),
+          fc.nat(),
+          fc.nat(),
+          (value, first, second) => {
+            const projection = create(mode)
+            const input = value as string | unknown[]
+            const start = first % (input.length + 1)
+            const end = start + (second % (input.length - start + 1))
+            try {
+              projection.insert(input, 0)
+              expect(
+                projection.footage({ inclusiveStart: start, exclusiveEnd: end })
+              ).toEqual(input.slice(start, end))
+              expect(projection.footage({ exclusiveEnd: end })).toEqual(
+                input.slice(0, end)
+              )
+              expect(projection.footage({ inclusiveStart: start })).toEqual(
+                input.slice(start)
+              )
+              expect(() =>
+                projection.footage({ exclusiveEnd: input.length + 1 })
+              ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+            } finally {
+              projection.destroy()
+            }
+          }
+        ),
+        { numRuns: 100 }
+      )
+    })
+
     it('returns an empty result without reading Frames', () => {
       const projection = create(mode)
       try {
         projection.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0)
-        expect(projection.footage(1, 1)).toEqual(mode === 'text' ? '' : [])
-        if (mode !== 'tuple') expect(projection.footage(1, 1, true)).toEqual([])
+        expect(
+          projection.footage({ inclusiveStart: 1, exclusiveEnd: 1 })
+        ).toEqual(mode === 'text' ? '' : [])
+        if (mode !== 'tuple')
+          expect(
+            projection.footage({
+              inclusiveStart: 1,
+              exclusiveEnd: 1,
+              withAttachments: true,
+            })
+          ).toEqual([])
       } finally {
         projection.destroy()
       }

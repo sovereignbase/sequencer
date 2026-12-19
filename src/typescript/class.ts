@@ -15,6 +15,7 @@ import type {
   FootageValidator,
   AttachmentsParams,
   FrameParams,
+  FootageParams,
 } from './types/parameters.js'
 
 import {
@@ -202,7 +203,7 @@ export class Projection<
             'CALLER_ERROR',
             'Map keys do not have range positions.'
           )
-      } else this.assertRange(inclusiveStart, exclusiveEnd)
+      } else void this.assertRange(inclusiveStart, exclusiveEnd)
       return attachments(
         this,
         inclusiveStart,
@@ -231,7 +232,7 @@ export class Projection<
           'withAttachment must be a boolean and is not supported in tuple or value mode.'
         )
       if (this.mode === 'map') {
-        if (at !== undefined) this.assertKey(at)
+        if (at !== undefined) void this.assertKey(at)
       } else if (
         at !== undefined &&
         (typeof at !== 'number' ||
@@ -257,12 +258,11 @@ export class Projection<
 
   /** Reads Footage, optionally paired with its attachments. */
   public footage<WithAttachments extends boolean = false>(
-    inclusiveStart?: M extends 'map' | 'value' ? never : number,
-    exclusiveEnd?: M extends 'map' | 'value' ? never : number,
-    withAttachments?: M extends 'tuple' | 'value' ? never : WithAttachments
+    params?: FootageParams<M, WithAttachments>
   ): FootageResult<F, M, A, WithAttachments, K> {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+      const { inclusiveStart, exclusiveEnd, withAttachments } = params ?? {}
       if (
         withAttachments !== undefined &&
         (this.mode === 'tuple' ||
@@ -279,7 +279,7 @@ export class Projection<
             'CALLER_ERROR',
             'Ranges are not supported in this mode.'
           )
-      } else this.assertRange(inclusiveStart, exclusiveEnd)
+      } else void this.assertRange(inclusiveStart, exclusiveEnd)
       return footage(
         this,
         inclusiveStart,
@@ -311,12 +311,12 @@ export class Projection<
    */
 
   /** Authors synchronous edits as one packed Gossip. Completed edits survive callback failure. */
-  public group(edit: (editor: Editor<F, M, A, K>) => void): void {
+  public group(edits: (editor: Editor<F, M, A, K>) => void): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (typeof edit !== 'function')
+      if (typeof edits !== 'function')
         throw new SequencerError('CALLER_ERROR', 'group() requires a function.')
-      group(this, edit)
+      void group(this, edits)
     } catch (cause) {
       throw unknownError(cause, 'group')
     }

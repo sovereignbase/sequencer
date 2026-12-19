@@ -37,7 +37,7 @@ map.replace('Lovelace', 'name')
 console.log(map.frame({ at: 'name' })) // 'Lovelace'
 console.log(map.attachments()) // ['name']
 console.log(map.footage()) // ['Lovelace']
-console.log(map.footage(undefined, undefined, true)) // [['name', 'Lovelace']]
+console.log(map.footage({ withAttachments: true })) // [['name', 'Lovelace']]
 map.remove('name')
 map.destroy()
 ```
@@ -257,7 +257,7 @@ const text = new Projection({ mode: 'text', actorID: 1 })
 text.insert('Hello', 0)
 text.replace('h', 0, 1)
 console.log(text.frame()) // 'h'
-console.log(text.footage(0, 4)) // 'hell'
+console.log(text.footage({ inclusiveStart: 0, exclusiveEnd: 4 })) // 'hell'
 const snapshot = text.sequence()
 const restored = new Projection({
   mode: 'text',
@@ -734,7 +734,11 @@ const text = new Projection<'text', never, { bold: boolean }>({
 text.insert('Hello', 0, { bold: true })
 text.insert('!', text.length)
 console.log(text.frame({ at: 1, withAttachment: true })) // ['e', { bold: true }]
-for (const [content, attachment] of text.footage(0, text.length, true)) {
+for (const [content, attachment] of text.footage({
+  inclusiveStart: 0,
+  exclusiveEnd: text.length,
+  withAttachments: true,
+})) {
   console.log(content, attachment)
 }
 text.destroy()
@@ -841,16 +845,16 @@ application predicates.
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-19T17:56:48.177Z · local run
+2026-12-19T18:18:36.259Z · local run
 
-The latest verification passed 608 Vitest tests and 342 compatibility checks.
+The latest verification passed 611 Vitest tests and 342 compatibility checks.
 Coverage was not collected in the latest Vitest run.
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-19T17:53:03.925Z · local run
+2026-12-19T18:19:13.824Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

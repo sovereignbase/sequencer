@@ -215,8 +215,8 @@ describe.each(['list', 'text'] as const)(
               : []),
             [mode === 'text' ? 'abcd' : ['a', 'b', 'c', 'd']],
           ]
-          expect(source.footage(undefined, undefined, true)).toEqual(segments)
-          expect(receiver.footage(undefined, undefined, true)).toEqual(segments)
+          expect(source.footage({ withAttachments: true })).toEqual(segments)
+          expect(receiver.footage({ withAttachments: true })).toEqual(segments)
           expect(source.attachments()).toEqual(
             attachedPrefix ? [0, 1, 'bold'] : []
           )

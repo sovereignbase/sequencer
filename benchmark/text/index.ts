@@ -163,7 +163,10 @@ function prepare(
         case 'frame.random':
           return state.frame(positions[cursor++ & 255])
         case 'footage.range':
-          return state.footage(middle, middle + 32)
+          return state.footage({
+            inclusiveStart: middle,
+            exclusiveEnd: middle + 32,
+          })
         case 'footage':
           return state.footage()
         default:

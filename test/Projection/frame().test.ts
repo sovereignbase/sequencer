@@ -144,7 +144,7 @@ describe('Projection.frame() missing Text Footage', () => {
         ])
         const expected = (value ?? '').padEnd(4, '\0')
         expect(projection.footage()).toBe(expected)
-        expect(projection.footage(undefined, undefined, true)).toEqual([
+        expect(projection.footage({ withAttachments: true })).toEqual([
           [expected, 'bold'],
         ])
         expect(changes).toEqual([[[0, 0, expected, 'bold']]])

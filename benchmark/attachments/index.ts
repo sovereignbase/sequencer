@@ -157,7 +157,7 @@ function measure(
         observed = p.frame({ at: size >>> 1, withAttachment: true })
         break
       case 'footage.attached':
-        observed = p.footage(undefined, undefined, true)
+        observed = p.footage({ withAttachments: true })
         break
     }
     milliseconds += performance.now() - start

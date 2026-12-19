@@ -18,7 +18,7 @@ function signature(projection) {
   return mode === 'map'
     ? JSON.stringify(
         projection
-          .footage(undefined, undefined, true)
+          .footage({ withAttachments: true })
           .sort((a, b) => a[0] - b[0])
       )
     : JSON.stringify([projection.length, projection.footage()])

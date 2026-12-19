@@ -13,8 +13,8 @@ describe.each(['list', 'text'] as const)(
         b.insert(mode === 'text' ? 'b' : ['b'], 0, 'right')
         for (const packet of fromA.splice(0)) b.apply(packet)
         for (const packet of fromB.splice(0)) a.apply(packet)
-        const segments = a.footage(undefined, undefined, true)
-        expect(b.footage(undefined, undefined, true)).toEqual(segments)
+        const segments = a.footage({ withAttachments: true })
+        expect(b.footage({ withAttachments: true })).toEqual(segments)
         expect(
           new Set(
             segments.map(([value, attachment]) =>
@@ -36,21 +36,21 @@ describe.each(['list', 'text'] as const)(
           actorID: 3,
           trustedSequence: a.sequence(),
         })
-        expect(restored.footage(undefined, undefined, true)).toEqual(segments)
+        expect(restored.footage({ withAttachments: true })).toEqual(segments)
         expect(restored.attachments()).toEqual(a.attachments())
 
         a.remove(0, 1)
         for (const packet of fromA.splice(0)) b.apply(packet)
         for (const packet of fromB.splice(0)) a.apply(packet)
-        expect(a.footage(undefined, undefined, true)).toEqual([segments[1]])
-        expect(b.footage(undefined, undefined, true)).toEqual([segments[1]])
+        expect(a.footage({ withAttachments: true })).toEqual([segments[1]])
+        expect(b.footage({ withAttachments: true })).toEqual([segments[1]])
         expect(a.attachments()).toEqual([0, 1, segments[1][1]])
         const compacted = a.sequence()
         expect(
           sequenceMetadata(compacted[1]).insertions.map((entry) => entry[5])
         ).toEqual([1])
         expect(compacted[3]).toEqual([segments[1][1]])
-        expect(restored.footage(undefined, undefined, true)).toEqual(segments)
+        expect(restored.footage({ withAttachments: true })).toEqual(segments)
       } finally {
         restored?.destroy()
         b.destroy()

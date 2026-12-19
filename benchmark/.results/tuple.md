@@ -1,6 +1,6 @@
 # Tuple benchmarks
 
-2026-12-18T17:57:21.168Z · local run
+2026-12-19T10:17:59.895Z · local run
 
 Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.
 
@@ -8,50 +8,50 @@ Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both co
 
 | Indices | Method / case | List | Static tuple | Tuple / List |
 | ---: | --- | ---: | ---: | ---: |
-| 2 | create.empty | 147,657 | 149,451 | 1.01× |
-| 2 | create.sequence | 160,774 | 152,599 | 0.95× |
-| 2 | group.insert | 594,580 | 534,792 | 0.90× |
-| 2 | replace.random | 385,756 | 336,208 | 0.87× |
-| 2 | apply.replace | 205,312 | 260,544 | 1.27× |
-| 2 | apply.duplicate | 447,229 | 432,158 | 0.97× |
-| 2 | merge.duplicate | 1,104,750 | 997,938 | 0.90× |
-| 2 | length | 23,917,335 | 23,958,965 | 1.00× |
-| 2 | frame.random | 16,204,150 | 17,047,910 | 1.05× |
-| 2 | footage | 5,000,426 | 5,351,434 | 1.07× |
-| 2 | sequence | 1,315,123 | 1,163,038 | 0.88× |
-| 4 | create.empty | 164,684 | 158,206 | 0.96× |
-| 4 | create.sequence | 146,060 | 162,896 | 1.12× |
-| 4 | group.insert | 806,834 | 644,207 | 0.80× |
-| 4 | replace.random | 394,756 | 402,255 | 1.02× |
-| 4 | apply.replace | 245,304 | 233,782 | 0.95× |
-| 4 | apply.duplicate | 475,195 | 467,213 | 0.98× |
-| 4 | merge.duplicate | 910,121 | 797,686 | 0.88× |
-| 4 | length | 23,528,118 | 24,108,233 | 1.02× |
-| 4 | frame.random | 12,468,413 | 18,068,772 | 1.45× |
-| 4 | footage | 4,224,550 | 4,299,786 | 1.02× |
-| 4 | sequence | 1,228,815 | 1,099,914 | 0.90× |
-| 8 | create.empty | 173,747 | 151,628 | 0.87× |
-| 8 | create.sequence | 140,221 | 141,461 | 1.01× |
-| 8 | group.insert | 838,826 | 463,995 | 0.55× |
-| 8 | replace.random | 312,350 | 326,200 | 1.04× |
-| 8 | apply.replace | 168,503 | 247,692 | 1.47× |
-| 8 | apply.duplicate | 415,593 | 401,745 | 0.97× |
-| 8 | merge.duplicate | 623,687 | 627,197 | 1.01× |
-| 8 | length | 21,748,617 | 23,184,246 | 1.07× |
-| 8 | frame.random | 8,821,528 | 18,024,609 | 2.04× |
-| 8 | footage | 3,008,599 | 3,326,897 | 1.11× |
-| 8 | sequence | 1,079,165 | 908,032 | 0.84× |
-| 100 | create.empty | 168,062 | 163,401 | 0.97× |
-| 100 | create.sequence | 50,818 | 60,033 | 1.18× |
-| 100 | group.insert | 916,945 | 92,821 | 0.10× |
-| 100 | replace.random | 414,520 | 483,524 | 1.17× |
-| 100 | apply.replace | 235,528 | 285,630 | 1.21× |
-| 100 | apply.duplicate | 507,639 | 488,365 | 0.96× |
-| 100 | merge.duplicate | 131,090 | 87,815 | 0.67× |
-| 100 | length | 23,765,032 | 23,700,877 | 1.00× |
-| 100 | frame.random | 5,948,846 | 18,507,518 | 3.11× |
-| 100 | footage | 490,951 | 582,870 | 1.19× |
-| 100 | sequence | 150,936 | 163,832 | 1.09× |
+| 2 | create.empty | 163,638 | 163,787 | 1.00× |
+| 2 | create.sequence | 165,400 | 166,256 | 1.01× |
+| 2 | group.insert | 711,566 | 623,993 | 0.88× |
+| 2 | replace.random | 391,280 | 363,526 | 0.93× |
+| 2 | apply.replace | 229,884 | 243,618 | 1.06× |
+| 2 | apply.duplicate | 497,020 | 472,500 | 0.95× |
+| 2 | merge.duplicate | 1,107,045 | 754,778 | 0.68× |
+| 2 | length | 22,743,111 | 23,486,886 | 1.03× |
+| 2 | frame.random | 16,041,979 | 18,166,001 | 1.13× |
+| 2 | footage | 4,900,426 | 4,830,052 | 0.99× |
+| 2 | sequence | 1,554,381 | 1,469,235 | 0.95× |
+| 4 | create.empty | 175,939 | 165,800 | 0.94× |
+| 4 | create.sequence | 169,455 | 157,627 | 0.93× |
+| 4 | group.insert | 844,556 | 563,771 | 0.67× |
+| 4 | replace.random | 477,403 | 498,234 | 1.04× |
+| 4 | apply.replace | 240,636 | 264,232 | 1.10× |
+| 4 | apply.duplicate | 528,577 | 485,823 | 0.92× |
+| 4 | merge.duplicate | 917,458 | 837,532 | 0.91× |
+| 4 | length | 24,125,298 | 23,813,858 | 0.99× |
+| 4 | frame.random | 11,393,900 | 14,343,286 | 1.26× |
+| 4 | footage | 3,517,619 | 3,987,788 | 1.13× |
+| 4 | sequence | 1,359,046 | 1,092,641 | 0.80× |
+| 8 | create.empty | 161,332 | 160,285 | 0.99× |
+| 8 | create.sequence | 143,632 | 148,895 | 1.04× |
+| 8 | group.insert | 902,484 | 546,003 | 0.61× |
+| 8 | replace.random | 475,026 | 512,194 | 1.08× |
+| 8 | apply.replace | 238,676 | 282,153 | 1.18× |
+| 8 | apply.duplicate | 493,283 | 517,042 | 1.05× |
+| 8 | merge.duplicate | 751,117 | 562,966 | 0.75× |
+| 8 | length | 24,126,369 | 20,867,205 | 0.86× |
+| 8 | frame.random | 10,115,150 | 18,618,979 | 1.84× |
+| 8 | footage | 3,061,250 | 3,057,099 | 1.00× |
+| 8 | sequence | 1,156,934 | 976,705 | 0.84× |
+| 100 | create.empty | 176,175 | 170,120 | 0.97× |
+| 100 | create.sequence | 49,622 | 58,610 | 1.18× |
+| 100 | group.insert | 808,589 | 98,623 | 0.12× |
+| 100 | replace.random | 435,630 | 472,477 | 1.08× |
+| 100 | apply.replace | 238,228 | 284,366 | 1.19× |
+| 100 | apply.duplicate | 468,480 | 447,857 | 0.96× |
+| 100 | merge.duplicate | 124,876 | 117,504 | 0.94× |
+| 100 | length | 22,663,608 | 23,338,397 | 1.03× |
+| 100 | frame.random | 7,320,242 | 19,311,523 | 2.64× |
+| 100 | footage | 502,312 | 582,615 | 1.16× |
+| 100 | sequence | 150,417 | 171,953 | 1.14× |
 
 ## Memory and encoded size
 

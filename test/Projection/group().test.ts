@@ -1,4 +1,5 @@
 import fc from 'fast-check'
+import { decode, encode } from '@msgpack/msgpack'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   Projection,
@@ -7,6 +8,36 @@ import {
 } from '../../src/typescript/class.js'
 
 describe.each(modes())('Projection.group() in %s mode', (mode) => {
+  it('replicates removal-only Gossip after MessagePack encoding', () => {
+    fc.assert(
+      fc.property(fc.integer(), (value) => {
+        const sender = create(mode)
+        write(sender, value)
+        const receiver = create(mode, sender.sequence()),
+          gossip: unknown[] = [],
+          violations: unknown[] = []
+        sender.addEventListener('gossip', (event) => gossip.push(event.detail))
+        receiver.addEventListener('violation', (event) =>
+          violations.push(event.detail)
+        )
+        try {
+          sender.group(() => sender.remove(mode === 'dict' ? 'key' : undefined))
+          expect(gossip).toHaveLength(1)
+          receiver.apply(decode(encode(gossip[0])))
+          expect(violations).toEqual([])
+          expect(receiver.footage()).toEqual(sender.footage())
+          expect(
+            receiver.frame(mode === 'dict' ? { at: 'key' } : undefined)
+          ).toBeUndefined()
+        } finally {
+          receiver.destroy()
+          sender.destroy()
+        }
+      }),
+      { numRuns: 30 }
+    )
+  })
+
   it('applies random edits immediately and emits one packed Gossip', () => {
     fc.assert(
       fc.property(

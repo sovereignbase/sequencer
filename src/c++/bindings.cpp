@@ -930,7 +930,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
   if (operation == 0) {
     if (attachments_enabled) {
       if (input.empty()) {
-        out.header[0] = operation == 0 ? 7 : 0;
+        out.header[0] = 7;
         return out.header.data();
       }
       annotation_values = input.front();
@@ -952,7 +952,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     input = input.subspan(2);
   }
   if ((operation == 0) && !read_attachment_header(annotation_values)) {
-    out.header[0] = operation == 0 ? 7 : 0;
+    out.header[0] = 7;
     return out.header.data();
   }
   if (operation == 0) {

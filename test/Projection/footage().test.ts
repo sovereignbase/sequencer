@@ -9,10 +9,10 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
         const projection = create(mode)
         let restored: ReturnType<typeof create> | undefined
         try {
-          projection.insert(
+          projection.insert({
             value,
-            mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-          )
+            at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+          })
           expect(projection.footage()).toEqual(expected(mode, value))
           restored = new Projection({
             mode,
@@ -34,10 +34,10 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
       fc.property(contents(mode), contents(mode), (first, second) => {
         const projection = create(mode)
         try {
-          projection.insert(
-            first,
-            mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-          )
+          projection.insert({
+            value: first,
+            at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+          })
           projection.replace(second, mode === 'map' ? 'key' : undefined)
           expect(projection.footage()).toEqual(
             mode === 'tuple'
@@ -106,7 +106,7 @@ describe('Projection.footage() mode restrictions', () => {
       const projection = create(mode)
       const value = mode === 'text' ? 'abc' : ['a', 'b', 'c']
       try {
-        projection.insert(value, 0)
+        projection.insert({ value, at: 0 })
         expect(projection.footage({ withAttachments: true })).toEqual([[value]])
       } finally {
         projection.destroy()
@@ -123,8 +123,8 @@ describe('Projection.footage() attachment segments', () => {
       }),
       text = 'x'.repeat(10000)
     try {
-      projection.insert(text, 0, 'a')
-      projection.insert('y', text.length, 'b')
+      projection.insert({ value: text, at: 0, attachment: 'a' })
+      projection.insert({ value: 'y', at: text.length, attachment: 'b' })
       projection.remove(1, text.length)
       expect(projection.footage({ withAttachments: true })).toEqual([
         ['x', 'a'],
@@ -163,7 +163,7 @@ describe.each(['list', 'text', 'tuple'] as const)(
             const start = first % (input.length + 1)
             const end = start + (second % (input.length - start + 1))
             try {
-              projection.insert(input, 0)
+              projection.insert({ value: input, at: 0 })
               expect(
                 projection.footage({ inclusiveStart: start, exclusiveEnd: end })
               ).toEqual(input.slice(start, end))
@@ -188,7 +188,7 @@ describe.each(['list', 'text', 'tuple'] as const)(
     it('returns an empty result without reading Frames', () => {
       const projection = create(mode)
       try {
-        projection.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0)
+        projection.insert({ value: mode === 'text' ? 'ab' : ['a', 'b'], at: 0 })
         expect(
           projection.footage({ inclusiveStart: 1, exclusiveEnd: 1 })
         ).toEqual(mode === 'text' ? '' : [])

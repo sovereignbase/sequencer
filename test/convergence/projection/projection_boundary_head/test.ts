@@ -16,7 +16,9 @@ describe('head projection boundary', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    const insertion = publish(author, () => author.insert(['a', 'b', 'c'], 0))
+    const insertion = publish(author, () =>
+      author.insert({ value: ['a', 'b', 'c'], at: 0 })
+    )
     const removal = publish(author, () => author.remove(0, 1))
     const applied = new Projection<'list', string>({
       mode: 'list',

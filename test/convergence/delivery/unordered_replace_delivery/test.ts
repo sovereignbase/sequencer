@@ -81,7 +81,7 @@ describe('unordered replace delivery', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    base.insert(['base-0', 'base-1', 'base-2', 'base-3'], 0)
+    base.insert({ value: ['base-0', 'base-1', 'base-2', 'base-3'], at: 0 })
     const retained = base.sequence()
     // Fork two independent authors from the same retained Sequence.
     const replicas = [
@@ -139,7 +139,7 @@ describe('unordered replace delivery', () => {
       }
       mutations.push(
         publish(replica, () =>
-          replica.insert(frames, indexSelector % (length + 1))
+          replica.insert({ value: frames, at: indexSelector % (length + 1) })
         )
       )
     }

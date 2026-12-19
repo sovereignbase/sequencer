@@ -11,10 +11,10 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         const result = await page.evaluate((mode) => {
           const { Projection } = window,
             base = new Projection({ mode, actorID: 1 })
-          base.insert(
-            mode === 'list' || mode === 'tuple' ? ['base'] : 'base',
-            mode === 'value' ? undefined : 0
-          )
+          base.insert({
+            value: mode === 'list' || mode === 'tuple' ? ['base'] : 'base',
+            at: mode === 'value' ? undefined : 0,
+          })
           const retained = base.sequence(),
             left = new Projection({
               mode,

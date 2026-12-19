@@ -38,10 +38,11 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
       throw new Error('trusted data was revalidated')
     }
     try {
-      source.insert(
-        mode === 'list' || mode === 'tuple' ? [1] : mode === 'text' ? '1' : 1,
-        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-      )
+      source.insert({
+        value:
+          mode === 'list' || mode === 'tuple' ? [1] : mode === 'text' ? '1' : 1,
+        at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+      })
       restored = new Projection({
         mode,
         actorID: 2,

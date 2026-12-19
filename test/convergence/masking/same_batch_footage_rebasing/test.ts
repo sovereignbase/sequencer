@@ -11,7 +11,7 @@ it.each(['apply', 'merge'] as const)(
       actorID: 100,
       trustedSequence: emptySequence,
     })
-    origin.insert(['root'], 0)
+    origin.insert({ value: ['root'], at: 0 })
     const snapshot = origin.sequence()
     const author = new Projection<'list', string>({
       mode: 'list',
@@ -36,7 +36,7 @@ it.each(['apply', 'merge'] as const)(
       const delta = [
         author.id,
         ...publish(author, () =>
-          author.insert(['a', 'b', 'c', 'd', 'e'], 0)
+          author.insert({ value: ['a', 'b', 'c', 'd', 'e'], at: 0 })
         ).slice(1),
         ...publish(author, () => author.remove(0, 3)).slice(1),
       ]

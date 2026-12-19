@@ -11,10 +11,10 @@ describe('Runtime memory estimates', () => {
       const projection = new Projection<Mode, unknown>({ mode, actorID: 1 }),
         value = { payload: 'small', array: [1, 2, 3] }
       try {
-        projection.insert(
-          mode === 'list' || mode === 'tuple' ? [value] : value,
-          mode === 'value' ? undefined : 0
-        )
+        projection.insert({
+          value: mode === 'list' || mode === 'tuple' ? [value] : value,
+          at: mode === 'value' ? undefined : 0,
+        })
         const before = runtime.memory()
         value.payload = 'large'.repeat(100_000)
         value.array.push(...Array(1000).fill(0))
@@ -34,7 +34,7 @@ describe('Runtime memory estimates', () => {
     let left: Projection<'list', object> | undefined,
       right: Projection<'list', object> | undefined
     try {
-      source.insert(values, 0)
+      source.insert({ value: values, at: 0 })
       const snapshot = source.sequence()
       source.destroy()
       const before = runtime.memory().javascriptBytes
@@ -74,7 +74,7 @@ describe('Runtime memory estimates', () => {
       text = 'x'.repeat(1024)
     let left: Projection | undefined, right: Projection | undefined
     try {
-      source.insert(text, 0)
+      source.insert({ value: text, at: 0 })
       const snapshot = source.sequence()
       source.destroy()
       const before = runtime.memory(true).javascriptBytes
@@ -107,7 +107,7 @@ describe('Runtime memory estimates', () => {
     const projection = new Projection({ mode: 'value', actorID: 1 }),
       values: unknown[] = []
     try {
-      projection.insert(values)
+      projection.insert({ value: values })
       const before = runtime.memory()
       values.push(...Array(10_000).fill('application data'))
       expect(runtime.memory()).toEqual(before)
@@ -137,9 +137,9 @@ describe('Runtime memory estimates', () => {
     const source = new Projection({ mode: 'list', actorID: 1 })
     let restored: Projection | undefined
     try {
-      source.insert(['a', 'b'], 0)
+      source.insert({ value: ['a', 'b'], at: 0 })
       const snapshot = source.sequence()
-      source.insert(['c'], source.length)
+      source.insert({ value: ['c'], at: source.length })
       source.replace(['B'], 1, 2)
       restored = new Projection({
         mode: 'list',
@@ -169,15 +169,16 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         value = { application: 'x'.repeat(10000) }
       try {
         const before = runtime.memory(true).bytes
-        projection.insert(
-          mode === 'text'
-            ? 'abc'
-            : mode === 'list' || mode === 'tuple'
-              ? [value]
-              : value,
-          mode === 'value' ? undefined : 0,
-          mode === 'list' || mode === 'text' ? 'bold' : undefined
-        )
+        projection.insert({
+          value:
+            mode === 'text'
+              ? 'abc'
+              : mode === 'list' || mode === 'tuple'
+                ? [value]
+                : value,
+          at: mode === 'value' ? undefined : 0,
+          attachment: mode === 'list' || mode === 'text' ? 'bold' : undefined,
+        })
         const during = runtime.memory(true)
         expect(during.bytes).toBeGreaterThan(before)
         const afterInput = runtime.memory(false).javascriptBytes

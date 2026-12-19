@@ -70,7 +70,9 @@ const insertAt = (runtime: Runtime, stripIndex: number): void => {
     runtime,
     runtime.state,
     runtime.peer,
-    publish(runtime.state, () => runtime.state.insert(values, frameIndex))
+    publish(runtime.state, () =>
+      runtime.state.insert({ value: values, at: frameIndex })
+    )
   )
   runtime.strips.insert(stripIndex, { id, length })
 }

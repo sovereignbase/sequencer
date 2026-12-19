@@ -28,27 +28,29 @@ describe('concurrent root sequence', () => {
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(primary, () => primary.insert(['primary-root'], 0)),
+      publish(primary, () =>
+        primary.insert({ value: ['primary-root'], at: 0 })
+      ),
       publish(
         // Primary virtual-root competitor.
         primary,
-        () => primary.insert(['primary-1'], 0)
+        () => primary.insert({ value: ['primary-1'], at: 0 })
       ),
       publish(
         // Child belongs to the primary root's subtree.
         second,
-        () => second.insert(['second-root'], 0)
+        () => second.insert({ value: ['second-root'], at: 0 })
       ),
-      publish(third, () => third.insert(['third-root'], 0)),
+      publish(third, () => third.insert({ value: ['third-root'], at: 0 })),
       publish(
         // Third independent virtual-root competitor.
         // Further primary edits do not depend on either independently authored root.
         primary,
         () =>
           // Further primary edits do not depend on either independently authored root.
-          primary.insert(['primary-4'], 0)
+          primary.insert({ value: ['primary-4'], at: 0 })
       ),
-      publish(primary, () => primary.insert(['primary-5'], 0)),
+      publish(primary, () => primary.insert({ value: ['primary-5'], at: 0 })),
     ]
     const empty = emptySequence
     // Materialize the complete concurrent operation set.

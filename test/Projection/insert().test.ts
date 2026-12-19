@@ -13,10 +13,10 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
         const projection = create(mode)
         try {
           const edit = () =>
-            projection.insert(
+            projection.insert({
               value,
-              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-            )
+              at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+            })
           if (
             mode === 'text'
               ? typeof value === 'string'
@@ -44,7 +44,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
     if (mode === 'text') {
       const projection = create(mode)
       try {
-        projection.insert('😀\0', 0)
+        projection.insert({ value: '😀\0', at: 0 })
         expect(projection.footage()).toBe('😀\0')
       } finally {
         projection.destroy()
@@ -59,10 +59,10 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
         },
       }
     try {
-      projection.insert(
-        mode === 'list' || mode === 'tuple' ? [value] : value,
-        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-      )
+      projection.insert({
+        value: mode === 'list' || mode === 'tuple' ? [value] : value,
+        at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+      })
       expect(projection.frame(mode === 'map' ? { at: 'key' } : undefined)).toBe(
         value
       )
@@ -79,9 +79,9 @@ describe('Projection.insert() dictionary keys', () => {
       actorID: 1,
     })
     try {
-      projection.insert(10, 1)
-      projection.insert(20, '1')
-      projection.insert(30, -0)
+      projection.insert({ value: 10, at: 1 })
+      projection.insert({ value: 20, at: '1' })
+      projection.insert({ value: 30, at: -0 })
       expect(projection.length).toBe(3)
       expect(projection.frame({ at: 1 })).toBe(10)
       expect(projection.frame({ at: '1' })).toBe(20)
@@ -118,7 +118,10 @@ describe('Projection.insert() invalid positions', () => {
               )
                 return
               expect(() =>
-                projection.insert(mode === 'text' ? 'x' : ['x'], at as never)
+                projection.insert({
+                  value: mode === 'text' ? 'x' : ['x'],
+                  at: at as never,
+                })
               ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
               expect(projection.length).toBe(0)
             }
@@ -137,7 +140,7 @@ describe('Projection.insert() invalid positions', () => {
       maxLength: 2,
     })
     try {
-      expect(() => projection.insert([1, 2], 1)).toThrowError(
+      expect(() => projection.insert({ value: [1, 2], at: 1 })).toThrowError(
         expect.objectContaining({ code: 'CALLER_ERROR' })
       )
       expect(projection.footage()).toEqual([undefined, undefined])
@@ -149,9 +152,9 @@ describe('Projection.insert() invalid positions', () => {
   it('rejects an insertion position in Value mode', () => {
     const projection = create('value')
     try {
-      expect(() => projection.insert('x', 0 as never)).toThrowError(
-        expect.objectContaining({ code: 'CALLER_ERROR' })
-      )
+      expect(() =>
+        projection.insert({ value: 'x', at: 0 as never })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       expect(projection.length).toBe(0)
     } finally {
       projection.destroy()
@@ -167,9 +170,9 @@ describe('Projection.insert() validation side effects', () => {
       maxLength: 2,
     })
     try {
-      expect(() => projection.insert('bad' as never, 0)).toThrowError(
-        expect.objectContaining({ code: 'CALLER_ERROR' })
-      )
+      expect(() =>
+        projection.insert({ value: 'bad' as never, at: 0 })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       expect(projection.footage()).toEqual([undefined, undefined])
     } finally {
       projection.destroy()
@@ -185,7 +188,7 @@ describe('Projection.insert() validation side effects', () => {
         return typeof value === 'number'
       },
     })
-    expect(() => projection.insert([1], 0)).toThrowError(
+    expect(() => projection.insert({ value: [1], at: 0 })).toThrowError(
       expect.objectContaining({ code: 'PROJECTION_DESTROYED' })
     )
     expect(() => projection.length).toThrowError(

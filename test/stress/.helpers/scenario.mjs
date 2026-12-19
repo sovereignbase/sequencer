@@ -56,12 +56,13 @@ try {
       (_, index) => `base-${index}`
     )
     if (mode === 'map')
-      for (const [key, value] of values.entries()) base.insert(value, key)
+      for (const [key, value] of values.entries())
+        base.insert({ value, at: key })
     else
-      base.insert(
-        mode === 'text' ? values.join('') : values,
-        mode === 'value' ? undefined : 0
-      )
+      base.insert({
+        value: mode === 'text' ? values.join('') : values,
+        at: mode === 'value' ? undefined : 0,
+      })
   }
   const seed = base.sequence(),
     replicas = Array.from({ length: scenario.replica_count }, (_, index) =>
@@ -104,7 +105,7 @@ try {
     if (operation.kind === 'remove') projection.remove(at, end)
     else if (operation.kind === 'replace' && size)
       projection.replace(input, at, end)
-    else projection.insert(input, Number.isNaN(at) ? 0 : at)
+    else projection.insert({ value: input, at: Number.isNaN(at) ? 0 : at })
   }
   const ordered = deliver(retained, mutations),
     expected = signature(ordered),

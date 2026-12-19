@@ -127,7 +127,7 @@ async function publish(page: Page, value: string, at: number) {
       const peer = window.peer
       peer.authoring = true
       try {
-        peer.state.insert([value], at)
+        peer.state.insert({ value: [value], at })
       } finally {
         peer.authoring = false
       }

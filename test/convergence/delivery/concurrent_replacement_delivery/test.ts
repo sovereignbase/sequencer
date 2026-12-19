@@ -71,10 +71,10 @@ describe('concurrent replacement delivery', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    base.insert(
-      Array.from({ length: 5 }, (_, index) => `base-${index}`),
-      0
-    )
+    base.insert({
+      value: Array.from({ length: 5 }, (_, index) => `base-${index}`),
+      at: 0,
+    })
     const retained = base.sequence()
     /**
      * Fork three independent authors from the same retained Sequence.
@@ -141,7 +141,7 @@ describe('concurrent replacement delivery', () => {
       }
       gossip.push(
         publish(replica, () =>
-          replica.insert(frames, indexSelector % (length + 1))
+          replica.insert({ value: frames, at: indexSelector % (length + 1) })
         )
       )
     }

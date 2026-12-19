@@ -9,8 +9,16 @@ describe.each(['list', 'text'] as const)(
       const { a, b, fromA, fromB } = peers(mode)
       let restored: typeof a | undefined
       try {
-        a.insert(mode === 'text' ? 'a' : ['a'], 0, 'left')
-        b.insert(mode === 'text' ? 'b' : ['b'], 0, 'right')
+        a.insert({
+          value: mode === 'text' ? 'a' : ['a'],
+          at: 0,
+          attachment: 'left',
+        })
+        b.insert({
+          value: mode === 'text' ? 'b' : ['b'],
+          at: 0,
+          attachment: 'right',
+        })
         for (const packet of fromA.splice(0)) b.apply(packet)
         for (const packet of fromB.splice(0)) a.apply(packet)
         const segments = a.footage({ withAttachments: true })

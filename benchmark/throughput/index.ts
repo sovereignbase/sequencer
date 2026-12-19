@@ -119,7 +119,10 @@ function initialSequence(
       config.minimumStripFrameLength,
       config.maximumStripFrameLength
     )
-    state.insert(createFootage(config.mode, index, length), state.length)
+    state.insert({
+      value: createFootage(config.mode, index, length),
+      at: state.length,
+    })
   }
   const sequence = state.sequence()
   lastPackets.set(sequence, last)
@@ -197,7 +200,7 @@ function prepare(
         actorID: 2,
         trustedSequence: empty,
       })
-      sender.insert(payload, 0)
+      sender.insert({ value: payload, at: 0 })
       merges.push(sender.sequence())
       sender.destroy()
     }
@@ -226,7 +229,7 @@ function prepare(
         operation === 'apply.duplicateReplace'
       )
         sender.replace(payloads[index], at, at + 1)
-      else sender.insert(payloads[index], sender.length)
+      else sender.insert({ value: payloads[index], at: sender.length })
       updates.push(...channel.outgoing.splice(0))
     }
     sender.destroy()
@@ -270,7 +273,10 @@ function prepare(
       case 'insert.middle':
       case 'insert.random':
       case 'insert.sameIndex':
-        return state.insert(payloads[index], position(operation, index, true))
+        return state.insert({
+          value: payloads[index],
+          at: position(operation, index, true),
+        })
       case 'remove.head':
       case 'remove.tail':
       case 'remove.middle':

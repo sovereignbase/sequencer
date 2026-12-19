@@ -66,8 +66,10 @@ describe('projection equivalence before and after hydration', () => {
           text = 'abcdefghijklmnopqrstuvwxyz'.repeat(160)
         const roots = [
           local.id,
-          ...publish(local, () => local.insert(text, 0)).slice(1),
-          ...publish(local, () => local.insert('H', 0)).slice(1),
+          ...publish(local, () => local.insert({ value: text, at: 0 })).slice(
+            1
+          ),
+          ...publish(local, () => local.insert({ value: 'H', at: 0 })).slice(1),
         ]
         for (const peer of peers.slice(1)) peer.apply(roots)
         const removals = [
@@ -95,7 +97,7 @@ describe('projection equivalence before and after hydration', () => {
         })
         expect(hydrated.footage({})).toBe(expected)
         const middle = Math.floor(expected.length / 2)
-        hydrated.insert('Z', middle)
+        hydrated.insert({ value: 'Z', at: middle })
         expect(hydrated.footage({})).toBe(
           expected.slice(0, middle) + 'Z' + expected.slice(middle)
         )
@@ -115,7 +117,7 @@ describe('projection equivalence before and after hydration', () => {
       })
       // Keep masks in the exported history while exercising the same visible edits.
       if (!compact) projection.apply([projection.id, acknowledgement([2])])
-      projection.insert(['a', 'b'], 0)
+      projection.insert({ value: ['a', 'b'], at: 0 })
       projection.replace(['x', 'y'], 0, 1)
       projection.replace(['z'], 0, 2)
       const snapshot = structuredClone(projection.sequence())
@@ -129,7 +131,7 @@ describe('projection equivalence before and after hydration', () => {
         actorID: 1,
         trustedSequence: snapshot,
       })
-      hydrated.insert(['head'], 0)
+      hydrated.insert({ value: ['head'], at: 0 })
       expect(hydrated.footage()).toEqual(['head', 'z', 'b'])
       expect(hydrated.frame({ at: 1 })).toBe('z')
     }
@@ -142,14 +144,16 @@ describe('projection equivalence before and after hydration', () => {
         actorID: 1,
         trustedSequence: emptySequence,
       })
-      const root = publish(base, () => base.insert(['tail'], 0))
+      const root = publish(base, () => base.insert({ value: ['tail'], at: 0 }))
       const original = new Projection<'list', string>({
         mode: 'list',
         actorID: 2,
         trustedSequence: emptySequence,
       })
       original.apply(root)
-      const branch = publish(original, () => original.insert(['old'], 0))
+      const branch = publish(original, () =>
+        original.insert({ value: ['old'], at: 0 })
+      )
       const local = new Projection<'list', string>({
         mode: 'list',
         actorID: 3,
@@ -167,8 +171,12 @@ describe('projection equivalence before and after hydration', () => {
       // The active remote has not received the removal, so its mask cannot compact.
       local.apply([local.id, acknowledgement([4])])
       const removal = publish(local, () => local.remove(0, 1))
-      const insertion = publish(local, () => local.insert(['X'], 0))
-      const concurrent = publish(remote, () => remote.insert(['Y'], 1))
+      const insertion = publish(local, () =>
+        local.insert({ value: ['X'], at: 0 })
+      )
+      const concurrent = publish(remote, () =>
+        remote.insert({ value: ['Y'], at: 1 })
+      )
       local.apply(concurrent)
       // The local edit uses the removed region's free endpoint.
       expect(gossipInsertions(insertion)[0][0].slice(0, 3)).toEqual([
@@ -251,7 +259,7 @@ describe('projection equivalence before and after hydration', () => {
       trustedSequence: snapshot,
     })
     expect(hydrated.footage()).toEqual(['A', 'B', 'tail'])
-    hydrated.insert(['X'], 1)
+    hydrated.insert({ value: ['X'], at: 1 })
     expect(hydrated.footage()).toEqual(['A', 'X', 'B', 'tail'])
     expect(
       new Projection<'list', string>({
@@ -383,7 +391,7 @@ describe('projection equivalence before and after hydration', () => {
       expect(
         sequenceInsertions(projection.sequence()).map(([words]) => words[3])
       ).toEqual([400, 500])
-      hydrated.insert(['Z'], 1)
+      hydrated.insert({ value: ['Z'], at: 1 })
       expect(hydrated.footage()).toEqual(['X', 'Z', 'Y'])
       hydrated.destroy()
       projection.destroy()

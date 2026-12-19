@@ -57,7 +57,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([1, 1], 0))
+      publish(state, () => state.insert({ value: [1, 1], at: 0 }))
     )
     gossip(
       state,
@@ -72,7 +72,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([3, 3], 0))
+      publish(state, () => state.insert({ value: [3, 3], at: 0 }))
     )
     gossip(
       peer,
@@ -82,7 +82,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([5, 5], 0))
+      publish(state, () => state.insert({ value: [5, 5], at: 0 }))
     )
     gossip(
       state,
@@ -97,7 +97,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([7, 7], 2))
+      publish(state, () => state.insert({ value: [7, 7], at: 2 }))
     )
     gossip(
       peer,
@@ -107,7 +107,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([9, 9], 4))
+      publish(state, () => state.insert({ value: [9, 9], at: 4 }))
     )
     gossip(
       state,
@@ -122,7 +122,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([11, 11], 2))
+      publish(state, () => state.insert({ value: [11, 11], at: 2 }))
     )
     gossip(
       peer,
@@ -132,7 +132,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.insert([13, 13], 0))
+      publish(state, () => state.insert({ value: [13, 13], at: 0 }))
     )
     gossip(
       state,

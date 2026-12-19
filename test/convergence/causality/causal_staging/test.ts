@@ -16,9 +16,13 @@ describe('causal staging', () => {
       trustedSequence: emptySequence,
     })
     // Author the parent first.
-    const parent = publish(source, () => source.insert(['parent'], 0))
+    const parent = publish(source, () =>
+      source.insert({ value: ['parent'], at: 0 })
+    )
     // Author the child after it, making the child causally dependent on parent.
-    const child = publish(source, () => source.insert(['child'], 1))
+    const child = publish(source, () =>
+      source.insert({ value: ['child'], at: 1 })
+    )
     const target = new Projection<'list', string>({
       mode: 'list',
       actorID: 22,

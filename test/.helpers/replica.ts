@@ -15,7 +15,7 @@ export function create_seed<T>(values: T[]): Replica<T> {
     mode: 'list',
     actorID: actor++,
   })
-  projection.insert(values, 0)
+  projection.insert({ value: values, at: 0 })
   return projection
 }
 

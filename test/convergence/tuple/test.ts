@@ -136,7 +136,7 @@ describe('Tuple indices', () => {
       b = create('tuple', a.sequence()),
       packets: unknown[] = []
     a.addEventListener('gossip', (event) => packets.push(event.detail))
-    a.insert(['a', 'b', 'c'], 1)
+    a.insert({ value: ['a', 'b', 'c'], at: 1 })
     a.replace(['x'], 1, 3)
     for (const packet of packets.splice(0)) b.apply(packet)
     expect(b.footage()).toEqual([undefined, 'x', undefined, 'c'])
@@ -153,7 +153,7 @@ describe('Tuple indices', () => {
       replies: unknown[] = []
     a.addEventListener('gossip', (event) => packets.push(event.detail))
     b.addEventListener('gossip', (event) => replies.push(event.detail))
-    a.insert(['a', 'b', 'c'], 1)
+    a.insert({ value: ['a', 'b', 'c'], at: 1 })
     for (const packet of packets.splice(0)) b.apply(packet)
     a.remove(2, 3)
     expect(sequenceMetadata(a.sequence()[1]).insertions).toHaveLength(4)

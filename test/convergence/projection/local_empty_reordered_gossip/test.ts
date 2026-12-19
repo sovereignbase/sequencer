@@ -47,11 +47,13 @@ describe('local emptying and reordered gossip', () => {
             acknowledgement([3]),
             acknowledgement([4]),
           ])
-        const root = publish(author, () => author.insert([1], 0))
+        const root = publish(author, () => author.insert({ value: [1], at: 0 }))
         remote.apply(root)
         replay.apply(root)
         const removal = publish(author, () => author.remove())
-        const insertion = publish(author, () => author.insert([2], 0))
+        const insertion = publish(author, () =>
+          author.insert({ value: [2], at: 0 })
+        )
         // The disconnected Actors have not acknowledged the removed origin.
         const restored = new Projection<'list', number>({
           mode: 'list',
@@ -59,7 +61,9 @@ describe('local emptying and reordered gossip', () => {
           trustedSequence: author.sequence(),
         })
         replicas.push(restored)
-        const concurrent = publish(remote, () => remote.insert([3], at))
+        const concurrent = publish(remote, () =>
+          remote.insert({ value: [3], at })
+        )
         replay.apply(removal)
         replay.apply(insertion)
         replay.apply(concurrent)
@@ -97,7 +101,7 @@ describe('local emptying and reordered gossip', () => {
       actorID: 100,
       trustedSequence: emptySequence,
     })
-    seed.insert([1, 2, 3, 4], 0)
+    seed.insert({ value: [1, 2, 3, 4], at: 0 })
     const snapshot = seed.sequence()
     seed.destroy()
     const peers = [1, 2, 3].map(
@@ -132,15 +136,17 @@ describe('local emptying and reordered gossip', () => {
         let delta: Gossip<number, 'list'> | undefined
         switch (random() % 5) {
           case 0:
-            delta = publish(peer, () => peer.insert([value], length))
+            delta = publish(peer, () =>
+              peer.insert({ value: [value], at: length })
+            )
             break
           case 1:
-            delta = publish(peer, () => peer.insert([value], 0))
+            delta = publish(peer, () => peer.insert({ value: [value], at: 0 }))
             break
           case 2:
             delta = count
               ? publish(peer, () => peer.replace([value], at, at + count))
-              : publish(peer, () => peer.insert([value], at))
+              : publish(peer, () => peer.insert({ value: [value], at }))
             break
           case 3:
             if (length)

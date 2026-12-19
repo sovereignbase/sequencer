@@ -156,7 +156,10 @@ describe('hostile three-peer delivery', () => {
           }
           mutations.push(
             publish(replica, () =>
-              replica.insert(frames, indexSelector % (length + 1))
+              replica.insert({
+                value: frames,
+                at: indexSelector % (length + 1),
+              })
             )
           )
         }

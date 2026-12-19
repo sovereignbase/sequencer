@@ -34,7 +34,7 @@ describe('contiguous insertion extensions', () => {
         actorID: 1,
         trustedSequence: emptySequence,
       })
-      base.insert(['a', 'b'], 0)
+      base.insert({ value: ['a', 'b'], at: 0 })
       const snapshot = base.sequence()
       const author = new Projection<'list', string>({
         mode: 'list',
@@ -55,8 +55,10 @@ describe('contiguous insertion extensions', () => {
             acknowledgement([3]),
           ])
         const updates = [
-          publish(author, () => author.insert(['x', 'y', 'z'], 2)),
-          publish(author, () => author.insert(['u', 'v'], 5)),
+          publish(author, () =>
+            author.insert({ value: ['x', 'y', 'z'], at: 2 })
+          ),
+          publish(author, () => author.insert({ value: ['u', 'v'], at: 5 })),
           publish(author, () => author.remove(2, 4)),
           publish(author, () => author.replace(['X'], 2, 3)),
         ]
@@ -131,10 +133,14 @@ describe('contiguous insertion extensions', () => {
         ])
       target.apply(
         structuredClone(
-          publish(source, () => source.insert(['a', 'b', 'c'], 0))
+          publish(source, () =>
+            source.insert({ value: ['a', 'b', 'c'], at: 0 })
+          )
         )
       )
-      const extension = publish(source, () => source.insert(['d', 'e'], 3))
+      const extension = publish(source, () =>
+        source.insert({ value: ['d', 'e'], at: 3 })
+      )
       // Fragment the receiver while the author still sees an intact extension endpoint.
       const deletion = publish(target, () => target.remove(1, 2))
       expect(
@@ -172,7 +178,9 @@ describe('contiguous insertion extensions', () => {
     })
     for (let i = 0; i < 30; ++i)
       target.apply(
-        structuredClone(publish(source, () => source.insert([String(i)], i)))
+        structuredClone(
+          publish(source, () => source.insert({ value: [String(i)], at: i }))
+        )
       )
     expect(sequenceInsertions(source.sequence())).toHaveLength(2)
     expect(target.footage()).toEqual(source.footage())
@@ -193,12 +201,16 @@ describe('contiguous insertion extensions', () => {
       trustedSequence: emptySequence,
     })
     const initialFootage = ['a', 'b']
-    const initial = publish(local, () => local.insert(initialFootage, 0))
+    const initial = publish(local, () =>
+      local.insert({ value: initialFootage, at: 0 })
+    )
     remote.apply(initial)
     // Earlier retained content and caller Footage must remain isolated from the next extension.
     const snapshot = local.sequence()
     const incoming = ['c', 'd']
-    const extension = publish(local, () => local.insert(incoming, 2))
+    const extension = publish(local, () =>
+      local.insert({ value: incoming, at: 2 })
+    )
     const parent = gossipInsertions(initial)[0][0]
     const words = gossipInsertions(extension)[0][0]
     expect(words).toEqual([
@@ -233,9 +245,9 @@ describe('contiguous insertion extensions', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    for (let i = 0; i < 100; ++i) p.insert([i], p.length)
+    for (let i = 0; i < 100; ++i) p.insert({ value: [i], at: p.length })
     const snapshot = p.sequence()
-    for (let i = 100; i < 200; ++i) p.insert([i], p.length)
+    for (let i = 100; i < 200; ++i) p.insert({ value: [i], at: p.length })
     expect(sequenceInsertions(snapshot)).toHaveLength(1)
     expect(sequenceInsertions(snapshot)[0][1]).toEqual(
       Array.from({ length: 100 }, (_, i) => i)
@@ -340,10 +352,12 @@ describe('contiguous insertion extensions', () => {
         trustedSequence: emptySequence,
       })
       if (!compact) local.apply([local.id, acknowledgement([2])])
-      const initial = publish(local, () => local.insert(['a', 'b', 'c'], 0))
+      const initial = publish(local, () =>
+        local.insert({ value: ['a', 'b', 'c'], at: 0 })
+      )
       const removal = publish(local, () => local.remove(1, 2))
       const extension = publish(local, () =>
-        local.insert(['d', 'e'], local.length)
+        local.insert({ value: ['d', 'e'], at: local.length })
       )
       expect(gossipInsertions(extension)[0][0][4]).toBe(
         gossipInsertions(initial)[0][0][4] + 4

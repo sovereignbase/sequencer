@@ -85,7 +85,7 @@ describe('Projection.sequence() scalar Footage', () => {
     try {
       let packet: readonly unknown[] | undefined
       projection.addEventListener('gossip', (event) => (packet = event.detail))
-      projection.insert(value)
+      projection.insert({ value })
       expect(projection.frame()).toBe(value)
       expect(projection.sequence()[2]).toBe(value)
       expect((packet!.find(Array.isArray) as unknown[])[1]).toBe(value)
@@ -109,12 +109,15 @@ function create(mode: Mode, trustedSequence?: unknown) {
 }
 function populate(p: ReturnType<typeof create>, values: number[]) {
   if (p.mode === 'map')
-    for (const [key, value] of values.entries()) p.insert(value, key)
+    for (const [key, value] of values.entries()) p.insert({ value, at: key })
   else
-    p.insert(
-      p.mode === 'text'
-        ? values.map((value) => String.fromCharCode(65 + (value & 15))).join('')
-        : values,
-      p.mode === 'value' ? undefined : 0
-    )
+    p.insert({
+      value:
+        p.mode === 'text'
+          ? values
+              .map((value) => String.fromCharCode(65 + (value & 15)))
+              .join('')
+          : values,
+      at: p.mode === 'value' ? undefined : 0,
+    })
 }

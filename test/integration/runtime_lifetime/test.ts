@@ -5,11 +5,11 @@ describe('Runtime lifetime', () => {
     const list = new Projection({ mode: 'list', actorID: 1 }),
       tuple = new Projection({ mode: 'tuple', actorID: 2, maxLength: 3 })
     try {
-      list.insert(['a', 'b'], 0)
-      tuple.insert(['x', 'y', 'z'], 0)
+      list.insert({ value: ['a', 'b'], at: 0 })
+      tuple.insert({ value: ['x', 'y', 'z'], at: 0 })
       const listSnapshot = list.sequence(),
         tupleSnapshot = tuple.sequence()
-      list.insert(['c'], 2)
+      list.insert({ value: ['c'], at: 2 })
       tuple.replace(['Y'], 1, 2)
       list.remove(1, 2)
       tuple.replace(['Q'], 0, 1)
@@ -36,7 +36,7 @@ describe('Runtime lifetime', () => {
       expect(Collector.instance.owners.size).toBe(owners)
       const recovered = new Projection({ mode: 'list', actorID: 2 })
       try {
-        recovered.insert(['recovered'], 0)
+        recovered.insert({ value: ['recovered'], at: 0 })
         expect(recovered.footage()).toEqual(['recovered'])
         expect(Collector.instance.owners.size).toBe(owners + 1)
       } finally {
@@ -50,7 +50,7 @@ describe('Runtime lifetime', () => {
 
   it('cleans up a rejected trusted snapshot without registering a collected owner', () => {
     const source = new Projection({ mode: 'list', actorID: 1 })
-    source.insert([1], 0)
+    source.insert({ value: [1], at: 0 })
     const owners = Collector.instance.owners.size,
       snapshot = source.sequence(),
       invalid = [snapshot[0], Uint8Array.of(255), snapshot[2]]
@@ -70,8 +70,8 @@ describe('Runtime lifetime', () => {
     const collected = new Projection({ mode: 'list', actorID: 1 }),
       survivor = new Projection({ mode: 'value', actorID: 2 }),
       collector = Collector.instance
-    collected.insert(['collected'], 0)
-    survivor.insert('survivor')
+    collected.insert({ value: ['collected'], at: 0 })
+    survivor.insert({ value: 'survivor' })
     const handle = collector.owners.get(collected)!
     collector.owners.delete(collected)
     collector.cleanup(handle)
@@ -81,8 +81,8 @@ describe('Runtime lifetime', () => {
     try {
       expect(collector.owners.get(replacement)).toBe(handle)
       expect(collector.owners.get(independent)).not.toBe(handle)
-      replacement.insert('replacement', 'key')
-      independent.insert('independent', 0)
+      replacement.insert({ value: 'replacement', at: 'key' })
+      independent.insert({ value: 'independent', at: 0 })
       expect(replacement.frame({ at: 'key' })).toBe('replacement')
       expect(independent.footage()).toBe('independent')
       expect(survivor.frame()).toBe('survivor')
@@ -104,7 +104,7 @@ describe('Runtime lifetime', () => {
         attachments: {},
       })
     const before = runtime.memory().javascriptBytes
-    projection.insert('a', 0, { owner: projection })
+    projection.insert({ value: 'a', at: 0, attachment: { owner: projection } })
     const withContent = runtime.memory().javascriptBytes,
       handle = collector.owners.get(projection)!
     collector.owners.delete(projection)
@@ -130,7 +130,7 @@ describe('Collected batch ownership', () => {
             collector.cleanup(handle)
           })
         else {
-          projection.insert('a', 0)
+          projection.insert({ value: 'a', at: 0 })
           expect(vi.getTimerCount()).toBe(1)
           collector.owners.delete(projection)
           collector.cleanup(handle)
@@ -139,7 +139,7 @@ describe('Collected batch ownership', () => {
         const replacement = new Projection({ mode: 'text', actorID: 2 })
         try {
           expect(collector.owners.get(replacement)).toBe(handle)
-          replacement.insert('replacement', 0)
+          replacement.insert({ value: 'replacement', at: 0 })
           expect(replacement.footage()).toBe('replacement')
         } finally {
           replacement.destroy()

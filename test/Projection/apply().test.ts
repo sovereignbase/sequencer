@@ -38,16 +38,17 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
         )
         try {
           for (const [key, value] of edits)
-            sender.insert(
-              input(mode, value),
-              mode === 'map'
-                ? key
-                : mode === 'value'
-                  ? undefined
-                  : mode === 'tuple'
-                    ? 0
-                    : sender.length
-            )
+            sender.insert({
+              value: input(mode, value),
+              at:
+                mode === 'map'
+                  ? key
+                  : mode === 'value'
+                    ? undefined
+                    : mode === 'tuple'
+                      ? 0
+                      : sender.length,
+            })
           for (const packet of gossip.slice().reverse()) {
             receiver.apply(packet)
             receiver.apply(packet)
@@ -76,10 +77,10 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
             packets.push(event.detail)
           )
           try {
-            sender.insert(
-              input(mode, value),
-              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-            )
+            sender.insert({
+              value: input(mode, value),
+              at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+            })
             expect(packets).toHaveLength(1)
             const entry = packets[0].find(Array.isArray) as unknown[]
             const bytes = entry[0] as Uint8Array,
@@ -133,14 +134,14 @@ describe.each(validatedModes())(
       try {
         expect(calls).toBe(0)
         sender.group((edit) => {
-          edit.insert(
-            input(mode, 1),
-            mode === 'map' ? 'a' : mode === 'value' ? undefined : 0
-          )
-          edit.insert(
-            input(mode, 'invalid'),
-            mode === 'map' ? 'b' : mode === 'value' ? undefined : 1
-          )
+          edit.insert({
+            value: input(mode, 1),
+            at: mode === 'map' ? 'a' : mode === 'value' ? undefined : 0,
+          })
+          edit.insert({
+            value: input(mode, 'invalid'),
+            at: mode === 'map' ? 'b' : mode === 'value' ? undefined : 1,
+          })
         })
         expect(packets).toHaveLength(1)
         receiver.apply(packets[0])
@@ -172,10 +173,10 @@ describe('Projection.apply() dictionary keys', () => {
     b.addEventListener('gossip', (event) => fromB.push(event.detail))
     b.addEventListener('violation', (event) => violations.push(event.detail))
     try {
-      a.insert(0, 'left')
-      a.insert(1, 'shared')
-      b.insert(0, 'right')
-      b.insert(2, 'shared')
+      a.insert({ value: 0, at: 'left' })
+      a.insert({ value: 1, at: 'shared' })
+      b.insert({ value: 0, at: 'right' })
+      b.insert({ value: 2, at: 'shared' })
       const authoredA = fromA.splice(0),
         authoredB = fromB.splice(0)
       for (const packet of authoredA) b.apply(packet)
@@ -207,7 +208,7 @@ describe('Projection.apply() dictionary keys', () => {
     a.addEventListener('gossip', (event) => packets.push(event.detail))
     b.addEventListener('change', (event) => changes.push(event.detail))
     try {
-      a.insert(undefined, 'key')
+      a.insert({ value: undefined, at: 'key' })
       for (const packet of packets.splice(0)) b.apply(packet)
       expect(b.length).toBe(1)
       expect(changes).toEqual([[['key', undefined]]])
@@ -245,7 +246,11 @@ describe.each(['list', 'text'] as const)(
         )
         try {
           const edit = () =>
-            source.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0, 'bold')
+            source.insert({
+              value: mode === 'text' ? 'ab' : ['a', 'b'],
+              at: 0,
+              attachment: 'bold',
+            })
           if (grouped) source.group(edit)
           else edit()
           for (const packet of packets) receiver.apply(packet)

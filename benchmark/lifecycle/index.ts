@@ -120,7 +120,7 @@ const insertAt = (
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const strip = createStrip(runtime, config)
   timeOperation(runtime, direction, operationName, () =>
-    runtime.state.insert(strip.values, frameIndex)
+    runtime.state.insert({ value: strip.values, at: frameIndex })
   )
   synchronize(runtime.state, runtime.peer)
   runtime.strips.insert(stripIndex, strip)

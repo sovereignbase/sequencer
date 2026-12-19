@@ -105,7 +105,7 @@ function prepare(
       'create',
     ].includes(operation)
   )
-    state.insert(input, 0)
+    state.insert({ value: input, at: 0 })
   if (operation === 'sequence.edited') {
     state.remove(middle, middle + 1)
     --expectedLength
@@ -128,9 +128,10 @@ function prepare(
     invoke() {
       switch (operation) {
         case 'insert':
-          return state.insert(input, 0)
+          return state.insert({ value: input, at: 0 })
         case 'insert.append':
-          for (const part of parts) state.insert(part, state.length)
+          for (const part of parts)
+            state.insert({ value: part, at: state.length })
           return
         case 'replace':
           return state.replace(input)
@@ -226,7 +227,7 @@ function measure(
           trustedSequence: empty,
         }),
         channel = watch(source)
-      source.insert(input, 0)
+      source.insert({ value: input, at: 0 })
       updates.push(...channel.outgoing.splice(0))
       source.destroy()
     }
@@ -311,7 +312,7 @@ async function main() {
             actorID: 1,
           })
         const empty = source.sequence()
-        source.insert(input, 0)
+        source.insert({ value: input, at: 0 })
         const snapshot = source.sequence()
         source.destroy()
         const before = measureRuntimeMemory(true).bytes,
@@ -320,7 +321,7 @@ async function main() {
             actorID: 1,
           }),
           channel = watch(instance)
-        instance.insert(input, 0)
+        instance.insert({ value: input, at: 0 })
         const estimatedBytes = measureRuntimeMemory(true).bytes - before,
           encoded = encode(instance.sequence()),
           encodedUpdate = encode(channel.outgoing[0])

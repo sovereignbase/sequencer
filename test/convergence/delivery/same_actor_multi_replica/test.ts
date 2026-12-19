@@ -65,7 +65,7 @@ describe('same actor in multiple replicas', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    seed.insert(['a', 'b', 'c', 'd'], 0)
+    seed.insert({ value: ['a', 'b', 'c', 'd'], at: 0 })
     const sequence: Sequence<string, 'list'> = seed.sequence()
     // Simulate two concurrently active tabs belonging to the same Actor.
     const left = new Projection<'list', string>({
@@ -81,12 +81,14 @@ describe('same actor in multiple replicas', () => {
     // Sharing an Actor must not make independent instances reuse the same
     // increase or decrease Session Clock.
     // Both tabs independently mutate the same retained origin.
-    const leftInsert = publish(left, () => left.insert(['left-0', 'left-1'], 1))
+    const leftInsert = publish(left, () =>
+      left.insert({ value: ['left-0', 'left-1'], at: 1 })
+    )
     const leftReplace = publish(left, () =>
       left.replace(['left-r0', 'left-r1'], 2, 4)
     )
     const rightInsert = publish(right, () =>
-      right.insert(['right-0', 'right-1'], 3)
+      right.insert({ value: ['right-0', 'right-1'], at: 3 })
     )
     const rightRemove = publish(right, () => right.remove(1, 3))
     expect(gossipInsertions(leftInsert)[0][0][3]).not.toBe(
@@ -103,7 +105,7 @@ describe('same actor in multiple replicas', () => {
     expectConverged(left, [right])
     // Continue editing from the converged live state on both tabs.
     const leftTail = publish(left, () =>
-      left.insert(['left-tail'], left.length)
+      left.insert({ value: ['left-tail'], at: left.length })
     )
     const rightHead = publish(right, () => right.replace(['right-head'], 0, 1))
     gossip(right, left, rightHead)

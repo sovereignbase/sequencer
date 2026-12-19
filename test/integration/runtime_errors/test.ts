@@ -48,7 +48,7 @@ const operations = [
   [
     'insert',
     '_runtime_insert_binary',
-    (p: Projection<'list', string>) => p.insert(['b'], 1),
+    (p: Projection<'list', string>) => p.insert({ value: ['b'], at: 1 }),
   ],
   ['length', '_runtime_length', (p: Projection<'list', string>) => p.length],
   [
@@ -96,7 +96,7 @@ it.each(operations)(
       mode: 'list',
       actorID: 1,
     })
-    projection.insert(['a'], 0)
+    projection.insert({ value: ['a'], at: 0 })
     const cause = new WebAssembly.RuntimeError('unreachable')
     const stack = cause.stack
     const fault = vi.spyOn(module, entry).mockImplementationOnce(() => {
@@ -131,7 +131,7 @@ it.each(operations)(
       mode: 'list',
       actorID: 1,
     })
-    projection.insert(['a'], 0)
+    projection.insert({ value: ['a'], at: 0 })
     const cause = new RangeError('Underlying failure')
     const error = new SequencerError(
       'NATIVE_OPERATION_FAILED',
@@ -239,7 +239,7 @@ it('identifies a JavaScript input-access failure without changing the Projection
     mode: 'list',
     actorID: 1,
   })
-  projection.insert(['a'], 0)
+  projection.insert({ value: ['a'], at: 0 })
   const cause = new DOMException('Unavailable', 'InvalidStateError')
   const values = new Proxy(['b'], {
     get(target, property, receiver) {
@@ -248,7 +248,7 @@ it('identifies a JavaScript input-access failure without changing the Projection
     },
   })
   try {
-    expect(() => projection.insert(values, 1)).toThrowError(
+    expect(() => projection.insert({ value: values, at: 1 })).toThrowError(
       expect.objectContaining({
         code: 'UNKNOWN_ERROR',
         message: '{@sovereignbase/sequencer} Projection.insert() failed.',
@@ -270,7 +270,7 @@ it.each([0, 0xffffffff])(
         .mockReturnValueOnce(result)
     try {
       expect(() =>
-        projection.group((edit) => edit.insert('x', 0))
+        projection.group((edit) => edit.insert({ value: 'x', at: 0 }))
       ).toThrowError(
         expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
       )
@@ -286,9 +286,9 @@ it('reports a failed native grouped edit without creating Footage', () => {
   const projection = new Projection({ mode: 'text', actorID: 1 }),
     fault = vi.spyOn(module, '_runtime_batch_edit').mockReturnValueOnce(0)
   try {
-    expect(() => projection.group((edit) => edit.insert('x', 0))).toThrowError(
-      expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
-    )
+    expect(() =>
+      projection.group((edit) => edit.insert({ value: 'x', at: 0 }))
+    ).toThrowError(expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' }))
     expect(projection.footage()).toBe('')
   } finally {
     fault.mockRestore()
@@ -306,9 +306,9 @@ it('reports failed collector output while preserving completed edits', () => {
         return 0
       })
   try {
-    expect(() => projection.group((edit) => edit.insert('x', 0))).toThrowError(
-      expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' })
-    )
+    expect(() =>
+      projection.group((edit) => edit.insert({ value: 'x', at: 0 }))
+    ).toThrowError(expect.objectContaining({ code: 'NATIVE_OPERATION_FAILED' }))
     expect(projection.footage()).toBe('x')
   } finally {
     fault.mockRestore()
@@ -341,7 +341,7 @@ it('reports a failed attachment range lookup without reading a null output point
     mode: 'text',
     actorID: 1,
   })
-  projection.insert('a', 0, 'bold')
+  projection.insert({ value: 'a', at: 0, attachment: 'bold' })
   const fault = vi.spyOn(module, '_runtime_values').mockReturnValueOnce(0)
   try {
     expect(() => projection.attachments()).toThrowError(

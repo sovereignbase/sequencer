@@ -71,10 +71,10 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
   const base = state.sequence(),
     output = watch(state)
   output.outgoing.length = 0
-  state.insert(
-    mode === 'list' || mode === 'tuple' ? ['initial'] : 'initial',
-    mode === 'value' ? undefined : 0
-  )
+  state.insert({
+    value: mode === 'list' || mode === 'tuple' ? ['initial'] : 'initial',
+    at: mode === 'value' ? undefined : 0,
+  })
   const roots = output.outgoing.splice(0),
     initial = state.sequence(),
     authors =
@@ -119,7 +119,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
     else if (mode === 'map' || mode === 'value') author.replace(text, at)
     else if (mixed && (at as number) < length && i % 4 === 1)
       author.replace(value, at, (at as number) + 1)
-    else author.insert(value, at)
+    else author.insert({ value, at })
     updates.push(...watch(author).outgoing.splice(0))
   }
   const gossip = [

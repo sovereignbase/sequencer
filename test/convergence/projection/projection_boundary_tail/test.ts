@@ -17,7 +17,9 @@ describe('tail replace remove', () => {
       actorID: 2,
       trustedSequence: emptySequence,
     })
-    const root = publish(primary, () => primary.insert(['a', 'b'], 0))
+    const root = publish(primary, () =>
+      primary.insert({ value: ['a', 'b'], at: 0 })
+    )
     peer.apply(root)
     const mutations: Array<Gossip<string, 'list'>> = []
     let concurrent: Gossip<string, 'list'> = [primary.id]
@@ -28,7 +30,9 @@ describe('tail replace remove', () => {
       mutations.push(update)
       if (index < 2) peer.apply(update)
       if (index === 1)
-        concurrent = publish(peer, () => peer.insert(['concurrent'], 1))
+        concurrent = publish(peer, () =>
+          peer.insert({ value: ['concurrent'], at: 1 })
+        )
     }
     primary.frame({ at: 0 })
     primary.apply(concurrent)
@@ -64,11 +68,16 @@ describe('tail replace remove', () => {
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(primary, () => primary.insert(['root'], 0)),
+      publish(primary, () => primary.insert({ value: ['root'], at: 0 })),
       publish(primary, () =>
-        primary.insert(['branch-0', 'branch-1', 'branch-2', 'branch-3'], 0)
+        primary.insert({
+          value: ['branch-0', 'branch-1', 'branch-2', 'branch-3'],
+          at: 0,
+        })
       ),
-      publish(concurrent, () => concurrent.insert(['concurrent'], 0)),
+      publish(concurrent, () =>
+        concurrent.insert({ value: ['concurrent'], at: 0 })
+      ),
       publish(
         // Independent root outside the replacement's targets.
         primary,
@@ -77,9 +86,9 @@ describe('tail replace remove', () => {
       publish(
         // Mask owns only the original tail Frame.
         primary,
-        () => primary.insert(['head-4'], 0)
+        () => primary.insert({ value: ['head-4'], at: 0 })
       ),
-      publish(primary, () => primary.insert(['head-5'], 0)),
+      publish(primary, () => primary.insert({ value: ['head-5'], at: 0 })),
     ]
     const empty = emptySequence
     // Reference path with uninterrupted delivery.

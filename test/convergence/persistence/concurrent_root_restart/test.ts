@@ -23,16 +23,18 @@ describe('concurrent root restart', () => {
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(primary, () => primary.insert(['root-0', 'root-1'], 0)),
+      publish(primary, () =>
+        primary.insert({ value: ['root-0', 'root-1'], at: 0 })
+      ),
       publish(
         // First virtual-root competitor.
         primary,
-        () => primary.insert(['first'], 0)
+        () => primary.insert({ value: ['first'], at: 0 })
       ),
       publish(
         // Child anchored to the primary root's zero boundary.
         concurrent,
-        () => concurrent.insert(['concurrent'], 0)
+        () => concurrent.insert({ value: ['concurrent'], at: 0 })
       ),
       publish(
         // Independent virtual-root competitor.
@@ -40,10 +42,10 @@ describe('concurrent root restart', () => {
         primary,
         () =>
           // Primary descendants remain causal children without observing the competing root.
-          primary.insert(['third'], 0)
+          primary.insert({ value: ['third'], at: 0 })
       ),
-      publish(primary, () => primary.insert(['fourth'], 0)),
-      publish(primary, () => primary.insert(['fifth'], 0)),
+      publish(primary, () => primary.insert({ value: ['fourth'], at: 0 })),
+      publish(primary, () => primary.insert({ value: ['fifth'], at: 0 })),
     ]
     const empty = emptySequence
     // Reconstruct the complete history without interruption.

@@ -1,3 +1,4 @@
+import type { Footage } from './data.js'
 import type { Projection } from '../class.js'
 import type { Autonymous } from '@sovereignbase/utils'
 
@@ -209,4 +210,16 @@ export type FootageParams<
   inclusiveStart?: M extends 'map' | 'value' ? never : number
   exclusiveEnd?: M extends 'map' | 'value' ? never : number
   withAttachments?: M extends 'tuple' | 'value' ? never : WithAttachments
+}
+
+/** */
+export type InsertParams<
+  M extends Mode,
+  F,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = {
+  value: Footage<F, M>
+  at?: M extends 'map' ? K : M extends 'value' ? never : number
+  attachment?: M extends 'tuple' | 'map' | 'value' ? never : A
 }

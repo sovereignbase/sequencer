@@ -195,7 +195,11 @@ describe.each(['list', 'text'] as const)(
         let receiver: typeof source | undefined
         try {
           if (attachedPrefix)
-            source.insert(mode === 'text' ? 'z' : ['z'], 0, 'bold')
+            source.insert({
+              value: mode === 'text' ? 'z' : ['z'],
+              at: 0,
+              attachment: 'bold',
+            })
           receiver = new Projection<Mode, unknown, string>({
             mode,
             actorID: 2,
@@ -205,8 +209,14 @@ describe.each(['list', 'text'] as const)(
             packets.push(detail)
           )
           source.group((edit) => {
-            edit.insert(mode === 'text' ? 'ab' : ['a', 'b'], source.length)
-            edit.insert(mode === 'text' ? 'cd' : ['c', 'd'], source.length)
+            edit.insert({
+              value: mode === 'text' ? 'ab' : ['a', 'b'],
+              at: source.length,
+            })
+            edit.insert({
+              value: mode === 'text' ? 'cd' : ['c', 'd'],
+              at: source.length,
+            })
           })
           for (const packet of packets) receiver.apply(packet)
           const segments = [
@@ -236,10 +246,14 @@ describe.each(['list', 'text'] as const)(
       })
       try {
         projection.group((edit) => {
-          edit.insert(mode === 'text' ? 'a' : ['a'], 0, 'bold')
+          edit.insert({
+            value: mode === 'text' ? 'a' : ['a'],
+            at: 0,
+            attachment: 'bold',
+          })
           projection.sequence()
-          edit.insert(mode === 'text' ? 'b' : ['b'], 1)
-          edit.insert(mode === 'text' ? 'c' : ['c'], 2)
+          edit.insert({ value: mode === 'text' ? 'b' : ['b'], at: 1 })
+          edit.insert({ value: mode === 'text' ? 'c' : ['c'], at: 2 })
         })
         expect(projection.footage()).toEqual(
           mode === 'text' ? 'abc' : ['a', 'b', 'c']
@@ -264,18 +278,20 @@ function create(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
   })
 }
 function write(p: ReturnType<typeof create>, value: number): void {
-  p.insert(
-    p.mode === 'text'
-      ? String(value)
-      : p.mode === 'list' || p.mode === 'tuple'
-        ? [value]
-        : value,
-    p.mode === 'map'
-      ? 'key'
-      : p.mode === 'value'
-        ? undefined
-        : p.mode === 'tuple'
-          ? 0
-          : p.length
-  )
+  p.insert({
+    value:
+      p.mode === 'text'
+        ? String(value)
+        : p.mode === 'list' || p.mode === 'tuple'
+          ? [value]
+          : value,
+    at:
+      p.mode === 'map'
+        ? 'key'
+        : p.mode === 'value'
+          ? undefined
+          : p.mode === 'tuple'
+            ? 0
+            : p.length,
+  })
 }

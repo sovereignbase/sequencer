@@ -60,13 +60,14 @@ function fixture(size: number, mode: Mode) {
     ...(mode === 'disabled' ? {} : { attachments: { inheritance: false } }),
   })
   for (let start = 0; start < size; start += 32)
-    p.insert(
-      'x'.repeat(Math.min(32, size - start)),
-      start,
-      mode === 'single.range' || (mode === 'ranges' && start % 64 === 0)
-        ? 1
-        : undefined
-    )
+    p.insert({
+      value: 'x'.repeat(Math.min(32, size - start)),
+      at: start,
+      attachment:
+        mode === 'single.range' || (mode === 'ranges' && start % 64 === 0)
+          ? 1
+          : undefined,
+    })
   return p
 }
 /** Preparation and destruction stay outside API timing for every mode. */
@@ -81,11 +82,11 @@ function measure(
   let update: unknown
   if (operation === 'apply') {
     const channel = watch(source)
-    source.insert(
-      'y',
-      size,
-      mode === 'single.range' || mode === 'ranges' ? 2 : undefined
-    )
+    source.insert({
+      value: 'y',
+      at: size,
+      attachment: mode === 'single.range' || mode === 'ranges' ? 2 : undefined,
+    })
     update = channel.outgoing.splice(0)[0]
   }
   let calls = 0,
@@ -110,11 +111,12 @@ function measure(
     const start = performance.now()
     switch (operation) {
       case 'insert':
-        observed = p.insert(
-          'z',
-          size,
-          mode === 'single.range' || mode === 'ranges' ? 3 : undefined
-        )
+        observed = p.insert({
+          value: 'z',
+          at: size,
+          attachment:
+            mode === 'single.range' || mode === 'ranges' ? 3 : undefined,
+        })
         break
       case 'replace':
         observed = p.replace(
@@ -221,11 +223,12 @@ for (let run = 1; run <= runs; ++run)
       assert.deepEqual(copy.attachments(), p.attachments())
       copy.destroy()
       const channel = watch(p)
-      p.insert(
-        'y',
-        size,
-        mode === 'single.range' || mode === 'ranges' ? 2 : undefined
-      )
+      p.insert({
+        value: 'y',
+        at: size,
+        attachment:
+          mode === 'single.range' || mode === 'ranges' ? 2 : undefined,
+      })
       const update = channel.outgoing.splice(0)[0]
       report.space.push({
         run,

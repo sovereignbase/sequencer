@@ -37,7 +37,7 @@ describe('apply equivalence at a fragmented boundary', () => {
     gossip(
       author,
       receiver,
-      publish(author, () => author.insert([1, 1], 0))
+      publish(author, () => author.insert({ value: [1, 1], at: 0 }))
     )
     // Replace the complete visible range, leaving structural edit history
     // behind the `[2, 2]` Projection.
@@ -51,7 +51,7 @@ describe('apply equivalence at a fragmented boundary', () => {
     gossip(
       author,
       receiver,
-      publish(author, () => author.insert([3, 3], 0))
+      publish(author, () => author.insert({ value: [3, 3], at: 0 }))
     )
     expect(author.footage()).toEqual([3, 3, 2, 2])
     expect(receiver.footage()).toEqual(author.footage())
@@ -60,7 +60,7 @@ describe('apply equivalence at a fragmented boundary', () => {
     gossip(
       author,
       receiver,
-      publish(author, () => author.insert([7, 7], 2))
+      publish(author, () => author.insert({ value: [7, 7], at: 2 }))
     )
     expect(author.footage()).toEqual([3, 3, 7, 7, 2, 2])
     expect(receiver.footage()).toEqual(author.footage())

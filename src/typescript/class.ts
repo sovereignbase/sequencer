@@ -16,6 +16,7 @@ import type {
   AttachmentsParams,
   FrameParams,
   FootageParams,
+  InsertParams,
 } from './types/parameters.js'
 
 import {
@@ -323,14 +324,11 @@ export class Projection<
   }
 
   /** Inserts Footage at a visible boundary, or writes values at stable tuple indices. */
-  public insert(
-    value: Footage<F, M>,
-    at?: M extends 'map' ? K : M extends 'value' ? never : number,
-    attachment?: M extends 'tuple' | 'map' | 'value' ? never : A
-  ): void {
+  public insert(params: InsertParams<M, F, A, K>): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (this.mode === 'map') this.assertKey(at)
+      const { value, at, attachment } = params
+      if (this.mode === 'map') void this.assertKey(at)
       else if (this.mode === 'value') {
         if (at !== undefined)
           throw new SequencerError(
@@ -348,8 +346,8 @@ export class Projection<
           : at > this.length)
       )
         throw new SequencerError('CALLER_ERROR', 'Invalid insertion position.')
-      this.assertFootage(value, at ?? 0, attachment)
-      insert(this, value, at ?? 0, attachment)
+      void this.assertFootage(value, at ?? 0, attachment)
+      void insert(this, value, at ?? 0, attachment)
     } catch (cause) {
       throw unknownError(cause, 'insert')
     }

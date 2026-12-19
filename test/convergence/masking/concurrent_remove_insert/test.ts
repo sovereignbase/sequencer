@@ -27,7 +27,9 @@ describe('concurrent remove and insert', () => {
     // Remove only the original `b`.
     const deletion = publish(deleting, () => deleting.remove(1, 2))
     // Concurrently insert at the boundary immediately after `b`.
-    const insertion = publish(inserting, () => inserting.insert(['beside'], 2))
+    const insertion = publish(inserting, () =>
+      inserting.insert({ value: ['beside'], at: 2 })
+    )
     // Reconstruct the same concurrent operation set in opposite delivery orders.
     const remove_first = deliver(retained, [deletion, insertion])
     const insert_first = deliver(retained, [insertion, deletion])

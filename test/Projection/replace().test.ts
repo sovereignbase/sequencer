@@ -21,7 +21,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
           try {
             if (mode === 'map') {
               for (const [key, value] of initial.entries())
-                projection.insert(value, key)
+                projection.insert({ value, at: key })
               projection.replace(inserted, start)
               const expected = new Map<number, unknown>(
                 initial.map((value, key) => [key, value])
@@ -36,12 +36,15 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
                 )
               ).toEqual(expected)
             } else if (mode === 'value') {
-              projection.insert(initial)
+              projection.insert({ value: initial })
               projection.replace(inserted)
               expect(projection.frame()).toBe(inserted)
               expect(projection.length).toBe(1)
             } else {
-              projection.insert(mode === 'text' ? text(initial) : initial, 0)
+              projection.insert({
+                value: mode === 'text' ? text(initial) : initial,
+                at: 0,
+              })
               projection.replace(
                 mode === 'text' ? text(inserted) : inserted,
                 start,
@@ -70,7 +73,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
     if (mode === 'text') {
       const projection = create(mode)
       try {
-        projection.insert('original', 0)
+        projection.insert({ value: 'original', at: 0 })
         expect(() => projection.replace(null)).toThrow(SequencerError)
         expect(projection.footage()).toBe('original')
       } finally {
@@ -90,10 +93,10 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
       isValidFootage: mode === 'map' || mode === 'tuple' ? indexed : scalar,
     })
     try {
-      projection.insert(
-        mode === 'list' || mode === 'tuple' ? [1] : 1,
-        mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-      )
+      projection.insert({
+        value: mode === 'list' || mode === 'tuple' ? [1] : 1,
+        at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+      })
       const before = projection.footage()
       expect(() =>
         projection.replace(
@@ -114,7 +117,10 @@ describe('Projection.replace() unsupported ranges', () => {
     (mode) => {
       const projection = create(mode)
       try {
-        projection.insert('before', mode === 'map' ? 'key' : undefined)
+        projection.insert({
+          value: 'before',
+          at: mode === 'map' ? 'key' : undefined,
+        })
         expect(() =>
           projection.replace(
             'after',
@@ -150,7 +156,7 @@ describe('Projection.replace() unsupported ranges', () => {
       maxLength: 2,
     })
     try {
-      projection.insert([1, 2], 0)
+      projection.insert({ value: [1, 2], at: 0 })
       expect(() => projection.replace([3, 4], 1, 2)).toThrowError(
         expect.objectContaining({ code: 'CALLER_ERROR' })
       )
@@ -169,7 +175,7 @@ describe('Projection.replace() fixed Tuple default range', () => {
       maxLength: 2,
     })
     try {
-      projection.insert([1, 2], 0)
+      projection.insert({ value: [1, 2], at: 0 })
       projection.replace([3])
       expect(projection.footage()).toEqual([3, undefined])
     } finally {

@@ -49,7 +49,7 @@ it('reports a head insertion at zero after resolving a free original zero in the
   const initial = Array.from({ length: 41 }, (_, index) => `initial:${index}`)
   deliver(
     0,
-    publish(peers[0], () => peers[0].insert(initial.slice(), 0))
+    publish(peers[0], () => peers[0].insert({ value: initial.slice(), at: 0 }))
   )
   deliver(
     0,
@@ -57,7 +57,7 @@ it('reports a head insertion at zero after resolving a free original zero in the
   )
   deliver(
     0,
-    publish(peers[0], () => peers[0].insert(['X', 'Y', 'Z'], 0))
+    publish(peers[0], () => peers[0].insert({ value: ['X', 'Y', 'Z'], at: 0 }))
   )
   deliver(
     0,
@@ -67,7 +67,7 @@ it('reports a head insertion at zero after resolving a free original zero in the
   )
   deliver(
     0,
-    publish(peers[0], () => peers[0].insert(['U', 'V'], 21))
+    publish(peers[0], () => peers[0].insert({ value: ['U', 'V'], at: 21 }))
   )
   deliver(
     0,
@@ -85,12 +85,12 @@ it('reports a head insertion at zero after resolving a free original zero in the
   }
   deliver(
     1,
-    publish(peers[1], () => peers[1].insert(['M'], 20))
+    publish(peers[1], () => peers[1].insert({ value: ['M'], at: 20 }))
   )
   expect(
     deliver(
       0,
-      publish(peers[0], () => peers[0].insert(['H'], 0))
+      publish(peers[0], () => peers[0].insert({ value: ['H'], at: 0 }))
     )
   ).toEqual([[0, 0, ['H']]])
   const expected = [
@@ -157,7 +157,9 @@ it.each([false, true])(
           if (initialLength)
             peers[1].apply(
               structuredClone(
-                publish(peers[0], () => peers[0].insert(expected.slice(), 0))
+                publish(peers[0], () =>
+                  peers[0].insert({ value: expected.slice(), at: 0 })
+                )
               )
             )
           /** Verifies bulk and reverse indexed reads against the independent array model. */
@@ -209,7 +211,9 @@ it.each([false, true])(
               )
               const gossip =
                 op.kind === 'insert'
-                  ? publish(author, () => author.insert(frames, start))
+                  ? publish(author, () =>
+                      author.insert({ value: frames, at: start })
+                    )
                   : op.kind === 'remove'
                     ? publish(author, () => author.remove(start, end + 1))
                     : publish(author, () =>

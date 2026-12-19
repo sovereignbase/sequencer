@@ -18,9 +18,9 @@ describe('projection gate stability', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    author.insert(['a', 'b'], 0)
-    author.insert(['c', 'd'], 2)
-    author.insert(['e', 'f'], 4)
+    author.insert({ value: ['a', 'b'], at: 0 })
+    author.insert({ value: ['c', 'd'], at: 2 })
+    author.insert({ value: ['e', 'f'], at: 4 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,
@@ -28,21 +28,29 @@ describe('projection gate stability', () => {
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
     receiver.frame({ at: 2 })
-    receiver.apply(publish(author, () => author.insert(['head'], 0)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['head'], at: 0 }))
+    )
     expectGate(receiver, 3)
     receiver.apply(publish(author, () => author.remove(0, 1)))
     expectGate(receiver, 2)
     receiver.apply(
-      publish(author, () => author.insert(['tail'], author.length))
+      publish(author, () =>
+        author.insert({ value: ['tail'], at: author.length })
+      )
     )
     expectGate(receiver, 2)
     receiver.apply(
       publish(author, () => author.remove(author.length - 1, author.length))
     )
     expectGate(receiver, 2)
-    receiver.apply(publish(author, () => author.insert(['between'], 3)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['between'], at: 3 }))
+    )
     expectGate(receiver, 2)
-    author.apply(publish(receiver, () => receiver.insert(['local'], 3)))
+    author.apply(
+      publish(receiver, () => receiver.insert({ value: ['local'], at: 3 }))
+    )
     expect(receiver.footage()).toEqual([
       'a',
       'b',
@@ -61,8 +69,8 @@ describe('projection gate stability', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    author.insert(['a', 'b'], 0)
-    author.insert(['c', 'd'], 2)
+    author.insert({ value: ['a', 'b'], at: 0 })
+    author.insert({ value: ['c', 'd'], at: 2 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,
@@ -70,7 +78,9 @@ describe('projection gate stability', () => {
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
     receiver.frame({ at: 2 })
-    receiver.apply(publish(author, () => author.insert(['remote'], 2)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['remote'], at: 2 }))
+    )
     expectGate(receiver, 3)
     expect(receiver.frame({ at: 3 })).toBe('c')
     expect(receiver.footage()).toEqual(author.footage())
@@ -81,9 +91,9 @@ describe('projection gate stability', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    author.insert(['a', 'b'], 0)
-    author.insert(['c', 'd'], 2)
-    author.insert(['e', 'f'], 4)
+    author.insert({ value: ['a', 'b'], at: 0 })
+    author.insert({ value: ['c', 'd'], at: 2 })
+    author.insert({ value: ['e', 'f'], at: 4 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,
@@ -104,15 +114,19 @@ describe('projection gate stability', () => {
       trustedSequence: emptySequence,
     })
     for (let index = 0; index < 100; ++index)
-      author.insert([String(index)], author.length)
+      author.insert({ value: [String(index)], at: author.length })
     const receiver = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,
       trustedSequence: author.sequence(),
     })
     receiver.frame({ at: 55 })
-    receiver.apply(publish(author, () => author.insert(['at-gate'], 55)))
-    receiver.apply(publish(author, () => author.insert(['head'], 0)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['at-gate'], at: 55 }))
+    )
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['head'], at: 0 }))
+    )
     expectGate(receiver, 57)
     author.apply(publish(receiver, () => receiver.remove(57, 58)))
     const expected = [
@@ -148,14 +162,14 @@ describe('projection gate stability', () => {
         trustedSequence: emptySequence,
       })
       const root = publish(author, () =>
-        author.insert(['a', 'b', 'c', 'd', 'e', 'f'], 0)
+        author.insert({ value: ['a', 'b', 'c', 'd', 'e', 'f'], at: 0 })
       )
       receiver.apply(root)
       branch.apply(root)
       const children = [
-        publish(branch, () => branch.insert(['x'], 2)),
-        publish(branch, () => branch.insert(['y0', 'y1'], 5)),
-        publish(branch, () => branch.insert(['z'], 6)),
+        publish(branch, () => branch.insert({ value: ['x'], at: 2 })),
+        publish(branch, () => branch.insert({ value: ['y0', 'y1'], at: 5 })),
+        publish(branch, () => branch.insert({ value: ['z'], at: 6 })),
       ]
       for (const update of children) receiver.apply(update)
       // Gate lies in surviving child content; only removed original Frames before it shift the index.
@@ -181,9 +195,13 @@ describe('projection gate stability', () => {
       actorID: 2,
       trustedSequence: emptySequence,
     })
-    receiver.apply(publish(author, () => author.insert(['a'], 0)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['a'], at: 0 }))
+    )
     receiver.apply(publish(author, () => author.remove()))
-    receiver.apply(publish(author, () => author.insert(['b'], 0)))
+    receiver.apply(
+      publish(author, () => author.insert({ value: ['b'], at: 0 }))
+    )
     expectGate(receiver, 0)
     expect(receiver.footage()).toEqual(['b'])
   })
@@ -195,14 +213,16 @@ describe('projection gate stability', () => {
         actorID: 1,
         trustedSequence: emptySequence,
       })
-      receiver.insert(['old'], 0)
+      receiver.insert({ value: ['old'], at: 0 })
       receiver.remove()
       const author = new Projection<'list', string>({
         mode: 'list',
         actorID: 2,
         trustedSequence: emptySequence,
       })
-      receiver.apply(publish(author, () => author.insert(['x', 'y', 'z'], 0)))
+      receiver.apply(
+        publish(author, () => author.insert({ value: ['x', 'y', 'z'], at: 0 }))
+      )
       expectGate(receiver, 0)
       expect(receiver.footage()).toEqual(['x', 'y', 'z'])
     }

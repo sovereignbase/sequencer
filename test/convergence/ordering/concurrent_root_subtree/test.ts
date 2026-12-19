@@ -21,27 +21,29 @@ describe('concurrent root subtree', () => {
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(primary, () => primary.insert(['primary-root'], 0)),
+      publish(primary, () =>
+        primary.insert({ value: ['primary-root'], at: 0 })
+      ),
       publish(
         // First virtual-root competitor.
         concurrent,
-        () => concurrent.insert(['concurrent-root'], 0)
+        () => concurrent.insert({ value: ['concurrent-root'], at: 0 })
       ),
       publish(
         // Independently authored virtual-root competitor.
         primary,
-        () => primary.insert(['primary-2'], 0)
+        () => primary.insert({ value: ['primary-2'], at: 0 })
       ),
-      publish(primary, () => primary.insert(['primary-3'], 0)),
+      publish(primary, () => primary.insert({ value: ['primary-3'], at: 0 })),
       publish(
         // Descendant remains with the primary root.
         concurrent,
-        () => concurrent.insert(['concurrent-4'], 0)
+        () => concurrent.insert({ value: ['concurrent-4'], at: 0 })
       ),
       publish(
         // Descendant remains with the concurrent root.
         primary,
-        () => primary.insert(['primary-5'], 0)
+        () => primary.insert({ value: ['primary-5'], at: 0 })
       ),
     ]
     const empty = emptySequence

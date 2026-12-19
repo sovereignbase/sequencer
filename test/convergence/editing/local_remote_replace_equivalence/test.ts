@@ -107,7 +107,9 @@ describe('local/remote replacement equivalence', () => {
       gossip(
         state,
         peer,
-        publish(state, () => state.insert(inserted.values, insertionFrame))
+        publish(state, () =>
+          state.insert({ value: inserted.values, at: insertionFrame })
+        )
       )
       strips.insert(insertionIndex, inserted)
       /**
@@ -164,7 +166,10 @@ describe('local/remote replacement equivalence', () => {
         state,
         peer,
         publish(state, () =>
-          state.insert(randomInsertion.values, randomInsertionFrame)
+          state.insert({
+            value: randomInsertion.values,
+            at: randomInsertionFrame,
+          })
         )
       )
       strips.insert(randomInsertionIndex, randomInsertion)

@@ -23,7 +23,7 @@ describe('restart and redelivery', () => {
         })
         try {
           return publish(projection, () =>
-            projection.insert([`actor-${actor}`], 0)
+            projection.insert({ value: [`actor-${actor}`], at: 0 })
           )
         } finally {
           projection.destroy()

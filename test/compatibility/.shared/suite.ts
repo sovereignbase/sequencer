@@ -163,8 +163,12 @@ export function runSuite(
           attachments: { inheritance: true },
         })
         owned.push(p)
-        p.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0, 'bold')
-        p.insert(mode === 'text' ? 'c' : ['c'], 2)
+        p.insert({
+          value: mode === 'text' ? 'ab' : ['a', 'b'],
+          at: 0,
+          attachment: 'bold',
+        })
+        p.insert({ value: mode === 'text' ? 'c' : ['c'], at: 2 })
         same(p.attachments(), [0, 3, 'bold'])
         same(p.frame({ at: 1, withAttachment: true }), ['b', 'bold'])
         same(p.footage({ withAttachments: true }), [
@@ -180,7 +184,7 @@ export function runSuite(
       () => {
         const p = create(mode),
           value = ['file-part-1', 'file-part-2']
-        p.insert(value, mode === 'map' ? 0 : undefined)
+        p.insert({ value, at: mode === 'map' ? 0 : undefined })
         equal(p.frame(), value)
         const restored = create(mode, 2, p.sequence())
         equal(restored.frame(), value)
@@ -200,7 +204,7 @@ export function runSuite(
         })
       let failure: unknown
       try {
-        p.insert(input, 0)
+        p.insert({ value: input, at: 0 })
       } catch (error) {
         failure = error
       }
@@ -218,7 +222,7 @@ export function runSuite(
     () => {
       const text = 'a\0😀\ud800'.repeat(20_000),
         p = create('text')
-      p.insert(text, 0)
+      p.insert({ value: text, at: 0 })
       const restored = create('text', 2, p.sequence())
       equal(restored.footage(), text)
       equal(restored.length, text.length)
@@ -230,12 +234,12 @@ export function runSuite(
     () => {
       const p = create('list'),
         expected = Array.from({ length: 17_000 }, (_, at) => at)
-      p.insert(expected, 0)
+      p.insert({ value: expected, at: 0 })
       const restored = create('list', 2, p.sequence())
       same(restored.footage(), expected)
       for (let at = 0; at < expected.length; at += 37)
         equal(restored.frame({ at }), at)
-      restored.insert([-1], 63)
+      restored.insert({ value: [-1], at: 63 })
       expected.splice(63, 0, -1)
       same(restored.footage(), expected)
     },

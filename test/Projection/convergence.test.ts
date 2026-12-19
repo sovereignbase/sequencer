@@ -234,7 +234,7 @@ function edit(
     at = index % (length + 1),
     end = Math.min(length, at + width),
     input = mode === 'text' ? String.fromCharCode(65 + (value & 15)) : [value]
-  if (kind === 0) peer.insert(input, at)
+  if (kind === 0) peer.insert({ value: input, at })
   else if (kind === 1) peer.remove(at, end)
   else peer.replace(input, at, end)
   const remove = kind === 0 ? 0 : end - at,

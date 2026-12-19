@@ -23,18 +23,23 @@ describe('concurrent replace remove restart', () => {
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
-      publish(primary, () => primary.insert(['root'], 0)),
+      publish(primary, () => primary.insert({ value: ['root'], at: 0 })),
       publish(
         // Primary virtual-root competitor.
         primary,
         () =>
-          primary.insert(['branch-0', 'branch-1', 'branch-2', 'branch-3'], 0)
+          primary.insert({
+            value: ['branch-0', 'branch-1', 'branch-2', 'branch-3'],
+            at: 0,
+          })
       ),
-      publish(concurrent, () => concurrent.insert(['concurrent'], 0)),
+      publish(concurrent, () =>
+        concurrent.insert({ value: ['concurrent'], at: 0 })
+      ),
       publish(
         // Unobserved by the replacement author.
         primary,
-        () => primary.insert(['replaced-head'], 0)
+        () => primary.insert({ value: ['replaced-head'], at: 0 })
       ),
       publish(
         // The mask names original Frames, so it cannot target the unobserved concurrent root.
@@ -43,7 +48,7 @@ describe('concurrent replace remove restart', () => {
           // The mask names original Frames, so it cannot target the unobserved concurrent root.
           primary.replace(['replacement-0', 'replacement-1'], 0, 2)
       ),
-      publish(primary, () => primary.insert(['final-head'], 0)),
+      publish(primary, () => primary.insert({ value: ['final-head'], at: 0 })),
     ]
     const empty = emptySequence
     // Reconstruct the complete Gossip history without interruption.

@@ -39,7 +39,7 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
         })
         expect(hydrated.footage()).toEqual(live.footage())
         const append = publish(hydrated, () =>
-          hydrated.insert([999], hydrated.length)
+          hydrated.insert({ value: [999], at: hydrated.length })
         )
         expect(hydrated.footage()).toEqual([0, replacements + 1, 999])
         const updates: Array<Gossip<number, 'list'>> = []
@@ -121,8 +121,12 @@ it('preserves competing offline tail appends before a later mask-end replacement
     actorID: 3,
     trustedSequence: structuredClone(snapshot),
   })
-  const appendFirst = publish(first, () => first.insert(['X'], 2))
-  const appendSecond = publish(second, () => second.insert(['Y'], 2))
+  const appendFirst = publish(first, () =>
+    first.insert({ value: ['X'], at: 2 })
+  )
+  const appendSecond = publish(second, () =>
+    second.insert({ value: ['Y'], at: 2 })
+  )
   first.apply(appendSecond)
   second.apply(appendFirst)
   const replacement = publish(live, () => live.replace(['new'], 1, 2))

@@ -154,9 +154,9 @@ describe('Incoming validation', () => {
     expect(p.frame({ at: 7 })).toBe(42)
     expect(check).toHaveBeenCalledExactlyOnceWith(7, 42, p)
     check.mockClear()
-    p.insert([42], 7)
+    p.insert({ value: [42], at: 7 })
     expect(check).toHaveBeenCalledExactlyOnceWith(7, 42, p)
-    expect(() => p.insert([42], 6)).toThrowError(
+    expect(() => p.insert({ value: [42], at: 6 })).toThrowError(
       expect.objectContaining({ code: 'FOOTAGE_VALIDATION_FAILED' })
     )
     expect(isInsertion([root(2, 2), [1, 2]], p)).toBe(false)
@@ -220,7 +220,7 @@ describe('Incoming validation', () => {
     )
     expect(isInsertion([root(), [1]], p)).toBe(false)
     expect(p.apply([p.id, [root(), [1]]])).toBeUndefined()
-    expect(() => p.insert([1], 0)).toThrowError(
+    expect(() => p.insert({ value: [1], at: 0 })).toThrowError(
       expect.objectContaining({ cause })
     )
     expect(p.length).toBe(0)
@@ -256,8 +256,8 @@ describe('Incoming validation', () => {
       gossip = event.detail
     })
     sender.group((editor) => {
-      editor.insert([1, 2], 0, 'a')
-      editor.insert([3], 2, 'b')
+      editor.insert({ value: [1, 2], at: 0, attachment: 'a' })
+      editor.insert({ value: [3], at: 2, attachment: 'b' })
     })
     const cues = ((gossip as unknown[])[1] as readonly [Uint8Array])[0]
     module._runtime_reserve(64)
@@ -323,8 +323,8 @@ describe('Incoming validation', () => {
       gossip = event.detail
     })
     sender.group((editor) => {
-      editor.insert([1], 0)
-      editor.insert([-1], 1)
+      editor.insert({ value: [1], at: 0 })
+      editor.insert({ value: [-1], at: 1 })
     })
     const drop = vi.spyOn(module, '_runtime_drop')
     const commit = vi.spyOn(module, '_runtime_continue')
@@ -353,7 +353,7 @@ describe('Incoming validation', () => {
       gossip = event.detail
     })
     sender.group((editor) => {
-      editor.insert([1, 2], 0)
+      editor.insert({ value: [1, 2], at: 0 })
       editor.remove(1, 2)
     })
     const entry = (gossip as unknown[])[1] as readonly [
@@ -389,7 +389,7 @@ describe('Incoming validation', () => {
       })
     )
     expect(check).not.toHaveBeenCalled()
-    sender.insert([1, 2, 3], 0)
+    sender.insert({ value: [1, 2, 3], at: 0 })
     const snapshot = sender.sequence()
     const before = p.sequence()
     expect(isSequence([sender.id, sender.sequence()[1], [1, -2, 3]], p)).toBe(
@@ -417,7 +417,7 @@ describe('Incoming validation', () => {
     const sender = track(
       new Projection<'list', number>({ mode: 'list', actorID: 1 })
     )
-    sender.insert([-1], 0)
+    sender.insert({ value: [-1], at: 0 })
     let checks = 0
     const p = track(
       new Projection<'list', number>({
@@ -433,7 +433,7 @@ describe('Incoming validation', () => {
     expect(checks).toBe(0)
     expect(p.footage()).toEqual([-1])
     expect(p.merge(sender.sequence())).toBeUndefined()
-    expect(() => p.insert([-1], 0)).toThrowError(
+    expect(() => p.insert({ value: [-1], at: 0 })).toThrowError(
       expect.objectContaining({ code: 'FOOTAGE_VALIDATION_FAILED' })
     )
     expect(p.footage()).toEqual([-1])
@@ -518,10 +518,10 @@ describe('Incoming validation', () => {
       })
     )
     const prepare = vi.spyOn(module, '_runtime_prepare')
-    expect(() => p.insert([-1], 0)).toThrowError(
+    expect(() => p.insert({ value: [-1], at: 0 })).toThrowError(
       expect.objectContaining({ code: 'FOOTAGE_VALIDATION_FAILED' })
     )
-    p.insert([1], 0)
+    p.insert({ value: [1], at: 0 })
     expect(p.footage()).toEqual([1])
     expect(prepare).not.toHaveBeenCalled()
   })
@@ -650,7 +650,7 @@ describe('Randomized incoming data', () => {
           sender.addEventListener('gossip', (event) => {
             gossip = event.detail
           })
-          sender.insert(text, 0)
+          sender.insert({ value: text, at: 0 })
           receiver.apply(gossip)
           expect(receiver.footage()).toBe(text)
           const snapshot = receiver.sequence()
@@ -707,7 +707,7 @@ describe('Randomized incoming data', () => {
             for (const edit of edits) {
               if (!model.length || edit.operation === 0) {
                 const at = edit.position % (model.length + 1)
-                editor.insert(edit.values, at)
+                editor.insert({ value: edit.values, at })
                 model.splice(at, 0, ...edit.values)
               } else {
                 const at = edit.position % model.length,
@@ -748,7 +748,7 @@ describe('Mode-specific incoming shapes', () => {
     const source = track(
       new Projection<'map', number>({ mode: 'map', actorID: 1 })
     )
-    source.insert(1, 'key')
+    source.insert({ value: 1, at: 'key' })
     const snapshot = source.sequence()
     expect(isSequence([snapshot[0], snapshot[1], 1, ['key']], source)).toBe(
       false
@@ -774,7 +774,7 @@ describe('Mode-specific incoming shapes', () => {
     const source = track(
       new Projection<'list', number, string>({ mode: 'list', actorID: 1 })
     )
-    source.insert([1], 0, 'a')
+    source.insert({ value: [1], at: 0, attachment: 'a' })
     const snapshot = source.sequence(),
       validate = vi.fn((_value: unknown): _value is string => true),
       receiver = track(
@@ -816,7 +816,7 @@ describe('Mode-specific incoming shapes', () => {
         packet = detail.slice()
       })
       source.group((edit) => {
-        edit.insert(1, mode === 'map' ? 'a' : undefined)
+        edit.insert({ value: 1, at: mode === 'map' ? 'a' : undefined })
         edit.replace(2, mode === 'map' ? 'b' : undefined)
       })
       const entry = packet[1] as unknown[]
@@ -867,8 +867,8 @@ describe('Mode-specific incoming shapes', () => {
       packet = detail
     })
     source.group((edit) => {
-      edit.insert('a', 0, 'first')
-      edit.insert('b', 1, 'second')
+      edit.insert({ value: 'a', at: 0, attachment: 'first' })
+      edit.insert({ value: 'b', at: 1, attachment: 'second' })
     })
     receiver.apply(packet)
     expect(receiver.footage()).toBe('')
@@ -944,8 +944,8 @@ describe('Missing Footage and validation reentrancy', () => {
         packet = detail
       })
       source.group((edit) => {
-        edit.insert(mode === 'text' ? 'a' : ['a'], 0)
-        edit.insert(mode === 'text' ? 'b' : ['b'], 0)
+        edit.insert({ value: mode === 'text' ? 'a' : ['a'], at: 0 })
+        edit.insert({ value: mode === 'text' ? 'b' : ['b'], at: 0 })
       })
       const entry = packet[1] as unknown[]
       receiver.apply([receiver.id, [entry[0]]])
@@ -980,8 +980,8 @@ describe('Missing Footage and validation reentrancy', () => {
       packet = detail
     })
     source.group((edit) => {
-      edit.insert(1, 'a')
-      edit.insert(2, 'b')
+      edit.insert({ value: 1, at: 'a' })
+      edit.insert({ value: 2, at: 'b' })
     })
     const entry = packet[1] as unknown[]
     expect(
@@ -1038,10 +1038,10 @@ describe('Missing Footage and validation reentrancy', () => {
       })
       if (grouped)
         source.group((edit) => {
-          edit.insert('a', 0, 'a')
-          edit.insert('b', 1, 'b')
+          edit.insert({ value: 'a', at: 0, attachment: 'a' })
+          edit.insert({ value: 'b', at: 1, attachment: 'b' })
         })
-      else source.insert('a', 0, 'a')
+      else source.insert({ value: 'a', at: 0, attachment: 'a' })
       expect(isInsertion(packet[1], receiver)).toBe(false)
       expect(receiver.footage()).toBe('')
     }
@@ -1079,8 +1079,8 @@ describe('Omitted incoming Footage ownership', () => {
       packet = detail
     })
     source.group((edit) => {
-      edit.insert('a', 0, 'a')
-      edit.insert('b', 1, 'b')
+      edit.insert({ value: 'a', at: 0, attachment: 'a' })
+      edit.insert({ value: 'b', at: 1, attachment: 'b' })
     })
     const entry = packet[1] as unknown[]
     target.apply([target.id, [entry[0], undefined, entry[2]]])

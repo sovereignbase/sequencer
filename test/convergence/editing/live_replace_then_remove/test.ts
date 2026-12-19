@@ -66,7 +66,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(1, 86), 0))
+      publish(primary, () => primary.insert({ value: frames(1, 86), at: 0 }))
     )
     gossip(
       primary,
@@ -81,7 +81,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(3, 90), 0))
+      publish(primary, () => primary.insert({ value: frames(3, 90), at: 0 }))
     )
     gossip(
       peer,
@@ -93,7 +93,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(5, 77), 0))
+      publish(primary, () => primary.insert({ value: frames(5, 77), at: 0 }))
     )
     gossip(
       primary,
@@ -108,7 +108,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(7, 28), 0))
+      publish(primary, () => primary.insert({ value: frames(7, 28), at: 0 }))
     )
     gossip(
       peer,
@@ -119,7 +119,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(9, 3), 118))
+      publish(primary, () => primary.insert({ value: frames(9, 3), at: 118 }))
     )
     gossip(
       primary,
@@ -134,7 +134,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(11, 88), 31))
+      publish(primary, () => primary.insert({ value: frames(11, 88), at: 31 }))
     )
     gossip(
       peer,
@@ -146,7 +146,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(13, 42), 0))
+      publish(primary, () => primary.insert({ value: frames(13, 42), at: 0 }))
     )
     gossip(
       primary,
@@ -161,7 +161,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(15, 96), 0))
+      publish(primary, () => primary.insert({ value: frames(15, 96), at: 0 }))
     )
     gossip(
       peer,
@@ -173,7 +173,7 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.insert(frames(17, 66), 169))
+      publish(primary, () => primary.insert({ value: frames(17, 66), at: 169 }))
     )
     gossip(
       primary,

@@ -88,7 +88,10 @@ function end(mode: Mode, at: number): number | undefined {
 function populate(projection: Peer, size: number) {
   projection.group((edit) => {
     for (let at = 0; at < size; ++at)
-      edit.insert(input(projection.mode, at), slot(projection.mode, at))
+      edit.insert({
+        value: input(projection.mode, at),
+        at: slot(projection.mode, at),
+      })
   })
 }
 function view(projection: Peer): unknown {
@@ -203,7 +206,7 @@ function lifecycle(
                     : 'apply.replace'
       if (kind >= 3) {
         if (kind === 3) peer.remove(index, until)
-        else if (kind === 4) peer.insert(valueInput, index)
+        else if (kind === 4) peer.insert({ value: valueInput, at: index })
         else peer.replace(valueInput, index, until)
         const packets = watch(peer).outgoing.splice(0)
         assert.equal(packets.length, 1)
@@ -220,7 +223,7 @@ function lifecycle(
           operation,
           measure(() => {
             if (kind === 0) state.remove(index, until)
-            else if (kind === 1) state.insert(valueInput, index)
+            else if (kind === 1) state.insert({ value: valueInput, at: index })
             else state.replace(valueInput, index, until)
           }).nanoseconds
         )
@@ -316,7 +319,7 @@ function burst(
     else if (operation.startsWith('replace.'))
       state.replace(values[i], slot(mode, at), end(mode, at))
     else if (operation.startsWith('insert.'))
-      state.insert(values[i], slot(mode, at))
+      state.insert({ value: values[i], at: slot(mode, at) })
     else if (operation === 'remove.all') state.remove()
     else if (operation.startsWith('remove.'))
       state.remove(slot(mode, i), end(mode, i))

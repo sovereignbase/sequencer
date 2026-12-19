@@ -17,7 +17,7 @@ describe('overlapping remove gate', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    seed.insert(['base-0', 'base-1'], 0)
+    seed.insert({ value: ['base-0', 'base-1'], at: 0 })
     const sequence = seed.sequence()
     // Fork three independent authors from the same retained Sequence.
     const replicas = [0, 1, 2].map(
@@ -33,12 +33,13 @@ describe('overlapping remove gate', () => {
       publish(
         // Mask owns the original base Frames.
         replicas[0],
-        () => replicas[0].insert(['middle-0', 'middle-1'], 1)
+        () => replicas[0].insert({ value: ['middle-0', 'middle-1'], at: 1 })
       ),
       publish(
         // Concurrent content survives that mask.
         replicas[2],
-        () => replicas[2].insert(['tail-0', 'tail-1', 'tail-2'], 0)
+        () =>
+          replicas[2].insert({ value: ['tail-0', 'tail-1', 'tail-2'], at: 0 })
       ),
       publish(replicas[1], () =>
         replicas[1].replace(['replacement-0', 'replacement-1'], 0, 2)

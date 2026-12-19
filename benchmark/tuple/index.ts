@@ -61,10 +61,7 @@ function fixture(mode: Mode, size: number) {
     trustedSequence: undefined,
     ...(mode === 'tuple' ? { maxLength: size } : {}),
   })
-  source.insert(
-    Array.from({ length: size }, (_, i) => i),
-    0
-  )
+  source.insert({ value: Array.from({ length: size }, (_, i) => i), at: 0 })
   const indices = Array.from({ length: size }, (_, i) => i)
   const random = new Random(42)
   for (let i = size - 1; i > 0; --i) {
@@ -91,7 +88,7 @@ function batchBurst(mode: Mode, size: number) {
   const input = Array.from({ length: size }, (_, i) => i)
   const start = performance.now()
   for (const instance of instances)
-    retained = instance.group((edit) => edit.insert(input, 0))
+    retained = instance.group((edit) => edit.insert({ value: input, at: 0 }))
   const milliseconds = performance.now() - start
   for (const instance of instances) {
     assert.deepEqual(instance.footage(), input)

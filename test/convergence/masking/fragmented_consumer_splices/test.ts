@@ -20,11 +20,13 @@ const fixture = () => {
   receiver.apply([receiver.id, acknowledgement([1])])
   receiver.apply(
     structuredClone(
-      publish(author, () => author.insert(['a', 'b', 'c', 'd', 'e', 'f'], 0))
+      publish(author, () =>
+        author.insert({ value: ['a', 'b', 'c', 'd', 'e', 'f'], at: 0 })
+      )
     )
   )
-  receiver.insert(['X', 'Y'], 2)
-  receiver.insert(['Z'], 6)
+  receiver.insert({ value: ['X', 'Y'], at: 2 })
+  receiver.insert({ value: ['Z'], at: 6 })
   return { author, receiver }
 }
 /** Reproduces consumer state using ordered exclusive-end ranges, without consulting native history. */

@@ -14,9 +14,9 @@ describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
         expect(() => p.footage()).toThrow(SequencerError)
         expect(() => p.sequence()).toThrow(SequencerError)
         expect(() => p.length).toThrow(SequencerError)
-        expect(() => p.insert(input, mode === 'value' ? undefined : 0)).toThrow(
-          SequencerError
-        )
+        expect(() =>
+          p.insert({ value: input, at: mode === 'value' ? undefined : 0 })
+        ).toThrow(SequencerError)
         expect(() => p.remove()).toThrow(SequencerError)
         expect(() => p.replace(input)).toThrow(SequencerError)
         expect(() => p.group(() => {})).toThrow(SequencerError)
@@ -30,7 +30,7 @@ describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
 
   it('keeps another live Projection independent while handles are reused', () => {
     const stable = new Projection({ mode: 'value', actorID: 2 })
-    stable.insert('retained')
+    stable.insert({ value: 'retained' })
     try {
       fc.assert(
         fc.property(fc.anything(), () => {

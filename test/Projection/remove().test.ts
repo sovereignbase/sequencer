@@ -122,7 +122,7 @@ describe('Projection.remove() Dict range restrictions', () => {
   it('rejects a range end instead of treating a dictionary key as a position', () => {
     const projection = create('map')
     try {
-      projection.insert('x', 'key')
+      projection.insert({ value: 'x', at: 'key' })
       expect(() => projection.remove('key', 1 as never)).toThrowError(
         expect.objectContaining({ code: 'CALLER_ERROR' })
       )
@@ -144,10 +144,10 @@ function text(values: readonly number[]) {
 }
 function populate(p: ReturnType<typeof create>, values: number[]) {
   if (p.mode === 'map')
-    for (const [key, value] of values.entries()) p.insert(value, key)
+    for (const [key, value] of values.entries()) p.insert({ value, at: key })
   else
-    p.insert(
-      p.mode === 'text' ? text(values) : values,
-      p.mode === 'value' ? undefined : 0
-    )
+    p.insert({
+      value: p.mode === 'text' ? text(values) : values,
+      at: p.mode === 'value' ? undefined : 0,
+    })
 }

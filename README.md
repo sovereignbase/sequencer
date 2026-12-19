@@ -32,7 +32,7 @@ keys are distinct.
 import { Projection } from '@sovereignbase/sequencer'
 
 const map = new Projection<'map', string>({ mode: 'map', actorID: 1 })
-map.insert('Ada', 'name')
+map.insert({ value: 'Ada', at: 'name' })
 map.replace('Lovelace', 'name')
 console.log(map.frame({ at: 'name' })) // 'Lovelace'
 console.log(map.attachments()) // ['name']
@@ -112,7 +112,7 @@ all ranges are half-open.
 
 ```ts
 const list = new Projection<'list', string>({ mode: 'list', actorID: 1 })
-list.insert(['Hello', 'World'], 0)
+list.insert({ value: ['Hello', 'World'], at: 0 })
 list.replace(['Dude'], 1, 2)
 console.log(list.frame()) // 'Hello'
 console.log(list.footage()) // ['Hello', 'Dude']
@@ -254,7 +254,7 @@ Text stays in strings. Indices and lengths count UTF-16 code units.
 
 ```ts
 const text = new Projection({ mode: 'text', actorID: 1 })
-text.insert('Hello', 0)
+text.insert({ value: 'Hello', at: 0 })
 text.replace('h', 0, 1)
 console.log(text.frame()) // 'h'
 console.log(text.footage({ inclusiveStart: 0, exclusiveEnd: 4 })) // 'hell'
@@ -453,7 +453,7 @@ const tuple = new Projection<'tuple', string>({
   actorID: 1,
   maxLength: 4,
 })
-tuple.insert(['hello'], 2)
+tuple.insert({ value: ['hello'], at: 2 })
 tuple.replace(['world'], 2, 3)
 tuple.remove(2, 3)
 console.log(tuple.footage()) // [undefined, undefined, undefined, undefined]
@@ -559,7 +559,7 @@ conflict and causality rules as Tuple.
 
 ```ts
 const value = new Projection<'value', number[]>({ mode: 'value', actorID: 1 })
-value.insert([10, 20])
+value.insert({ value: [10, 20] })
 console.log(value.frame()) // [10, 20]
 console.log(value.footage()) // [10, 20]
 value.replace([30])
@@ -621,7 +621,7 @@ const b = new Projection({
 a.merge(b.sequence())
 a.addEventListener('gossip', ({ detail }) => b.apply(detail))
 b.addEventListener('gossip', ({ detail }) => a.apply(detail))
-a.insert('Hello', 0)
+a.insert({ value: 'Hello', at: 0 })
 console.log(b.footage()) // 'Hello'
 a.destroy()
 b.destroy()
@@ -676,7 +676,7 @@ milliseconds after the first edit, including `group()` calls within that window.
 ```ts
 const text = new Projection({ mode: 'text', actorID: 1, batchFor: 10 })
 text.group((edit) => {
-  edit.insert('hello', 0)
+  edit.insert({ value: 'hello', at: 0 })
   edit.replace('H', 0, 1)
 })
 console.log(text.footage()) // 'Hello'
@@ -731,8 +731,8 @@ const text = new Projection<'text', never, { bold: boolean }>({
   actorID: 1,
   attachments: { inheritance: true },
 })
-text.insert('Hello', 0, { bold: true })
-text.insert('!', text.length)
+text.insert({ value: 'Hello', at: 0, attachment: { bold: true } })
+text.insert({ value: '!', at: text.length })
 console.log(text.frame({ at: 1, withAttachment: true })) // ['e', { bold: true }]
 for (const [content, attachment] of text.footage({
   inclusiveStart: 0,
@@ -845,7 +845,7 @@ application predicates.
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-19T18:18:36.259Z · local run
+2026-12-19T18:38:16.839Z · local run
 
 The latest verification passed 611 Vitest tests and 342 compatibility checks.
 Coverage was not collected in the latest Vitest run.
@@ -854,7 +854,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-19T18:19:13.824Z · local run
+2026-12-19T18:38:53.874Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

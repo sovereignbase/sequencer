@@ -132,7 +132,7 @@ export function runHistory(config: History) {
 
   try {
     const origin = create(1)
-    if (initial.length) origin.insert(initial.slice(), 0)
+    if (initial.length) origin.insert({ value: initial.slice(), at: 0 })
     const seed = structuredClone(origin.sequence())
     const peers = Array.from({ length: config.peers }, (_, index) =>
       create(index + 1, seed)
@@ -171,7 +171,7 @@ export function runHistory(config: History) {
       context = `local step ${id}, Actor ${author + 1}`
       const emitted = outgoing.get(peer)!
       emitted.length = 0
-      if (kind === 0) peer.insert(payload.slice(), at)
+      if (kind === 0) peer.insert({ value: payload.slice(), at })
       else if (kind === 1) peer.remove(at, at + count)
       else peer.replace(payload.slice(), at, at + count)
       model.splice(at, kind === 0 ? 0 : count, ...(kind === 1 ? [] : payload))

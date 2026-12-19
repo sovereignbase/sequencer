@@ -23,16 +23,18 @@ export function seed(mode: Mode, empty = false) {
   try {
     if (!empty) {
       if (mode === 'map')
-        for (let at = 0; at < 12; ++at) projection.insert(`base:${at}`, at)
+        for (let at = 0; at < 12; ++at)
+          projection.insert({ value: `base:${at}`, at })
       else
-        projection.insert(
-          mode === 'text'
-            ? 'abcdefghijkl'
-            : mode === 'value'
-              ? 'base'
-              : Array.from({ length: 12 }, (_, at) => `base:${at}`),
-          mode === 'value' ? undefined : 0
-        )
+        projection.insert({
+          value:
+            mode === 'text'
+              ? 'abcdefghijkl'
+              : mode === 'value'
+                ? 'base'
+                : Array.from({ length: 12 }, (_, at) => `base:${at}`),
+          at: mode === 'value' ? undefined : 0,
+        })
     }
     return projection.sequence()
   } finally {
@@ -90,7 +92,7 @@ export function edit(peer: TestPeer, editor: number, ordinal: number) {
     } else {
       const input = mode === 'text' ? value : [value],
         at = ordinal % p.length
-      if (editor === 0) p.insert(input, p.length)
+      if (editor === 0) p.insert({ value: input, at: p.length })
       else if (editor === 1) p.replace(input, at, at + 1)
       else p.remove(at, at + 1)
     }

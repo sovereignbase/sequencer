@@ -8,7 +8,7 @@ describe('Projection.length', () => {
       fc.property(fc.string(), (text) => {
         const projection = new Projection({ mode: 'text', actorID: 1 })
         try {
-          projection.insert(text, 0)
+          projection.insert({ value: text, at: 0 })
           expect(projection.length).toBe(text.length)
         } finally {
           projection.destroy()
@@ -22,7 +22,7 @@ describe('Projection.length', () => {
       fc.property(fc.array(fc.anything(), { maxLength: 30 }), (values) => {
         const projection = new Projection({ mode: 'list', actorID: 1 })
         try {
-          projection.insert(values, 0)
+          projection.insert({ value: values, at: 0 })
           expect(projection.length).toBe(values.length)
         } finally {
           projection.destroy()
@@ -34,9 +34,9 @@ describe('Projection.length', () => {
   it('counts dictionary keys independently of their values', () => {
     const projection = new Projection({ mode: 'map', actorID: 1 })
     try {
-      projection.insert(undefined, 'a')
-      projection.insert([], 'b')
-      projection.insert('replacement', 'a')
+      projection.insert({ value: undefined, at: 'a' })
+      projection.insert({ value: [], at: 'b' })
+      projection.insert({ value: 'replacement', at: 'a' })
       expect(projection.length).toBe(2)
       projection.remove('a')
       expect(projection.length).toBe(1)
@@ -54,8 +54,8 @@ describe('Projection.length', () => {
           }),
           dynamic = new Projection({ mode: 'tuple', actorID: 2 })
         try {
-          fixed.insert([1], size - 1)
-          dynamic.insert([1], size - 1)
+          fixed.insert({ value: [1], at: size - 1 })
+          dynamic.insert({ value: [1], at: size - 1 })
           fixed.remove()
           dynamic.remove()
           expect(fixed.length).toBe(size)
@@ -73,9 +73,9 @@ describe('Projection.length', () => {
       fc.property(fc.anything(), (value) => {
         const projection = new Projection({ mode: 'value', actorID: 1 })
         try {
-          projection.insert(value)
+          projection.insert({ value })
           expect(projection.length).toBe(value === undefined ? 0 : 1)
-          projection.insert(undefined)
+          projection.insert({ value: undefined })
           expect(projection.length).toBe(0)
         } finally {
           projection.destroy()

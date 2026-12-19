@@ -37,16 +37,17 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
           acknowledgement([3]),
         ])
         if (mode === 'map')
-          for (let at = 0; at < 8; ++at) first.insert(String(at), at)
+          for (let at = 0; at < 8; ++at) first.insert({ value: String(at), at })
         else
-          first.insert(
-            mode === 'text'
-              ? 'abcdefgh'
-              : mode === 'value'
-                ? 'initial'
-                : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
-            mode === 'value' ? undefined : 0
-          )
+          first.insert({
+            value:
+              mode === 'text'
+                ? 'abcdefgh'
+                : mode === 'value'
+                  ? 'initial'
+                  : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
+            at: mode === 'value' ? undefined : 0,
+          })
         const initial = first.sequence()
         create(2, initial)
         create(3, initial)
@@ -156,7 +157,7 @@ function edit(peer: Peer, selector: number, ordinal: number, value: string) {
     if (ordinal % 3 === 1) peer.remove(at)
     else peer.replace(input, at)
   } else if (!length || at === length || ordinal % 3 === 0)
-    peer.insert(input, at)
+    peer.insert({ value: input, at })
   else if (ordinal % 3 === 1) peer.remove(at, (at as number) + 1)
   else peer.replace(input, at, (at as number) + 1)
 }

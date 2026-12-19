@@ -117,7 +117,9 @@ it('retains an offline insertion inside repeated tail replacement history', () =
   })
   for (let index = 0; index < 128; ++index)
     author.apply(publish(receiver, () => receiver.replace([index + 2], 1, 2)))
-  const insertion = publish(author, () => author.insert([999], 1))
+  const insertion = publish(author, () =>
+    author.insert({ value: [999], at: 1 })
+  )
   for (let index = 0; index < 128; ++index)
     author.apply(publish(receiver, () => receiver.replace([index + 130], 1, 2)))
   receiver.apply(insertion)
@@ -152,7 +154,7 @@ it('retains an offline insertion inside a coalesced deleted prefix', () => {
     trustedSequence: seed(),
   })
   const removal = publish(receiver, () => receiver.remove(0, 63))
-  receiver.apply(publish(author, () => author.insert([999], 32)))
+  receiver.apply(publish(author, () => author.insert({ value: [999], at: 32 })))
   author.apply(removal)
   expect(receiver.footage()).toEqual([999, 63])
   expect(author.footage()).toEqual(receiver.footage())
@@ -258,7 +260,7 @@ it('compacts separate removals that together consume an entire original Footage'
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  projection.insert(['a', 'b', 'c'], 0)
+  projection.insert({ value: ['a', 'b', 'c'], at: 0 })
   for (let index = 0; index < 3; ++index) projection.remove(0, 1)
   expect(sequenceInsertions(projection.sequence())).toEqual([])
   expect(projection.footage()).toEqual([])

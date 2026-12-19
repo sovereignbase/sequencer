@@ -21,7 +21,7 @@ it.each([false, true])(
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    author.insert(['a', 'b', 'c'], 0)
+    author.insert({ value: ['a', 'b', 'c'], at: 0 })
     let remote = new Projection<'list', string>({
       mode: 'list',
       actorID: 2,
@@ -56,7 +56,9 @@ it.each([false, true])(
       for (const [start, end, length] of replay(
         consumer,
         observe(remote, () =>
-          remote.apply(publish(author, () => author.insert(['X'], 2)))
+          remote.apply(
+            publish(author, () => author.insert({ value: ['X'], at: 2 }))
+          )
         )
       )) {
         expect(start).toBeGreaterThanOrEqual(0)
@@ -68,7 +70,9 @@ it.each([false, true])(
       for (const [start, end, length] of replay(
         localConsumer,
         observe(author, () =>
-          author.apply(publish(remote, () => remote.insert(['Y'], 1)))
+          author.apply(
+            publish(remote, () => remote.insert({ value: ['Y'], at: 1 }))
+          )
         )
       )) {
         expect(start).toBeGreaterThanOrEqual(0)
@@ -87,7 +91,7 @@ it("retains an offline Actor's anchors until its history and acknowledgement arr
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  author.insert(['a', 'b', 'c'], 0)
+  author.insert({ value: ['a', 'b', 'c'], at: 0 })
   const remote = new Projection<'list', string>({
     mode: 'list',
     actorID: 2,
@@ -95,7 +99,7 @@ it("retains an offline Actor's anchors until its history and acknowledgement arr
   })
   for (const peer of [author, remote])
     peer.apply([peer.id, acknowledgement([1]), acknowledgement([2])])
-  const child = publish(remote, () => remote.insert(['X'], 1))
+  const child = publish(remote, () => remote.insert({ value: ['X'], at: 1 }))
   const removal = publish(author, () => author.remove())
   const snapshot = author.sequence()
   expect(
@@ -145,7 +149,7 @@ it('keeps all masks until every active Actor reports the complete removal Sessio
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  author.insert(['a', 'b', 'c'], 0)
+  author.insert({ value: ['a', 'b', 'c'], at: 0 })
   const remote = new Projection<'list', string>({
     mode: 'list',
     actorID: 2,
@@ -187,8 +191,8 @@ it.each(['empty', 'prefix', 'complete'] as const)(
       trustedSequence: emptySequence,
     })
     try {
-      author.insert(['a', 'b'], 0)
-      author.insert(['c', 'd', 'e', 'f'], 2)
+      author.insert({ value: ['a', 'b'], at: 0 })
+      author.insert({ value: ['c', 'd', 'e', 'f'], at: 2 })
       author.remove(1, 4)
       const snapshot = structuredClone(author.sequence())
       expect(snapshot[2]).toEqual(['a', 'e', 'f'])
@@ -229,7 +233,9 @@ it.each(['empty', 'prefix', 'complete'] as const)(
       for (const [start, end, length] of replay(
         author.footage(),
         observe(author, () =>
-          author.apply(publish(remote, () => remote.insert(['X'], 1)))
+          author.apply(
+            publish(remote, () => remote.insert({ value: ['X'], at: 1 }))
+          )
         )
       )) {
         expect(start).toBeGreaterThanOrEqual(0)
@@ -248,7 +254,7 @@ it('discards repeated acknowledged replacements without retaining their mask ide
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  author.insert(['root', 'tail'], 0)
+  author.insert({ value: ['root', 'tail'], at: 0 })
   let small = 0
   try {
     for (let n = 0; n < 1000; ++n) {
@@ -302,10 +308,16 @@ it.each([false, true])(
         acknowledgement([3]),
       ])
     try {
-      const prefix = publish(author, () => author.insert(['a', 'b'], 0))
+      const prefix = publish(author, () =>
+        author.insert({ value: ['a', 'b'], at: 0 })
+      )
       if (known) remote.apply(prefix)
-      const extension = publish(author, () => author.insert(['c', 'd'], 2))
-      remote.apply(publish(author, () => author.insert(['e', 'f'], 4)))
+      const extension = publish(author, () =>
+        author.insert({ value: ['c', 'd'], at: 2 })
+      )
+      remote.apply(
+        publish(author, () => author.insert({ value: ['e', 'f'], at: 4 }))
+      )
       snapshotAuthor.apply(prefix)
       snapshotAuthor.apply(extension)
       snapshotAuthor.remove(1, 3)
@@ -336,7 +348,7 @@ it('keeps an exported compacted snapshot isolated from later removals', () => {
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  author.insert(['a', 'b', 'c'], 0)
+  author.insert({ value: ['a', 'b', 'c'], at: 0 })
   author.remove(0, 1)
   const restored = new Projection<'list', string>({
     mode: 'list',
@@ -371,7 +383,7 @@ it("accepts a disconnected author's suffix while its acknowledgement blocks comp
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  author.insert(['a', 'b', 'c'], 0)
+  author.insert({ value: ['a', 'b', 'c'], at: 0 })
   let remover = new Projection<'list', string>({
     mode: 'list',
     actorID: 2,
@@ -391,7 +403,9 @@ it("accepts a disconnected author's suffix while its acknowledgement blocks comp
     trustedSequence: structuredClone(snapshot),
   })
   try {
-    const suffix = publish(author, () => author.insert(['X', 'Y'], 3))
+    const suffix = publish(author, () =>
+      author.insert({ value: ['X', 'Y'], at: 3 })
+    )
     const consumer: string[] = []
     for (const [start, end, length] of replay(
       consumer,

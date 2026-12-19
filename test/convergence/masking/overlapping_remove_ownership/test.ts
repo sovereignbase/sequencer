@@ -76,10 +76,10 @@ describe('overlapping remove ownership', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    base.insert(
-      Array.from({ length: 6 }, (_, index) => `base-${index}`),
-      0
-    )
+    base.insert({
+      value: Array.from({ length: 6 }, (_, index) => `base-${index}`),
+      at: 0,
+    })
     const retained = base.sequence()
     // Fork three independent authors from the same retained Sequence.
     const replicas = [0, 1, 2].map(
@@ -144,7 +144,7 @@ describe('overlapping remove ownership', () => {
       }
       gossip.push(
         publish(replica, () =>
-          replica.insert(frames, indexSelector % (length + 1))
+          replica.insert({ value: frames, at: indexSelector % (length + 1) })
         )
       )
     }

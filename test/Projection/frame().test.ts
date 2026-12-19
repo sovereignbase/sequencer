@@ -11,14 +11,15 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
   it('reads index zero when parameters are omitted', () => {
     const projection = create(mode)
     try {
-      projection.insert(
-        mode === 'text'
-          ? 'xy'
-          : mode === 'list' || mode === 'tuple'
-            ? ['x', 'y']
-            : 'x',
-        mode === 'value' ? undefined : 0
-      )
+      projection.insert({
+        value:
+          mode === 'text'
+            ? 'xy'
+            : mode === 'list' || mode === 'tuple'
+              ? ['x', 'y']
+              : 'x',
+        at: mode === 'value' ? undefined : 0,
+      })
       expect(projection.frame()).toBe('x')
       expect(projection.frame({ at: 0 })).toBe('x')
     } finally {
@@ -31,14 +32,15 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
       fc.property(anyValue(), (at) => {
         const projection = create(mode)
         try {
-          projection.insert(
-            mode === 'text'
-              ? 'xy'
-              : mode === 'list' || mode === 'tuple'
-                ? ['x', 'y']
-                : 'x',
-            mode === 'value' ? undefined : 0
-          )
+          projection.insert({
+            value:
+              mode === 'text'
+                ? 'xy'
+                : mode === 'list' || mode === 'tuple'
+                  ? ['x', 'y']
+                  : 'x',
+            at: mode === 'value' ? undefined : 0,
+          })
           const valid =
             at === undefined ||
             (mode === 'map'
@@ -62,15 +64,16 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
   it('returns an attachment only when requested and supported', () => {
     const projection = create(mode, true)
     try {
-      projection.insert(
-        mode === 'text'
-          ? 'x'
-          : mode === 'list' || mode === 'tuple'
-            ? ['x']
-            : 'x',
-        mode === 'value' ? undefined : 0,
-        mode === 'list' || mode === 'text' ? 'bold' : undefined
-      )
+      projection.insert({
+        value:
+          mode === 'text'
+            ? 'x'
+            : mode === 'list' || mode === 'tuple'
+              ? ['x']
+              : 'x',
+        at: mode === 'value' ? undefined : 0,
+        attachment: mode === 'list' || mode === 'text' ? 'bold' : undefined,
+      })
       expect(projection.frame()).toBe('x')
       if (mode === 'tuple' || mode === 'value')
         expect(() => projection.frame({ withAttachment: true })).toThrow(

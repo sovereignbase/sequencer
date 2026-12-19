@@ -21,41 +21,41 @@ describe('author-time view equivalence', () => {
      * created against the exact Projection produced by the preceding edits.
      */
     const mutations = [
-      publish(source, () => source.insert(['root'], 0)),
+      publish(source, () => source.insert({ value: ['root'], at: 0 })),
       publish(
         // `first` anchors before `root`: (root, 0).
         source,
         () =>
           // `first` anchors before `root`: (root, 0).
-          source.insert(['first'], 0)
+          source.insert({ value: ['first'], at: 0 })
       ),
       publish(
         // `second` anchors before `first`: (first, 0).
         source,
         () =>
           // `second` anchors before `first`: (first, 0).
-          source.insert(['second'], 0)
+          source.insert({ value: ['second'], at: 0 })
       ),
       publish(
         // `middle` anchors after `second`: (second, 1).
         source,
         () =>
           // `middle` anchors after `second`: (second, 1).
-          source.insert(['middle'], 1)
+          source.insert({ value: ['middle'], at: 1 })
       ),
       publish(
         // `fourth` anchors before `second`: (second, 0).
         source,
         () =>
           // `fourth` anchors before `second`: (second, 0).
-          source.insert(['fourth'], 0)
+          source.insert({ value: ['fourth'], at: 0 })
       ),
       publish(
         // `fifth` anchors before `fourth`: (fourth, 0).
         source,
         () =>
           // `fifth` anchors before `fourth`: (fourth, 0).
-          source.insert(['fifth'], 0)
+          source.insert({ value: ['fifth'], at: 0 })
       ),
     ]
     const empty = emptySequence

@@ -15,11 +15,11 @@ describe('local replace gate', () => {
       trustedSequence: emptySequence,
     })
     // Establish one three-Frame Strip.
-    sequence.insert(['a', 'b', 'c'], 0)
+    sequence.insert({ value: ['a', 'b', 'c'], at: 0 })
     // Replace the first two Frames within that same Strip.
     sequence.replace(['x', 'y'], 0, 2)
     // Insert at the visible boundary between the two replacement Frames.
-    sequence.insert(['z'], 1)
+    sequence.insert({ value: ['z'], at: 1 })
     expect(sequence.footage()).toEqual(['x', 'z', 'y', 'c'])
   })
 })

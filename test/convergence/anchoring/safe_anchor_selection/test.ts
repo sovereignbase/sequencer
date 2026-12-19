@@ -40,10 +40,10 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['a'], 0))
+        publish(author, () => author.insert({ value: ['a'], at: 0 }))
       )
       const appended = publish(editor, () =>
-        editor.insert(['b', 'c', 'd', 'e'], 1)
+        editor.insert({ value: ['b', 'c', 'd', 'e'], at: 1 })
       )
       deliver(editor, author, appended)
       const update = publish(author, () => author.replace(['x'], 1, 2))
@@ -60,7 +60,7 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['head'], 0))
+        publish(author, () => author.insert({ value: ['head'], at: 0 }))
       )
       for (const peer of [author, editor]) {
         expect(peer.footage()).toEqual(['head', 'a', 'x', 'c', 'd', 'e'])
@@ -76,11 +76,13 @@ describe('safe local anchor selection', () => {
     })
     // Keep a silent active Actor so mask boundaries remain available in exported history.
     projection.apply([projection.id, acknowledgement([2])])
-    projection.insert(['a'], 0)
-    projection.insert(['b', 'c', 'd', 'e', 'f', 'g'], 0)
+    projection.insert({ value: ['a'], at: 0 })
+    projection.insert({ value: ['b', 'c', 'd', 'e', 'f', 'g'], at: 0 })
     const removal = publish(projection, () => projection.remove(0, 6))
-    projection.insert(['tail'], 1)
-    const update = publish(projection, () => projection.insert(['head'], 0))
+    projection.insert({ value: ['tail'], at: 1 })
+    const update = publish(projection, () =>
+      projection.insert({ value: ['head'], at: 0 })
+    )
     expect(gossipInsertions(update)[0][0].slice(0, 3)).toEqual([
       gossipInsertions(removal)[0][0][3],
       gossipInsertions(removal)[0][0][4],
@@ -91,7 +93,7 @@ describe('safe local anchor selection', () => {
       actorID: 1,
       trustedSequence: structuredClone(projection.sequence()),
     })
-    hydrated.insert(['new'], 0)
+    hydrated.insert({ value: ['new'], at: 0 })
     expect(hydrated.footage()).toEqual(['new', 'head', 'a', 'tail'])
   })
   it('uses the preceding mask end before a nonzero head fragment on a synchronized peer', () => {
@@ -126,16 +128,22 @@ describe('safe local anchor selection', () => {
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['a', 'b', 'c', 'd', 'e', 'f'], 0))
+      publish(author, () =>
+        author.insert({ value: ['a', 'b', 'c', 'd', 'e', 'f'], at: 0 })
+      )
     )
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['p', 'q', 'r', 's'], 3))
+      publish(author, () =>
+        author.insert({ value: ['p', 'q', 'r', 's'], at: 3 })
+      )
     )
     const removal = publish(author, () => author.remove(0, 7))
     deliver(author, editor, removal)
-    const update = publish(editor, () => editor.insert(['head'], 0))
+    const update = publish(editor, () =>
+      editor.insert({ value: ['head'], at: 0 })
+    )
     const mask = gossipInsertions(removal)
       .filter(([coordinates]) => coordinates[5] < 0)
       .at(-1)!
@@ -151,7 +159,7 @@ describe('safe local anchor selection', () => {
         actorID: peer === author ? 1 : 2,
         trustedSequence: structuredClone(peer.sequence()),
       })
-      hydrated.insert(['new'], 0)
+      hydrated.insert({ value: ['new'], at: 0 })
       expect(hydrated.footage()).toEqual(['new', 'head', 'd', 'e', 'f'])
     }
   })
@@ -190,17 +198,17 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(prefix, 0))
+        publish(author, () => author.insert({ value: prefix, at: 0 }))
       )
       deliver(
         editor,
         author,
-        publish(editor, () => editor.insert(frames('b', 11), 8))
+        publish(editor, () => editor.insert({ value: frames('b', 11), at: 8 }))
       )
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(frames('c', 24), 8))
+        publish(author, () => author.insert({ value: frames('c', 24), at: 8 }))
       )
       deliver(
         editor,
@@ -210,14 +218,14 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(frames('e', 30), 8))
+        publish(author, () => author.insert({ value: frames('e', 30), at: 8 }))
       )
       const removal = publish(author, () => author.remove(8, 38))
       deliver(author, editor, removal)
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(suffix, 32))
+        publish(author, () => author.insert({ value: suffix, at: 32 }))
       )
       deliver(
         author,
@@ -227,7 +235,9 @@ describe('safe local anchor selection', () => {
       expect(author.footage()).toEqual([...prefix, ...retained, ...suffix])
       author.frame({ at: 0 })
       const inserted = frames('x', 65)
-      const update = publish(author, () => author.insert(inserted, 8))
+      const update = publish(author, () =>
+        author.insert({ value: inserted, at: 8 })
+      )
       expect(gossipInsertions(update)[0][0].slice(0, 3)).toEqual([
         gossipInsertions(removal)[0][0][3],
         gossipInsertions(removal)[0][0][4],
@@ -282,10 +292,10 @@ describe('safe local anchor selection', () => {
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['p', 'q'], 0))
+      publish(author, () => author.insert({ value: ['p', 'q'], at: 0 }))
     )
-    const left = publish(editor, () => editor.insert(['k'], 1))
-    const right = publish(author, () => author.insert(['j'], 1))
+    const left = publish(editor, () => editor.insert({ value: ['k'], at: 1 }))
+    const right = publish(author, () => author.insert({ value: ['j'], at: 1 }))
     deliver(editor, author, left)
     deliver(author, editor, right)
     deliver(
@@ -336,12 +346,12 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['a', 'b'], 0))
+        publish(author, () => author.insert({ value: ['a', 'b'], at: 0 }))
       )
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['c'], 0))
+        publish(author, () => author.insert({ value: ['c'], at: 0 }))
       )
       const update = publish(editor, () => editor.replace(['x'], 0, 1))
       expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
@@ -355,7 +365,7 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['y'], 1))
+        publish(author, () => author.insert({ value: ['y'], at: 1 }))
       )
       expect(author.footage()).toEqual(['x', 'y', 'a', 'b'])
       expect(editor.footage()).toEqual(['x', 'y', 'a', 'b'])
@@ -384,22 +394,22 @@ describe('safe local anchor selection', () => {
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['a'], 0))
+      publish(author, () => author.insert({ value: ['a'], at: 0 }))
     )
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['b'], 0))
+      publish(author, () => author.insert({ value: ['b'], at: 0 }))
     )
     deliver(
       author,
       editor,
-      publish(author, () => author.insert(['c'], 0))
+      publish(author, () => author.insert({ value: ['c'], at: 0 }))
     )
     deliver(
       editor,
       author,
-      publish(editor, () => editor.insert(['x'], 2))
+      publish(editor, () => editor.insert({ value: ['x'], at: 2 }))
     )
     deliver(
       author,
@@ -424,11 +434,13 @@ describe('safe local anchor selection', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    projection.insert(['a', 'c'], 0)
+    projection.insert({ value: ['a', 'c'], at: 0 })
     const inserted = gossipInsertions(
-      publish(projection, () => projection.insert(['x'], 1))
+      publish(projection, () => projection.insert({ value: ['x'], at: 1 }))
     )[0]
-    const update = publish(projection, () => projection.insert(['y'], 2))
+    const update = publish(projection, () =>
+      projection.insert({ value: ['y'], at: 2 })
+    )
     expect(gossipInsertions(update)[0][0].slice(0, 3)).toEqual([
       inserted[0][3],
       inserted[0][4],
@@ -443,10 +455,10 @@ describe('safe local anchor selection', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    projection.insert(['a'], 0)
-    projection.insert(['b'], 1)
-    projection.insert(['c'], 2)
-    projection.insert(['x'], 2)
+    projection.insert({ value: ['a'], at: 0 })
+    projection.insert({ value: ['b'], at: 1 })
+    projection.insert({ value: ['c'], at: 2 })
+    projection.insert({ value: ['x'], at: 2 })
     projection.remove(1, 2)
     const update = publish(projection, () => projection.replace(['y'], 1, 2))
     const removal = gossipInsertions(update)[0]
@@ -487,22 +499,22 @@ describe('safe local anchor selection', () => {
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['a'], 0))
+        publish(author, () => author.insert({ value: ['a'], at: 0 }))
       )
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['b'], 1))
+        publish(author, () => author.insert({ value: ['b'], at: 1 }))
       )
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['c'], 2))
+        publish(author, () => author.insert({ value: ['c'], at: 2 }))
       )
       deliver(
         author,
         editor,
-        publish(author, () => author.insert(['x'], 2))
+        publish(author, () => author.insert({ value: ['x'], at: 2 }))
       )
       deliver(
         author,

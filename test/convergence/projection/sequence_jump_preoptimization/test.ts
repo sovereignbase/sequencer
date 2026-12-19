@@ -32,7 +32,7 @@ describe('sequence jump preoptimization', () => {
         trustedSequence: hydrated.sequence(),
       }).footage()
     ).toEqual(expected)
-    hydrated.insert([9999], 255)
+    hydrated.insert({ value: [9999], at: 255 })
     expected.splice(255, 0, 9999)
     expect(hydrated.footage()).toEqual(expected)
   })
@@ -48,7 +48,7 @@ describe('sequence jump preoptimization', () => {
       trustedSequence: emptySequence,
     })
     for (let value = 0; value < 16; ++value)
-      source.insert([value], source.length)
+      source.insert({ value: [value], at: source.length })
     const sequence = source.sequence()
     // Hydration rebuilds whichever traversal structure the retained roots require.
     const recreated = new Projection<'list', number>({
@@ -70,7 +70,7 @@ describe('sequence jump preoptimization', () => {
     const expected: number[] = []
     for (let i = 0; i < 16; ++i) {
       const frames = Array.from({ length: 8 }, (_, j) => i * 8 + j)
-      source.insert(frames, source.length)
+      source.insert({ value: frames, at: source.length })
       expected.push(...frames)
     }
     const sequence = source.sequence()
@@ -89,7 +89,7 @@ describe('sequence jump preoptimization', () => {
       const removing = i % 3 === 0
       const update = removing
         ? publish(local, () => local.remove(index, index + 1))
-        : publish(local, () => local.insert([-i], index))
+        : publish(local, () => local.insert({ value: [-i], at: index }))
       expected.splice(index, removing ? 1 : 0, ...(removing ? [] : [-i]))
       const result = observe(remote, () => remote.apply(update))!
       if (result.gossip) local.apply(result.gossip)

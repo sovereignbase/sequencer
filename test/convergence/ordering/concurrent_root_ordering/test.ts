@@ -25,11 +25,17 @@ describe('concurrent root ordering', () => {
         trustedSequence: emptySequence,
       })
       // Establish one concurrent root.
-      mutations.push(publish(state, () => state.insert([tree.root], 0)))
+      mutations.push(
+        publish(state, () => state.insert({ value: [tree.root], at: 0 }))
+      )
       // Extend the root's local tree on its left side.
-      mutations.push(publish(state, () => state.insert([tree.left], 0)))
+      mutations.push(
+        publish(state, () => state.insert({ value: [tree.left], at: 0 }))
+      )
       // Extend the same root's local tree on its right side.
-      mutations.push(publish(state, () => state.insert([tree.right], 2)))
+      mutations.push(
+        publish(state, () => state.insert({ value: [tree.right], at: 2 }))
+      )
       expect(state.footage()).toEqual([tree.left, tree.root, tree.right])
     }
     const empty = emptySequence

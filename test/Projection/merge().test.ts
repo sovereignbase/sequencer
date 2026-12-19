@@ -33,16 +33,17 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
           )
           try {
             for (const [index, value] of values.entries())
-              source.insert(
-                input(mode, value),
-                mode === 'map'
-                  ? index
-                  : mode === 'value'
-                    ? undefined
-                    : mode === 'tuple'
-                      ? 0
-                      : source.length
-              )
+              source.insert({
+                value: input(mode, value),
+                at:
+                  mode === 'map'
+                    ? index
+                    : mode === 'value'
+                      ? undefined
+                      : mode === 'tuple'
+                        ? 0
+                        : source.length,
+              })
             const state = source.sequence()
             target.merge(state)
             target.merge(state)
@@ -76,10 +77,10 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
             violations.push(event.detail)
           )
           try {
-            projection.insert(
-              input(mode, 1),
-              mode === 'map' ? 'key' : mode === 'value' ? undefined : 0
-            )
+            projection.insert({
+              value: input(mode, 1),
+              at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
+            })
             const before = projection.footage()
             expect(() => projection.merge(invalid)).not.toThrow()
             expect(violations).toHaveLength(1)
@@ -109,7 +110,11 @@ describe.each(['list', 'text'] as const)(
           trustedSequence: source.sequence(),
         })
       try {
-        source.insert(mode === 'text' ? 'ab' : ['a', 'b'], 0, 'bold')
+        source.insert({
+          value: mode === 'text' ? 'ab' : ['a', 'b'],
+          at: 0,
+          attachment: 'bold',
+        })
         receiver.merge(source.sequence())
         expect(receiver.attachments()).toEqual([0, 2, 'bold'])
         expect(receiver.footage({ withAttachments: true })).toEqual([
@@ -132,8 +137,8 @@ describe('Projection.merge() fixed capacity', () => {
       violations.push(detail)
     )
     try {
-      target.insert(['original'], 0)
-      source.insert(['outside'], 3)
+      target.insert({ value: ['original'], at: 0 })
+      source.insert({ value: ['outside'], at: 3 })
       const snapshot = [target.id, ...source.sequence().slice(1)]
       target.merge(snapshot)
       expect(violations).toHaveLength(1)
@@ -159,7 +164,7 @@ describe('Projection.merge() validator lifetime', () => {
         },
       })
     try {
-      source.insert([1], 0)
+      source.insert({ value: [1], at: 0 })
       expect(() => target.merge(source.sequence())).not.toThrow()
       expect(() => target.length).toThrowError(
         expect.objectContaining({ code: 'PROJECTION_DESTROYED' })

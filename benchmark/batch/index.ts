@@ -126,7 +126,8 @@ function authorEdits(
 ): void {
   const edits = () => {
     for (const action of input.actions) {
-      if (action.kind === 'insert') source.insert(action.text, action.at)
+      if (action.kind === 'insert')
+        source.insert({ value: action.text, at: action.at })
       else if (action.kind === 'remove')
         source.remove(action.at, action.end + 1)
       else source.replace(action.text, action.at, action.end + 1)
@@ -152,7 +153,7 @@ function measure(
     Uint8Array.of(2),
     Uint8Array.of(9),
   ])
-  initial.insert(initialText, 0)
+  initial.insert({ value: initialText, at: 0 })
   const snapshot = initial.sequence()
   initial.destroy()
   const authors = inputs.map(

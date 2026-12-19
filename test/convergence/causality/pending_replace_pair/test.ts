@@ -15,7 +15,9 @@ describe('pending replace pair', () => {
       trustedSequence: emptySequence,
     })
     // Create a parent insertion followed by a Replace targeting that parent.
-    const parent = publish(author, () => author.insert(['parent'], 0))
+    const parent = publish(author, () =>
+      author.insert({ value: ['parent'], at: 0 })
+    )
     const replacement = publish(author, () =>
       author.replace(['replacement'], 0, 1)
     )

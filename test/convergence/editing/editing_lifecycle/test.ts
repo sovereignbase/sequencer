@@ -21,13 +21,13 @@ describe('local editing lifecycle', () => {
       actorID: 1,
       trustedSequence: emptySequence,
     })
-    projection.insert(['a', 'b', 'c'], 0)
+    projection.insert({ value: ['a', 'b', 'c'], at: 0 })
     expect_projection(projection, ['a', 'b', 'c'])
-    projection.insert(['d', 'e', 'f'], 3)
+    projection.insert({ value: ['d', 'e', 'f'], at: 3 })
     expect_projection(projection, ['a', 'b', 'c', 'd', 'e', 'f'])
-    projection.insert(['g', 'h', 'i'], 0)
+    projection.insert({ value: ['g', 'h', 'i'], at: 0 })
     expect_projection(projection, ['g', 'h', 'i', 'a', 'b', 'c', 'd', 'e', 'f'])
-    projection.insert(['j', 'k', 'l'], 3)
+    projection.insert({ value: ['j', 'k', 'l'], at: 3 })
     expect_projection(projection, [
       'g',
       'h',
@@ -42,7 +42,7 @@ describe('local editing lifecycle', () => {
       'e',
       'f',
     ])
-    projection.insert(['m', 'n', 'o'], 5)
+    projection.insert({ value: ['m', 'n', 'o'], at: 5 })
     expect_projection(projection, [
       'g',
       'h',
@@ -60,7 +60,7 @@ describe('local editing lifecycle', () => {
       'e',
       'f',
     ])
-    projection.insert(['p', 'q', 'r'], projection.length)
+    projection.insert({ value: ['p', 'q', 'r'], at: projection.length })
     expect_projection(projection, [
       'g',
       'h',
@@ -81,7 +81,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.insert(['s', 't', 'u'], 0)
+    projection.insert({ value: ['s', 't', 'u'], at: 0 })
     expect_projection(projection, [
       's',
       't',

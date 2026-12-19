@@ -49,7 +49,9 @@ const build_insert_scenario = (): SixEditorMutations => {
     actorID: 1,
     trustedSequence: emptySequence,
   })
-  accepted(publish(base_state, () => base_state.insert(['document'], 0)))
+  accepted(
+    publish(base_state, () => base_state.insert({ value: ['document'], at: 0 }))
+  )
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
@@ -57,7 +59,9 @@ const build_insert_scenario = (): SixEditorMutations => {
     trustedSequence: base,
   })
   const online_root = accepted(
-    publish(online_1, () => online_1.insert(['online-1'], online_1.length))
+    publish(online_1, () =>
+      online_1.insert({ value: ['online-1'], at: online_1.length })
+    )
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
@@ -65,7 +69,9 @@ const build_insert_scenario = (): SixEditorMutations => {
     trustedSequence: online_1.sequence(),
   })
   const online_middle = accepted(
-    publish(online_2, () => online_2.insert(['online-2'], online_2.length))
+    publish(online_2, () =>
+      online_2.insert({ value: ['online-2'], at: online_2.length })
+    )
   )
   const online_3 = new Projection<'list', string>({
     mode: 'list',
@@ -73,7 +79,9 @@ const build_insert_scenario = (): SixEditorMutations => {
     trustedSequence: online_2.sequence(),
   })
   const online_tail = accepted(
-    publish(online_3, () => online_3.insert(['online-3'], online_3.length))
+    publish(online_3, () =>
+      online_3.insert({ value: ['online-3'], at: online_3.length })
+    )
   )
   const offline = ([80, 70, 60] as const).map((actor, branch_index) => {
     const editor = new Projection<'list', string>({
@@ -84,12 +92,12 @@ const build_insert_scenario = (): SixEditorMutations => {
     const branch = branch_index + 1
     const root = accepted(
       publish(editor, () =>
-        editor.insert([`offline-${branch}-1`], editor.length)
+        editor.insert({ value: [`offline-${branch}-1`], at: editor.length })
       )
     )
     const tail = accepted(
       publish(editor, () =>
-        editor.insert([`offline-${branch}-2`], editor.length)
+        editor.insert({ value: [`offline-${branch}-2`], at: editor.length })
       )
     )
     return [root, tail]
@@ -112,7 +120,9 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
     actorID: 2,
     trustedSequence: emptySequence,
   })
-  accepted(publish(base_state, () => base_state.insert(['document'], 0)))
+  accepted(
+    publish(base_state, () => base_state.insert({ value: ['document'], at: 0 }))
+  )
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
@@ -121,11 +131,13 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   })
   const online: Array<Gossip<string, 'list'>> = [
     accepted(
-      publish(online_1, () => online_1.insert(['online-1'], online_1.length))
+      publish(online_1, () =>
+        online_1.insert({ value: ['online-1'], at: online_1.length })
+      )
     ),
     accepted(
       publish(online_1, () =>
-        online_1.insert(['online-trash'], online_1.length)
+        online_1.insert({ value: ['online-trash'], at: online_1.length })
       )
     ),
   ]
@@ -139,7 +151,9 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   })
   online.push(
     accepted(
-      publish(online_2, () => online_2.insert(['online-old'], online_2.length))
+      publish(online_2, () =>
+        online_2.insert({ value: ['online-old'], at: online_2.length })
+      )
     )
   )
   online.push(
@@ -156,7 +170,9 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   })
   online.push(
     accepted(
-      publish(online_3, () => online_3.insert(['online-3'], online_3.length))
+      publish(online_3, () =>
+        online_3.insert({ value: ['online-3'], at: online_3.length })
+      )
     )
   )
   const offline_1 = new Projection<'list', string>({
@@ -167,18 +183,18 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   const branch_1 = [
     accepted(
       publish(offline_1, () =>
-        offline_1.insert(['offline-1-1'], offline_1.length)
+        offline_1.insert({ value: ['offline-1-1'], at: offline_1.length })
       )
     ),
     accepted(
       publish(offline_1, () =>
-        offline_1.insert(['offline-trash'], offline_1.length)
+        offline_1.insert({ value: ['offline-trash'], at: offline_1.length })
       )
     ),
     accepted(publish(offline_1, () => offline_1.remove(offline_1.length - 1))),
     accepted(
       publish(offline_1, () =>
-        offline_1.insert(['offline-1-2'], offline_1.length)
+        offline_1.insert({ value: ['offline-1-2'], at: offline_1.length })
       )
     ),
   ]
@@ -190,12 +206,12 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   const branch_2 = [
     accepted(
       publish(offline_2, () =>
-        offline_2.insert(['offline-2-1'], offline_2.length)
+        offline_2.insert({ value: ['offline-2-1'], at: offline_2.length })
       )
     ),
     accepted(
       publish(offline_2, () =>
-        offline_2.insert(['offline-old'], offline_2.length)
+        offline_2.insert({ value: ['offline-old'], at: offline_2.length })
       )
     ),
     accepted(
@@ -212,18 +228,18 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   const branch_3 = [
     accepted(
       publish(offline_3, () =>
-        offline_3.insert(['offline-3-1'], offline_3.length)
+        offline_3.insert({ value: ['offline-3-1'], at: offline_3.length })
       )
     ),
     accepted(
       publish(offline_3, () =>
-        offline_3.insert(['offline-trash'], offline_3.length)
+        offline_3.insert({ value: ['offline-trash'], at: offline_3.length })
       )
     ),
     accepted(publish(offline_3, () => offline_3.remove(offline_3.length - 1))),
     accepted(
       publish(offline_3, () =>
-        offline_3.insert(['offline-old'], offline_3.length)
+        offline_3.insert({ value: ['offline-old'], at: offline_3.length })
       )
     ),
     accepted(

@@ -39,11 +39,12 @@ describe.each(['list', 'text'] as const)(
           let position = 0
           try {
             for (const [size, attachment] of segments) {
-              projection.insert(
-                mode === 'text' ? 'x'.repeat(size) : Array(size).fill('x'),
-                position,
-                attachment
-              )
+              projection.insert({
+                value:
+                  mode === 'text' ? 'x'.repeat(size) : Array(size).fill('x'),
+                at: position,
+                attachment,
+              })
               const last = expected.length - 3
               if (attachment !== undefined) {
                 if (
@@ -72,16 +73,26 @@ describe.each(['list', 'text'] as const)(
       const projection = create(mode, true)
       let restored: ReturnType<typeof create> | undefined
       try {
-        projection.insert(mode === 'text' ? 'x' : ['x'], 0, 'bold')
-        projection.insert(mode === 'text' ? 'a' : ['a'], 0)
-        projection.insert(mode === 'text' ? 'b' : ['b'], projection.length)
+        projection.insert({
+          value: mode === 'text' ? 'x' : ['x'],
+          at: 0,
+          attachment: 'bold',
+        })
+        projection.insert({ value: mode === 'text' ? 'a' : ['a'], at: 0 })
+        projection.insert({
+          value: mode === 'text' ? 'b' : ['b'],
+          at: projection.length,
+        })
         expect(projection.attachments()).toEqual([0, 3, 'bold'])
         restored = new Projection({
           mode,
           actorID: 2,
           trustedSequence: projection.sequence(),
         })
-        restored.insert(mode === 'text' ? 'c' : ['c'], restored.length)
+        restored.insert({
+          value: mode === 'text' ? 'c' : ['c'],
+          at: restored.length,
+        })
         expect(restored.attachments()).toEqual([0, 4, 'bold'])
       } finally {
         restored?.destroy()
@@ -111,11 +122,11 @@ describe.each(['list', 'text'] as const)(
           (params) => {
             const projection = create(mode, false)
             try {
-              projection.insert(
-                mode === 'text' ? 'xxxx' : ['x', 'x', 'x', 'x'],
-                0,
-                'a'
-              )
+              projection.insert({
+                value: mode === 'text' ? 'xxxx' : ['x', 'x', 'x', 'x'],
+                at: 0,
+                attachment: 'a',
+              })
               const { inclusiveStart, exclusiveEnd } = (params ?? {}) as {
                 inclusiveStart?: unknown
                 exclusiveEnd?: unknown
@@ -156,7 +167,8 @@ describe('Projection.attachments() in dict mode', () => {
           const projection = create('map'),
             model = new Map(entries)
           try {
-            for (const [key, value] of entries) projection.insert(value, key)
+            for (const [key, value] of entries)
+              projection.insert({ value, at: key })
             expect(new Set(projection.attachments())).toEqual(
               new Set(model.keys())
             )
@@ -199,11 +211,11 @@ describe('Projection.attachments() validation', () => {
       const projection = create(mode)
       try {
         expect(() =>
-          projection.insert(
-            mode === 'tuple' ? ['x'] : 'x',
-            mode === 'value' ? undefined : 0,
-            'bold' as never
-          )
+          projection.insert({
+            value: mode === 'tuple' ? ['x'] : 'x',
+            at: mode === 'value' ? undefined : 0,
+            attachment: 'bold' as never,
+          })
         ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
         expect(projection.length).toBe(0)
       } finally {
@@ -223,7 +235,11 @@ describe('Projection.attachments() validation', () => {
         },
       })
       try {
-        projection.insert(mode === 'text' ? 'x' : ['x'], 0, 'bold')
+        projection.insert({
+          value: mode === 'text' ? 'x' : ['x'],
+          at: 0,
+          attachment: 'bold',
+        })
         expect(() =>
           projection.replace(mode === 'text' ? 'y' : ['y'], 0, 1, 42)
         ).toThrowError(
@@ -248,7 +264,7 @@ describe('Projection.attachments() validation', () => {
       },
     })
     try {
-      expect(() => projection.insert(1, 42)).toThrowError(
+      expect(() => projection.insert({ value: 1, at: 42 })).toThrowError(
         expect.objectContaining({ code: 'ATTACHMENT_VALIDATION_FAILED' })
       )
       expect(projection.length).toBe(0)
@@ -292,7 +308,7 @@ describe.each(['list', 'text'] as const)(
                 input = mode === 'text' ? edit.text : values,
                 before = structuredClone(source.sequence())
               if (edit.kind === 0) {
-                source.insert(input, at, edit.attachment)
+                source.insert({ value: input, at, attachment: edit.attachment })
                 model.splice(
                   at,
                   0,
@@ -373,8 +389,8 @@ describe('Projection attachment payload identity', () => {
     source.addEventListener('gossip', ({ detail }) => target.apply(detail))
     try {
       source.group((edit) => {
-        edit.insert('a', 0, -0)
-        edit.insert('b', 1, 0)
+        edit.insert({ value: 'a', at: 0, attachment: -0 })
+        edit.insert({ value: 'b', at: 1, attachment: 0 })
       })
       expect(target.footage({ withAttachments: true })).toEqual([
         ['a', -0],
@@ -404,7 +420,7 @@ describe('Projection attachment payload identity', () => {
         [insertion([999, 0, 1, 100, 0, 1]), 'pending', 'bold'],
       ])
       expect(projection.length).toBe(0)
-      projection.insert('x', 0)
+      projection.insert({ value: 'x', at: 0 })
       expect(projection.frame({ withAttachment: true })).toEqual(['x'])
       expect(projection.attachments()).toEqual([])
     } finally {

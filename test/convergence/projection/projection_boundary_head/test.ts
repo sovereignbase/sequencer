@@ -1,7 +1,8 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Visible head resolution must agree across local masking, remote application and hydration. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import { expect_converged } from '../../../.helpers/replica.ts'
 describe('head projection boundary', () => {
   /**
    * `head`, `gate`, and `tail` are Projection cursors. They identify Strips
@@ -10,18 +11,32 @@ describe('head projection boundary', () => {
    * fragments or reducing Strips structurally precede that Frame.
    */
   it('keeps head on the left-most projected Frame after a head removal', () => {
-    const author = new Projection<string>(1)
-    const insertion = author.insert(['a', 'b', 'c'], 0)
-    const removal = author.remove(0, 0)
-    const applied = new Projection<string>(2)
+    const author = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    const insertion = publish(author, () =>
+      author.insert({ value: ['a', 'b', 'c'], at: 0 })
+    )
+    const removal = publish(author, () => author.remove({ start: 0, end: 1 }))
+    const applied = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    })
     applied.apply(insertion)
     applied.apply(removal)
-    const hydrated = new Projection<string>(3, author.sequence())
+    const hydrated = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: author.sequence(),
+    })
     for (const projection of [author, applied, hydrated]) {
-      expect(projection.values()).toEqual(['b', 'c'])
-      expect(projection.value(0)).toBe('b')
+      expect(projection.footage()).toEqual(['b', 'c'])
+      expect(projection.frame({ at: 0 })).toBe('b')
     }
-    expect_converged(author, applied)
-    expect_converged(author, hydrated)
+    expect(applied.footage()).toEqual(author.footage())
+    expect(hydrated.footage()).toEqual(author.footage())
   })
 })

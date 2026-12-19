@@ -2,7 +2,7 @@
 
 [All suites](../README.md) · [Test](convergence.stress.test.ts)
 
-Fast-check generates two to five independent replicas, mixed insert/remove/replace histories and the native random seed that determines Session ordering. The Worker compares chronological delivery with an independently shuffled order, checking visible length and every indexed Frame. Each scenario has an interruptible execution boundary; replay preserves both edits and Session ordering.
+Fast-check generates all five modes, two to five independent replicas, mixed insert/remove/replace histories and the native random seed that determines Session ordering. The Worker compares chronological delivery with shuffled and reverse delivery, duplicate packets and snapshot restart. Each scenario has an interruptible execution boundary; replay preserves edits and Session ordering.
 
 The Worker imports the built package. For a standalone run:
 
@@ -15,7 +15,7 @@ npm run test:stress
 | -------------------------- | -------------------------------------------------- | ------------------------- |
 | `SEQUENCER_STRESS_RUNS`    | Generated scenarios.                               | `64`                      |
 | `SEQUENCER_STRESS_TIMEOUT` | Per-scenario Worker timeout in milliseconds.       | `1500`                    |
-| `SEQUENCER_STRESS_SEED`    | Positive integer seed for reproducible generation. | `0x5e0eace`               |
+| `SEQUENCER_STRESS_SEED`    | Positive integer seed for reproducible generation. | Fresh fast-check seed     |
 | `SEQUENCER_STRESS_PATH`    | Fast-check path printed for a failing scenario.    | Unset                     |
 | `SEQUENCER_STRESS_SHRINK`  | Set to `true` to minimize a failure.               | Stop on the first failure |
 

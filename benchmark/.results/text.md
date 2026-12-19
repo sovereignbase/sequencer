@@ -1,137 +1,119 @@
 # Large string benchmarks
 
-2026-12-12T15:49:54.910Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/48993212821)
+2026-12-19T10:19:10.509Z · local run
 
 3 runs; times are median ns/call. IQR is Q3 minus Q1.
 
 | UTF-16 code units | Operation | Representation | Median ns | IQR ns |
 | ---: | --- | --- | ---: | ---: |
-| 1024 | insert | array | 1268.33 | 144.65 |
-| 1024 | insert.append | array | 11311.86 | 3217.83 |
-| 1024 | replace | array | 1956.86 | 386.27 |
-| 1024 | remove | array | 550.89 | 66.88 |
-| 1024 | remove.middle | array | 1161.16 | 289.53 |
-| 1024 | replace.middle | array | 1538.67 | 277.67 |
-| 1024 | apply | array | 444.38 | 75.92 |
-| 1024 | apply.array | array | 345.78 | 74.79 |
-| 1024 | concurrent.apply | array | 30874.09 | 3467.49 |
-| 1024 | merge | array | 1825.52 | 74.65 |
-| 1024 | create | array | 1677.05 | 180.93 |
-| 1024 | value.random | array | 23.38 | 8.98 |
-| 1024 | values.range | array | 83.70 | 13.22 |
-| 1024 | values.array | array | 623.74 | 318.98 |
-| 1024 | values.text | array | 6618.55 | 919.31 |
-| 1024 | sequence.array | array | 732.93 | 181.56 |
-| 1024 | sequence.text | array | 5678.46 | 1411.48 |
-| 1024 | sequence.edited.text | array | 5930.98 | 1451.79 |
-| 1024 | sequence.masked.text | array | 6532.34 | 1010.81 |
-| 1024 | insert | string | 293.64 | 26.43 |
-| 1024 | insert.append | string | 2068.33 | 190.78 |
-| 1024 | replace | string | 842.67 | 84.79 |
-| 1024 | remove | string | 464.94 | 44.88 |
-| 1024 | remove.middle | string | 481.87 | 44.36 |
-| 1024 | replace.middle | string | 714.32 | 54.54 |
-| 1024 | apply | string | 539.51 | 74.07 |
-| 1024 | apply.array | string | 1317.64 | 207.09 |
-| 1024 | concurrent.apply | string | 2374.25 | 176.69 |
-| 1024 | merge | string | 782.46 | 52.56 |
-| 1024 | create | string | 654.53 | 76.51 |
-| 1024 | value.random | string | 36.13 | 6.72 |
-| 1024 | values.range | string | 97.86 | 8.21 |
-| 1024 | values.array | string | 1030.65 | 187.32 |
-| 1024 | values.text | string | 40.55 | 2.55 |
-| 1024 | sequence.array | string | 1061.00 | 221.38 |
-| 1024 | sequence.text | string | 87.47 | 11.39 |
-| 1024 | sequence.edited.text | string | 170.27 | 18.41 |
-| 1024 | sequence.masked.text | string | 1984.30 | 145.49 |
-| 65536 | insert | array | 217204.48 | 18188.80 |
-| 65536 | insert.append | array | 884529.00 | 123869.63 |
-| 65536 | replace | array | 214561.56 | 29674.74 |
-| 65536 | remove | array | 1029.84 | 79.86 |
-| 65536 | remove.middle | array | 218284.80 | 13916.19 |
-| 65536 | replace.middle | array | 220876.32 | 13735.25 |
-| 65536 | apply | array | 487.03 | 54.35 |
-| 65536 | apply.array | array | 332.85 | 61.96 |
-| 65536 | concurrent.apply | array | 2316474.73 | 14220.84 |
-| 65536 | merge | array | 201596.12 | 10856.72 |
-| 65536 | create | array | 199859.26 | 16311.45 |
-| 65536 | value.random | array | 25.84 | 5.24 |
-| 65536 | values.range | array | 96.27 | 25.99 |
-| 65536 | values.array | array | 210027.50 | 6076.23 |
-| 65536 | values.text | array | 507808.96 | 6758.11 |
-| 65536 | sequence.array | array | 214802.84 | 27520.00 |
-| 65536 | sequence.text | array | 427387.98 | 45347.70 |
-| 65536 | sequence.edited.text | array | 424078.84 | 85304.31 |
-| 65536 | sequence.masked.text | array | 418145.81 | 79742.87 |
-| 65536 | insert | string | 268.75 | 18.82 |
-| 65536 | insert.append | string | 10871.29 | 454.95 |
-| 65536 | replace | string | 751.04 | 53.97 |
-| 65536 | remove | string | 493.62 | 26.73 |
-| 65536 | remove.middle | string | 488.46 | 24.52 |
-| 65536 | replace.middle | string | 714.34 | 43.57 |
-| 65536 | apply | string | 452.73 | 45.86 |
-| 65536 | apply.array | string | 219207.21 | 3299.23 |
-| 65536 | concurrent.apply | string | 101304.74 | 657.95 |
-| 65536 | merge | string | 744.88 | 39.16 |
-| 65536 | create | string | 562.18 | 20.01 |
-| 65536 | value.random | string | 25.20 | 0.32 |
-| 65536 | values.range | string | 110.13 | 10.32 |
-| 65536 | values.array | string | 214557.43 | 247.68 |
-| 65536 | values.text | string | 34.36 | 8.25 |
-| 65536 | sequence.array | string | 214300.10 | 2049.85 |
-| 65536 | sequence.text | string | 93.06 | 2.59 |
-| 65536 | sequence.edited.text | string | 170.56 | 3.00 |
-| 65536 | sequence.masked.text | string | 1932.91 | 93.82 |
-| 1048576 | insert | array | 3494840.25 | 51797.44 |
-| 1048576 | insert.append | array | 19308110.00 | 1150381.00 |
-| 1048576 | replace | array | 3416213.75 | 68150.88 |
-| 1048576 | remove | array | 6490.14 | 16.59 |
-| 1048576 | remove.middle | array | 4503292.67 | 148421.25 |
-| 1048576 | replace.middle | array | 3591686.29 | 209135.82 |
-| 1048576 | apply | array | 544.18 | 37.29 |
-| 1048576 | apply.array | array | 337.12 | 19.61 |
-| 1048576 | concurrent.apply | array | 49858164.00 | 2976469.50 |
-| 1048576 | merge | array | 3637109.00 | 246893.56 |
-| 1048576 | create | array | 3171044.50 | 21536.88 |
-| 1048576 | value.random | array | 28.14 | 7.12 |
-| 1048576 | values.range | array | 101.50 | 12.01 |
-| 1048576 | values.array | array | 3854356.14 | 159779.43 |
-| 1048576 | values.text | array | 8932839.00 | 130266.67 |
-| 1048576 | sequence.array | array | 3713925.86 | 31666.71 |
-| 1048576 | sequence.text | array | 11635389.00 | 594405.83 |
-| 1048576 | sequence.edited.text | array | 33337148.50 | 4873783.50 |
-| 1048576 | sequence.masked.text | array | 10412623.33 | 592859.17 |
-| 1048576 | insert | string | 285.86 | 22.32 |
-| 1048576 | insert.append | string | 426535.59 | 20239.83 |
-| 1048576 | replace | string | 759.38 | 40.47 |
-| 1048576 | remove | string | 480.83 | 45.59 |
-| 1048576 | remove.middle | string | 473.38 | 9.43 |
-| 1048576 | replace.middle | string | 698.42 | 24.42 |
-| 1048576 | apply | string | 412.96 | 70.24 |
-| 1048576 | apply.array | string | 3480410.87 | 51681.06 |
-| 1048576 | concurrent.apply | string | 1597501.19 | 219883.57 |
-| 1048576 | merge | string | 761.23 | 45.72 |
-| 1048576 | create | string | 588.87 | 68.01 |
-| 1048576 | value.random | string | 26.23 | 4.86 |
-| 1048576 | values.range | string | 95.38 | 4.04 |
-| 1048576 | values.array | string | 3507880.00 | 28721.31 |
-| 1048576 | values.text | string | 33.32 | 1.55 |
-| 1048576 | sequence.array | string | 3386450.00 | 126984.00 |
-| 1048576 | sequence.text | string | 97.09 | 12.51 |
-| 1048576 | sequence.edited.text | string | 187.22 | 23.17 |
-| 1048576 | sequence.masked.text | string | 1908.65 | 18.94 |
+| 1024 | insert | list | 3313.68 | 1279.35 |
+| 1024 | insert.append | list | 40005.12 | 11471.36 |
+| 1024 | replace | list | 5391.72 | 2422.63 |
+| 1024 | remove | list | 5423.10 | 3715.46 |
+| 1024 | remove.middle | list | 7188.24 | 1246.94 |
+| 1024 | replace.middle | list | 7755.58 | 1930.19 |
+| 1024 | apply | list | 4118.80 | 796.71 |
+| 1024 | concurrent.apply | list | 10697.69 | 731.40 |
+| 1024 | merge | list | 5126.41 | 929.33 |
+| 1024 | create | list | 8371.14 | 697.59 |
+| 1024 | frame.random | list | 47.45 | 11.77 |
+| 1024 | footage.range | list | 119.93 | 28.88 |
+| 1024 | footage | list | 1458.00 | 44.35 |
+| 1024 | sequence | list | 2959.54 | 421.78 |
+| 1024 | sequence.edited | list | 4696.73 | 194.08 |
+| 1024 | sequence.masked | list | 4169.80 | 208.34 |
+| 1024 | insert | text | 4258.96 | 630.30 |
+| 1024 | insert.append | text | 34613.08 | 6291.06 |
+| 1024 | replace | text | 3960.48 | 843.65 |
+| 1024 | remove | text | 3322.51 | 498.30 |
+| 1024 | remove.middle | text | 3949.64 | 430.78 |
+| 1024 | replace.middle | text | 4795.21 | 517.14 |
+| 1024 | apply | text | 3547.64 | 461.77 |
+| 1024 | concurrent.apply | text | 10237.84 | 1220.23 |
+| 1024 | merge | text | 5062.48 | 1000.92 |
+| 1024 | create | text | 8471.59 | 483.74 |
+| 1024 | frame.random | text | 109.90 | 21.49 |
+| 1024 | footage.range | text | 105.59 | 10.86 |
+| 1024 | footage | text | 95.61 | 18.22 |
+| 1024 | sequence | text | 700.29 | 100.56 |
+| 1024 | sequence.edited | text | 883.98 | 116.52 |
+| 1024 | sequence.masked | text | 6850.11 | 513.68 |
+| 65536 | insert | list | 4844.98 | 701.42 |
+| 65536 | insert.append | list | 1949015.38 | 765006.90 |
+| 65536 | replace | list | 6111.90 | 528.16 |
+| 65536 | remove | list | 4003.28 | 363.90 |
+| 65536 | remove.middle | list | 184525.00 | 34177.85 |
+| 65536 | replace.middle | list | 146001.16 | 7344.13 |
+| 65536 | apply | list | 5625.13 | 183.20 |
+| 65536 | concurrent.apply | list | 14040.26 | 2518.97 |
+| 65536 | merge | list | 6833.07 | 395.60 |
+| 65536 | create | list | 10268.34 | 1480.46 |
+| 65536 | frame.random | list | 68.33 | 30.51 |
+| 65536 | footage.range | list | 113.01 | 12.65 |
+| 65536 | footage | list | 230779.53 | 30278.35 |
+| 65536 | sequence | list | 227986.61 | 16246.85 |
+| 65536 | sequence.edited | list | 524084.13 | 77027.41 |
+| 65536 | sequence.masked | list | 4934.68 | 1499.00 |
+| 65536 | insert | text | 3991.86 | 5674.44 |
+| 65536 | insert.append | text | 36055.33 | 32351.61 |
+| 65536 | replace | text | 4099.39 | 1869.79 |
+| 65536 | remove | text | 3353.92 | 218.17 |
+| 65536 | remove.middle | text | 3520.83 | 345.14 |
+| 65536 | replace.middle | text | 4552.18 | 413.51 |
+| 65536 | apply | text | 4128.35 | 226.29 |
+| 65536 | concurrent.apply | text | 10621.54 | 1358.92 |
+| 65536 | merge | text | 4706.65 | 433.25 |
+| 65536 | create | text | 6971.64 | 916.47 |
+| 65536 | frame.random | text | 103.53 | 40.17 |
+| 65536 | footage.range | text | 101.53 | 18.75 |
+| 65536 | footage | text | 101.93 | 12.38 |
+| 65536 | sequence | text | 626.46 | 149.03 |
+| 65536 | sequence.edited | text | 935.13 | 33.94 |
+| 65536 | sequence.masked | text | 7120.98 | 525.42 |
+| 1048576 | insert | list | 31087.95 | 4200.33 |
+| 1048576 | insert.append | list | 20503850.00 | 1035250.00 |
+| 1048576 | replace | list | 16926.79 | 1045.88 |
+| 1048576 | remove | list | 17183.16 | 2609.19 |
+| 1048576 | remove.middle | list | 2212950.00 | 177919.70 |
+| 1048576 | replace.middle | list | 2276118.18 | 756261.31 |
+| 1048576 | apply | list | 32776.02 | 2349.54 |
+| 1048576 | concurrent.apply | list | 45830.22 | 1392.13 |
+| 1048576 | merge | list | 32158.48 | 689.68 |
+| 1048576 | create | list | 57403.90 | 1712.14 |
+| 1048576 | frame.random | list | 121.40 | 29.70 |
+| 1048576 | footage.range | list | 115.50 | 7.80 |
+| 1048576 | footage | list | 3033000.00 | 718309.74 |
+| 1048576 | sequence | list | 2513290.00 | 277851.01 |
+| 1048576 | sequence.edited | list | 6967700.00 | 105612.50 |
+| 1048576 | sequence.masked | list | 5238.13 | 207.72 |
+| 1048576 | insert | text | 3691.83 | 131.72 |
+| 1048576 | insert.append | text | 21892.82 | 1785.37 |
+| 1048576 | replace | text | 4212.28 | 542.46 |
+| 1048576 | remove | text | 3486.85 | 326.30 |
+| 1048576 | remove.middle | text | 3455.93 | 127.10 |
+| 1048576 | replace.middle | text | 5384.84 | 491.02 |
+| 1048576 | apply | text | 4780.25 | 356.48 |
+| 1048576 | concurrent.apply | text | 13069.42 | 1003.95 |
+| 1048576 | merge | text | 5164.24 | 687.37 |
+| 1048576 | create | text | 8363.28 | 904.14 |
+| 1048576 | frame.random | text | 71.72 | 8.77 |
+| 1048576 | footage.range | text | 73.16 | 23.34 |
+| 1048576 | footage | text | 121.60 | 29.71 |
+| 1048576 | sequence | text | 565.34 | 123.60 |
+| 1048576 | sequence.edited | text | 868.58 | 27.35 |
+| 1048576 | sequence.masked | text | 6640.55 | 244.58 |
 
-Encoded snapshots use string Footage in both representations.
+Each mode exports its native Footage representation.
 
 ## Estimated retained memory and snapshot size
 
 | UTF-16 code units | Representation | Estimated MiB | Snapshot MessagePack KiB | Snapshot gzip KiB | Gossip MessagePack KiB | Gossip gzip KiB |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1024 | array | 0.0082 | 1.02 | 0.05 | 2.02 | 0.05 |
-| 1024 | string | 0.0023 | 1.02 | 0.05 | 1.02 | 0.05 |
-| 65536 | array | 0.5004 | 64.02 | 0.12 | 128.02 | 0.18 |
-| 65536 | string | 0.1254 | 64.02 | 0.12 | 64.02 | 0.12 |
-| 1048576 | array | 8.0004 | 1024.02 | 1.05 | 2048.02 | 2.05 |
-| 1048576 | string | 2.0004 | 1024.02 | 1.05 | 1024.02 | 1.05 |
+| 1024 | list | 0.01 | 2.04 | 0.08 | 2.04 | 0.07 |
+| 1024 | text | 0.00 | 1.04 | 0.07 | 1.04 | 0.06 |
+| 65536 | list | 0.50 | 128.04 | 0.22 | 128.04 | 0.22 |
+| 65536 | text | 0.13 | 64.04 | 0.16 | 64.04 | 0.16 |
+| 1048576 | list | 8.00 | 2048.04 | 2.08 | 2048.04 | 2.08 |
+| 1048576 | text | 2.00 | 1024.04 | 1.09 | 1024.04 | 1.09 |
 
-Measured on Node 24.22.3, V8 13.6.233.17-node.63, linux x64, Intel(R) Xeon(R) 6973P-C. Splitting and text assembly are included where required; peer preparation, encoding and explicit JS process garbage collection are outside API timings.
+Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Payload preparation, peer authoring, encoding and explicit JS process garbage collection are outside API timings. insert.append inserts 16 chunks; concurrent.apply applies four concurrent messages.

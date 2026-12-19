@@ -1,203 +1,272 @@
+import type { Projection } from '../class.js'
+import type { Acknowledgement, Insertion, Sequence } from '../types/data.js'
+import type { Mode } from '../types/parameters.js'
+import type { Autonymous } from '@sovereignbase/utils'
 import module from '../wasm/index.js'
-import { SequencerError } from '../errors/class.js'
 
-/** Erased predicates retained only by a validated Projection or active editor. */
-export type Validators = {
-  footage?: (value: unknown, index?: number) => boolean
-  attachment?: (value: unknown, index?: number) => boolean
-  indexed?: boolean
+/** Reads the view's internal size without invoking application properties. */
+const typedArrayByteLength = Object.getOwnPropertyDescriptor(
+  Object.getPrototypeOf(Uint8Array.prototype),
+  'byteLength'
+)!.get!
+
+/** Borrowed native view; standalone checks may replace it without committing anything. */
+export let preparation = 0
+/** Opaque input retained only until the prepared operation is consumed or replaced. */
+export const incoming: {
+  footage: unknown
+  attachments: unknown
+  packed: boolean
+  values: unknown[]
+} = {
+  footage: undefined,
+  attachments: undefined,
+  packed: false,
+  values: [],
 }
+export const domains = {
+  list: 0,
+  text: 1,
+  tuple: 2,
+  map: 3,
+  value: 4,
+} as const
 
-/** Reports which provided value failed; user exceptions propagate to local calls. */
-function check(
-  validators: Validators,
-  values: ReadonlyArray<unknown> | string | undefined,
-  start: number,
-  end: number,
-  index: number,
-  attachment: unknown
+/** Checks Cues and application values without applying the Insertion. */
+export function isInsertion<F, M extends Mode, A, K extends Autonymous>(
+  data: unknown,
+  projection: Projection<M, F, A, K>
+): data is Insertion<F, M, A, K> {
+  return judge(data, projection, false)
+}
+/** Checks a complete encoded acknowledgement frontier. */
+export function isAcknowledgement(data: unknown): data is Acknowledgement {
+  incoming.values.length = 0
+  incoming.footage = incoming.attachments = undefined
+  return (
+    ArrayBuffer.isView(data) &&
+    data instanceof Uint8Array &&
+    prepare(2, 0, data) !== 0
+  )
+}
+/** Checks a Sequence's identifier, Cues and application values without merging it. */
+export function isSequence<F, M extends Mode, A, K extends Autonymous>(
+  data: unknown,
+  projection: Projection<M, F, A, K>
+): data is Sequence<F, M, A, K> {
+  return judge(data, projection, true)
+}
+/** Copies Cues once. The native preparation owns all decoded records. */
+function prepare(
+  kind: number,
+  mode: number,
+  cues: Uint8Array,
+  extent = 0,
+  payloads = 0
 ): number {
-  if (validators.footage && values)
-    for (let at = start; at < end; ++at) {
-      const value = values[at]
-      if (
-        value !== undefined &&
-        !(validators.indexed
-          ? validators.footage(value, index + at - start)
-          : validators.footage(value))
-      )
-        return 1
-    }
-  if (validators.attachment && attachment !== undefined) {
-    if (validators.indexed) {
-      for (let at = start; at < end; ++at)
-        if (!validators.attachment(attachment, index + at - start)) return 2
-    } else if (!validators.attachment(attachment)) return 2
+  let length: number
+  try {
+    length = typedArrayByteLength.call(cues)
+  } catch {
+    return 0
   }
-  return 0
+  if (!length) return 0
+  const packed = kind === 1 && cues[0] === 255 && cues[1] >= 4 && cues[1] <= 9
+  const annotated = packed && cues[1] >= 8
+  const header = kind === 3 ? 1 : packed ? (annotated ? 6 : 4) : 3
+  const count = header + Math.ceil(length / 4)
+  const pointer = module._runtime_reserve(count),
+    base = pointer >>> 2
+  const heap = module.HEAPU32
+  if (kind === 3) heap[base] = length
+  else {
+    heap[base] =
+      kind === 2
+        ? 6
+        : packed
+          ? mode === 1
+            ? annotated
+              ? 12
+              : 8
+            : annotated
+              ? 11
+              : 7
+          : mode === 1
+            ? 5
+            : 4
+    heap[base + 1] = length
+    heap[base + 2] = kind === 2 ? 0 : 1
+    if (packed) heap[base + 3] = extent
+    if (annotated) {
+      heap[base + 4] = 0
+      heap[base + 5] = payloads
+    }
+  }
+  module.HEAPU8.set(cues, pointer + header * 4)
+  preparation =
+    module._runtime_prepare(kind, mode, pointer, count, payloads) >>> 2
+  return preparation
 }
-
-/** Rejects a local edit before it changes replication state. */
-export function validateLocal(
-  validators: Validators,
-  values: ReadonlyArray<unknown> | string,
-  index: number,
-  attachment: unknown
-): void {
-  if (!values.length) return
-  const failure = check(validators, values, 0, values.length, index, attachment)
-  if (failure)
-    throw new SequencerError(
-      failure === 1
-        ? 'FOOTAGE_VALIDATION_FAILED'
-        : 'ATTACHMENT_VALIDATION_FAILED',
-      failure === 1
-        ? 'Footage validation failed.'
-        : 'Attachment validation failed.'
-    )
-}
-
-/** Copies tuple indices before predicates can make other synchronous library calls. */
-function indices(
-  id: number,
-  words: ReadonlyArray<number> | Uint32Array | Uint8Array,
-  snapshot: boolean,
-  payloads: number
-): Uint32Array | undefined {
-  const binary = words instanceof Uint8Array
-  if (!words.length) return new Uint32Array(0)
-  const size = binary ? 1 + Math.ceil(words.length / 4) : words.length
-  const pointer = module._runtime_reserve(size)
-  if (binary) {
-    module.HEAPU32[pointer >>> 2] = words.length
-    module.HEAPU8.set(words, pointer + 4)
-  } else module.HEAPU32.set(words, pointer >>> 2)
-  const result =
-    module._runtime_validation(
-      id,
-      snapshot ? (binary ? 5 : 4) : binary ? 2 : 1,
-      pointer,
-      size,
-      payloads
-    ) >>> 2
-  if (!result) return undefined
-  const heap = module.HEAPU32,
-    begin = heap[result] >>> 2
-  return heap.slice(begin, begin + heap[result + 1] * 3)
-}
-
-/** Checks application values only; malformed metadata remains the native parser's concern. */
-function accepts(
-  id: number,
-  validators: Validators,
-  entry: unknown,
+function judge<F, M extends Mode, A, K extends Autonymous>(
+  data: unknown,
+  projection: Projection<M, F, A, K>,
   snapshot: boolean
 ): boolean {
-  if (!Array.isArray(entry)) return true
-  const words = entry[0]
-  if (
-    !Array.isArray(words) &&
-    !(words instanceof Uint32Array) &&
-    !(words instanceof Uint8Array)
-  )
-    return true
-  const source = entry[1]
-  if (
-    source !== undefined &&
-    source !== null &&
-    !Array.isArray(source) &&
-    typeof source !== 'string'
-  )
-    return true
-  const values = source ?? undefined
-  const packed =
-    words instanceof Uint8Array &&
-    words[0] === 255 &&
-    words[1] >= 4 &&
-    words[1] <= 9
-  const pooled = snapshot || (packed && words[1] >= 8)
-  const payloads = pooled && Array.isArray(entry[2]) ? entry[2] : undefined
-  if (!validators.indexed) {
-    if (
-      !snapshot &&
-      !packed &&
-      (words instanceof Uint8Array
-        ? words[0] & 128
-        : words.length !== 6 || words[5] <= 0 || words[5] >= 0x80000000)
-    )
-      return true
-    if (
-      check(
-        validators,
-        values,
-        0,
-        values?.length ?? 0,
-        0,
-        pooled ? undefined : entry[2]
-      )
-    )
-      return false
-    if (payloads)
-      for (const value of payloads)
-        if (check(validators, undefined, 0, 0, 0, value)) return false
-    return true
-  }
-  const rows = indices(id, words, snapshot, payloads?.length ?? 0)
-  if (!rows) return false
-  for (let at = 0; at < rows.length; at += 3) {
-    const start = rows[at + 1],
-      reference = rows[at + 2],
-      attachment = pooled
-        ? reference
-          ? payloads?.[reference - 1]
-          : undefined
-        : entry[2]
-    if (check(validators, values, start, start + 1, rows[at], attachment))
-      return false
-  }
-  return true
-}
-
-/** Ignores complete rejected packets while preserving the order of the others. */
-export function validateGossip(
-  id: number,
-  validators: Validators,
-  value: unknown
-): unknown {
-  if (!Array.isArray(value)) return value
-  let accepted: unknown[] | undefined
-  for (let at = 0; at < value.length; ++at) {
-    let valid = false
-    try {
-      valid = accepts(id, validators, value[at], false)
-    } catch {}
-    if (valid) accepted?.push(value[at])
-    else accepted ??= value.slice(0, at)
-  }
-  return accepted ?? value
-}
-
-/** Rejects an external snapshot without applying any of its state. */
-export function validateSequence(
-  id: number,
-  validators: Validators,
-  value: unknown
-): boolean {
+  incoming.values.length = 0
+  incoming.footage = incoming.attachments = undefined
+  let preparing = false
   try {
-    return accepts(id, validators, value, true)
-  } catch {
+    if (!Array.isArray(data)) return false
+    const offset = snapshot ? 1 : 0
+    if (snapshot && data[0] !== projection.id) return false
+    if (data.length < (snapshot ? 3 : 1) || data.length > offset + 3)
+      return false
+    const cues = data[offset],
+      source = data[offset + 1],
+      attachment = data[offset + 2]
+    if (!(cues instanceof Uint8Array)) return false
+    const mode = domains[projection.mode],
+      scalar = mode >= 3
+    const packed = !snapshot && cues[0] === 255 && cues[1] >= 4 && cues[1] <= 9
+    const pooled = snapshot || (packed && cues[1] >= 8)
+    if ((mode === 2 || mode === 4) && data.length > offset + 2) return false
+    if (
+      !scalar &&
+      (source !== undefined || snapshot) &&
+      (mode === 1 ? typeof source !== 'string' : !Array.isArray(source))
+    )
+      return false
+    if (
+      mode === 3 &&
+      snapshot &&
+      (!Array.isArray(source) || !Array.isArray(attachment))
+    )
+      return false
+    if (scalar && packed && source !== undefined && !Array.isArray(source))
+      return false
+    if (
+      mode < 2 &&
+      pooled &&
+      attachment !== undefined &&
+      !Array.isArray(attachment)
+    )
+      return false
+    const extent = scalar
+        ? packed
+          ? (source?.length ?? 0xffffffff)
+          : 1
+        : (source?.length ?? 0),
+      payloads = mode < 2 && pooled ? (attachment?.length ?? 0) : 0
+    preparing = true
+    const view = prepare(snapshot ? 3 : 1, mode, cues, extent, payloads)
+    preparing = false
+    if (!view) return false
+    const generation = module.HEAPU32[view],
+      pointer = module.HEAPU32[view + 1] >>> 2,
+      count = module.HEAPU32[view + 2]
+    const validator = projection.isValidFootage
+    const keyValidator = projection.isValidAttachment as
+      ((value: unknown, owner: unknown) => boolean) | undefined
+    if (mode === 3) {
+      const keys = snapshot || packed ? attachment : [attachment]
+      if (!Array.isArray(keys)) return false
+      for (const key of keys) {
+        if (
+          typeof key !== 'string' &&
+          (typeof key !== 'number' || !Number.isFinite(key))
+        )
+          return false
+        if (keyValidator && !keyValidator(key, projection)) return false
+        if (module.HEAPU32[view] !== generation) return false
+      }
+    }
+    const bindings = module.HEAPU32[view + 4]
+    let positive = 0
+    if (mode >= 2) {
+      for (let at = pointer, end = at + count * 9; at < end; at += 9) {
+        const heap = module.HEAPU32,
+          index = heap[at + 2]
+        if (
+          mode === 3 &&
+          (snapshot || packed ? index >= attachment.length : index !== 0)
+        )
+          return false
+        if ((heap[at + 5] | 0) <= 0) continue
+        const value = scalar
+          ? (mode === 3 && snapshot) || packed || (snapshot && bindings > 1)
+            ? source?.[positive]
+            : source
+          : source?.[heap[at + 7]]
+        if (mode === 4 && !snapshot && value === undefined) return false
+        if (scalar) incoming.values.push(value)
+        ++positive
+        if (value !== undefined && validator) {
+          const valid =
+            mode === 4
+              ? (validator as (value: unknown, owner: unknown) => boolean)(
+                  value,
+                  projection
+                )
+              : (
+                  validator as (
+                    at: unknown,
+                    value: unknown,
+                    owner: unknown
+                  ) => boolean
+                )(
+                  mode === 3
+                    ? snapshot || packed
+                      ? attachment[index]
+                      : attachment
+                    : index,
+                  value,
+                  projection
+                )
+          if (!valid) return false
+        }
+        if (module.HEAPU32[view] !== generation) return false
+      }
+      if (mode === 2 && source !== undefined && source.length > positive)
+        return false
+      if (
+        scalar &&
+        packed &&
+        source !== undefined &&
+        source.length !== positive
+      )
+        return false
+      if (mode === 3 && snapshot && source.length !== positive) return false
+    } else if (validator && source !== undefined) {
+      for (let at = 0; at < source.length; ++at) {
+        const value = source[at]
+        if (
+          value !== undefined &&
+          !(validator as (value: unknown, owner: unknown) => boolean)(
+            value,
+            projection
+          )
+        )
+          return false
+        if (module.HEAPU32[view] !== generation) return false
+      }
+    }
+    if (mode < 2 && keyValidator && attachment !== undefined) {
+      if (pooled) {
+        for (const value of attachment) {
+          if (value !== undefined && !keyValidator(value, projection))
+            return false
+          if (module.HEAPU32[view] !== generation) return false
+        }
+      } else if (!keyValidator(attachment, projection)) return false
+    }
+    if (module.HEAPU32[view] !== generation || preparation !== view)
+      return false
+    incoming.footage = source
+    incoming.attachments = attachment
+    incoming.packed = packed
+    return true
+  } catch (cause) {
+    if (preparing) throw cause
     return false
-  }
-}
-
-/** Queries mode once when a constructor installs predicates. */
-export function configureValidation(
-  id: number,
-  validators: Validators
-): Validators {
-  return {
-    footage: validators.footage,
-    attachment: validators.attachment,
-    indexed: !!module._runtime_validation(id, 0, 0, 0, 0),
   }
 }

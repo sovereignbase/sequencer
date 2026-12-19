@@ -13,6 +13,8 @@ class Projection {
 public:
   /** Actor identifier used in Acknowledgements. */
   const Word actor;
+  /** Footage domain: list, text, tuple, dictionary or scalar value. */
+  Word mode{};
   /** Indexed Strip arena; index zero is the absent-link sentinel. */
   Strips strips;
   Index structural_head{} /**< First Strip in Structural Order, including hidden history. */,
@@ -171,9 +173,8 @@ public:
   /** Integrates one Insertion and any dependencies released by it.
    * @param insertion Canonical Insertion already validated at the ABI.
    * @param result Output to append to.
-   * @param binary Whether consecutive ACKs share a report for byte output.
    */
-  void apply(const Insertion &insertion, Result &result, bool binary = false);
+  void apply(const Insertion &insertion, Result &result);
   /** Reconstructs trusted exported history and builds its traversal directory.
    * @param insertions Canonical Insertions in exported Structural Order.
    * @param frontiers Count-prefixed retained Actor Acknowledgements.
@@ -182,11 +183,9 @@ public:
   /** Integrates snapshot history and then observes its retained Acknowledgements.
    * @param insertions Canonical snapshot Insertions.
    * @param frontiers Count-prefixed snapshot Acknowledgements.
-   * @param binary Whether consecutive ACKs share a report for byte output.
    * @return Visible Splices and Gossip containing Acknowledgements for newly integrated history.
    */
-  Result merge(std::span<const Insertion> insertions, std::span<const Word> frontiers,
-               bool binary = false);
+  Result merge(std::span<const Insertion> insertions, std::span<const Word> frontiers);
   /** Reuses output capacity while resolving an inclusive visible range.
    * @param start First included Projection position.
    * @param end Last included position.
@@ -195,12 +194,11 @@ public:
   void values(Word start, Word end, std::vector<Span> &output);
   /** Exports equivalent retained state without rewriting live history.
    * @param output Snapshot replaced with acknowledgement-gated removal compaction.
-   * @param binary Whether metadata is written as bytes instead of numeric words.
    */
-  void sequence(Sequence &output, bool binary = false) const;
+  void sequence(Sequence &output) const;
 
 private:
-  template <bool Binary, typename Removed>
+  template <typename Removed>
   void sequence_into(Sequence &output, const WordTable &compactable,
                      const ContainmentTable &removed, std::vector<Removed> &deletions,
                      Index survivor, std::span<const Word> whole) const;

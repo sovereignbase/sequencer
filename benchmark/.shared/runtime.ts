@@ -2,11 +2,12 @@
 import { fileURLToPath } from 'node:url'
 import { build } from 'tsdown'
 import type { Projection as PublicProjection } from '../../dist/index.js'
+import type { Mode } from '../../dist/index.js'
 import type { RuntimeMemoryResult } from './types.ts'
 
 type Library = {
   Projection: typeof PublicProjection
-  measureRuntimeMemory: () => RuntimeMemoryResult
+  measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
   measureAllocatedMemory: () => number
 }
 
@@ -16,6 +17,7 @@ const built = await build({
   format: 'iife',
   globalName: 'SequencerBenchmark',
   platform: 'neutral',
+  deps: { alwaysBundle: [/.*/] },
   target: 'es2024',
   dts: false,
   write: false,
@@ -34,11 +36,15 @@ const createLibrary = new Function(
 
 /** Public API constructor for the measured instance. */
 export let Projection: typeof PublicProjection
-export type Projection<T> = PublicProjection<T>
+export type Projection<
+  M extends Mode = Mode,
+  F = unknown,
+  A = never,
+> = PublicProjection<M, F, A>
 /** Peer and temporary constructor measurements have independent native allocation. */
 export let PeerProjection: typeof PublicProjection
 /** Samples the measured instance's runtime, excluding its peer. */
-export let measureRuntimeMemory: () => RuntimeMemoryResult
+export let measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
 /** Live allocation estimate used to distinguish small instances from the shared memory floor. */
 export let measureAllocatedMemory: () => number
 

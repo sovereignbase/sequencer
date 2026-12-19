@@ -1,3 +1,5 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Pending replacement must retain removal-before-insertion order when its parent arrives. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
@@ -7,22 +9,38 @@ describe('pending replace pair', () => {
    * Remove -> replacement Insert ordering while pending.
    */
   it('preserves remove-before-replacement order after its parent arrives', () => {
-    const author = new Projection<string>(100)
+    const author = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
     // Create a parent insertion followed by a Replace targeting that parent.
-    const parent = author.insert(['parent'], 0)
-    const replacement = author.replace(['replacement'], 0, 0)
+    const parent = publish(author, () =>
+      author.insert({ value: ['parent'], at: 0 })
+    )
+    const replacement = publish(author, () =>
+      author.replace({ value: ['replacement'], start: 0, end: 1 })
+    )
     // Ordered receiver observes the causal order directly.
-    const ordered = new Projection<string>(200)
+    const ordered = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 200,
+      trustedSequence: emptySequence,
+    })
     ordered.apply(parent)
     ordered.apply(replacement)
     // Pending receiver sees the dependent Replace before its parent.
-    const pending = new Projection<string>(201)
+    const pending = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 201,
+      trustedSequence: emptySequence,
+    })
     pending.apply(replacement)
     // Arrival of the missing parent must unlock the retained Replace without
     // changing the Replace pair's internal ordering.
     pending.apply(parent)
-    expect(pending.length()).toBe(ordered.length())
-    expect(pending.value(0)).toBe(ordered.value(0))
-    expect(pending.value(0)).toBe('replacement')
+    expect(pending.length).toBe(ordered.length)
+    expect(pending.frame({ at: 0 })).toBe(ordered.frame({ at: 0 }))
+    expect(pending.frame({ at: 0 })).toBe('replacement')
   })
 })

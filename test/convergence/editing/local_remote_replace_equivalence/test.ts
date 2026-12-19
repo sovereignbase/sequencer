@@ -1,7 +1,9 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Immediate two-peer delivery must reproduce each already applied local edit before the next edit is authored. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 import {
   deriveSeed,
   Random,
@@ -16,15 +18,23 @@ import {
  * differently while still being convergent as long as every visible Projection
  * Frame resolves to the same value.
  */
-const project = (sequence: Projection<number>) => sequence.values()
+const project = (sequence: Projection<'list', number>) => sequence.footage()
 describe('local/remote replacement equivalence', () => {
   /**
    * Verifies immediate convergence between two replicas that share exactly the
    * same Gossip operations.
    */
   it('converges after every immediately delivered Gossip update', () => {
-    const state = new Projection<number>(1)
-    const peer = new Projection<number>(2)
+    const state = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    const peer = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    })
     // Fresh native Session clocks distinguish the two authors' canonical identities.
     /**
      * Tracks only the logical Strip boundaries needed to author valid local
@@ -46,14 +56,16 @@ describe('local/remote replacement equivalence', () => {
      * immediately verifies that their visible Projections are identical.
      */
     const gossip = (
-      author: Projection<number>,
-      receiver: Projection<number>,
-      update: Gossip<number>
+      author: Projection<'list', number>,
+      receiver: Projection<'list', number>,
+      update: Gossip<number, 'list'>
     ) => {
-      const acknowledgements = receiver.apply(update)?.[1]
+      const acknowledgements = observe(receiver, () =>
+        receiver.apply(update)
+      ).gossip
       if (acknowledgements) author.apply(acknowledgements)
       // Different visible lengths are already sufficient to prove divergence.
-      expect(receiver.length()).toBe(author.length())
+      expect(receiver.length).toBe(author.length)
       const authorProjection = project(author)
       const receiverProjection = project(receiver)
       // Report the first differing Projection Frame explicitly instead of only
@@ -92,7 +104,13 @@ describe('local/remote replacement equivalence', () => {
       const insertionIndex = strips.count % 2 === 0 ? strips.count : 0
       const insertionFrame = strips.frameOffsetAt(insertionIndex)
       const inserted = createStrip()
-      gossip(state, peer, state.insert(inserted.values, insertionFrame))
+      gossip(
+        state,
+        peer,
+        publish(state, () =>
+          state.insert({ value: inserted.values, at: insertionFrame })
+        )
+      )
       strips.insert(insertionIndex, inserted)
       /**
        * Perform a read before the following mutation.
@@ -101,7 +119,7 @@ describe('local/remote replacement equivalence', () => {
        * or update traversal optimization state whose correctness must survive
        * subsequent replacements, removals, and insertions.
        */
-      void state.value(random.integer(strips.frameCount))
+      void state.frame({ at: random.integer(strips.frameCount) })
       /**
        * Replace one complete existing Strip from `state`.
        *
@@ -115,10 +133,12 @@ describe('local/remote replacement equivalence', () => {
       gossip(
         state,
         peer,
-        state.replace(
-          replacement.values,
-          replacementFrame,
-          replacementFrame + replaced.length - 1
+        publish(state, () =>
+          state.replace({
+            value: replacement.values,
+            start: replacementFrame,
+            end: replacementFrame + replaced.length,
+          })
         )
       )
       strips.replace(replacementIndex, replacement)
@@ -131,7 +151,12 @@ describe('local/remote replacement equivalence', () => {
       gossip(
         state,
         peer,
-        state.remove(removalFrame, removalFrame + removed.length - 1)
+        publish(state, () =>
+          state.remove({
+            start: removalFrame,
+            end: removalFrame + removed.length,
+          })
+        )
       )
       strips.remove(removalIndex)
       /**
@@ -143,7 +168,12 @@ describe('local/remote replacement equivalence', () => {
       gossip(
         state,
         peer,
-        state.insert(randomInsertion.values, randomInsertionFrame)
+        publish(state, () =>
+          state.insert({
+            value: randomInsertion.values,
+            at: randomInsertionFrame,
+          })
+        )
       )
       strips.insert(randomInsertionIndex, randomInsertion)
       /**
@@ -158,10 +188,12 @@ describe('local/remote replacement equivalence', () => {
       gossip(
         peer,
         state,
-        peer.replace(
-          ingested.values,
-          ingestFrame,
-          ingestFrame + ingested.length - 1
+        publish(peer, () =>
+          peer.replace({
+            value: ingested.values,
+            start: ingestFrame,
+            end: ingestFrame + ingested.length,
+          })
         )
       )
       strips.replace(ingestIndex, ingested)

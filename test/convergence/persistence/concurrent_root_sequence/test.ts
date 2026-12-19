@@ -1,8 +1,10 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Snapshot reconstruction must preserve the resolved order of several concurrent root subtrees. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
-import { deliver, expect_converged } from '../../../.helpers/replica.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../.helpers/replica.ts'
 describe('concurrent root sequence', () => {
   /**
    * Verifies that three independently authored root subtrees retain one
@@ -10,27 +12,59 @@ describe('concurrent root sequence', () => {
    * from a retained Sequence.
    */
   it('recreates three concurrent root subtrees in deterministic order', () => {
-    const primary = new Projection<string>(0)
-    const second = new Projection<string>(1)
-    const third = new Projection<string>(2)
-    const mutations: Array<Gossip<string>> = [
-      primary.insert(['primary-root'], 0), // Primary virtual-root competitor.
-      primary.insert(['primary-1'], 0), // Child belongs to the primary root's subtree.
-      second.insert(['second-root'], 0),
-      third.insert(['third-root'], 0), // Third independent virtual-root competitor.
-      // Further primary edits do not depend on either independently authored root.
-      primary.insert(['primary-4'], 0),
-      primary.insert(['primary-5'], 0),
+    const primary = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 0,
+      trustedSequence: emptySequence,
+    })
+    const second = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    const third = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    })
+    const mutations: Array<Gossip<string, 'list'>> = [
+      publish(primary, () =>
+        primary.insert({ value: ['primary-root'], at: 0 })
+      ),
+      publish(
+        // Primary virtual-root competitor.
+        primary,
+        () => primary.insert({ value: ['primary-1'], at: 0 })
+      ),
+      publish(
+        // Child belongs to the primary root's subtree.
+        second,
+        () => second.insert({ value: ['second-root'], at: 0 })
+      ),
+      publish(third, () => third.insert({ value: ['third-root'], at: 0 })),
+      publish(
+        // Third independent virtual-root competitor.
+        // Further primary edits do not depend on either independently authored root.
+        primary,
+        () =>
+          // Further primary edits do not depend on either independently authored root.
+          primary.insert({ value: ['primary-4'], at: 0 })
+      ),
+      publish(primary, () => primary.insert({ value: ['primary-5'], at: 0 })),
     ]
-    const empty: Sequence<string> = [[], []]
+    const empty = emptySequence
     // Materialize the complete concurrent operation set.
     const ordered = deliver(empty, mutations)
     // Recreate a fresh live Projection directly from the retained Sequence.
-    const recreated = new Projection<string>(3, ordered.sequence())
+    const recreated = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 3,
+      trustedSequence: ordered.sequence(),
+    })
     // Recreation must preserve the complete visible Projection exactly.
-    expect_converged(ordered, recreated)
+    expect(recreated.footage()).toEqual(ordered.footage())
     // Every authored Frame must survive exactly once.
-    expect(new Set(ordered.values())).toEqual(
+    expect(new Set(ordered.footage())).toEqual(
       new Set([
         'third-root',
         'second-root',

@@ -1,41 +1,44 @@
-/** Executes one generated convergence scenario inside an interruptible Worker. */
+/** Executes one generated history inside an interruptible Worker. */
 import { parentPort, workerData as scenario } from 'node:worker_threads'
 import { Projection } from '../../../dist/index.js'
-let finished = false
-/** Posts one terminal outcome so the parent can release this isolated runtime. */
-const finish = (ok, message) => {
-  if (finished) return
-  finished = true
-  parentPort.postMessage({ ok, message })
+
+const owned = [],
+  mode = scenario.mode
+let actor = 10000,
+  operationIndex = -1
+function create(actorID, trustedSequence) {
+  const projection = new Projection({ mode, actorID, trustedSequence })
+  owned.push(projection)
+  projection.addEventListener('violation', () => {
+    throw new Error('Generated valid input was rejected')
+  })
+  return projection
 }
-/** Compares visible indexed reads and length, independently of snapshot layout or native caches. */
-const signature = async (state) =>
-  JSON.stringify([
-    await state.length(),
-    await Promise.all(
-      Array.from(
-        { length: await state.length() },
-        async (_, position) => await state.value(position)
+function signature(projection) {
+  return mode === 'map'
+    ? JSON.stringify(
+        projection
+          .footage({ withAttachments: true })
+          .sort((a, b) => a[0] - b[0])
       )
-    ),
-  ])
-let target_actor = 10000
-let operation_index = -1
-/** Replays whole Gossip batches; optional restart also exercises stale prefix redelivery. */
-const deliver = async (base, mutations, restart_index, label) => {
-  let state = new Projection(target_actor++, base)
-  for (let index = 0; index < mutations.length; ++index) {
-    await state.apply(mutations[index])
-    if (index + 1 === restart_index) {
-      state = new Projection(target_actor++, await state.sequence())
+    : JSON.stringify([projection.length, projection.footage()])
+}
+function deliver(base, packets, restartAt) {
+  let projection = create(actor++, base)
+  for (const [index, packet] of packets.entries()) {
+    projection.apply(packet)
+    projection.apply(packet)
+    if (index + 1 === restartAt) {
+      const restored = create(actor++, projection.sequence())
+      projection.destroy()
+      projection = restored
       for (let replay = 0; replay <= index; ++replay)
-        await state.apply(mutations[replay])
+        projection.apply(packets[replay])
     }
   }
-  return state
+  return projection
 }
 try {
-  // Include native Session ordering in the replayable generated scenario.
   const getRandomValues = crypto.getRandomValues
   let base
   try {
@@ -43,91 +46,91 @@ try {
       array[0] = scenario.native_seed
       return array
     }
-    base = new Projection(1)
+    base = create(1)
   } finally {
     crypto.getRandomValues = getRandomValues
   }
-  // Disconnected authors remain active members before any removal can compact.
-  await base.apply(
-    Array.from({ length: scenario.replica_count }, (_, index) => [100 + index])
-  )
-  if (scenario.base_frame_count > 0) {
-    await base.insert(
-      Array.from(
-        { length: scenario.base_frame_count },
-        (_, index) => `base-${index}`
-      ),
-      0
+  if (scenario.base_frame_count) {
+    const values = Array.from(
+      { length: scenario.base_frame_count },
+      (_, index) => `base-${index}`
     )
+    if (mode === 'map')
+      for (const [key, value] of values.entries())
+        base.insert({ value, at: key })
+    else
+      base.insert({
+        value: mode === 'text' ? values.join('') : values,
+        at: mode === 'value' ? undefined : 0,
+      })
   }
-  const retained = await base.sequence()
-  // Authors stay disconnected: every local edit uses its author's own visible Projection.
-  const replicas = Array.from(
-    { length: scenario.replica_count },
-    (_, index) => new Projection(100 + index, retained)
-  )
+  const seed = base.sequence(),
+    replicas = Array.from({ length: scenario.replica_count }, (_, index) =>
+      create(100 + index, seed)
+    )
+  for (const replica of replicas) base.merge(replica.sequence())
+  const retained = base.sequence()
+  for (const replica of replicas) replica.merge(retained)
   const mutations = []
+  for (const replica of replicas)
+    replica.addEventListener('gossip', (event) => mutations.push(event.detail))
   for (
-    operation_index = 0;
-    operation_index < scenario.operations.length;
-    ++operation_index
+    operationIndex = 0;
+    operationIndex < scenario.operations.length;
+    ++operationIndex
   ) {
-    const operation = scenario.operations[operation_index]
-    const replica_index = operation.replica_selector % scenario.replica_count
-    const replica = replicas[replica_index]
-    const projection_length = await replica.length()
-    let mutation
-    if (operation.kind === 'remove') {
-      if (projection_length === 0) continue
-      const start = operation.index_selector % projection_length
-      mutation = await replica.remove(
-        start,
-        Math.min(projection_length - 1, start + operation.frame_count - 1)
-      )
-    } else {
-      const frames = Array.from(
-        { length: operation.frame_count },
-        (_, frame) => `r${replica_index}-o${operation_index}-f${frame}`
-      )
-      if (operation.kind === 'replace') {
-        if (projection_length === 0) continue
-        const start = operation.index_selector % projection_length
-        const count = Math.min(operation.frame_count, projection_length - start)
-        mutation = await replica.replace(
-          frames.slice(0, count),
-          start,
-          start + count - 1
-        )
-      } else {
-        const index = operation.index_selector % (projection_length + 1)
-        mutation = await replica.insert(frames, index)
-      }
+    const operation = scenario.operations[operationIndex],
+      replicaIndex = operation.replica_selector % replicas.length,
+      projection = replicas[replicaIndex],
+      size = projection.length,
+      value = `r${replicaIndex}-o${operationIndex}`
+    if (mode === 'map' || mode === 'value') {
+      const at = mode === 'map' ? operation.index_selector % 8 : undefined
+      if (operation.kind === 'remove') projection.remove({ start: at })
+      else projection.replace({ value, start: at })
+      continue
     }
-    mutations.push(mutation)
+    if (operation.kind === 'remove' && !size) continue
+    const at =
+        operation.index_selector %
+        (size + (operation.kind === 'insert' ? 1 : 0)),
+      end = Math.min(size, at + operation.frame_count),
+      input =
+        mode === 'text'
+          ? value
+          : Array.from(
+              { length: operation.frame_count },
+              (_, frame) => `${value}-f${frame}`
+            )
+    if (operation.kind === 'remove') projection.remove({ start: at, end })
+    else if (operation.kind === 'replace' && size)
+      projection.replace({ value: input, start: at, end })
+    else projection.insert({ value: input, at: Number.isNaN(at) ? 0 : at })
   }
-  const ordered = await deliver(retained, mutations, undefined, 'ordered')
-  const expected = await signature(ordered)
-  // Stable tie-breaking on original ordinal permutes delivery without dropping duplicate-key updates.
-  const keyed = mutations
-    .map((mutation, index) => [
-      mutation,
-      scenario.delivery_keys[index % scenario.delivery_keys.length],
-      index,
-    ])
-    .sort((left, right) => left[1] - right[1] || left[2] - right[2])
-    .map(([mutation]) => mutation)
-  const hostile = await deliver(retained, keyed, undefined, 'hostile')
-  for (const [label, target] of [['hostile', hostile]]) {
-    const actual = await signature(target)
+  const ordered = deliver(retained, mutations),
+    expected = signature(ordered),
+    keyed = mutations
+      .map((packet, index) => ({
+        packet,
+        index,
+        key: scenario.delivery_keys[index % scenario.delivery_keys.length],
+      }))
+      .sort((a, b) => a.key - b.key || a.index - b.index)
+      .map(({ packet }) => packet)
+  for (const packets of [keyed, mutations.slice().reverse()]) {
+    const target = deliver(retained, packets, Math.floor(packets.length / 2)),
+      actual = signature(target)
     if (actual !== expected)
-      throw new TypeError(
-        `${label} diverged; scenario=${JSON.stringify(scenario)}; expected=${expected}; actual=${actual}`
+      throw new Error(
+        `expected=${expected}; actual=${actual}; scenario=${JSON.stringify(scenario)}`
       )
   }
-  finish(true)
+  parentPort.postMessage({ ok: true })
 } catch (error) {
-  finish(
-    false,
-    `operation ${operation_index}: ${error instanceof Error ? error.stack : String(error)}`
-  )
+  parentPort.postMessage({
+    ok: false,
+    message: `operation ${operationIndex}: ${error instanceof Error ? error.stack : String(error)}`,
+  })
+} finally {
+  for (const projection of owned) projection.destroy()
 }

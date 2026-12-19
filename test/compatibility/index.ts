@@ -18,6 +18,7 @@ const built = await build({
   format: 'iife',
   globalName: 'Compatibility',
   platform: 'neutral',
+  deps: { alwaysBundle: [/.*/] },
   target: 'es2024',
   dts: false,
   write: false,

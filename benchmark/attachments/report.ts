@@ -1,5 +1,6 @@
 import type { Report } from './index.ts'
 import { sourceLine } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 
 /** Median of complete independent runs, shared by the full report and README. */
 function median(values: number[]) {
@@ -7,6 +8,7 @@ function median(values: number[]) {
   return (a[(a.length - 1) >>> 1] + a[a.length >>> 1]) / 2
 }
 export function render(report: Report, summary = false) {
+  const memory = memoryUnit(report.space.map((sample) => sample.estimatedBytes))
   const lines = [
     summary ? '' : '# Attachment benchmarks',
     '',
@@ -48,7 +50,7 @@ export function render(report: Report, summary = false) {
   }
   lines.push(
     '',
-    '| Frames | Mode | Estimated MiB | Snapshot KiB | Snapshot gzip KiB | Update bytes |',
+    `| Frames | Mode | Estimated ${memory.label} | Snapshot KiB | Snapshot gzip KiB | Update bytes |`,
     '| ---: | --- | ---: | ---: | ---: | ---: |'
   )
   for (const key of new Set(report.space.map((s) => `${s.size}/${s.mode}`))) {
@@ -60,16 +62,17 @@ export function render(report: Report, summary = false) {
         'snapshotGzipBytes',
         'updateBytes',
       ] as const
-    ).map((k, i) =>
-      (
-        median(rows.map((s) => s[k])) / (i === 0 ? 1048576 : i === 3 ? 1 : 1024)
-      ).toFixed(i === 0 ? 4 : i === 3 ? 0 : 2)
-    )
+    ).map((k, i) => {
+      const value = median(rows.map((s) => s[k]))
+      return i === 0
+        ? memory.format(value)
+        : (value / (i === 3 ? 1 : 1024)).toFixed(i === 3 ? 0 : 2)
+    })
     lines.push(`| ${key.split('/').join(' | ')} | ${values.join(' | ')} |`)
   }
   lines.push(
     '',
-    `Measured on ${report.environment}. Payloads, transport encoding and explicit JS process garbage collection are outside API timings. Memory estimates cover one instance’s native allocation and JS binding slots, excluding application-owned attachment payloads.`,
+    `Measured on ${report.environment}. Payloads, transport encoding and explicit JS process garbage collection are outside API timings. Memory estimates cover one instance’s native allocation and JS array slots, including Footage arrays. Referenced Footage and attachment payload contents are excluded.`,
     ''
   )
   return lines.join('\n')

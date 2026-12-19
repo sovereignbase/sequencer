@@ -1,17 +1,13 @@
 # WebSocket fanout
 
-Three Chromium pages run independent instances of the current `Projection`
-implementation from the same retained twelve-Frame Sequence. A stateless
-WebSocket relay forwards each received Gossip packet to the other two peers.
+Three Chromium pages start from the same Sequence with all editing Actors
+registered. A stateless WebSocket relay forwards MessagePack Gossip packets to
+the other two peers. The relay has no document state or conflict resolution.
 
-Each peer authors four edits on independent timers: one inserts, one replaces,
-and one removes. The calls use `insert(values, at)`, `replace(values, start, end)`
-and `remove(start, end)`, with inclusive removal and replacement ranges.
-Gossip is sent as ordinary JSON tuples and received through `apply(gossip)`.
+Each mode runs independently. Every peer authors four edits on its own timer;
+ordered modes use inserts, replacements and half-open removals. Each peer must
+send four packets, receive eight, report no violations and expose the same
+final content. Binary Cues survive the transport without array coercion.
 
-Every peer must send four updates, receive eight updates, report no errors,
-and expose the same final visible Projection. The test uses normal random
-Session generation and imposes no Actor-derived Session identities.
-
-Run with `npm run test:integration`. Vitest launches the browsers through
-Playwright and bundles `src/class.ts` in memory.
+Run `npm run test:integration`. Playwright loads a bundle of the current source
+and the test serializer into each page.

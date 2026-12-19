@@ -1,17 +1,19 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Local authoring and remote application must resolve the same boundary through replacement fragmentation. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/type.ts'
+import type { Gossip } from '../../../../src/typescript/types/data.ts'
 /**
  * Delivers one locally authored Gossip update to another replica and returns any
  * acknowledgement immediately to the author.
  */
 const gossip = <T>(
-  author: Projection<T>,
-  receiver: Projection<T>,
-  delta: Gossip<T>
+  author: Projection<'list', T>,
+  receiver: Projection<'list', T>,
+  delta: Gossip<T, 'list'>
 ): void => {
-  const acknowledgements = receiver.apply(delta)?.[1]
+  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
   if (acknowledgements) author.apply(acknowledgements)
 }
 describe('apply equivalence at a fragmented boundary', () => {
@@ -21,22 +23,46 @@ describe('apply equivalence at a fragmented boundary', () => {
    * remotely.
    */
   it('anchors a boundary insertion identically at its author and receiver', () => {
-    const author = new Projection<number>(100)
-    const receiver = new Projection<number>(101)
+    const author = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
+    const receiver = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 101,
+      trustedSequence: emptySequence,
+    })
     // Establish the original Strip and replicate it immediately.
-    gossip(author, receiver, author.insert([1, 1], 0))
+    gossip(
+      author,
+      receiver,
+      publish(author, () => author.insert({ value: [1, 1], at: 0 }))
+    )
     // Replace the complete visible range, leaving structural edit history
     // behind the `[2, 2]` Projection.
-    gossip(author, receiver, author.replace([2, 2], 0, 1))
+    gossip(
+      author,
+      receiver,
+      publish(author, () => author.replace({ value: [2, 2], start: 0, end: 2 }))
+    )
     // Insert another Strip before the replaced range. The visible boundary
     // between `[3, 3]` and `[2, 2]` is now the target of the actual regression.
-    gossip(author, receiver, author.insert([3, 3], 0))
-    expect(author.values()).toEqual([3, 3, 2, 2])
-    expect(receiver.values()).toEqual(author.values())
+    gossip(
+      author,
+      receiver,
+      publish(author, () => author.insert({ value: [3, 3], at: 0 }))
+    )
+    expect(author.footage()).toEqual([3, 3, 2, 2])
+    expect(receiver.footage()).toEqual(author.footage())
     // Insert exactly at the fragmented boundary. Local insertion and remote
     // apply must resolve that boundary to the same structural anchor.
-    gossip(author, receiver, author.insert([7, 7], 2))
-    expect(author.values()).toEqual([3, 3, 7, 7, 2, 2])
-    expect(receiver.values()).toEqual(author.values())
+    gossip(
+      author,
+      receiver,
+      publish(author, () => author.insert({ value: [7, 7], at: 2 }))
+    )
+    expect(author.footage()).toEqual([3, 3, 7, 7, 2, 2])
+    expect(receiver.footage()).toEqual(author.footage())
   })
 })

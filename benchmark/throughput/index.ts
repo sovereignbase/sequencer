@@ -1,6 +1,9 @@
+import { createFootage } from '../.shared/footage.ts'
+import { watch, assertAccepted } from '../.shared/transport.ts'
 /** Isolated public-API bursts; fixture generation, serialization and observation are untimed. */
 import { caseColumns } from '../.shared/report.ts'
 import { runSource } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 import { arch, cpus, platform } from 'node:os'
 import type { Gossip, Sequence } from '../../dist/index.js'
 import {
@@ -48,17 +51,17 @@ export const throughputCases = [
   'replace.tail',
   'retire',
   'sequence',
-  'value.head',
-  'value.middle',
-  'value.random',
-  'value.sameIndex',
-  'value.tail',
-  'values',
-  'values.head',
-  'values.middle',
-  'values.random',
-  'values.sameIndex',
-  'values.tail',
+  'frame.head',
+  'frame.middle',
+  'frame.random',
+  'frame.sameIndex',
+  'frame.tail',
+  'footage',
+  'footage.head',
+  'footage.middle',
+  'footage.random',
+  'footage.sameIndex',
+  'footage.tail',
 ] as const
 /** Method and fixture variant selecting one independent burst. */
 export type ThroughputCase = (typeof throughputCases)[number]
@@ -95,35 +98,52 @@ export type ThroughputReport = {
   }>
 }
 /** Retains the last API result so measured work remains observable. */
+const lastPackets = new WeakMap<object, unknown>()
 let resultSink: unknown
 /** Builds workload Strips; consecutive appends may coalesce into fewer native roots. */
 function initialSequence(
   count: number,
   random: Random,
   config: BenchmarkConfig
-): Sequence<number> {
-  const state = new PeerProjection<number>(1)
+): Sequence<number, 'list' | 'text'> {
+  const state = new PeerProjection<'list' | 'text', number>({
+    mode: config.mode,
+    actorID: 1,
+  })
+  let last: unknown
+  state.addEventListener('gossip', (event) => {
+    last = event.detail
+  })
   for (let index = 0; index < count; ++index) {
     const length = random.inclusive(
       config.minimumStripFrameLength,
       config.maximumStripFrameLength
     )
-    state.insert(new Array<number>(length).fill(index), state.length())
+    state.insert({
+      value: createFootage(config.mode, index, length),
+      at: state.length,
+    })
   }
   const sequence = state.sequence()
+  lastPackets.set(sequence, last)
   state.destroy()
   return sequence
 }
 /** Prepares independent Footage and pre-authored remote inputs outside timing. */
 function prepare(
   operation: ThroughputCase,
-  initial: Sequence<number>,
+  initial: Sequence<number, 'list' | 'text'>,
   random: Random,
   config: BenchmarkConfig
 ) {
   const snapshot = structuredClone(initial)
-  const state = new Projection<number>(1, snapshot)
-  const fixedIndex = Math.floor(state.length() / 2)
+  const state = new Projection<'list' | 'text', number>({
+    mode: config.mode,
+    actorID: 1,
+    trustedSequence: snapshot,
+  })
+  watch(state)
+  const fixedIndex = Math.floor(state.length / 2)
   const inserting =
     operation.startsWith('insert.') ||
     operation === 'apply.insert' ||
@@ -138,93 +158,113 @@ function prepare(
   const limit = removing
     ? Math.min(
         config.maximumCalls,
-        state.length() - (operation === 'remove.sameIndex' ? fixedIndex : 0)
+        state.length - (operation === 'remove.sameIndex' ? fixedIndex : 0)
       )
     : config.maximumCalls
-  const rangeLength = Math.min(config.maximumStripFrameLength, state.length())
-  const fixedRangeStart = Math.floor((state.length() - rangeLength) / 2)
+  const rangeLength = Math.min(config.maximumStripFrameLength, state.length)
+  const fixedRangeStart = Math.floor((state.length - rangeLength) / 2)
   const payloads =
     inserting || replacing
       ? Array.from({ length: config.maximumCalls }, (_, index) =>
-          new Array<number>(
+          createFootage(
+            config.mode,
+            index,
             replacing
               ? 1
               : random.inclusive(
                   config.minimumStripFrameLength,
                   config.maximumStripFrameLength
                 )
-          ).fill(index)
+          )
         )
       : []
   // Prepare entropy outside timing; mutations map fractions to the live length.
   const positions = operation.endsWith('.random')
     ? Array.from({ length: config.maximumCalls }, () =>
-        operation === 'value.random'
-          ? random.integer(state.length())
+        operation === 'frame.random'
+          ? random.integer(state.length)
           : random.nextUint32() / 4294967296
       )
     : []
-  const updates: Array<Gossip<number>> = []
-  if (
-    operation === 'apply.insert' ||
-    operation === 'apply.remove' ||
-    operation === 'apply.replace' ||
-    operation === 'apply.duplicateRemove' ||
-    operation === 'apply.duplicateReplace' ||
-    operation === 'merge.insert'
+  const updates: unknown[] = [],
+    merges: Sequence<number, 'list' | 'text'>[] = []
+  const empty: Sequence<number, 'list' | 'text'> = [
+    snapshot[0],
+    Uint8Array.of(3, 0, 0),
+    config.mode === 'text' ? '' : [],
+  ]
+  if (operation === 'merge.insert') {
+    for (const payload of payloads) {
+      const sender = new PeerProjection<'list' | 'text', number>({
+        mode: config.mode,
+        actorID: 2,
+        trustedSequence: empty,
+      })
+      sender.insert({ value: payload, at: 0 })
+      merges.push(sender.sequence())
+      sender.destroy()
+    }
+  } else if (
+    [
+      'apply.insert',
+      'apply.remove',
+      'apply.replace',
+      'apply.duplicateRemove',
+      'apply.duplicateReplace',
+    ].includes(operation)
   ) {
-    const sender = new PeerProjection<number>(2, snapshot)
-    // Duplicate cases pre-apply one operation; fresh cases replay distinct causal updates.
+    const sender = new PeerProjection<'list' | 'text', number>({
+        mode: config.mode,
+        actorID: 2,
+        trustedSequence: snapshot,
+      }),
+      channel = watch(sender)
     const count = operation.startsWith('apply.duplicate') ? 1 : limit
     for (let index = 0; index < count; ++index) {
-      const at = sender.length() - 1
+      const at = sender.length - 1
       if (operation === 'apply.remove' || operation === 'apply.duplicateRemove')
-        updates.push(sender.remove(at, at))
+        sender.remove({ start: at, end: at + 1 })
       else if (
         operation === 'apply.replace' ||
         operation === 'apply.duplicateReplace'
       )
-        updates.push(sender.replace(payloads[index], at, at))
-      else updates.push(sender.insert(payloads[index], sender.length()))
+        sender.replace({ value: payloads[index], start: at, end: at + 1 })
+      else sender.insert({ value: payloads[index], at: sender.length })
+      updates.push(...channel.outgoing.splice(0))
     }
     sender.destroy()
     if (operation.startsWith('apply.duplicate')) state.apply(updates[0])
-  } else if (
-    operation === 'apply.duplicate' ||
-    operation === 'merge.duplicate'
-  ) {
-    const coordinates = sequenceMetadata(snapshot[0]).insertions.at(-1)!
-    updates.push([[coordinates, snapshot[1].slice(-(coordinates[5] | 0))]])
+  } else if (operation === 'apply.duplicate')
+    updates.push(lastPackets.get(initial))
+  else if (operation === 'merge.duplicate') merges.push(snapshot)
+  if (operation === 'retire') {
+    for (let index = 0; index < config.maximumCalls; ++index) {
+      const actor = new PeerProjection<'list' | 'text', number>({
+        mode: config.mode,
+        actorID: index + 2,
+        trustedSequence: empty,
+      })
+      state.merge(actor.sequence())
+      actor.destroy()
+    }
   }
-  // Minimal plain snapshot: one Actor-only ACK followed by a six-word operation.
-  const mergeWords = operation.startsWith('merge.')
-    ? updates.map((gossip) => [
-        3,
-        1,
-        2,
-        ...(gossip[0] as [ReadonlyArray<number>])[0],
-      ])
-    : []
-  if (operation === 'retire')
-    // Establish distinct active Actors outside the measured retirement calls.
-    state.apply(
-      Array.from({ length: config.maximumCalls }, (_, index) => [index + 2])
-    )
+  assertAccepted(state)
+  watch(state).outgoing.length = 0
   /** Resolves a positional variant against the current visible length. */
   const position = (kind: string, index: number, insertion = false) =>
     kind.endsWith('.head')
       ? 0
       : kind.endsWith('.tail')
-        ? state.length() - (insertion ? 0 : 1)
+        ? state.length - (insertion ? 0 : 1)
         : kind.endsWith('.sameIndex')
           ? fixedIndex
           : kind.endsWith('.random')
-            ? kind === 'value.random'
+            ? kind === 'frame.random'
               ? positions[index]
               : Math.floor(
-                  positions[index] * (state.length() + (insertion ? 1 : 0))
+                  positions[index] * (state.length + (insertion ? 1 : 0))
                 )
-            : Math.floor(state.length() / 2)
+            : Math.floor(state.length / 2)
   /** Executes the selected public method using inputs already prepared for this index. */
   const call = (index: number): unknown => {
     switch (operation) {
@@ -233,14 +273,17 @@ function prepare(
       case 'insert.middle':
       case 'insert.random':
       case 'insert.sameIndex':
-        return state.insert(payloads[index], position(operation, index, true))
+        return state.insert({
+          value: payloads[index],
+          at: position(operation, index, true),
+        })
       case 'remove.head':
       case 'remove.tail':
       case 'remove.middle':
       case 'remove.random':
       case 'remove.sameIndex': {
         const at = position(operation, index)
-        return state.remove(at, at)
+        return state.remove({ start: at, end: at + 1 })
       }
       case 'replace.head':
       case 'replace.tail':
@@ -248,42 +291,52 @@ function prepare(
       case 'replace.random':
       case 'replace.sameIndex': {
         const at = position(operation, index)
-        return state.replace(payloads[index], at, at)
+        return state.replace({ value: payloads[index], start: at, end: at + 1 })
       }
-      case 'value.head':
-      case 'value.tail':
-      case 'value.middle':
-      case 'value.random':
-      case 'value.sameIndex':
-        return state.value(position(operation, index))
-      case 'values.head':
-      case 'values.tail':
-      case 'values.middle':
-      case 'values.random':
-      case 'values.sameIndex': {
-        const lastStart = state.length() - rangeLength
+      case 'frame.head':
+      case 'frame.tail':
+      case 'frame.middle':
+      case 'frame.random':
+      case 'frame.sameIndex':
+        return state.frame({ at: position(operation, index) })
+      case 'footage.head':
+      case 'footage.tail':
+      case 'footage.middle':
+      case 'footage.random':
+      case 'footage.sameIndex': {
+        const lastStart = state.length - rangeLength
         const at =
-          operation === 'values.head'
+          operation === 'footage.head'
             ? 0
-            : operation === 'values.tail'
+            : operation === 'footage.tail'
               ? lastStart
-              : operation === 'values.random'
+              : operation === 'footage.random'
                 ? Math.floor(positions[index] * (lastStart + 1))
                 : fixedRangeStart
-        return state.values(at, at + rangeLength - 1)
+        return state.footage({
+          inclusiveStart: at,
+          exclusiveEnd: at + rangeLength,
+        })
       }
-      case 'values':
-        return state.values()
+      case 'footage':
+        return state.footage()
       case 'length':
-        return state.length()
+        return state.length
       case 'sequence':
         return state.sequence()
       case 'create.sequence': {
-        const created = new PeerProjection<number>(1, snapshot)
+        const created = new PeerProjection<'list' | 'text', number>({
+          mode: config.mode,
+          actorID: 1,
+          trustedSequence: snapshot,
+        })
         return created
       }
       case 'create.empty': {
-        const created = new PeerProjection<number>(1)
+        const created = new PeerProjection<'list' | 'text', number>({
+          mode: config.mode,
+          actorID: 1,
+        })
         return created
       }
       case 'apply.insert':
@@ -291,19 +344,13 @@ function prepare(
       case 'apply.replace':
         return state.apply(updates[index])
       case 'merge.insert':
-        return state.merge([
-          mergeWords[index],
-          (updates[index][0] as [unknown, unknown])[1],
-        ])
+        return state.merge(merges[index])
       case 'apply.duplicate':
       case 'apply.duplicateRemove':
       case 'apply.duplicateReplace':
         return state.apply(updates[0])
       case 'merge.duplicate':
-        return state.merge([
-          mergeWords[0],
-          (updates[0][0] as [unknown, unknown])[1],
-        ])
+        return state.merge(merges[0])
       case 'retire':
         return state.retire(index + 2)
     }
@@ -322,16 +369,16 @@ async function collectGarbage(): Promise<void> {
   gc?.()
 }
 /** Measures exported state without charging the API burst for serialization or metadata inspection. */
-function observe(state: Projection<number>): Observation {
+function observe(state: Projection<'list' | 'text', number>): Observation {
   const sequence = state.sequence()
-  const words = sequence[0]
+  const words = sequence[1]
   const { stripCount, retainedInsertionCount } = sequenceCounts(words)
   return {
     stripCount,
-    frameCount: state.length(),
+    frameCount: state.length,
     retainedInsertionCount,
-    ...measureSpace(sequence, stripCount, state.length()),
-    runtimeMemory: measureRuntimeMemory(),
+    ...measureSpace(sequence, stripCount, state.length),
+    runtimeMemory: measureRuntimeMemory(state.mode === 'text'),
     processMemory: measureProcessMemory(),
   }
 }
@@ -398,11 +445,7 @@ export async function runThroughput(
         await collectGarbage()
         const before = observe(work.state)
         const metric = burst(work, config)
-        if (
-          (operation.startsWith('apply.') || operation.startsWith('merge.')) &&
-          resultSink === undefined
-        )
-          throw new TypeError('Throughput remote input was rejected.')
+        assertAccepted(work.state)
         // Validate visible effects after timing, distinguishing fresh and duplicate operations.
         const expected =
           before.frameCount +
@@ -413,17 +456,20 @@ export async function runThroughput(
             : work.removing
               ? -metric.count
               : 0)
-        if (work.state.length() !== expected)
+        if (work.state.length !== expected)
           throw new TypeError(
             `Throughput ${operation} changed the expected Frame count.`
           )
         if (
           operation === 'apply.replace' &&
-          work.state.value(before.frameCount - 1) !== metric.count - 1
+          work.state.frame({ at: before.frameCount - 1 }) !==
+            (config.mode === 'text'
+              ? String.fromCharCode(33 + ((metric.count - 1) % 60000))
+              : metric.count - 1)
         )
           throw new TypeError('Throughput replacement was not materialized.')
         if (
-          operation.startsWith('values.') &&
+          operation.startsWith('footage.') &&
           (resultSink as number[]).length !== work.rangeLength
         )
           throw new TypeError(
@@ -526,14 +572,22 @@ function printCheckpoint(samples: Array<ThroughputSample>): void {
     }))
   )
   console.log('Memory usage')
+  const memory = memoryUnit(
+    samples.flatMap(({ before, after }) => [
+      before.runtimeMemory.bytes,
+      after.runtimeMemory.bytes,
+    ])
+  )
   console.table(
     samples.map(({ operation, before, after }) => ({
       ...caseColumns(operation),
       'visible Strips': after.stripCount,
-      'initial Sequencer MiB': (before.runtimeMemory.bytes / 1048576).toFixed(
-        2
+      [`initial Sequencer ${memory.label}`]: memory.format(
+        before.runtimeMemory.bytes
       ),
-      'final Sequencer MiB': (after.runtimeMemory.bytes / 1048576).toFixed(2),
+      [`final Sequencer ${memory.label}`]: memory.format(
+        after.runtimeMemory.bytes
+      ),
     }))
   )
   console.log('Disk usage (serialized Sequence)')

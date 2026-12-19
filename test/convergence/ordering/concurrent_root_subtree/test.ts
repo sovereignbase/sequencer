@@ -1,25 +1,52 @@
+import { emptySequence, publish } from '../../../.helpers/replica.ts'
 /** Delivering one complete root subtree first must not interleave it with a later competing subtree. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
-import { deliver, expect_converged } from '../../../.helpers/replica.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../.helpers/replica.ts'
 describe('concurrent root subtree', () => {
   /**
    * Verifies that a complete concurrent root subtree retains its deterministic
    * position even when that subtree is delivered before the competing root.
    */
   it('orders a complete concurrent subtree delivered before the other root', () => {
-    const primary = new Projection<string>(1)
-    const concurrent = new Projection<string>(2)
-    const mutations: Array<Gossip<string>> = [
-      primary.insert(['primary-root'], 0), // First virtual-root competitor.
-      concurrent.insert(['concurrent-root'], 0), // Independently authored virtual-root competitor.
-      primary.insert(['primary-2'], 0),
-      primary.insert(['primary-3'], 0), // Descendant remains with the primary root.
-      concurrent.insert(['concurrent-4'], 0), // Descendant remains with the concurrent root.
-      primary.insert(['primary-5'], 0),
+    const primary = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    const concurrent = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    })
+    const mutations: Array<Gossip<string, 'list'>> = [
+      publish(primary, () =>
+        primary.insert({ value: ['primary-root'], at: 0 })
+      ),
+      publish(
+        // First virtual-root competitor.
+        concurrent,
+        () => concurrent.insert({ value: ['concurrent-root'], at: 0 })
+      ),
+      publish(
+        // Independently authored virtual-root competitor.
+        primary,
+        () => primary.insert({ value: ['primary-2'], at: 0 })
+      ),
+      publish(primary, () => primary.insert({ value: ['primary-3'], at: 0 })),
+      publish(
+        // Descendant remains with the primary root.
+        concurrent,
+        () => concurrent.insert({ value: ['concurrent-4'], at: 0 })
+      ),
+      publish(
+        // Descendant remains with the concurrent root.
+        primary,
+        () => primary.insert({ value: ['primary-5'], at: 0 })
+      ),
     ]
-    const empty: Sequence<string> = [[], []]
+    const empty = emptySequence
     // Deliver operations in their original creation order.
     const ordered = deliver(empty, mutations)
     // Deliver the complete concurrent subtree before the competing primary root.
@@ -32,9 +59,9 @@ describe('concurrent root subtree', () => {
       mutations[5],
     ])
     // Delivery order must not change the resulting Projection.
-    expect_converged(ordered, hostile)
+    expect(hostile.footage()).toEqual(ordered.footage())
     // Every authored Frame must survive exactly once.
-    expect(new Set(ordered.values())).toEqual(
+    expect(new Set(ordered.footage())).toEqual(
       new Set([
         'concurrent-4',
         'concurrent-root',

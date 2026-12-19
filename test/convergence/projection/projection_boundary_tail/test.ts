@@ -1,37 +1,56 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Late concurrent children must survive tail replacement history and restart. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
-import { deliver, expect_converged } from '../../../.helpers/replica.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../.helpers/replica.ts'
 describe('tail replace remove', () => {
   it('keeps late insertions visible inside repeated tail replacement history', () => {
-    const primary = new Projection<string>(1)
-    const peer = new Projection<string>(2)
-    const root = primary.insert(['a', 'b'], 0)
+    const primary = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    const peer = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 2,
+      trustedSequence: emptySequence,
+    })
+    const root = publish(primary, () =>
+      primary.insert({ value: ['a', 'b'], at: 0 })
+    )
     peer.apply(root)
-    const mutations: Array<Gossip<string>> = []
-    let concurrent: Gossip<string> = []
+    const mutations: Array<Gossip<string, 'list'>> = []
+    let concurrent: Gossip<string, 'list'> = [primary.id]
     for (let index = 0; index < 64; ++index) {
-      const update = primary.replace([String(index)], 1, 1)
+      const update = publish(primary, () =>
+        primary.replace({ value: [String(index)], start: 1, end: 2 })
+      )
       mutations.push(update)
       if (index < 2) peer.apply(update)
-      if (index === 1) concurrent = peer.insert(['concurrent'], 1)
+      if (index === 1)
+        concurrent = publish(peer, () =>
+          peer.insert({ value: ['concurrent'], at: 1 })
+        )
     }
-    primary.value(0)
+    primary.frame({ at: 0 })
     primary.apply(concurrent)
     for (const update of mutations.slice(2)) peer.apply(update)
-    expect(primary.values()).toEqual(['a', 'concurrent', '63'])
-    expect_converged(primary, peer)
-    const replacement = primary.replace(['final'], 2, 2)
+    expect(primary.footage()).toEqual(['a', 'concurrent', '63'])
+    expect(peer.footage()).toEqual(primary.footage())
+    const replacement = publish(primary, () =>
+      primary.replace({ value: ['final'], start: 2, end: 3 })
+    )
     peer.apply(replacement)
     const expected = ['a', 'concurrent', 'final']
-    expect(primary.values()).toEqual(expected)
-    expect_converged(primary, peer)
+    expect(primary.footage()).toEqual(expected)
+    expect(peer.footage()).toEqual(primary.footage())
     const history = [root, ...mutations, concurrent, replacement]
     for (const order of [history, [...history].reverse()]) {
-      const receiver = deliver([[], []], order)
-      expect(receiver.values()).toEqual(expected)
-      expect_converged(primary, receiver)
+      const receiver = deliver(emptySequence, order)
+      expect(receiver.footage()).toEqual(expected)
+      expect(receiver.footage()).toEqual(primary.footage())
     }
   })
   /**
@@ -40,27 +59,50 @@ describe('tail replace remove', () => {
    * before the replace is delivered.
    */
   it('keeps the replacement paired with its remove through restart', () => {
-    const primary = new Projection<string>(100)
-    const concurrent = new Projection<string>(101)
-    const mutations: Array<Gossip<string>> = [
-      primary.insert(['root'], 0),
-      primary.insert(['branch-0', 'branch-1', 'branch-2', 'branch-3'], 0),
-      concurrent.insert(['concurrent'], 0), // Independent root outside the replacement's targets.
-      primary.replace(['replacement'], 4, 4), // Mask owns only the original tail Frame.
-      primary.insert(['head-4'], 0),
-      primary.insert(['head-5'], 0),
+    const primary = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
+    const concurrent = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 101,
+      trustedSequence: emptySequence,
+    })
+    const mutations: Array<Gossip<string, 'list'>> = [
+      publish(primary, () => primary.insert({ value: ['root'], at: 0 })),
+      publish(primary, () =>
+        primary.insert({
+          value: ['branch-0', 'branch-1', 'branch-2', 'branch-3'],
+          at: 0,
+        })
+      ),
+      publish(concurrent, () =>
+        concurrent.insert({ value: ['concurrent'], at: 0 })
+      ),
+      publish(
+        // Independent root outside the replacement's targets.
+        primary,
+        () => primary.replace({ value: ['replacement'], start: 4, end: 5 })
+      ),
+      publish(
+        // Mask owns only the original tail Frame.
+        primary,
+        () => primary.insert({ value: ['head-4'], at: 0 })
+      ),
+      publish(primary, () => primary.insert({ value: ['head-5'], at: 0 })),
     ]
-    const empty: Sequence<string> = [[], []]
+    const empty = emptySequence
     // Reference path with uninterrupted delivery.
     const ordered = deliver(empty, mutations)
     // Restart after the first three mutations, before the tail replace and the
     // following head insertions are applied.
     const restarted = deliver(empty, mutations, 3)
     // Restart must not change the resulting visible Projection.
-    expect_converged(ordered, restarted)
+    expect(restarted.footage()).toEqual(ordered.footage())
     // The original `root` must be gone, while its replacement and every other
     // surviving insertion remain present.
-    expect(new Set(ordered.values())).toEqual(
+    expect(new Set(ordered.footage())).toEqual(
       new Set([
         'concurrent',
         'head-5',

@@ -1,22 +1,24 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Delayed branches must preserve their causal relationships while online and offline editing histories interleave. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
-import {
-  deliver,
-  expect_converged,
-  shuffle_mutations,
-} from '../../../.helpers/replica.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { deliver, shuffle_mutations } from '../../../.helpers/replica.ts'
 import type { Replica } from '../../../.helpers/replica.ts'
 /** Three causally connected online histories and three branches forked from the same offline origin. */
 type SixEditorMutations = {
-  base: Sequence<string>
+  base: Sequence<string, 'list'>
   base_state: Replica<string>
-  online: Array<Gossip<string>>
-  offline: [Array<Gossip<string>>, Array<Gossip<string>>, Array<Gossip<string>>]
+  online: Array<Gossip<string, 'list'>>
+  offline: [
+    Array<Gossip<string, 'list'>>,
+    Array<Gossip<string, 'list'>>,
+    Array<Gossip<string, 'list'>>,
+  ]
 }
 /** Retains the local Gossip type; local calls already trust their valid authored arguments. */
-const accepted = <T>(result: Gossip<T>): Gossip<T> => result
+const accepted = <T>(result: Gossip<T, 'list'>): Gossip<T, 'list'> => result
 /**
  * Visible Frames expected after all six branches have converged.
  *
@@ -42,25 +44,61 @@ const expected_projection = [
  */
 /** Builds online causal continuation plus independent two-edit offline branches. */
 const build_insert_scenario = (): SixEditorMutations => {
-  const base_state = new Projection<string>(1)
-  accepted(base_state.insert(['document'], 0))
-  const base = base_state.sequence()
-  const online_1 = new Projection<string>(90, base)
-  const online_root = accepted(online_1.insert(['online-1'], online_1.length()))
-  const online_2 = new Projection<string>(91, online_1.sequence())
-  const online_middle = accepted(
-    online_2.insert(['online-2'], online_2.length())
+  const base_state = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 1,
+    trustedSequence: emptySequence,
+  })
+  accepted(
+    publish(base_state, () => base_state.insert({ value: ['document'], at: 0 }))
   )
-  const online_3 = new Projection<string>(92, online_2.sequence())
-  const online_tail = accepted(online_3.insert(['online-3'], online_3.length()))
+  const base = base_state.sequence()
+  const online_1 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 90,
+    trustedSequence: base,
+  })
+  const online_root = accepted(
+    publish(online_1, () =>
+      online_1.insert({ value: ['online-1'], at: online_1.length })
+    )
+  )
+  const online_2 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 91,
+    trustedSequence: online_1.sequence(),
+  })
+  const online_middle = accepted(
+    publish(online_2, () =>
+      online_2.insert({ value: ['online-2'], at: online_2.length })
+    )
+  )
+  const online_3 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 92,
+    trustedSequence: online_2.sequence(),
+  })
+  const online_tail = accepted(
+    publish(online_3, () =>
+      online_3.insert({ value: ['online-3'], at: online_3.length })
+    )
+  )
   const offline = ([80, 70, 60] as const).map((actor, branch_index) => {
-    const editor = new Projection<string>(actor, base)
+    const editor = new Projection<'list', string>({
+      mode: 'list',
+      actorID: actor,
+      trustedSequence: base,
+    })
     const branch = branch_index + 1
     const root = accepted(
-      editor.insert([`offline-${branch}-1`], editor.length())
+      publish(editor, () =>
+        editor.insert({ value: [`offline-${branch}-1`], at: editor.length })
+      )
     )
     const tail = accepted(
-      editor.insert([`offline-${branch}-2`], editor.length())
+      publish(editor, () =>
+        editor.insert({ value: [`offline-${branch}-2`], at: editor.length })
+      )
     )
     return [root, tail]
   }) as SixEditorMutations['offline']
@@ -77,40 +115,154 @@ const build_insert_scenario = (): SixEditorMutations => {
  */
 /** Adds masking and replacement to each branch without sharing later online state with offline editors. */
 const build_lifecycle_scenario = (): SixEditorMutations => {
-  const base_state = new Projection<string>(2)
-  accepted(base_state.insert(['document'], 0))
+  const base_state = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 2,
+    trustedSequence: emptySequence,
+  })
+  accepted(
+    publish(base_state, () => base_state.insert({ value: ['document'], at: 0 }))
+  )
   const base = base_state.sequence()
-  const online_1 = new Projection<string>(90, base)
-  const online: Array<Gossip<string>> = [
-    accepted(online_1.insert(['online-1'], online_1.length())),
-    accepted(online_1.insert(['online-trash'], online_1.length())),
+  const online_1 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 90,
+    trustedSequence: base,
+  })
+  const online: Array<Gossip<string, 'list'>> = [
+    accepted(
+      publish(online_1, () =>
+        online_1.insert({ value: ['online-1'], at: online_1.length })
+      )
+    ),
+    accepted(
+      publish(online_1, () =>
+        online_1.insert({ value: ['online-trash'], at: online_1.length })
+      )
+    ),
   ]
-  online.push(accepted(online_1.remove(online_1.length() - 1)))
-  const online_2 = new Projection<string>(91, online_1.sequence())
-  online.push(accepted(online_2.insert(['online-old'], online_2.length())))
-  online.push(accepted(online_2.replace(['online-2'], online_2.length() - 1)))
-  const online_3 = new Projection<string>(92, online_2.sequence())
-  online.push(accepted(online_3.insert(['online-3'], online_3.length())))
-  const offline_1 = new Projection<string>(80, base)
+  online.push(
+    accepted(
+      publish(online_1, () => online_1.remove({ start: online_1.length - 1 }))
+    )
+  )
+  const online_2 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 91,
+    trustedSequence: online_1.sequence(),
+  })
+  online.push(
+    accepted(
+      publish(online_2, () =>
+        online_2.insert({ value: ['online-old'], at: online_2.length })
+      )
+    )
+  )
+  online.push(
+    accepted(
+      publish(online_2, () =>
+        online_2.replace({ value: ['online-2'], start: online_2.length - 1 })
+      )
+    )
+  )
+  const online_3 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 92,
+    trustedSequence: online_2.sequence(),
+  })
+  online.push(
+    accepted(
+      publish(online_3, () =>
+        online_3.insert({ value: ['online-3'], at: online_3.length })
+      )
+    )
+  )
+  const offline_1 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 80,
+    trustedSequence: base,
+  })
   const branch_1 = [
-    accepted(offline_1.insert(['offline-1-1'], offline_1.length())),
-    accepted(offline_1.insert(['offline-trash'], offline_1.length())),
-    accepted(offline_1.remove(offline_1.length() - 1)),
-    accepted(offline_1.insert(['offline-1-2'], offline_1.length())),
+    accepted(
+      publish(offline_1, () =>
+        offline_1.insert({ value: ['offline-1-1'], at: offline_1.length })
+      )
+    ),
+    accepted(
+      publish(offline_1, () =>
+        offline_1.insert({ value: ['offline-trash'], at: offline_1.length })
+      )
+    ),
+    accepted(
+      publish(offline_1, () =>
+        offline_1.remove({ start: offline_1.length - 1 })
+      )
+    ),
+    accepted(
+      publish(offline_1, () =>
+        offline_1.insert({ value: ['offline-1-2'], at: offline_1.length })
+      )
+    ),
   ]
-  const offline_2 = new Projection<string>(70, base)
+  const offline_2 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 70,
+    trustedSequence: base,
+  })
   const branch_2 = [
-    accepted(offline_2.insert(['offline-2-1'], offline_2.length())),
-    accepted(offline_2.insert(['offline-old'], offline_2.length())),
-    accepted(offline_2.replace(['offline-2-2'], offline_2.length() - 1)),
+    accepted(
+      publish(offline_2, () =>
+        offline_2.insert({ value: ['offline-2-1'], at: offline_2.length })
+      )
+    ),
+    accepted(
+      publish(offline_2, () =>
+        offline_2.insert({ value: ['offline-old'], at: offline_2.length })
+      )
+    ),
+    accepted(
+      publish(offline_2, () =>
+        offline_2.replace({
+          value: ['offline-2-2'],
+          start: offline_2.length - 1,
+        })
+      )
+    ),
   ]
-  const offline_3 = new Projection<string>(60, base)
+  const offline_3 = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 60,
+    trustedSequence: base,
+  })
   const branch_3 = [
-    accepted(offline_3.insert(['offline-3-1'], offline_3.length())),
-    accepted(offline_3.insert(['offline-trash'], offline_3.length())),
-    accepted(offline_3.remove(offline_3.length() - 1)),
-    accepted(offline_3.insert(['offline-old'], offline_3.length())),
-    accepted(offline_3.replace(['offline-3-2'], offline_3.length() - 1)),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.insert({ value: ['offline-3-1'], at: offline_3.length })
+      )
+    ),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.insert({ value: ['offline-trash'], at: offline_3.length })
+      )
+    ),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.remove({ start: offline_3.length - 1 })
+      )
+    ),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.insert({ value: ['offline-old'], at: offline_3.length })
+      )
+    ),
+    accepted(
+      publish(offline_3, () =>
+        offline_3.replace({
+          value: ['offline-3-2'],
+          start: offline_3.length - 1,
+        })
+      )
+    ),
   ]
   return {
     base,
@@ -126,7 +278,10 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
 const all_mutations = ({
   online,
   offline,
-}: SixEditorMutations): Array<Gossip<string>> => [...online, ...offline.flat()]
+}: SixEditorMutations): Array<Gossip<string, 'list'>> => [
+  ...online,
+  ...offline.flat(),
+]
 /**
  * Interleaves offline operations into the progressing online session.
  *
@@ -138,9 +293,9 @@ const all_mutations = ({
 const offline_during_online = ({
   online,
   offline,
-}: SixEditorMutations): Array<Gossip<string>> => {
+}: SixEditorMutations): Array<Gossip<string, 'list'>> => {
   const pending_offline = offline.flatMap((branch) => [...branch].reverse())
-  const interleaved: Array<Gossip<string>> = []
+  const interleaved: Array<Gossip<string, 'list'>> = []
   let offline_index = 0
   for (let online_index = 0; online_index < online.length; ++online_index) {
     interleaved.push(online[online_index])
@@ -161,7 +316,7 @@ const offline_during_online = ({
  */
 /** Checks survivor membership separately from exact receiver-to-receiver ordering. */
 const expect_frames = (state: Replica<string>): void => {
-  expect(new Set(state.values())).toEqual(new Set(expected_projection))
+  expect(new Set(state.footage())).toEqual(new Set(expected_projection))
 }
 describe('three online and three offline editors', () => {
   /**
@@ -176,8 +331,8 @@ describe('three online and three offline editors', () => {
       scenario.base,
       [...all_mutations(scenario)].reverse()
     )
-    expect_converged(chronological, mid_session)
-    expect_converged(chronological, tail_first)
+    expect(mid_session.footage()).toEqual(chronological.footage())
+    expect(tail_first.footage()).toEqual(chronological.footage())
     expect_frames(chronological)
   })
   /**
@@ -199,7 +354,7 @@ describe('three online and three offline editors', () => {
           scenario.base,
           shuffle_mutations(mutations, (2654435769 + case_index) >>> 0)
         )
-        expect_converged(expected, target)
+        expect(target.footage()).toEqual(expected.footage())
       }
     }
   )
@@ -213,14 +368,14 @@ describe('three online and three offline editors', () => {
     const chronological = deliver(scenario.base, mutations)
     const mid_session = deliver(scenario.base, offline_during_online(scenario))
     const reverse = deliver(scenario.base, [...mutations].reverse())
-    expect_converged(chronological, mid_session)
-    expect_converged(chronological, reverse)
+    expect(mid_session.footage()).toEqual(chronological.footage())
+    expect(reverse.footage()).toEqual(chronological.footage())
     for (let case_index = 0; case_index < 64; ++case_index) {
       const target = deliver(
         scenario.base,
         shuffle_mutations(mutations, (3237998080 + case_index) >>> 0)
       )
-      expect_converged(chronological, target)
+      expect(target.footage()).toEqual(chronological.footage())
     }
   })
 })

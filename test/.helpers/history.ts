@@ -1,13 +1,10 @@
-/** Public-API checks for editing, consumer Splices, delivery and snapshot equivalence. */
-import { expect, vi } from 'vitest'
-import type {
+import {
   Projection,
-  Gossip,
-  Result,
-  Sequence,
-} from '../../src/typescript/class.ts'
+  type Gossip,
+  type Sequence,
+} from '../../src/typescript/class.js'
 
-/** One edit intent, resolved against the author's independent array model. */
+/** Resolves an edit against the author's independent list model. */
 export type Intent = {
   id: number
   author: number
@@ -19,7 +16,7 @@ export type Intent = {
   read: number
 }
 
-/** Reproducible editing and delivery controls; a silent Actor blocks compaction. */
+/** Recorded edit and delivery choices; native Session identifiers remain fresh. */
 export type History = {
   name: string
   seed: number
@@ -32,100 +29,93 @@ export type History = {
   intents: Intent[]
 }
 
-/** Checks the same history with a caller-supplied, independently seeded runtime. */
-export function check_history(
-  Constructor: typeof Projection,
-  config: History
-): void {
-  type Frame = string | undefined
+type List = Projection<'list', string>
+type Values = (string | undefined)[]
+type Observation = { context: string; actual: unknown; expected: unknown }
+
+/** Runs recorded edits through public events and returns independently expected observations. */
+export function runHistory(config: History) {
+  const owned: List[] = [],
+    observations: Observation[] = [],
+    violations: unknown[] = [],
+    outgoing = new Map<List, Gossip<string, 'list'>[]>(),
+    views = new Map<List, Values>(),
+    packets: { id: number; delta: Gossip<string, 'list'> }[] = []
+  let context = 'initial state'
   const initial = Array.from(
     { length: [0, 1, 4, 16][config.seed % 4] },
     (_, i) => `base:${i}`
   )
-  const random = vi
-    .spyOn(crypto, 'getRandomValues')
-    .mockImplementationOnce((array) => {
-      ;(array as Uint32Array)[0] = config.nativeSeed
-      return array
+
+  function create(actorID: number, trustedSequence?: Sequence<string, 'list'>) {
+    const projection = new Projection<'list', string>({
+      mode: 'list',
+      actorID,
+      trustedSequence,
     })
-  let origin: Projection<string>
-  try {
-    origin = new Constructor<string>(100)
-    // Each history owns a test realm; native Sessions must start from this seed.
-    expect(random).toHaveBeenCalledOnce()
-  } finally {
-    random.mockRestore()
+    owned.push(projection)
+    outgoing.set(projection, [])
+    views.set(projection, projection.footage())
+    projection.addEventListener('gossip', (event) =>
+      outgoing.get(projection)!.push(event.detail)
+    )
+    projection.addEventListener('violation', (event) =>
+      violations.push(event.detail)
+    )
+    projection.addEventListener('change', (event) => {
+      const view = views.get(projection)!
+      for (const [start, end, footage] of event.detail) {
+        observations.push({
+          context: `${context}: splice bounds`,
+          actual: start >= 0 && end >= start && end <= view.length,
+          expected: true,
+        })
+        view.splice(start, end - start, ...(footage ?? []))
+      }
+      observations.push({
+        context: `${context}: consumer changes`,
+        actual: view.slice(),
+        expected: projection.footage(),
+      })
+    })
+    return projection
   }
-  if (initial.length) origin.insert(initial.slice(), 0)
-  const snapshot = structuredClone(origin.sequence())
-  origin.destroy()
-  const membership = Array.from({ length: config.peers }, (_, i) => [i + 1])
-  if (!config.compact) membership.push([999])
-  const peers = membership
-    .slice(0, config.peers)
-    .map(([actor]) => new Constructor<string>(actor, structuredClone(snapshot)))
-  const owned = [...peers]
-  const models: Frame[][] = peers.map(() => initial.slice())
-  const views: Frame[][] = peers.map(() => initial.slice())
-  const packets: { id: number; delta: Gossip<string> }[] = []
-  let replayCheckpoint = snapshot
-  let replayStart = 0
-  let context = ''
-
-  /** A read may move the gate, but cannot change the visible Frame mapping. */
-  const inspect = (peer: Projection<string>, expected?: Frame[]): Frame[] => {
-    const values = peer.values()
-    expect(peer.length(), `${context}: length`).toBe(values.length)
-    if (expected) expect(values, `${context}: model`).toEqual(expected)
-    const indexed: Frame[] = []
-    for (let i = values.length - 1; i >= 0; --i) indexed[i] = peer.value(i)
-    expect(indexed, `${context}: indexed reads`).toEqual(values)
-    if (values.length) {
-      const from = Math.floor(values.length / 3)
-      const to = Math.min(values.length - 1, from + 3)
-      expect(peer.values(from, to), `${context}: range`).toEqual(
-        values.slice(from, to + 1)
-      )
-    }
-    return values
+  function inspect(projection: List, expected = projection.footage()) {
+    const actual = projection.footage()
+    observations.push({
+      context: `${context}: Footage`,
+      actual,
+      expected: expected.slice(),
+    })
+    observations.push({
+      context: `${context}: length`,
+      actual: projection.length,
+      expected: expected.length,
+    })
+    const indexed: Values = []
+    for (let at = actual.length - 1; at >= 0; --at)
+      indexed[at] = projection.frame({ at })
+    observations.push({
+      context: `${context}: indexed reads`,
+      actual: indexed,
+      expected: actual,
+    })
+    const start = Math.floor(actual.length / 3),
+      end = Math.min(actual.length, start + 4)
+    observations.push({
+      context: `${context}: bounded reads`,
+      actual: projection.footage({ inclusiveStart: start, exclusiveEnd: end }),
+      expected: actual.slice(start, end),
+    })
+    return actual
   }
-
-  /** Replays ordered exclusive-end Splices against the consumer's pre-call view. */
-  const consume = (
-    peer: Projection<string>,
-    view: Frame[],
-    result: Result<string> | undefined
-  ) => {
-    expect(result, `${context}: accepted input`).toBeDefined()
-    for (const [from, to, values] of result![0]) {
-      expect(from, `${context}: splice start`).toBeGreaterThanOrEqual(0)
-      expect(to, `${context}: splice end`).toBeGreaterThanOrEqual(from)
-      expect(to, `${context}: splice bounds`).toBeLessThanOrEqual(view.length)
-      view.splice(from, to - from, ...(values ?? []))
-    }
-    expect(view, `${context}: consumer Splices`).toEqual(inspect(peer))
+  function roundtrip(projection: List) {
+    const before = projection.footage(),
+      snapshot = structuredClone(projection.sequence())
+    inspect(projection, before)
+    inspect(create(700, snapshot), before)
   }
-
-  /** Both supported transports must preserve the live Projection without mutating it. */
-  const roundtrip = (peer: Projection<string>) => {
-    const before = peer.values()
-    const saved = peer.sequence()
-    expect(peer.values(), `${context}: export`).toEqual(before)
-    for (const sequence of [
-      structuredClone(saved),
-      JSON.parse(JSON.stringify(saved)),
-    ]) {
-      const restored = new Constructor<string>(700, sequence)
-      owned.push(restored)
-      inspect(restored, before)
-    }
-  }
-
-  /** Reorders complete batches while retaining each batch's own edit order. */
-  const order = <T extends { id: number }>(
-    entries: T[],
-    receiver: number
-  ): T[] => {
+  function order<T extends { id: number }>(entries: T[], receiver: number) {
     if (config.order === 'reverse') return entries.slice().reverse()
     if (config.order !== 'shuffle') return entries.slice()
     const key = (id: number) => {
@@ -141,136 +131,144 @@ export function check_history(
   }
 
   try {
-    for (const peer of peers) peer.apply(membership)
+    const origin = create(1)
+    if (initial.length) origin.insert({ value: initial.slice(), at: 0 })
+    const seed = structuredClone(origin.sequence())
+    const peers = Array.from({ length: config.peers }, (_, index) =>
+      create(index + 1, seed)
+    )
+    const membership = peers.map((peer) => peer.sequence())
+    if (!config.compact) membership.push(create(999, seed).sequence())
+    for (const peer of peers) {
+      for (const member of membership) peer.merge(member)
+      outgoing.get(peer)!.length = 0
+    }
+    const snapshot = peers[0].sequence(),
+      models = peers.map(() => initial.slice() as Values)
+    let replayCheckpoint = snapshot,
+      replayStart = 0
+
     for (const intent of config.intents) {
-      const { author, id, width, frames, read } = intent
+      const { author, id, width, frames, read } = intent,
+        peer = peers[author],
+        model = models[author],
+        length = model.length,
+        kind = length === 0 ? 0 : intent.kind,
+        limit = length - (kind === 0 ? 0 : 1),
+        at =
+          intent.boundary === 0
+            ? 0
+            : intent.boundary === 1
+              ? Math.floor(limit / 2)
+              : intent.boundary === 2
+                ? limit
+                : intent.selector % (limit + 1),
+        count = Math.min(width, length - at),
+        payload = Array.from(
+          { length: kind === 0 ? Math.max(1, frames) : frames },
+          (_, i) => `${author}:${id}:${i}`
+        )
       context = `local step ${id}, Actor ${author + 1}`
-      const peer = peers[author],
-        model = models[author]
-      const length = model.length
-      const kind = length === 0 ? 0 : intent.kind
-      const limit = length - (kind === 0 ? 0 : 1)
-      const at =
-        intent.boundary === 0
-          ? 0
-          : intent.boundary === 1
-            ? Math.floor(limit / 2)
-            : intent.boundary === 2
-              ? limit
-              : intent.selector % (limit + 1)
-      const count = Math.min(width, length - at)
-      const payload = Array.from(
-        { length: kind === 0 ? Math.max(1, frames) : frames },
-        (_, i) => `${author}:${id}:${i}`
-      )
-      const delta =
-        kind === 0
-          ? peer.insert(payload.slice(), at)
-          : kind === 1
-            ? peer.remove(at, at + count - 1)
-            : peer.replace(payload.slice(), at, at + count - 1)
+      const emitted = outgoing.get(peer)!
+      emitted.length = 0
+      if (kind === 0) peer.insert({ value: payload.slice(), at })
+      else if (kind === 1) peer.remove({ start: at, end: at + count })
+      else peer.replace({ value: payload.slice(), start: at, end: at + count })
       model.splice(at, kind === 0 ? 0 : count, ...(kind === 1 ? [] : payload))
-      packets.push({ id, delta: structuredClone(delta) })
+      const authored = emitted.splice(0)
+      for (const delta of authored)
+        packets.push({ id, delta: structuredClone(delta) })
       if (config.mode === 'live') {
-        views[author] = model.slice()
         for (let receiver = 0; receiver < peers.length; ++receiver) {
           if (receiver === author) continue
           context = `delivery at step ${id}, Actor ${receiver + 1}`
-          const result = peers[receiver].apply(structuredClone(delta))
-          consume(peers[receiver], views[receiver], result)
+          for (const delta of authored)
+            peers[receiver].apply(structuredClone(delta))
+          for (const reply of outgoing.get(peers[receiver])!.splice(0))
+            peer.apply(reply)
           models[receiver] = model.slice()
           inspect(peers[receiver], model)
-          if (result?.[1]) consume(peer, views[author], peer.apply(result[1]))
         }
       }
       if (read === 0) inspect(peer, model)
-      else if (read === 1) expect(peer.values(), context).toEqual(model)
+      else if (read === 1)
+        observations.push({
+          context,
+          actual: peer.footage(),
+          expected: model.slice(),
+        })
       else
-        for (let i = 0; i < model.length; ++i)
-          expect(peer.value(i), `${context}: index ${i}`).toBe(model[i])
+        for (let at = 0; at < model.length; ++at)
+          observations.push({
+            context: `${context}: index ${at}`,
+            actual: peer.frame({ at }),
+            expected: model[at],
+          })
+
       if (config.hydrate && id % 11 === 0) {
         context = `restart at step ${id}, Actor ${author + 1}`
         const checkpoint = structuredClone(peer.sequence())
-        if (config.compact && config.mode === 'live') {
+        const receivers =
+          config.compact && config.mode === 'live'
+            ? peers.map((_, index) => index)
+            : [author]
+        if (receivers.length > 1) {
           replayCheckpoint = checkpoint
           replayStart = packets.length
-          // Complete consensus permits coordinate translation. Continued
-          // editors restart from the same retained checkpoint, as one session.
-          for (let receiver = 0; receiver < peers.length; ++receiver) {
-            const restored = new Constructor<string>(receiver + 1, checkpoint)
-            owned.push(restored)
-            inspect(restored, models[receiver])
-            peers[receiver].destroy()
-            peers[receiver] = restored
-            restored.apply(membership)
-          }
-          continue
         }
-        const restored = new Constructor<string>(author + 1, checkpoint)
-        owned.push(restored)
-        inspect(restored, model)
-        peer.destroy()
-        peers[author] = restored
-        restored.apply(membership)
+        for (const receiver of receivers) {
+          const restored = create(receiver + 1, checkpoint)
+          inspect(restored, models[receiver])
+          peers[receiver].destroy()
+          peers[receiver] = restored
+        }
       }
     }
-    const snapshots: { id: number; state: Sequence<string> }[] = []
-    for (const [receiver, peer] of peers.entries()) {
-      context = `local final, Actor ${receiver + 1}`
-      inspect(peer, models[receiver])
-      if (config.mode !== 'live') views[receiver] = models[receiver].slice()
-      if (config.mode === 'merge')
-        snapshots.push({
-          id: receiver,
-          state: structuredClone(peer.sequence()),
-        })
-    }
-    const baseline = new Constructor<string>(
-      900,
-      structuredClone(replayCheckpoint)
-    )
-    owned.push(baseline)
-    baseline.apply(membership)
+    const snapshots = peers.map((peer, id) => ({
+      id,
+      state: structuredClone(peer.sequence()),
+    }))
+    const baseline = create(900, structuredClone(replayCheckpoint))
     for (const packet of packets.slice(replayStart))
       baseline.apply(structuredClone(packet.delta))
     context = 'chronological replay'
     const expected = inspect(baseline)
     if (config.mode !== 'live') {
       for (let receiver = 0; receiver <= peers.length; ++receiver) {
-        const fresh = receiver === peers.length
-        const peer = fresh
-          ? new Constructor<string>(800, structuredClone(snapshot))
-          : peers[receiver]
-        if (fresh) {
-          owned.push(peer)
-          peer.apply(membership)
-        }
-        const view = fresh ? initial.slice() : views[receiver]
-        const entries = order<
-          (typeof snapshots)[number] | (typeof packets)[number]
-        >(config.mode === 'merge' ? snapshots : packets, receiver)
-        for (const [delivery, packet] of [...entries, ...entries].entries()) {
+        const peer =
+          receiver === peers.length
+            ? create(800, structuredClone(snapshot))
+            : peers[receiver]
+        const entries: {
+          id: number
+          state?: Sequence<string, 'list'>
+          delta?: Gossip<string, 'list'>
+        }[] = config.mode === 'merge' ? snapshots : packets
+        for (const [delivery, packet] of [
+          ...order(entries, receiver),
+          ...order(entries, receiver),
+        ].entries()) {
           context = `${config.mode} delivery ${delivery}, Actor ${receiver + 1}`
-          consume(
-            peer,
-            view,
-            'state' in packet
-              ? peer.merge(structuredClone(packet.state))
-              : peer.apply(structuredClone(packet.delta))
-          )
+          if (packet.state) peer.merge(structuredClone(packet.state))
+          else peer.apply(structuredClone(packet.delta))
         }
         context = `convergence, Actor ${receiver + 1}`
-        expect(inspect(peer), context).toEqual(expected)
+        inspect(peer, expected)
         roundtrip(peer)
       }
     } else
       for (const [receiver, peer] of peers.entries()) {
         context = `live final, Actor ${receiver + 1}`
         inspect(peer, expected)
-        expect(views[receiver], context).toEqual(expected)
+        observations.push({
+          context: `${context}: consumer view`,
+          actual: views.get(peer)!.slice(),
+          expected,
+        })
         roundtrip(peer)
       }
+    return { observations, violations }
   } finally {
-    for (const peer of owned) peer.destroy()
+    for (const projection of owned) projection.destroy()
   }
 }

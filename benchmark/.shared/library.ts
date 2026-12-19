@@ -4,13 +4,17 @@ import module from '../../src/typescript/wasm/index.js'
 import type { RuntimeMemoryResult } from './types.ts'
 export { Projection } from '../../src/typescript/class.js'
 
-/** Samples live native allocation and retained Footage, excluding unused pages and the peer. */
-export const measureRuntimeMemory = (): RuntimeMemoryResult => {
-  const { javascriptBytes } = runtime.memory()
+/** Samples native allocation and array slots; text comparisons also include code units. */
+export const measureRuntimeMemory = (
+  includeText = false
+): RuntimeMemoryResult => {
+  const { javascriptBytes } = runtime.memory(includeText)
   const wasmBytes = module._runtime_allocated()
   return {
     scope: 'single-instance-runtime',
-    measurement: 'wasm-live-allocation-plus-js-footage',
+    measurement: includeText
+      ? 'wasm-live-allocation-plus-js-slots-and-text'
+      : 'wasm-live-allocation-plus-js-slots',
     javascriptSlotBytes: 8,
     bytes: wasmBytes + javascriptBytes,
     wasmBytes,
@@ -18,5 +22,5 @@ export const measureRuntimeMemory = (): RuntimeMemoryResult => {
   }
 }
 
-/** Live native allocations plus retained JS array slots; excludes unused WASM pages. */
+/** Native allocations and array slots, excluding referenced payload contents and unused pages. */
 export const measureAllocatedMemory = (): number => measureRuntimeMemory().bytes

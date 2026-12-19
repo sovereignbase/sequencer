@@ -9,5 +9,5 @@ Compacted checkpoints retain Actor membership and discard the compacted Session
 claims. Subsequent editing uses the shared retained checkpoint. These tests do
 not require discarded masks or unregistered offline anchors to survive.
 
-The cases also check JSON hydration, repeated replacements, pending extensions
+The cases also check binary Sequence hydration, repeated replacements, pending extensions
 while compaction is blocked, consumer Splices and snapshot isolation.

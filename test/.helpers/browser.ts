@@ -3,11 +3,16 @@ import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 import { build } from 'tsdown'
-import type { Projection } from '../../src/typescript/class.ts'
+import type { Projection, Mode } from '../../src/typescript/class.ts'
+import type { encode, decode } from '@msgpack/msgpack'
+import type * as fixture from './browser-entry.ts'
 
 declare global {
   interface Window {
     Projection: typeof Projection
+    sequencerTransport: { encode: typeof encode; decode: typeof decode }
+    peer: fixture.TestPeer
+    sequencerFixture: Pick<typeof fixture, 'seed' | 'create' | 'edit' | 'view'>
   }
 }
 /** Browser-scoped test origins permit BroadcastChannel peers to share one origin. */
@@ -17,11 +22,10 @@ const origins = new WeakMap<Browser, string>()
 export async function browserRuntime() {
   const built = await build({
     config: false,
-    entry: fileURLToPath(
-      new URL('../../src/typescript/class.ts', import.meta.url)
-    ),
+    entry: fileURLToPath(new URL('./browser-entry.ts', import.meta.url)),
     format: 'esm',
     platform: 'browser',
+    deps: { alwaysBundle: [/.*/] },
     dts: false,
     write: false,
     clean: false,
@@ -59,12 +63,54 @@ export async function loadProjection(page: Page, source: string) {
       new Blob([source], { type: 'text/javascript' })
     )
     try {
-      window.Projection = (
-        await new Function('url', 'return import(url)')(url)
-      ).Projection
+      const library = await new Function('url', 'return import(url)')(url)
+      window.Projection = library.Projection
+      window.sequencerTransport = {
+        encode: library.encode,
+        decode: library.decode,
+      }
+      window.sequencerFixture = {
+        seed: library.seed,
+        create: library.create,
+        edit: library.edit,
+        view: library.view,
+      }
     } finally {
       // The imported module remains available after its temporary source URL is revoked.
       URL.revokeObjectURL(url)
     }
   }, source)
+}
+
+/** Forks registered browser peers from one binary snapshot. */
+export async function preparePeers(
+  pages: Page[],
+  source: string,
+  mode: Mode,
+  empty = false
+) {
+  await Promise.all(pages.map((page) => loadProjection(page, source)))
+  const seed = await pages[0].evaluate(
+    ({ mode, empty }) =>
+      Array.from(
+        window.sequencerTransport.encode(
+          window.sequencerFixture.seed(mode, empty)
+        )
+      ),
+    { mode, empty }
+  )
+  await Promise.all(
+    pages.map((page, editor) =>
+      page.evaluate(
+        ({ mode, actorID, seed }) => {
+          window.peer = window.sequencerFixture.create(
+            mode,
+            actorID,
+            window.sequencerTransport.decode(Uint8Array.from(seed))
+          )
+        },
+        { mode, actorID: 100 + editor, seed }
+      )
+    )
+  )
 }

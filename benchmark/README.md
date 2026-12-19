@@ -1,49 +1,44 @@
 # Sequencer benchmarks
 
-- [Lifecycle](lifecycle/README.md) measures scaling through continuous growth,
-  mutation, immediate gossip and shrinkage.
-- [Throughput](throughput/README.md) measures repeated API calls in independent
-  bursts at configured checkpoints from 100 to 25,000 Strips.
-- [Tuple](tuple/README.md) compares small static tuples with ordinary Projections;
-  run it separately with `npm run bench:tuple`.
-- [Large strings](text/README.md) measures bulk text, partial edits, replication,
-  hydration and reads with array and string Footage; use `npm run bench:text`.
-- [Words](words/README.md) compares numeric and byte metadata, transport sizes,
-  encoding and complete loading; use `npm run bench:words`.
-- [Batch](batch/README.md) compares individual binary outputs with batched editing,
-  transport and compact checkpoints; use `npm run bench:batch`.
-- [Attachments](attachments/README.md) measures optional range assignments,
-  replication, snapshots and retained memory; use `npm run bench:attachments`.
+Each mode has lifecycle and throughput measurements through the public API:
 
-```powershell
-npm run bench
-npm run bench:lifecycle
-npm run bench:throughput
-```
+| Mode  | Lifecycle                                  | Throughput                                  |
+| ----- | ------------------------------------------ | ------------------------------------------- |
+| List  | `npm run bench:lifecycle`                  | `npm run bench:throughput`                  |
+| Text  | `npm run bench:text:lifecycle`             | `npm run bench:text:throughput`             |
+| Tuple | `npm run bench:tuple:lifecycle`            | `npm run bench:tuple`                       |
+| Dict  | `npm run bench:dict -- --suite lifecycle`  | `npm run bench:dict -- --suite throughput`  |
+| Value | `npm run bench:value -- --suite lifecycle` | `npm run bench:value -- --suite throughput` |
 
-Both default to three runs and produce JSON and Markdown reports under
-`benchmark/.results`. `npm run bench` runs lifecycle followed by throughput;
-the suite-specific commands run only the selected suite. When both suites use
-`--output <path>`, filenames receive `.lifecycle` and `.throughput` suffixes.
-Both report calls per second and average latency, with separate memory usage
-and disk usage tables. Run `npm run bench -- --help` for shared options.
+`bench`, `bench:dict` and `bench:value` run both suites by default. Tuple throughput
+also compares the same values in List mode. Tuple sizes default to 2, 4, 8 and
+100; Value always holds at most one value.
 
-Lifecycle report writes also refresh the README's bundle and checkpoint tables.
-Tuple and text runs refresh their own benchmark blocks without replacing other
-results. Reports identify local runs or link to their producing CI run.
-Those tables average independent runs at each growth and shrinkage checkpoint
-and show JSON/MessagePack transport sizes with gzip in KiB. Memory estimates
-are shown in MiB and cover one instance's live native allocation and retained JS Footage, excluding
-unused WASM capacity. At lifecycle checkpoints both peers are destroyed and
-recreated from the same compacted Sequence before measuring memory and continuing
-edits. The peer uses a separate runtime. `--no-output` preserves existing reports
-and README.
+Focused suites measure [large strings](text/README.md), [binary Cues](words/README.md),
+[grouped edits](batch/README.md) and [attachments](attachments/README.md).
+Use `npm run bench:text`, `bench:words`, `bench:batch` or `bench:attachments`.
 
-Default settings are collected at the top of `index.ts`. Command-line options
-override them. Shared measurement helpers and types live in `.shared`;
-each benchmark keeps its reporting code alongside its workload.
+Reports default to three independent runs and write JSON and Markdown under
+`.results`. Each lifecycle or focused report updates its own README block.
+Reports identify a local run or link to its producing CI run. `--no-output`
+preserves reports and README. Options are described beside each workload;
+`npm run bench -- --help` lists the List/Text controls.
 
-The benchmark builds its public API and memory diagnostics into an in-memory
-bundle. Fresh factories release prior runtime references without accumulating
-WASM instances in Node's module cache. The published package exposes the same
-public API.
+Memory estimates cover one instance: live native allocations and known JS
+container slots, including the Footage array itself. Referenced application
+objects, strings and nested arrays are excluded in List, Tuple, Dict and Value.
+Text measurements also count UTF-16 code units. Unused Wasm capacity, JS object
+headers, compiled code and engine bookkeeping are excluded; these are library
+estimates, not process RSS or full JS heap measurements. Tables choose B, KiB
+or MiB from their largest result.
+
+Peers run in a separate Wasm instance. Lifecycle checkpoints export compacted
+state, destroy both peers and recreate them from the same Sequence before
+measuring one instance's memory. Peer calls, encoding, checks and explicit JS
+process garbage collection stay outside API timings. Codec timings are separate
+where reported. MessagePack receives actual binary Cues; payload contents are
+included in encoded document and update sizes.
+
+Shared measurement helpers live in `.shared`. Fresh in-memory factories avoid
+accumulating runtime instances in Node's module cache. They expose the same
+public API as the package plus private memory diagnostics.

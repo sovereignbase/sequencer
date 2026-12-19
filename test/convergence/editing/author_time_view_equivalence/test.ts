@@ -1,7 +1,9 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Distinct historical anchors must reproduce author-time relationships without requiring same-anchor competition. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Sequence } from '../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../.helpers/replica.ts'
 describe('author-time view equivalence', () => {
   /**
@@ -9,25 +11,54 @@ describe('author-time view equivalence', () => {
    * in the author's Projection when each operation was created.
    */
   it('orders same-actor insertions by the view in which they were authored', () => {
-    const source = new Projection<string>(100)
+    const source = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 100,
+      trustedSequence: emptySequence,
+    })
     /**
      * Author all mutations sequentially on one replica so every operation is
      * created against the exact Projection produced by the preceding edits.
      */
     const mutations = [
-      source.insert(['root'], 0),
-      // `first` anchors before `root`: (root, 0).
-      source.insert(['first'], 0),
-      // `second` anchors before `first`: (first, 0).
-      source.insert(['second'], 0),
-      // `middle` anchors after `second`: (second, 1).
-      source.insert(['middle'], 1),
-      // `fourth` anchors before `second`: (second, 0).
-      source.insert(['fourth'], 0),
-      // `fifth` anchors before `fourth`: (fourth, 0).
-      source.insert(['fifth'], 0),
+      publish(source, () => source.insert({ value: ['root'], at: 0 })),
+      publish(
+        // `first` anchors before `root`: (root, 0).
+        source,
+        () =>
+          // `first` anchors before `root`: (root, 0).
+          source.insert({ value: ['first'], at: 0 })
+      ),
+      publish(
+        // `second` anchors before `first`: (first, 0).
+        source,
+        () =>
+          // `second` anchors before `first`: (first, 0).
+          source.insert({ value: ['second'], at: 0 })
+      ),
+      publish(
+        // `middle` anchors after `second`: (second, 1).
+        source,
+        () =>
+          // `middle` anchors after `second`: (second, 1).
+          source.insert({ value: ['middle'], at: 1 })
+      ),
+      publish(
+        // `fourth` anchors before `second`: (second, 0).
+        source,
+        () =>
+          // `fourth` anchors before `second`: (second, 0).
+          source.insert({ value: ['fourth'], at: 0 })
+      ),
+      publish(
+        // `fifth` anchors before `fourth`: (fourth, 0).
+        source,
+        () =>
+          // `fifth` anchors before `fourth`: (fourth, 0).
+          source.insert({ value: ['fifth'], at: 0 })
+      ),
     ]
-    const empty: Sequence<string> = [[], []]
+    const empty = emptySequence
     /**
      * Baseline reconstruction using the same order in which the operations were
      * originally authored.
@@ -46,7 +77,7 @@ describe('author-time view equivalence', () => {
     ])
     const expected = ['fifth', 'fourth', 'second', 'middle', 'first', 'root']
     // Both delivery orders must reconstruct the exact authored Projection.
-    expect(ordered.values()).toEqual(expected)
-    expect(unordered.values()).toEqual(expected)
+    expect(ordered.footage()).toEqual(expected)
+    expect(unordered.footage()).toEqual(expected)
   })
 })

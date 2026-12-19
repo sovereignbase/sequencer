@@ -1,20 +1,22 @@
-/** Large UTF-16 inputs through the public array and string APIs. */
+/** Large UTF-16 strings and equivalent lists, measured through their native public APIs. */
 import { strict as assert } from 'node:assert'
 import { arch, cpus, platform } from 'node:os'
 import { encode } from '@msgpack/msgpack'
 import { gzipSync } from 'node:zlib'
+import type { Sequence } from '../../dist/index.js'
 import {
   Projection,
   PeerProjection,
   resetRuntime,
   measureRuntimeMemory,
 } from '../.shared/runtime.ts'
+import { watch, assertAccepted } from '../.shared/transport.ts'
 import { writeReportFiles } from '../.shared/report.ts'
 import { render } from './report.ts'
 import { runSource, type RunSource } from '../.shared/readme.ts'
 import { updateTextReadme } from './readme.ts'
 
-export type Representation = 'array' | 'string'
+export type Representation = 'list' | 'text'
 export type Sample = {
   run: number
   size: number
@@ -27,7 +29,7 @@ export type Report = RunSource & {
   environment: string
   runs: number
   samples: Sample[]
-  space: Array<{
+  space: {
     run: number
     size: number
     representation: Representation
@@ -36,7 +38,7 @@ export type Report = RunSource & {
     gzipBytes: number
     updateMessagePackBytes: number
     updateGzipBytes: number
-  }>
+  }[]
 }
 const operations = [
   'insert',
@@ -46,174 +48,155 @@ const operations = [
   'remove.middle',
   'replace.middle',
   'apply',
-  'apply.array',
   'concurrent.apply',
   'merge',
   'create',
-  'value.random',
-  'values.range',
-  'values.array',
-  'values.text',
-  'sequence.array',
-  'sequence.text',
-  'sequence.edited.text',
-  'sequence.masked.text',
+  'frame.random',
+  'footage.range',
+  'footage',
+  'sequence',
+  'sequence.edited',
+  'sequence.masked',
 ] as const
 type Operation = (typeof operations)[number]
+type Snapshot = Sequence<string, Representation>
 let retained: unknown
-let observedCode = 0
 
-/** Preparation and assertions stay outside API time; array input splitting is timed. */
+/** Payload preparation, transport and verification stay outside the measured interval. */
 function prepare(
   operation: Operation,
-  representation: Representation,
+  mode: Representation,
   text: string,
-  snapshot: ReturnType<Projection<string>['sequence']>,
-  update?: ReturnType<Projection<string>['insert']>,
-  concurrent?: Array<ReturnType<Projection<string>['insert']>>
+  input: string | string[],
+  snapshot: Snapshot,
+  updates: unknown[]
 ) {
-  const state = new Projection<string>(1)
-  let created: Projection<string> | undefined
-  const textMode = representation === 'string'
-  const midpoint = Math.floor(text.length / 2)
-  const input = () => (textMode ? text : text.split(''))
-  const positions =
-    operation === 'value.random'
-      ? Uint32Array.from(
-          { length: 256 },
-          (_, i) => (Math.imul(i, 2654435761) >>> 0) % text.length
-        )
-      : undefined
-  let cursor = 0
-  if (
-    operation !== 'insert' &&
-    operation !== 'insert.append' &&
-    operation !== 'merge' &&
-    operation !== 'create' &&
-    operation !== 'apply' &&
-    operation !== 'apply.array' &&
-    operation !== 'concurrent.apply'
-  )
-    state.insert(input(), 0)
-  let expectedLength = text.length
-  if (operation === 'sequence.edited.text') {
-    state.remove(midpoint, midpoint)
-    --expectedLength
-  } else if (operation === 'sequence.masked.text') {
-    state.apply([[1], [2]])
-    for (let i = 31; i >= 0; --i)
-      state.remove(
-        i * Math.floor(text.length / 32),
-        i * Math.floor(text.length / 32)
+  const empty: Snapshot = [
+      snapshot[0],
+      Uint8Array.of(3, 0, 0),
+      mode === 'text' ? '' : [],
+    ],
+    state = new Projection<Representation, string>({
+      mode,
+      actorID: 1,
+      trustedSequence: empty,
+    }),
+    middle = Math.floor(text.length / 2),
+    parts = Array.from({ length: 16 }, (_, index) =>
+      input.slice(
+        index * Math.ceil(text.length / 16),
+        (index + 1) * Math.ceil(text.length / 16)
       )
+    ),
+    positions = Array.from({ length: 256 }, (_, index) => ({
+      at: (Math.imul(index, 2654435761) >>> 0) % text.length,
+    }))
+  let created: Projection<Representation, string> | undefined,
+    cursor = 0,
+    expectedLength = text.length
+  watch(state)
+  if (
+    ![
+      'insert',
+      'insert.append',
+      'apply',
+      'concurrent.apply',
+      'merge',
+      'create',
+    ].includes(operation)
+  )
+    state.insert({ value: input, at: 0 })
+  if (operation === 'sequence.edited') {
+    state.remove({ start: middle, end: middle + 1 })
+    --expectedLength
+  } else if (operation === 'sequence.masked') {
+    const silent = new PeerProjection<Representation, string>({
+      mode,
+      actorID: 2,
+      trustedSequence: state.sequence(),
+    })
+    state.merge(silent.sequence())
+    silent.destroy()
+    for (let index = 31; index >= 0; --index) {
+      const at = index * Math.floor(text.length / 32)
+      state.remove({ start: at, end: at + 1 })
+    }
     expectedLength -= 32
   }
-  const invoke = () => {
-    switch (operation) {
-      case 'insert':
-        return state.insert(input(), 0)
-      case 'insert.append':
-        for (
-          let start = 0;
-          start < text.length;
-          start += Math.ceil(text.length / 16)
-        ) {
-          const part = text.slice(start, start + Math.ceil(text.length / 16))
-          retained = state.insert(
-            textMode ? part : part.split(''),
-            state.length()
-          )
-        }
-        observedCode = state.value(midpoint)!.charCodeAt(0)
-        return retained
-      case 'replace':
-        return state.replace(input(), 0, text.length - 1)
-      case 'remove':
-        expectedLength = 0
-        return state.remove()
-      case 'remove.middle':
-        expectedLength = text.length - 1
-        return state.remove(midpoint, midpoint)
-      case 'replace.middle':
-        return state.replace(textMode ? 'y' : ['y'], midpoint, midpoint)
-      case 'apply':
-        return state.apply(update, textMode)
-      case 'apply.array':
-        return state.apply(update)
-      case 'concurrent.apply': {
-        for (const gossip of concurrent!) state.apply(gossip, textMode)
-        expectedLength = text.length * concurrent!.length
-        const visible = textMode
-          ? state.values(undefined, undefined, true)
-          : state.values().join('')
-        observedCode = visible.charCodeAt(midpoint)
-        return visible
-      }
-      case 'merge':
-        return state.merge(snapshot, textMode)
-      case 'create':
-        return (created = new Projection<string>(
-          3,
-          snapshot,
-          undefined,
-          textMode
-        ))
-      case 'value.random':
-        return state.value(positions![cursor++ & 255])
-      case 'values.range':
-        return state.values(midpoint, midpoint + 31)
-      case 'values.array':
-        return state.values()
-      case 'values.text':
-        return textMode
-          ? state.values(undefined, undefined, true)
-          : state.values().join('')
-      case 'sequence.array':
-        return state.sequence()
-      case 'sequence.text':
-      case 'sequence.edited.text':
-      case 'sequence.masked.text':
-        return state.sequence(true)
-    }
-  }
+  watch(state).outgoing.length = 0
   return {
-    invoke,
+    invoke() {
+      switch (operation) {
+        case 'insert':
+          return state.insert({ value: input, at: 0 })
+        case 'insert.append':
+          for (const part of parts)
+            state.insert({ value: part, at: state.length })
+          return
+        case 'replace':
+          return state.replace({ value: input })
+        case 'remove':
+          expectedLength = 0
+          return state.remove()
+        case 'remove.middle':
+          expectedLength = text.length - 1
+          return state.remove({ start: middle, end: middle + 1 })
+        case 'replace.middle':
+          return state.replace({
+            value: mode === 'text' ? 'y' : ['y'],
+            start: middle,
+            end: middle + 1,
+          })
+        case 'apply':
+          return state.apply(updates[0])
+        case 'concurrent.apply':
+          expectedLength = text.length * updates.length
+          for (const update of updates) state.apply(update)
+          return
+        case 'merge':
+          return state.merge(snapshot)
+        case 'create':
+          return (created = new Projection<Representation, string>({
+            mode,
+            actorID: 3,
+            trustedSequence: snapshot,
+          }))
+        case 'frame.random':
+          return state.frame(positions[cursor++ & 255])
+        case 'footage.range':
+          return state.footage({
+            inclusiveStart: middle,
+            exclusiveEnd: middle + 32,
+          })
+        case 'footage':
+          return state.footage()
+        default:
+          return state.sequence()
+      }
+    },
     finish() {
+      assertAccepted(state)
       const visible = created ?? state
-      assert.equal(visible.length(), expectedLength)
+      assert.equal(visible.length, expectedLength)
       if (expectedLength) {
-        assert.equal(visible.value(0), 'x')
-        assert.equal(visible.value(expectedLength - 1), 'x')
-        if (operation === 'replace.middle')
-          assert.equal(visible.value(midpoint), 'y')
+        assert.equal(visible.frame(), 'x')
+        assert.equal(visible.frame({ at: expectedLength - 1 }), 'x')
       }
-      if (operation === 'values.text') assert.equal(retained, text)
-      if (operation === 'values.array')
-        assert.equal((retained as unknown[]).length, text.length)
-      if (operation === 'sequence.text')
-        assert.equal((retained as unknown[])[1], text)
-      if (operation === 'sequence.edited.text')
-        assert.equal((retained as unknown[])[1], text.slice(1))
-      if (operation === 'sequence.masked.text') {
-        const footage = (retained as unknown[])[1] as string
+      if (operation === 'replace.middle')
+        assert.equal(visible.frame({ at: middle }), 'y')
+      if (operation === 'footage') assert.deepEqual(retained, input)
+      if (operation === 'sequence')
+        assert.deepEqual((retained as Snapshot)[2], input)
+      if (operation === 'sequence.edited')
+        assert.equal((retained as Snapshot)[2].length, text.length - 1)
+      if (operation === 'sequence.masked') {
+        const footage = (retained as Snapshot)[2]
         assert.equal(footage.length, text.length)
-        for (let i = 0; i < 32; ++i)
-          assert.equal(footage[i * Math.floor(text.length / 32)], '\0')
-      }
-      if (operation === 'insert.append' || operation === 'concurrent.apply')
-        assert.equal(observedCode, 120)
-      if (
-        operation === 'apply' ||
-        operation === 'apply.array' ||
-        operation === 'merge'
-      ) {
-        const changes = (retained as [[number, number, string | string[]][]])[0]
-        assert.equal(changes.length, 1)
-        assert.equal(
-          typeof changes[0][2] === 'string',
-          operation !== 'apply.array' && textMode
-        )
-        assert.equal(changes[0][2].length, text.length)
+        for (let index = 0; index < 32; ++index)
+          assert.equal(
+            footage[index * Math.floor(text.length / 32)],
+            mode === 'text' ? '\0' : undefined
+          )
       }
       created?.destroy()
       state.destroy()
@@ -221,48 +204,47 @@ function prepare(
   }
 }
 
-/** Accumulates API intervals; bounds repeated fast cases without retaining large arrays. */
+/** Repeats read-only calls on one instance; mutating cases receive a fresh fixture each time. */
 function measure(
   operation: Operation,
-  representation: Representation,
+  mode: Representation,
   text: string,
-  snapshot: ReturnType<Projection<string>['sequence']>,
+  snapshot: Snapshot,
+  empty: Snapshot,
   minimum: number
 ) {
-  let calls = 0,
-    milliseconds = 0
-  let update: ReturnType<Projection<string>['insert']> | undefined
-  let concurrent: Array<ReturnType<Projection<string>['insert']>> | undefined
-  if (operation === 'apply' || operation === 'apply.array') {
-    const source = new PeerProjection<string>(2)
-    update = source.insert(
-      representation === 'string' ? text : text.split(''),
-      0
-    )
-    source.destroy()
-  }
-  if (operation === 'concurrent.apply') {
-    concurrent = []
-    for (let actor = 2; actor <= 5; ++actor) {
-      const source = new PeerProjection<string>(actor)
-      concurrent.push(
-        source.insert(representation === 'string' ? text : text.split(''), 0)
-      )
+  const input = mode === 'text' ? text : text.split(''),
+    updates: unknown[] = []
+  if (operation === 'apply' || operation === 'concurrent.apply')
+    for (
+      let actorID = 2;
+      actorID < (operation === 'apply' ? 3 : 6);
+      ++actorID
+    ) {
+      const source = new PeerProjection<Representation, string>({
+          mode,
+          actorID,
+          trustedSequence: empty,
+        }),
+        channel = watch(source)
+      source.insert({ value: input, at: 0 })
+      updates.push(...channel.outgoing.splice(0))
       source.destroy()
     }
-  }
+  let calls = 0,
+    milliseconds = 0
   const readonly =
-    operation.startsWith('value') || operation.startsWith('sequence')
+    operation.startsWith('frame') ||
+    operation.startsWith('footage') ||
+    operation.startsWith('sequence')
   if (readonly) {
-    const work = prepare(operation, representation, text, snapshot)
-    const batch =
-      operation === 'value.random' ||
-      operation === 'values.range' ||
-      (representation === 'string' &&
-        operation.endsWith('.text') &&
-        operation !== 'sequence.edited.text')
-        ? 128
-        : 1
+    const work = prepare(operation, mode, text, input, snapshot, updates),
+      batch =
+        operation === 'frame.random' ||
+        operation === 'footage.range' ||
+        mode === 'text'
+          ? 128
+          : 1
     do {
       const start = performance.now()
       for (let i = 0; i < batch; ++i) retained = work.invoke()
@@ -270,32 +252,23 @@ function measure(
       calls += batch
     } while (calls < 131072 && milliseconds < minimum)
     work.finish()
-    return { calls, milliseconds }
-  }
-  do {
-    const work = prepare(
-      operation,
-      representation,
-      text,
-      snapshot,
-      update,
-      concurrent
-    )
-    const start = performance.now()
-    retained = work.invoke()
-    milliseconds += performance.now() - start
-    ++calls
-    work.finish()
-  } while (calls < 8192 && milliseconds < minimum)
+  } else
+    do {
+      const work = prepare(operation, mode, text, input, snapshot, updates),
+        start = performance.now()
+      retained = work.invoke()
+      milliseconds += performance.now() - start
+      ++calls
+      work.finish()
+    } while (calls < 8192 && milliseconds < minimum)
   return { calls, milliseconds }
 }
 
-/** Alternates representations with identical payload sizes and measurement limits. */
-async function main(): Promise<void> {
+async function main() {
   let runs = 3,
     sizes = [1024, 65536, 1048576],
-    representations: Representation[] = ['array', 'string']
-  let output: string | null = 'benchmark/.results/text.json'
+    representations: Representation[] = ['list', 'text'],
+    output: string | null = 'benchmark/.results/text.json'
   const args = process.argv.slice(2)
   for (let i = 0; i < args.length; ++i) {
     if (args[i] === '--runs') runs = Number(args[++i])
@@ -310,12 +283,14 @@ async function main(): Promise<void> {
     !Number.isInteger(runs) ||
     runs < 1 ||
     !sizes.length ||
-    sizes.some((n) => !Number.isInteger(n) || n < 64 || n > 16777216) ||
+    sizes.some(
+      (size) => !Number.isInteger(size) || size < 64 || size > 16777216
+    ) ||
     !representations.length ||
-    representations.some((r) => r !== 'array' && r !== 'string')
+    representations.some((mode) => mode !== 'list' && mode !== 'text')
   )
     throw new RangeError(
-      'Runs must be positive; sizes must be integers in 64..16777216; representations must be array or string.'
+      'Runs must be positive; sizes 64..16777216; modes list or text.'
     )
   const report: Report = {
     ...runSource(),
@@ -325,28 +300,35 @@ async function main(): Promise<void> {
     space: [],
   }
   for (let run = 1; run <= runs; ++run)
-    for (const size of sizes) {
-      const text = 'x'.repeat(size)
-      const modes = run % 2 ? representations : representations.toReversed()
-      for (const representation of modes) {
+    for (const size of sizes)
+      for (const mode of run % 2
+        ? representations
+        : representations.toReversed()) {
         resetRuntime()
-        const source = new Projection<string>(1)
-        source.insert(text.split(''), 0)
-        const snapshot = source.sequence(true)
+        const text = 'x'.repeat(size),
+          input = mode === 'text' ? text : text.split(''),
+          source = new PeerProjection<Representation, string>({
+            mode,
+            actorID: 1,
+          })
+        const empty = source.sequence()
+        source.insert({ value: input, at: 0 })
+        const snapshot = source.sequence()
         source.destroy()
-        const before = measureRuntimeMemory().bytes
-        const instance = new Projection<string>(1)
-        const gossip = instance.insert(
-          representation === 'string' ? text : text.split(''),
-          0
-        )
-        const estimatedBytes = measureRuntimeMemory().bytes - before
-        const encoded = encode(instance.sequence(true))
-        const encodedUpdate = encode(gossip)
+        const before = measureRuntimeMemory(true).bytes,
+          instance = new Projection<Representation, string>({
+            mode,
+            actorID: 1,
+          }),
+          channel = watch(instance)
+        instance.insert({ value: input, at: 0 })
+        const estimatedBytes = measureRuntimeMemory(true).bytes - before,
+          encoded = encode(instance.sequence()),
+          encodedUpdate = encode(channel.outgoing[0])
         report.space.push({
           run,
           size,
-          representation,
+          representation: mode,
           estimatedBytes,
           messagePackBytes: encoded.byteLength,
           gzipBytes: gzipSync(encoded, { level: 9 }).byteLength,
@@ -356,21 +338,20 @@ async function main(): Promise<void> {
         instance.destroy()
         for (const operation of operations) {
           globalThis.gc?.()
-          measure(operation, representation, text, snapshot, 10)
+          measure(operation, mode, text, snapshot, empty, 10)
           globalThis.gc?.()
           report.samples.push({
             run,
             size,
-            representation,
+            representation: mode,
             operation,
-            ...measure(operation, representation, text, snapshot, 25),
+            ...measure(operation, mode, text, snapshot, empty, 25),
           })
         }
         console.log(
-          `Text benchmark: run ${run}/${runs}, ${size} code units, ${representation}`
+          `Text benchmark: run ${run}/${runs}, ${size} code units, ${mode}`
         )
       }
-    }
   const paths = await writeReportFiles(output, report, render(report))
   if (paths) {
     await updateTextReadme(report, paths.markdownPath)

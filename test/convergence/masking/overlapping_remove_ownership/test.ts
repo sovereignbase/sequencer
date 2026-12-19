@@ -1,7 +1,9 @@
+import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
 /** Concurrent masks must consume original Frames once across chronological, reverse and keyed delivery. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/type.ts'
+import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
 /**
  * Deterministic three-replica workload containing overlapping removes,
  * replacements, and insertions against the same retained six-Frame origin.
@@ -39,18 +41,26 @@ const deliveryKeys = [
  * convergence comparison.
  */
 /** Materializes indexed reads so bulk-export shortcuts cannot hide lookup disagreement. */
-const project = (sequence: Projection<string>): Array<string | undefined> =>
-  Array.from({ length: sequence.length() }, (_, index) => sequence.value(index))
+const project = (
+  sequence: Projection<'list', string>
+): Array<string | undefined> =>
+  Array.from({ length: sequence.length }, (_, index) =>
+    sequence.frame({ at: index })
+  )
 /**
  * Reconstructs a fresh replica from the retained base Sequence and applies the
  * supplied Gossip updates in exactly that delivery order.
  */
 /** Replays the same canonical operation set into a fresh receiver in the requested order. */
 const deliver = (
-  retained: Sequence<string>,
-  gossip: Array<Gossip<string>>
-): Projection<string> => {
-  const receiver = new Projection<string>(10000, retained)
+  retained: Sequence<string, 'list'>,
+  gossip: Array<Gossip<string, 'list'>>
+): Projection<'list', string> => {
+  const receiver = new Projection<'list', string>({
+    mode: 'list',
+    actorID: 10000,
+    trustedSequence: retained,
+  })
   for (const update of gossip) receiver.apply(update)
   return receiver
 }
@@ -61,15 +71,24 @@ describe('overlapping remove ownership', () => {
    */
   it('converges in chronological, reverse, and mixed delivery order', () => {
     // Establish the shared six-Frame origin.
-    const base = new Projection<string>(1)
-    base.insert(
-      Array.from({ length: 6 }, (_, index) => `base-${index}`),
-      0
-    )
+    const base = new Projection<'list', string>({
+      mode: 'list',
+      actorID: 1,
+      trustedSequence: emptySequence,
+    })
+    base.insert({
+      value: Array.from({ length: 6 }, (_, index) => `base-${index}`),
+      at: 0,
+    })
     const retained = base.sequence()
     // Fork three independent authors from the same retained Sequence.
     const replicas = [0, 1, 2].map(
-      (index) => new Projection<string>(100 + index, retained)
+      (index) =>
+        new Projection<'list', string>({
+          mode: 'list',
+          actorID: 100 + index,
+          trustedSequence: retained,
+        })
     )
     /**
      * Fixed Session clocks make increase and decrease competition deterministic
@@ -81,7 +100,7 @@ describe('overlapping remove ownership', () => {
       [8750552661131626, 8381653247400557],
     ]
     replicas.forEach((replica, index) => {})
-    const gossip: Array<Gossip<string>> = []
+    const gossip: Array<Gossip<string, 'list'>> = []
     // Author the deterministic concurrent workload against each replica's
     // independent local Projection.
     for (const [
@@ -90,12 +109,17 @@ describe('overlapping remove ownership', () => {
     ] of operations.entries()) {
       const replicaIndex = replicaSelector % replicas.length
       const replica = replicas[replicaIndex]
-      const length = replica.length()
+      const length = replica.length
       if (kind === 'remove') {
         if (length !== 0) {
           const start = indexSelector % length
           gossip.push(
-            replica.remove(start, Math.min(length - 1, start + frameCount - 1))
+            publish(replica, () =>
+              replica.remove({
+                start,
+                end: Math.min(length - 1, start + frameCount - 1) + 1,
+              })
+            )
           )
         }
         continue
@@ -111,12 +135,22 @@ describe('overlapping remove ownership', () => {
           const start = indexSelector % length
           const count = Math.min(frameCount, length - start)
           gossip.push(
-            replica.replace(frames.slice(0, count), start, start + count - 1)
+            publish(replica, () =>
+              replica.replace({
+                value: frames.slice(0, count),
+                start,
+                end: start + count,
+              })
+            )
           )
         }
         continue
       }
-      gossip.push(replica.insert(frames, indexSelector % (length + 1)))
+      gossip.push(
+        publish(replica, () =>
+          replica.insert({ value: frames, at: indexSelector % (length + 1) })
+        )
+      )
     }
     // Baseline reconstruction in workload creation order.
     const chronological = deliver(retained, gossip)
@@ -136,7 +170,7 @@ describe('overlapping remove ownership', () => {
     )
     // Delivery order must not change visible length or any resolved Frame.
     for (const receiver of [reverse, mixed]) {
-      expect(receiver.length()).toBe(chronological.length())
+      expect(receiver.length).toBe(chronological.length)
       expect(project(receiver)).toEqual(project(chronological))
     }
   })

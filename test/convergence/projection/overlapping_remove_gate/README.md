@@ -50,6 +50,6 @@ gate's visible start rather than preserving index zero.
 `head` contains the first visible Frame. Non-visible structural Strips may
 precede it.
 
-The position is checked before convergence lookups, because local `value()`
+The position is checked before convergence lookups, because local `frame()`
 calls may move the gate and update `gatePosition`. Every delivery order
 must then resolve to the same visible Projection.

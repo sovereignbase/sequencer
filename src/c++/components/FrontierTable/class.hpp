@@ -25,6 +25,8 @@ class FrontierTable {
   WordTable session_index;
 
 public:
+  /** Includes retired membership so export never readmits a retired Actor. */
+  bool knows(Word actor) const { return membership.get(actor) != 0; }
   /** Releases Actor membership and retained Session reports. */
   [[gnu::noinline]] ~FrontierTable() = default;
   /** Observes an Actor's reported removal frontiers, admitting active Actors.

@@ -5,7 +5,6 @@
 #include "../auxiliary/magnitude.hpp"
 #include "../auxiliary/snapshotDeletions.hpp"
 #include "../auxiliary/snapshotFootage.hpp"
-#include "../auxiliary/snapshotWords.hpp"
 #include "../class.hpp"
 #include "../components/Words/writer.hpp"
 #include <algorithm>
@@ -14,7 +13,7 @@
 #include <utility>
 
 namespace sequencer {
-template <bool Binary, typename Removed>
+template <typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
                                Index survivor, std::span<const Word> whole) const {
@@ -46,79 +45,66 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                 : structural_count;
   const auto words = 1 + count * (eligible ? 3 : 6);
   const auto spans = std::min(count, containment.size());
-  output.words.clear();
   output.bytes.clear();
   output.footage.clear();
   output.shared_root = none;
   output.attachments.clear();
-  // Reuse capacity established by the previous encoded result, not its estimate.
-  if constexpr (Binary) {
-    if (!output.bytes.capacity())
-      output.bytes.reserve(std::size_t(words) * 2);
-  } else if (!output.words.capacity())
-    output.words.reserve(words);
+  if (!output.bytes.capacity())
+    output.bytes.reserve(std::size_t(words) * 2);
   if (!output.footage.capacity())
     output.footage.reserve(spans);
-  auto writer = [&] {
-    if constexpr (Binary)
-      return WordsWriter<true>(output.bytes);
-    else
-      return SnapshotWords{output.words, {}, 0, false, eligible};
-  }();
-  if constexpr (Binary) {
-    writer.byte(
-        std::uint8_t(3 | (tuple ? 128 : 0) | (tuple && tuple->capacity != UINT32_MAX ? 64 : 0)));
-    if (tuple) {
-      if (tuple->capacity != UINT32_MAX)
-        writer.uint(tuple->capacity);
-      else
-        writer.uint(frame_count);
-    }
-    writer.uint(frontier.size());
-  } else
-    output.words.push_back(0);
-  // Keep Actor admission even when all of its compactable Session pairs disappear.
+  WordsWriter<true> writer(output.bytes);
+  writer.byte(std::uint8_t(3 | (tuple ? 128 : 0) |
+                           (tuple && tuple->capacity != UINT32_MAX ? 64 : 0) |
+                           (mode == 3   ? 32
+                            : mode == 4 ? 16
+                                        : 0)));
+  if (tuple)
+    writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
+  const auto local_actor = !frontier.knows(actor);
+  writer.uint(frontier.size() + Word(local_actor));
+  // Preserve Actor membership even after all of its removal claims are compacted.
   frontier.for_each([&](Word actor, const auto &sessions, Word actor_key) {
     Word count = 1;
-    if constexpr (Binary) {
-      for (const auto &session : sessions)
-        if (!compactable.contains(session.id) && session.claims.find(actor_key))
-          count += 2;
-      writer.uint(count);
-      writer.uint(actor);
-    }
-    const auto begin = output.words.size();
-    if constexpr (!Binary) {
-      output.words.push_back(0);
-      output.words.push_back(actor);
-    }
+    for (const auto &session : sessions)
+      if (!compactable.contains(session.id) && session.claims.find(actor_key))
+        count += 2;
+    writer.uint(count);
+    writer.uint(actor);
     for (const auto &session : sessions) {
       if (compactable.contains(session.id))
         continue;
-      const auto claim = session.claims.find(actor_key);
-      if (!claim)
-        continue;
-      if constexpr (Binary) {
+      if (const auto claim = session.claims.find(actor_key)) {
         writer.session(session.id);
         writer.uint(*claim);
-      } else {
-        output.words.insert(output.words.end(), {session.id, *claim});
-        count += 2;
       }
     }
-    if constexpr (!Binary)
-      output.words[begin] = count;
   });
-  if constexpr (!Binary)
-    output.words[0] = Word(output.words.size());
+  if (local_actor) {
+    writer.uint(1);
+    writer.uint(actor);
+  }
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
+    std::vector<Word> keys;
+    if (mode == 3)
+      keys.resize(frame_count);
     for (Index index = 0; index < tuple->versions.size(); ++index) {
       const auto &insertion = tuple->versions[index];
-      const auto &c = insertion.coordinates;
+      auto c = insertion.coordinates;
       if (removed.get(c.diff > 0 ? c.session : c.anchor_session,
                       c.diff > 0 ? c.start : c.anchor_start))
         continue;
+      if (mode == 3) {
+        const auto key = c.anchor_diff;
+        if (key >= keys.size())
+          keys.resize(std::size_t(key) + 1);
+        if (!keys[key]) {
+          output.attachments.push_back(key);
+          keys[key] = Word(output.attachments.size());
+        }
+        c.anchor_diff = keys[key] - 1;
+      }
       if (c.diff > 0) {
         if (output.footage.empty())
           output.shared_root = index + 1;
@@ -221,10 +207,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                    Word(c.diff)});
       }
       if (exported.diff) {
-        if constexpr (Binary)
-          insertion = 0;
-        else
-          insertion = Word(output.words.size());
+        insertion = 0;
         writer.append(exported);
         if (c.diff > 0 && attachments_enabled)
           output.attachments.push_back(strips.identity[s].content);
@@ -253,20 +236,11 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
     }
   }
-  if constexpr (Binary) {
-    writer.finish();
-    if (!tuple && !writer.count && !frontier.size())
-      output.bytes.clear();
-  } else {
-    if (writer.packed)
-      output.words[2] = writer.count;
-    if (tuple)
-      output.words.insert(output.words.begin(), {UINT32_MAX, 1, tuple->capacity, frame_count});
-    else if (output.words.size() == 1)
-      output.words.clear();
-  }
+  writer.finish();
+  if (!tuple && !writer.count && !frontier.size() && !local_actor)
+    output.bytes.clear();
 }
-[[gnu::noinline]] void Projection::sequence(Sequence &output, bool binary) const {
+[[gnu::noinline]] void Projection::sequence(Sequence &output) const {
   const auto compactable = frontier.compactable();
   const auto complete = compactable.size() == frontier.session_count();
   const auto cleared = !tuple && !frame_count && complete;
@@ -345,16 +319,12 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   // Whole-target queries share one unmapped row; partial-row indices stay unchanged.
   if (!whole.empty())
     deletions.emplace_back();
-  if (binary)
-    sequence_into<true>(output, compactable, removed, deletions, survivor, whole);
-  else
-    sequence_into<false>(output, compactable, removed, deletions, survivor, whole);
+  sequence_into(output, compactable, removed, deletions, survivor, whole);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())
       buffer.shrink_to_fit();
   };
-  trim(output.words);
   trim(output.bytes);
   trim(output.footage);
 }

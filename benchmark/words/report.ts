@@ -15,9 +15,9 @@ export function render(report: Report, summary = false): string {
     ...(summary ? [] : ['# Words benchmarks', '']),
     sourceLine(report),
     '',
-    `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits. Median results; string Footage in both modes.`,
+    `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits. Median results.`,
     '',
-    '| Workload | Words | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |',
+    '| Workload | Mode | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |',
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.space.map((s) => s.workload)))
@@ -39,7 +39,7 @@ export function render(report: Report, summary = false): string {
           0.5
         )
       lines.push(
-        `| ${workload} | ${mode === 'binary' ? 'packed' : 'unpacked'} | ${[
+        `| ${workload} | ${mode} | ${[
           'documentBytes',
           'documentGzipBytes',
           'averageUpdateBytes',
@@ -62,7 +62,7 @@ export function render(report: Report, summary = false): string {
       '',
       '## API and transport latency',
       '',
-      '| Workload | Words | Operation | Median ns | IQR ns |',
+      '| Workload | Mode | Operation | Median ns | IQR ns |',
       '| --- | --- | --- | ---: | ---: |'
     )
     for (const key of new Set(

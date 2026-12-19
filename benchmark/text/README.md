@@ -1,34 +1,29 @@
 # Large strings
 
-`npm run bench:text` compares arrays of UTF-16 code units with string Footage at
-1,024, 65,536 and 1,048,576 code units. Both representations use the same text
-and the public Projection API. Independent runs alternate representation order.
+`npm run bench:text` compares List and Text at 1,024, 65,536 and 1,048,576 UTF-16
+code units. Both hold the same text; List inputs are character arrays and Text
+inputs are strings, prepared before API timing. Representation order alternates
+between independent runs.
 
-Insertion and replacement include splitting in the array path. Snapshot creation
-receives the same string snapshot in both modes; text mode opts into retained
-string Footage with the fourth constructor argument. `values.text` includes joining
-array output; the string path requests text directly. `apply` and `merge` request
-string Splices only in string mode. `apply.array` retains the default array result.
-Array and text reads, whole and partial removals, partial replacements and both
-snapshot formats are measured separately. Snapshot cases include a compactable
-partial removal and 32 masks waiting for an offline Actor. Append batches contain
-16 chunks and an indexed read; concurrent replay applies four peers and reads
-the text. Both force a character access before API timing ends.
+Cases cover insertion, sixteen-chunk append, replacement, whole and partial
+removal, partial replacement, remote apply, four-peer concurrent replay, merge,
+hydration, indexed and bounded reads, full Footage reads, and snapshot export.
+Snapshots include ordinary edits and masks held for a registered offline Actor.
+Each case checks visible content, length or the affected positions after timing.
 
-Setup, assertions, destruction and explicit JS process garbage collection are
-outside API intervals. Each warmup accumulates 10 ms of API work; each measured
-sample accumulates 25 ms, capped at 8,192 mutation calls or 131,072 reads. Reads
-reuse one populated fixture; remote inputs are prepared once per measurement.
-Short reads use timed batches to limit clock overhead. Reports retain actual call counts
-and elapsed API time. Checks verify length, boundary values, changed positions
-and output representation. Memory estimates cover one populated instance;
-MessagePack and gzip encode its string snapshot and insertion Gossip outside
-API timing. Strings use a conservative two-byte-per-code-unit storage estimate;
-this does not measure the JavaScript engine's physical string representation.
+Warmup accumulates 10 ms of API work; each sample accumulates 25 ms, with bounded
+call counts. Reads reuse one fixture; mutations use fresh fixtures. Input
+preparation, peer authoring, encoding, checks, destruction and explicit JS process
+garbage collection remain outside API timings. There is no implicit string split,
+join or post-apply read in a measured call.
 
-Options: `--runs 5`, `--sizes 1024,65536,1048576`,
-`--representations array,string`, `--output <path>` and `--no-output`.
-JSON samples and the Markdown report default to `benchmark/.results/text`.
-Completed runs also update the Text mode benchmark tables in the root README.
-Reports identify local runs or link to the GitHub Actions run that produced them.
-`--no-output` leaves both report files and the README unchanged.
+Memory covers one populated instance. Library array slots are counted; referenced
+List character contents are excluded. Text uses a conservative two-byte estimate
+per UTF-16 code unit. MessagePack and gzip document/update sizes include Footage.
+These estimates do not measure the JS engine's physical string representation.
+
+Options: `--runs 3`, `--sizes 1024,65536,1048576`,
+`--representations list,text`, `--output <path>`, `--no-output`.
+Reports default to `.results/text.{json,md}` and update the README's large-string
+block with local/CI provenance. Text lifecycle and throughput have separate
+commands and result blocks; see [all benchmarks](../README.md).

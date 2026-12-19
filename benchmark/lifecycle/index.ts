@@ -1,3 +1,4 @@
+import { createFootage } from '../.shared/footage.ts'
 /** Public-API lifecycle with acknowledged two-peer edits, growth and complete scale-down. */
 import { arch, cpus, platform } from 'node:os'
 import {
@@ -8,9 +9,11 @@ import {
 } from '../.shared/runtime.ts'
 import { caseColumns } from '../.shared/report.ts'
 import { runSource } from '../.shared/readme.ts'
+import { memoryUnit } from '../.shared/units.ts'
 import { measureProcessMemory, measureSpace } from '../.shared/space.ts'
 import { measureEncodedSequence } from './space.ts'
-import type { Gossip, Result } from '../../dist/index.js'
+import { watch, synchronize, assertAccepted } from '../.shared/transport.ts'
+import { sequenceCounts } from '../.shared/sequence.ts'
 import {
   deriveSeed,
   formatSeed,
@@ -43,8 +46,8 @@ type Runtime = {
   name: ReplicaName
   actorId: number
   peerActorId: number
-  state: Projection<number>
-  peer: Projection<number>
+  state: Projection<'list' | 'text', number>
+  peer: Projection<'list' | 'text', number>
   strips: StripIndex
   random: Random
   nextStripId: number
@@ -53,8 +56,16 @@ type Runtime = {
 }
 let resultSink: unknown
 /** Creates a fresh runtime Projection; Actor reuse does not reuse authoring Session identities. */
-const createReplica = (actorId: number, data?: unknown): Projection<number> =>
-  new Projection<number>(actorId, data)
+const createReplica = (
+  actorId: number,
+  data?: unknown,
+  mode: 'list' | 'text' = 'list'
+): Projection<'list' | 'text', number> =>
+  new Projection<'list' | 'text', number>({
+    mode,
+    actorID: actorId,
+    trustedSequence: data,
+  })
 /** Keeps empty-scale ratios absent instead of reporting misleading zero bytes per unit. */
 const ratio = (bytes: number, units: number): number | null =>
   units === 0 ? null : bytes / units
@@ -77,14 +88,14 @@ const createStrip = (
 ): {
   id: number
   length: number
-  values: Array<number>
+  values: Array<number> | string
 } => {
   const id = runtime.nextStripId++
   const length = runtime.random.inclusive(
     config.minimumStripFrameLength,
     config.maximumStripFrameLength
   )
-  return { id, length, values: new Array<number>(length).fill(id) }
+  return { id, length, values: createFootage(runtime.state.mode, id, length) }
 }
 /** Preserves group length while changing content identity for divergence checks. */
 const createReplacementStrip = (
@@ -93,31 +104,10 @@ const createReplacementStrip = (
 ): {
   id: number
   length: number
-  values: Array<number>
+  values: Array<number> | string
 } => {
   const id = runtime.nextStripId++
-  return { id, length, values: new Array<number>(length).fill(id) }
-}
-/** Rejects invalid workload Gossip rather than measuring it as a successful no-op. */
-const applyUpdate = (
-  receiver: Projection<number>,
-  update: Gossip<number>,
-  operation: string
-): Result<number> => {
-  const result = receiver.apply(update)
-  if (!result) throw new TypeError(`Sequencer rejected benchmark ${operation}.`)
-  return result
-}
-/** Delivers operation and Acknowledgement exchange so acknowledgement-gated compaction stays exercised. */
-const gossip = (
-  sender: Projection<number>,
-  receiver: Projection<number>,
-  update: Gossip<number>,
-  operation: string
-): void => {
-  const acknowledgements = applyUpdate(receiver, update, operation)[1]
-  if (acknowledgements?.length)
-    void applyUpdate(sender, acknowledgements, operation + ' acknowledgements')
+  return { id, length, values: createFootage(runtime.state.mode, id, length) }
 }
 /** Converts a workload-group boundary to a visible Frame boundary before timed insertion. */
 const insertAt = (
@@ -129,13 +119,13 @@ const insertAt = (
 ): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const strip = createStrip(runtime, config)
-  const mutation = timeOperation(runtime, direction, operationName, () =>
-    runtime.state.insert(strip.values, frameIndex)
+  timeOperation(runtime, direction, operationName, () =>
+    runtime.state.insert({ value: strip.values, at: frameIndex })
   )
-  gossip(runtime.state, runtime.peer, mutation, operationName)
+  synchronize(runtime.state, runtime.peer)
   runtime.strips.insert(stripIndex, strip)
 }
-/** Removes one whole workload Strip using inclusive public range bounds. */
+/** Removes one whole workload Strip using half-open public range bounds. */
 const removeAt = (
   runtime: Runtime,
   config: BenchmarkConfig,
@@ -145,21 +135,21 @@ const removeAt = (
 ): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const strip = runtime.strips.at(stripIndex)
-  const mutation = timeOperation(runtime, direction, operationName, () =>
-    runtime.state.remove(frameIndex, frameIndex + strip.length - 1)
+  timeOperation(runtime, direction, operationName, () =>
+    runtime.state.remove({ start: frameIndex, end: frameIndex + strip.length })
   )
-  gossip(runtime.state, runtime.peer, mutation, operationName)
+  synchronize(runtime.state, runtime.peer)
   runtime.strips.remove(stripIndex)
 }
 /** Times one visible read, then verifies that the generated Frame has Footage. */
 const valueAt = (
   runtime: Runtime,
   direction: Direction,
-  operationName: 'value.head' | 'value.random' | 'value.tail',
+  operationName: 'frame.head' | 'frame.random' | 'frame.tail',
   frameIndex: number
 ): void => {
   const value = timeOperation(runtime, direction, operationName, () =>
-    runtime.state.value(frameIndex)
+    runtime.state.frame({ at: frameIndex })
   )
   if (value === undefined)
     throw new TypeError(`${operationName} did not resolve a projected Frame.`)
@@ -175,14 +165,14 @@ const replaceAt = (
   const replaced = runtime.strips.at(stripIndex)
   // Replacing the complete selected range preserves Strip boundaries and scale.
   const strip = createReplacementStrip(runtime, replaced.length)
-  const mutation = timeOperation(runtime, direction, operationName, () =>
-    runtime.state.replace(
-      strip.values,
-      frameIndex,
-      frameIndex + replaced.length - 1
-    )
+  timeOperation(runtime, direction, operationName, () =>
+    runtime.state.replace({
+      value: strip.values,
+      start: frameIndex,
+      end: frameIndex + replaced.length,
+    })
   )
-  gossip(runtime.state, runtime.peer, mutation, operationName)
+  synchronize(runtime.state, runtime.peer)
   runtime.strips.replace(stripIndex, strip)
 }
 /** Times peer-authored replacement application; authoring and Acknowledgement exchange remain untimed. */
@@ -191,21 +181,18 @@ const randomApply = (runtime: Runtime, direction: Direction): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const replaced = runtime.strips.at(stripIndex)
   const strip = createReplacementStrip(runtime, replaced.length)
-  const mutation = runtime.peer.replace(
-    strip.values,
-    frameIndex,
-    frameIndex + replaced.length - 1
+  runtime.peer.replace({
+    value: strip.values,
+    start: frameIndex,
+    end: frameIndex + replaced.length,
+  })
+  const packets = watch(runtime.peer).outgoing.splice(0)
+  if (packets.length !== 1) throw new Error('Expected one authored Gossip')
+  timeOperation(runtime, direction, 'apply.random', () =>
+    runtime.state.apply(packets[0])
   )
-  const result = timeOperation(runtime, direction, 'apply.random', () =>
-    applyUpdate(runtime.state, mutation, 'randomApply peer replacement')
-  )
-  const acknowledgements = result[1]
-  if (acknowledgements?.length)
-    void applyUpdate(
-      runtime.peer,
-      acknowledgements,
-      'randomApply acknowledgements'
-    )
+  assertAccepted(runtime.state)
+  synchronize(runtime.state, runtime.peer)
   runtime.strips.replace(stripIndex, strip)
 }
 /** Exercises positional reads and mutations without changing net workload scale. */
@@ -214,14 +201,14 @@ const runPrimaryWorkload = (
   config: BenchmarkConfig,
   direction: Direction
 ): void => {
-  valueAt(runtime, direction, 'value.head', 0)
+  valueAt(runtime, direction, 'frame.head', 0)
   valueAt(
     runtime,
     direction,
-    'value.random',
+    'frame.random',
     runtime.random.integer(runtime.strips.frameCount)
   )
-  valueAt(runtime, direction, 'value.tail', runtime.strips.frameCount - 1)
+  valueAt(runtime, direction, 'frame.tail', runtime.strips.frameCount - 1)
   replaceAt(runtime, direction, 'replace.head', 0)
   replaceAt(
     runtime,
@@ -284,20 +271,22 @@ const observeReplica = (
   runtime: Runtime,
   direction: Direction
 ): ReplicaCheckpoint => {
-  const publicFrameCount = runtime.state.length()
+  const publicFrameCount = runtime.state.length
   if (publicFrameCount !== runtime.strips.frameCount)
     throw new TypeError(
       `Replica ${runtime.name} model has ${runtime.strips.frameCount} Frames but Sequencer reports ${publicFrameCount}.`
     )
-  if (runtime.peer.length() !== publicFrameCount)
+  if (runtime.peer.length !== publicFrameCount)
     throw new TypeError(`Replica ${runtime.name} peers did not converge.`)
   for (let index = 0; index < publicFrameCount; ++index)
-    if (runtime.peer.value(index) !== runtime.state.value(index))
+    if (
+      runtime.peer.frame({ at: index }) !== runtime.state.frame({ at: index })
+    )
       throw new TypeError(
         `Replica ${runtime.name} peers diverged at projection position ${index}.`
       )
   const [valuesMetric, expected] = managementMetric(() =>
-    runtime.state.values()
+    runtime.state.footage()
   )
   const [sequenceResult, checkpointSequence] = managementMetric(() =>
     runtime.state.sequence()
@@ -305,24 +294,30 @@ const observeReplica = (
   runtime.state.destroy()
   runtime.peer.destroy()
   const [createMetric, recreated] = managementMetric(() => {
-    const projection = createReplica(runtime.actorId, checkpointSequence)
-    projection.length()
+    const projection = createReplica(
+      runtime.actorId,
+      checkpointSequence,
+      runtime.state.mode
+    )
     return projection
   })
   runtime.state = recreated
-  runtime.peer = new PeerProjection<number>(
-    runtime.peerActorId,
-    checkpointSequence
-  )
+  watch(runtime.state)
+  runtime.peer = new PeerProjection<'list' | 'text', number>({
+    mode: runtime.state.mode,
+    actorID: runtime.peerActorId,
+    trustedSequence: checkpointSequence,
+  })
+  watch(runtime.peer)
   if (
-    runtime.state.length() !== publicFrameCount ||
-    runtime.peer.length() !== publicFrameCount
+    runtime.state.length !== publicFrameCount ||
+    runtime.peer.length !== publicFrameCount
   )
     throw new TypeError('Checkpoint hydration changed the Frame count.')
   for (let index = 0; index < publicFrameCount; ++index)
     if (
-      runtime.state.value(index) !== expected[index] ||
-      runtime.peer.value(index) !== expected[index]
+      runtime.state.frame({ at: index }) !== expected[index] ||
+      runtime.peer.frame({ at: index }) !== expected[index]
     )
       throw new TypeError('Checkpoint hydration changed the projected values.')
   // Workload group count is distinct from native Strip fragments or canonical roots.
@@ -338,7 +333,7 @@ const observeReplica = (
     management: {
       create: createMetric,
       sequence: sequenceResult,
-      values: valuesMetric,
+      footage: valuesMetric,
     },
     memory,
     storage: { ...storage, ...measureEncodedSequence(checkpointSequence) },
@@ -348,11 +343,8 @@ const observeReplica = (
       averageStripLength: ratio(frameCount, stripCount),
       minimumStripLength: runtime.strips.minimumLength,
       maximumStripLength: runtime.strips.maximumLength,
-      retainedDeltaCount:
-        checkpointSequence[0][0] === 0 && checkpointSequence[0].length >= 3
-          ? checkpointSequence[0][2]
-          : (checkpointSequence[0].length - (checkpointSequence[0][0] ?? 0)) /
-            6,
+      retainedDeltaCount: sequenceCounts(checkpointSequence[1])
+        .retainedInsertionCount,
     },
   }
   const scope = direction === 'up' ? 'scaleUp' : 'scaleDown'
@@ -392,7 +384,7 @@ const takeCheckpoint = async (
     direction,
     stripCount: replicas.A.strips.stripCount,
     frameCount: replicas.A.strips.frameCount,
-    runtimeMemory: measureRuntimeMemory(),
+    runtimeMemory: measureRuntimeMemory(runtime.state.mode === 'text'),
     processMemory: measureProcessMemory(),
     replicas,
   }
@@ -442,10 +434,11 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
     )
   )
   console.log('Sequencer memory usage')
+  const memory = memoryUnit([checkpoint.runtimeMemory.bytes])
   console.table([
     {
-      'estimated memory KiB': (checkpoint.runtimeMemory.bytes / 1024).toFixed(
-        2
+      [`estimated memory ${memory.label}`]: memory.format(
+        checkpoint.runtimeMemory.bytes
       ),
     },
   ])
@@ -483,7 +476,7 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
 /** Initializes the two-peer workload, independent model and metric accumulators. */
 const makeRuntime = (
   name: ReplicaName,
-  state: Projection<number>,
+  state: Projection<'list' | 'text', number>,
   workloadSeed: number,
   actorId: number,
   peerActorId: number
@@ -492,7 +485,11 @@ const makeRuntime = (
   actorId,
   peerActorId,
   state,
-  peer: new PeerProjection<number>(peerActorId, state.sequence()),
+  peer: new PeerProjection<'list' | 'text', number>({
+    mode: state.mode,
+    actorID: peerActorId,
+    trustedSequence: state.sequence(),
+  }),
   strips: new StripIndex(),
   random: new Random(workloadSeed),
   nextStripId: 1,
@@ -524,12 +521,15 @@ async function runOneLifecycle(
   reportProgress: boolean
 ): Promise<RunResult> {
   const [initializationA, stateA] = managementMetric(() => {
-    const projection = createReplica(1)
-    projection.length()
+    const projection = createReplica(1, undefined, config.mode)
     return projection
   })
   const workloadSeed = deriveSeed(runSeed, 'shared-replica-workload')
   const runtime = makeRuntime('A', stateA, workloadSeed, 1, 2)
+  watch(runtime.state)
+  watch(runtime.peer)
+  runtime.state.merge(runtime.peer.sequence())
+  synchronize(runtime.state, runtime.peer)
   const checkpoints: Array<CheckpointResult> = []
   const checkpointSet = new Set(config.checkpoints)
   const record = async (direction: Direction): Promise<void> => {
@@ -562,7 +562,7 @@ async function runOneLifecycle(
 /** Warms the package, Projection methods, JIT paths, arrays, and timer code. */
 export async function warmUp(config: BenchmarkConfig): Promise<void> {
   if (config.warmupCycles === 0) return
-  const state = createReplica(3)
+  const state = createReplica(3, undefined, config.mode)
   const runtime = makeRuntime(
     'A',
     state,
@@ -570,6 +570,10 @@ export async function warmUp(config: BenchmarkConfig): Promise<void> {
     3,
     4
   )
+  watch(runtime.state)
+  watch(runtime.peer)
+  runtime.state.merge(runtime.peer.sequence())
+  synchronize(runtime.state, runtime.peer)
   // Warm only the continuously measured operation paths. Running a hidden
   // lifecycle here also performs checkpoint sequences, restarts,
   // serialization, and forced JS process garbage collection, which is not warmup work.
@@ -743,9 +747,9 @@ export async function runBenchmark(
       average:
         'Operation averages are calculated directly from count and total measured nanoseconds; checkpoint averages are never averaged together.',
       memory:
-        "At each checkpoint the measured Projection exports one compacted Sequence, both peers are destroyed, and both resume from that same Sequence. Memory is sampled after hydration in the measured peer's isolated runtime, excluding its peer. Each run starts fresh and warms independently. Memory includes live native allocator bytes and eight bytes per retained JavaScript array slot, counting each Footage array once. Unused WASM capacity, JS array headers, hidden backing capacity, application value objects, compiled code and JS engine bookkeeping are excluded. Observation occurs outside API timings after optional JS process garbage collection. Exported Sequence estimates and process observations remain separate.",
+        "At each checkpoint the measured Projection exports one compacted Sequence, both peers are destroyed, and both resume from that same Sequence. Memory is sampled after hydration in the measured peer's isolated runtime, excluding its peer. Each run starts fresh and warms independently. Memory includes live native allocations and eight bytes per JS array slot, including Footage arrays, counted once each. Referenced application data, unused WASM capacity, JS array headers, hidden backing capacity, compiled code and JS engine bookkeeping are excluded. Observation occurs outside API timings after optional JS process garbage collection. Exported representation estimates and process observations remain separate.",
       storage:
-        'Sequence sizes include V8 serialization, JSON, MessagePack, and level-nine gzip of each transport encoding. Numeric metadata is represented as arrays; encoding is outside API timings.',
+        'Sequence sizes include V8 serialization, JSON, MessagePack, and level-nine gzip of each transport encoding. MessagePack preserves binary Cues; JSON serializes typed arrays directly. Encoding is outside API timings.',
     },
     runs,
     aggregates: aggregateRuns(runs),

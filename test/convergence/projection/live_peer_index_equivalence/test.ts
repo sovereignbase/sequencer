@@ -62,7 +62,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([2, 2], 0, 2))
+      publish(state, () => state.replace({ value: [2, 2], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -77,7 +77,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([4, 4], 0, 2))
+      publish(peer, () => peer.replace({ value: [4, 4], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -87,7 +87,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([6, 6], 0, 2))
+      publish(state, () => state.replace({ value: [6, 6], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -102,7 +102,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([8, 8], 0, 2))
+      publish(peer, () => peer.replace({ value: [8, 8], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -112,7 +112,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([10, 10], 2, 4))
+      publish(state, () => state.replace({ value: [10, 10], start: 2, end: 4 }))
     )
     gossip(
       state,
@@ -127,7 +127,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([12, 12], 2, 4))
+      publish(peer, () => peer.replace({ value: [12, 12], start: 2, end: 4 }))
     )
     gossip(
       state,
@@ -137,7 +137,7 @@ describe('live peer projection-position equivalence through jumps', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([14, 14], 2, 4))
+      publish(state, () => state.replace({ value: [14, 14], start: 2, end: 4 }))
     )
     expect(state.length).toBe(8)
     expect(

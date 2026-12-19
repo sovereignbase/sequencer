@@ -137,7 +137,7 @@ describe('Tuple indices', () => {
       packets: unknown[] = []
     a.addEventListener('gossip', (event) => packets.push(event.detail))
     a.insert({ value: ['a', 'b', 'c'], at: 1 })
-    a.replace(['x'], 1, 3)
+    a.replace({ value: ['x'], start: 1, end: 3 })
     for (const packet of packets.splice(0)) b.apply(packet)
     expect(b.footage()).toEqual([undefined, 'x', undefined, 'c'])
     expect(b.footage()).toEqual(a.footage())

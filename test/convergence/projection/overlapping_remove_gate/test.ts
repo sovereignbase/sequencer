@@ -42,7 +42,11 @@ describe('overlapping remove gate', () => {
           replicas[2].insert({ value: ['tail-0', 'tail-1', 'tail-2'], at: 0 })
       ),
       publish(replicas[1], () =>
-        replicas[1].replace(['replacement-0', 'replacement-1'], 0, 2)
+        replicas[1].replace({
+          value: ['replacement-0', 'replacement-1'],
+          start: 0,
+          end: 2,
+        })
       ),
       publish(replicas[1], () => replicas[1].remove({ start: 0, end: 2 })),
       publish(

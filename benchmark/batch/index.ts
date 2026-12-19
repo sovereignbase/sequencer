@@ -130,7 +130,12 @@ function authorEdits(
         source.insert({ value: action.text, at: action.at })
       else if (action.kind === 'remove')
         source.remove({ start: action.at, end: action.end + 1 })
-      else source.replace(action.text, action.at, action.end + 1)
+      else
+        source.replace({
+          value: action.text,
+          start: action.at,
+          end: action.end + 1,
+        })
     }
   }
   if (mode === 'group') source.group(edits)

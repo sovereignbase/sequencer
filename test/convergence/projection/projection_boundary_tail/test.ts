@@ -25,7 +25,7 @@ describe('tail replace remove', () => {
     let concurrent: Gossip<string, 'list'> = [primary.id]
     for (let index = 0; index < 64; ++index) {
       const update = publish(primary, () =>
-        primary.replace([String(index)], 1, 2)
+        primary.replace({ value: [String(index)], start: 1, end: 2 })
       )
       mutations.push(update)
       if (index < 2) peer.apply(update)
@@ -39,7 +39,9 @@ describe('tail replace remove', () => {
     for (const update of mutations.slice(2)) peer.apply(update)
     expect(primary.footage()).toEqual(['a', 'concurrent', '63'])
     expect(peer.footage()).toEqual(primary.footage())
-    const replacement = publish(primary, () => primary.replace(['final'], 2, 3))
+    const replacement = publish(primary, () =>
+      primary.replace({ value: ['final'], start: 2, end: 3 })
+    )
     peer.apply(replacement)
     const expected = ['a', 'concurrent', 'final']
     expect(primary.footage()).toEqual(expected)
@@ -81,7 +83,7 @@ describe('tail replace remove', () => {
       publish(
         // Independent root outside the replacement's targets.
         primary,
-        () => primary.replace(['replacement'], 4, 5)
+        () => primary.replace({ value: ['replacement'], start: 4, end: 5 })
       ),
       publish(
         // Mask owns only the original tail Frame.

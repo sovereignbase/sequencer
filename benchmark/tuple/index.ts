@@ -68,7 +68,8 @@ function fixture(mode: Mode, size: number) {
     const at = random.integer(i + 1)
     ;[indices[i], indices[at]] = [indices[at], indices[i]]
   }
-  for (const at of indices) source.replace([at], at, at + 1)
+  for (const at of indices)
+    source.replace({ value: [at], start: at, end: at + 1 })
   const snapshot = source.sequence()
   source.destroy()
   return snapshot
@@ -126,7 +127,7 @@ function burst(mode: Mode, size: number, operation: string) {
   if (operation.startsWith('apply.')) {
     const count = operation === 'apply.duplicate' ? 1 : calls
     for (let i = 0; i < count; ++i) {
-      peer.replace([-i - 1], indices[i], indices[i] + 1)
+      peer.replace({ value: [-i - 1], start: indices[i], end: indices[i] + 1 })
       authored.push(...channel.outgoing.splice(0))
     }
     if (operation === 'apply.duplicate') projection.apply(authored[0])
@@ -156,7 +157,11 @@ function burst(mode: Mode, size: number, operation: string) {
         )
         break
       case 'replace.random':
-        retained = projection.replace([-i - 1], indices[i], indices[i] + 1)
+        retained = projection.replace({
+          value: [-i - 1],
+          start: indices[i],
+          end: indices[i] + 1,
+        })
         break
       case 'apply.replace':
         retained = projection.apply(authored[i])

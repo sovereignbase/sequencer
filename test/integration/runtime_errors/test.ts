@@ -65,7 +65,8 @@ const operations = [
   [
     'replace',
     '_runtime_dispatch',
-    (p: Projection<'list', string>) => p.replace(['b'], 0, 1),
+    (p: Projection<'list', string>) =>
+      p.replace({ value: ['b'], start: 0, end: 1 }),
   ],
   [
     'retire',

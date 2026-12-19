@@ -134,11 +134,11 @@ describe('local/remote replacement equivalence', () => {
         state,
         peer,
         publish(state, () =>
-          state.replace(
-            replacement.values,
-            replacementFrame,
-            replacementFrame + replaced.length
-          )
+          state.replace({
+            value: replacement.values,
+            start: replacementFrame,
+            end: replacementFrame + replaced.length,
+          })
         )
       )
       strips.replace(replacementIndex, replacement)
@@ -189,11 +189,11 @@ describe('local/remote replacement equivalence', () => {
         peer,
         state,
         publish(peer, () =>
-          peer.replace(
-            ingested.values,
-            ingestFrame,
-            ingestFrame + ingested.length
-          )
+          peer.replace({
+            value: ingested.values,
+            start: ingestFrame,
+            end: ingestFrame + ingested.length,
+          })
         )
       )
       strips.replace(ingestIndex, ingested)

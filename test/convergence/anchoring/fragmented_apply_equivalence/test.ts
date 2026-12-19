@@ -44,7 +44,7 @@ describe('apply equivalence at a fragmented boundary', () => {
     gossip(
       author,
       receiver,
-      publish(author, () => author.replace([2, 2], 0, 2))
+      publish(author, () => author.replace({ value: [2, 2], start: 0, end: 2 }))
     )
     // Insert another Strip before the replaced range. The visible boundary
     // between `[3, 3]` and `[2, 2]` is now the target of the actual regression.

@@ -18,7 +18,7 @@ describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
           p.insert({ value: input, at: mode === 'value' ? undefined : 0 })
         ).toThrow(SequencerError)
         expect(() => p.remove()).toThrow(SequencerError)
-        expect(() => p.replace(input)).toThrow(SequencerError)
+        expect(() => p.replace({ value: input })).toThrow(SequencerError)
         expect(() => p.group(() => {})).toThrow(SequencerError)
         expect(() => p.retire(1)).toThrow(SequencerError)
         expect(() => p.apply(input)).toThrow(SequencerError)

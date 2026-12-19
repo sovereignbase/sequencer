@@ -278,12 +278,13 @@ function view(projection: Projection<Mode, unknown, unknown>) {
     : projection.footage()
 }
 function write(projection: Projection<Mode, unknown, unknown>, value: number) {
-  projection.replace(
-    projection.mode === 'text'
-      ? String(value)
-      : projection.mode === 'list' || projection.mode === 'tuple'
-        ? [value]
-        : value,
-    projection.mode === 'map' ? 0 : undefined
-  )
+  projection.replace({
+    value:
+      projection.mode === 'text'
+        ? String(value)
+        : projection.mode === 'list' || projection.mode === 'tuple'
+          ? [value]
+          : value,
+    start: projection.mode === 'map' ? 0 : undefined,
+  })
 }

@@ -44,7 +44,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([2, 2], 0, 2))
+      publish(state, () => state.replace({ value: [2, 2], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -59,7 +59,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([4, 4], 0, 2))
+      publish(peer, () => peer.replace({ value: [4, 4], start: 0, end: 2 }))
     )
     // Rebuild the head again and introduce additional Footage after it.
     gossip(
@@ -70,7 +70,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([6, 6], 0, 2))
+      publish(state, () => state.replace({ value: [6, 6], start: 0, end: 2 }))
     )
     gossip(
       state,
@@ -85,7 +85,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([8, 8], 0, 2))
+      publish(peer, () => peer.replace({ value: [8, 8], start: 0, end: 2 }))
     )
     // Extend and mutate the middle/tail of the increasingly fragmented state.
     gossip(
@@ -96,7 +96,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([10, 10], 2, 4))
+      publish(state, () => state.replace({ value: [10, 10], start: 2, end: 4 }))
     )
     gossip(
       state,
@@ -111,7 +111,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       peer,
       state,
-      publish(peer, () => peer.replace([12, 12], 2, 4))
+      publish(peer, () => peer.replace({ value: [12, 12], start: 2, end: 4 }))
     )
     // Finish with further head and middle mutations, still without reading any
     // individual Projection Frame.
@@ -123,7 +123,7 @@ describe('unobserved live peer lookup', () => {
     gossip(
       state,
       peer,
-      publish(state, () => state.replace([14, 14], 2, 4))
+      publish(state, () => state.replace({ value: [14, 14], start: 2, end: 4 }))
     )
     gossip(
       state,
@@ -135,7 +135,9 @@ describe('unobserved live peer lookup', () => {
       peer,
       publish(state, () => state.insert({ value: [15, 15], at: 0 }))
     )
-    const finalReplacement = publish(peer, () => peer.replace([16, 16], 2, 4))
+    const finalReplacement = publish(peer, () =>
+      peer.replace({ value: [16, 16], start: 2, end: 4 })
+    )
     gossip(peer, state, finalReplacement)
     expect(peer.length).toBe(state.length)
     expect(state.length).toBe(8)

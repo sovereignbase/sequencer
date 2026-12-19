@@ -38,7 +38,10 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
             value: first,
             at: mode === 'map' ? 'key' : mode === 'value' ? undefined : 0,
           })
-          projection.replace(second, mode === 'map' ? 'key' : undefined)
+          projection.replace({
+            value: second,
+            start: mode === 'map' ? 'key' : undefined,
+          })
           expect(projection.footage()).toEqual(
             mode === 'tuple'
               ? [

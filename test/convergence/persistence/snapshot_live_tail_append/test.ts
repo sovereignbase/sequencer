@@ -31,7 +31,7 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
         // The joining actor has not received the masks, so compaction cannot retire them.
         live.apply([live.id, acknowledgement([1])])
         for (let index = 0; index < replacements; ++index)
-          live.replace([index + 2], 1, 2)
+          live.replace({ value: [index + 2], start: 1, end: 2 })
         const hydrated = new Projection<'list', number>({
           mode: 'list',
           actorID: 1,
@@ -47,7 +47,11 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
           updates.push(
             structuredClone(
               publish(live, () =>
-                live.replace([index + replacements + 2], 1, 2)
+                live.replace({
+                  value: [index + replacements + 2],
+                  start: 1,
+                  end: 2,
+                })
               )
             )
           )
@@ -108,8 +112,8 @@ it('preserves competing offline tail appends before a later mask-end replacement
       ]
     ),
   })
-  live.replace(['previous'], 1, 2)
-  live.replace(['tail'], 1, 2)
+  live.replace({ value: ['previous'], start: 1, end: 2 })
+  live.replace({ value: ['tail'], start: 1, end: 2 })
   const snapshot = live.sequence()
   const first = new Projection<'list', string>({
     mode: 'list',
@@ -129,7 +133,9 @@ it('preserves competing offline tail appends before a later mask-end replacement
   )
   first.apply(appendSecond)
   second.apply(appendFirst)
-  const replacement = publish(live, () => live.replace(['new'], 1, 2))
+  const replacement = publish(live, () =>
+    live.replace({ value: ['new'], start: 1, end: 2 })
+  )
   live.apply(appendFirst)
   live.apply(appendSecond)
   first.apply(replacement)

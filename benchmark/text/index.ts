@@ -134,7 +134,7 @@ function prepare(
             state.insert({ value: part, at: state.length })
           return
         case 'replace':
-          return state.replace(input)
+          return state.replace({ value: input })
         case 'remove':
           expectedLength = 0
           return state.remove()
@@ -142,11 +142,11 @@ function prepare(
           expectedLength = text.length - 1
           return state.remove({ start: middle, end: middle + 1 })
         case 'replace.middle':
-          return state.replace(
-            mode === 'text' ? 'y' : ['y'],
-            middle,
-            middle + 1
-          )
+          return state.replace({
+            value: mode === 'text' ? 'y' : ['y'],
+            start: middle,
+            end: middle + 1,
+          })
         case 'apply':
           return state.apply(updates[0])
         case 'concurrent.apply':

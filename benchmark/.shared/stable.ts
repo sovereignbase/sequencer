@@ -207,7 +207,7 @@ function lifecycle(
       if (kind >= 3) {
         if (kind === 3) peer.remove({ start: index, end: until })
         else if (kind === 4) peer.insert({ value: valueInput, at: index })
-        else peer.replace(valueInput, index, until)
+        else peer.replace({ value: valueInput, start: index, end: until })
         const packets = watch(peer).outgoing.splice(0)
         assert.equal(packets.length, 1)
         add(
@@ -224,7 +224,7 @@ function lifecycle(
           measure(() => {
             if (kind === 0) state.remove({ start: index, end: until })
             else if (kind === 1) state.insert({ value: valueInput, at: index })
-            else state.replace(valueInput, index, until)
+            else state.replace({ value: valueInput, start: index, end: until })
           }).nanoseconds
         )
         for (const packet of watch(state).outgoing) {
@@ -307,7 +307,12 @@ function burst(
       const at = operation === 'apply.remove' ? i : indices[i]
       if (operation === 'apply.remove')
         peer.remove({ start: slot(mode, at), end: end(mode, at) })
-      else peer.replace(values[i], slot(mode, at), end(mode, at))
+      else
+        peer.replace({
+          value: values[i],
+          start: slot(mode, at),
+          end: end(mode, at),
+        })
       updates.push(...watch(peer).outgoing.splice(0))
     }
     if (operation === 'apply.duplicate') state.apply(updates[0])
@@ -317,7 +322,11 @@ function burst(
     const at = indices[i]
     if (operation.startsWith('frame.')) retained = state.frame(params[i])
     else if (operation.startsWith('replace.'))
-      state.replace(values[i], slot(mode, at), end(mode, at))
+      state.replace({
+        value: values[i],
+        start: slot(mode, at),
+        end: end(mode, at),
+      })
     else if (operation.startsWith('insert.'))
       state.insert({ value: values[i], at: slot(mode, at) })
     else if (operation === 'remove.all') state.remove()
@@ -333,7 +342,11 @@ function burst(
     else if (operation === 'length') retained = state.length
     else if (operation === 'group')
       state.group((edit) =>
-        edit.replace(values[i], slot(mode, at), end(mode, at))
+        edit.replace({
+          value: values[i],
+          start: slot(mode, at),
+          end: end(mode, at),
+        })
       )
     else if (operation === 'create.empty') created.push(create(mode, size))
     else if (operation === 'create.sequence')

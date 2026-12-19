@@ -89,7 +89,7 @@ describe('Projection.sequence() scalar Footage', () => {
       expect(projection.frame()).toBe(value)
       expect(projection.sequence()[2]).toBe(value)
       expect((packet!.find(Array.isArray) as unknown[])[1]).toBe(value)
-      projection.replace(undefined)
+      projection.replace({ value: undefined })
       expect(projection.length).toBe(0)
     } finally {
       projection.destroy()

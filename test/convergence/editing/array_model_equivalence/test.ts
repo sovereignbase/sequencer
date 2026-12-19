@@ -62,7 +62,11 @@ it('reports a head insertion at zero after resolving a free original zero in the
   deliver(
     0,
     publish(peers[0], () =>
-      peers[0].replace(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 0, 8)
+      peers[0].replace({
+        value: ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+        start: 0,
+        end: 8,
+      })
     )
   )
   deliver(
@@ -219,7 +223,7 @@ it.each([false, true])(
                         author.remove({ start, end: end + 1 })
                       )
                     : publish(author, () =>
-                        author.replace(frames, start, end + 1)
+                        author.replace({ value: frames, start, end: end + 1 })
                       )
               expected.splice(
                 start,

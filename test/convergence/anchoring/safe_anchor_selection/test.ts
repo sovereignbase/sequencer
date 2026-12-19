@@ -46,7 +46,9 @@ describe('safe local anchor selection', () => {
         editor.insert({ value: ['b', 'c', 'd', 'e'], at: 1 })
       )
       deliver(editor, author, appended)
-      const update = publish(author, () => author.replace(['x'], 1, 2))
+      const update = publish(author, () =>
+        author.replace({ value: ['x'], start: 1, end: 2 })
+      )
       expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
         gossipInsertions(appended)[0][0][3],
         gossipInsertions(appended)[0][0][4],
@@ -215,7 +217,9 @@ describe('safe local anchor selection', () => {
       deliver(
         editor,
         author,
-        publish(editor, () => editor.replace(retained, 8, 32))
+        publish(editor, () =>
+          editor.replace({ value: retained, start: 8, end: 32 })
+        )
       )
       deliver(
         author,
@@ -312,7 +316,9 @@ describe('safe local anchor selection', () => {
         ? 'j'
         : 'k'
     expect(author.footage()).toEqual(['p', surviving, 'q'])
-    const update = publish(author, () => author.replace(['x'], 1, 2))
+    const update = publish(author, () =>
+      author.replace({ value: ['x'], start: 1, end: 2 })
+    )
     expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
       gossipInsertions(update)[0][0][3],
       gossipInsertions(update)[0][0][4],
@@ -357,7 +363,9 @@ describe('safe local anchor selection', () => {
         editor,
         publish(author, () => author.insert({ value: ['c'], at: 0 }))
       )
-      const update = publish(editor, () => editor.replace(['x'], 0, 1))
+      const update = publish(editor, () =>
+        editor.replace({ value: ['x'], start: 0, end: 1 })
+      )
       expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
         gossipInsertions(update)[0][0][3],
         gossipInsertions(update)[0][0][4],
@@ -421,7 +429,9 @@ describe('safe local anchor selection', () => {
       publish(author, () => author.remove({ start: 0, end: 1 }))
     )
     expect(editor.footage()).toEqual(['b', 'x', 'a'])
-    const update = publish(editor, () => editor.replace(['y'], 1, 2))
+    const update = publish(editor, () =>
+      editor.replace({ value: ['y'], start: 1, end: 2 })
+    )
     const removal = gossipInsertions(update)[0]
     expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
       removal[0][3],
@@ -464,7 +474,9 @@ describe('safe local anchor selection', () => {
     projection.insert({ value: ['c'], at: 2 })
     projection.insert({ value: ['x'], at: 2 })
     projection.remove({ start: 1, end: 2 })
-    const update = publish(projection, () => projection.replace(['y'], 1, 2))
+    const update = publish(projection, () =>
+      projection.replace({ value: ['y'], start: 1, end: 2 })
+    )
     const removal = gossipInsertions(update)[0]
     expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
       removal[0][3],
@@ -525,7 +537,9 @@ describe('safe local anchor selection', () => {
         editor,
         publish(author, () => author.remove({ start: 1, end: 2 }))
       )
-      const update = publish(editor, () => editor.replace(['y'], 1, 2))
+      const update = publish(editor, () =>
+        editor.replace({ value: ['y'], start: 1, end: 2 })
+      )
       expect(gossipInsertions(update).at(-1)![0].slice(0, 3)).toEqual([
         gossipInsertions(update)[0][0][3],
         gossipInsertions(update)[0][0][4],

@@ -71,7 +71,9 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.replace(frames(2, 86), 0, 86))
+      publish(primary, () =>
+        primary.replace({ value: frames(2, 86), start: 0, end: 86 })
+      )
     )
     gossip(
       primary,
@@ -86,7 +88,9 @@ describe('live replace then remove', () => {
     gossip(
       peer,
       primary,
-      publish(peer, () => peer.replace(frames(4, 90), 0, 90))
+      publish(peer, () =>
+        peer.replace({ value: frames(4, 90), start: 0, end: 90 })
+      )
     )
     // Add a new head range, replace across the existing boundary, remove that
     // head again, and rebuild through a remote replacement.
@@ -98,7 +102,9 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.replace(frames(6, 90), 77, 167))
+      publish(primary, () =>
+        primary.replace({ value: frames(6, 90), start: 77, end: 167 })
+      )
     )
     gossip(
       primary,
@@ -113,7 +119,9 @@ describe('live replace then remove', () => {
     gossip(
       peer,
       primary,
-      publish(peer, () => peer.replace(frames(8, 90), 28, 118))
+      publish(peer, () =>
+        peer.replace({ value: frames(8, 90), start: 28, end: 118 })
+      )
     )
     // Continue editing through the fragmented middle of the Projection.
     gossip(
@@ -124,7 +132,9 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.replace(frames(10, 28), 0, 28))
+      publish(primary, () =>
+        primary.replace({ value: frames(10, 28), start: 0, end: 28 })
+      )
     )
     gossip(
       primary,
@@ -139,7 +149,9 @@ describe('live replace then remove', () => {
     gossip(
       peer,
       primary,
-      publish(peer, () => peer.replace(frames(12, 28), 0, 28))
+      publish(peer, () =>
+        peer.replace({ value: frames(12, 28), start: 0, end: 28 })
+      )
     )
     // Exercise another replacement/remove cycle spanning previously split
     // ranges before rebuilding the head again.
@@ -151,7 +163,9 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.replace(frames(14, 3), 70, 73))
+      publish(primary, () =>
+        primary.replace({ value: frames(14, 3), start: 70, end: 73 })
+      )
     )
     gossip(
       primary,
@@ -166,7 +180,9 @@ describe('live replace then remove', () => {
     gossip(
       peer,
       primary,
-      publish(peer, () => peer.replace(frames(16, 96), 0, 96))
+      publish(peer, () =>
+        peer.replace({ value: frames(16, 96), start: 0, end: 96 })
+      )
     )
     // Finish by extending the tail, replacing the head, and removing a later
     // fragmented range. Live equivalence is checked after every step.
@@ -178,7 +194,9 @@ describe('live replace then remove', () => {
     gossip(
       primary,
       peer,
-      publish(primary, () => primary.replace(frames(18, 96), 0, 96))
+      publish(primary, () =>
+        primary.replace({ value: frames(18, 96), start: 0, end: 96 })
+      )
     )
     gossip(
       primary,

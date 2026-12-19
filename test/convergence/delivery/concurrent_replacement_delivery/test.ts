@@ -133,7 +133,11 @@ describe('concurrent replacement delivery', () => {
           const count = Math.min(frameCount, length - start)
           gossip.push(
             publish(replica, () =>
-              replica.replace(frames.slice(0, count), start, start + count)
+              replica.replace({
+                value: frames.slice(0, count),
+                start,
+                end: start + count,
+              })
             )
           )
         }

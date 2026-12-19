@@ -166,11 +166,11 @@ const replaceAt = (
   // Replacing the complete selected range preserves Strip boundaries and scale.
   const strip = createReplacementStrip(runtime, replaced.length)
   timeOperation(runtime, direction, operationName, () =>
-    runtime.state.replace(
-      strip.values,
-      frameIndex,
-      frameIndex + replaced.length
-    )
+    runtime.state.replace({
+      value: strip.values,
+      start: frameIndex,
+      end: frameIndex + replaced.length,
+    })
   )
   synchronize(runtime.state, runtime.peer)
   runtime.strips.replace(stripIndex, strip)
@@ -181,7 +181,11 @@ const randomApply = (runtime: Runtime, direction: Direction): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
   const replaced = runtime.strips.at(stripIndex)
   const strip = createReplacementStrip(runtime, replaced.length)
-  runtime.peer.replace(strip.values, frameIndex, frameIndex + replaced.length)
+  runtime.peer.replace({
+    value: strip.values,
+    start: frameIndex,
+    end: frameIndex + replaced.length,
+  })
   const packets = watch(runtime.peer).outgoing.splice(0)
   if (packets.length !== 1) throw new Error('Expected one authored Gossip')
   timeOperation(runtime, direction, 'apply.random', () =>

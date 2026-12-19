@@ -173,7 +173,7 @@ export function runHistory(config: History) {
       emitted.length = 0
       if (kind === 0) peer.insert({ value: payload.slice(), at })
       else if (kind === 1) peer.remove({ start: at, end: at + count })
-      else peer.replace(payload.slice(), at, at + count)
+      else peer.replace({ value: payload.slice(), start: at, end: at + count })
       model.splice(at, kind === 0 ? 0 : count, ...(kind === 1 ? [] : payload))
       const authored = emitted.splice(0)
       for (const delta of authored)

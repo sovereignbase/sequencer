@@ -140,7 +140,7 @@ describe('Runtime memory estimates', () => {
       source.insert({ value: ['a', 'b'], at: 0 })
       const snapshot = source.sequence()
       source.insert({ value: ['c'], at: source.length })
-      source.replace(['B'], 1, 2)
+      source.replace({ value: ['B'], start: 1, end: 2 })
       restored = new Projection({
         mode: 'list',
         actorID: 2,

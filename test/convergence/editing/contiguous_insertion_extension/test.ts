@@ -60,7 +60,9 @@ describe('contiguous insertion extensions', () => {
           ),
           publish(author, () => author.insert({ value: ['u', 'v'], at: 5 })),
           publish(author, () => author.remove({ start: 2, end: 4 })),
-          publish(author, () => author.replace(['X'], 2, 3)),
+          publish(author, () =>
+            author.replace({ value: ['X'], start: 2, end: 3 })
+          ),
         ]
         const expected = ['a', 'b', 'X', 'u', 'v']
         expect(author.footage()).toEqual(expected)

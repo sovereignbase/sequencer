@@ -87,7 +87,7 @@ try {
     if (mode === 'map' || mode === 'value') {
       const at = mode === 'map' ? operation.index_selector % 8 : undefined
       if (operation.kind === 'remove') projection.remove({ start: at })
-      else projection.replace(value, at)
+      else projection.replace({ value, start: at })
       continue
     }
     if (operation.kind === 'remove' && !size) continue
@@ -104,7 +104,7 @@ try {
             )
     if (operation.kind === 'remove') projection.remove({ start: at, end })
     else if (operation.kind === 'replace' && size)
-      projection.replace(input, at, end)
+      projection.replace({ value: input, start: at, end })
     else projection.insert({ value: input, at: Number.isNaN(at) ? 0 : at })
   }
   const ordered = deliver(retained, mutations),

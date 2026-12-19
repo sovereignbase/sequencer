@@ -46,7 +46,11 @@ describe('concurrent replace remove restart', () => {
         primary,
         () =>
           // The mask names original Frames, so it cannot target the unobserved concurrent root.
-          primary.replace(['replacement-0', 'replacement-1'], 0, 2)
+          primary.replace({
+            value: ['replacement-0', 'replacement-1'],
+            start: 0,
+            end: 2,
+          })
       ),
       publish(primary, () => primary.insert({ value: ['final-head'], at: 0 })),
     ]

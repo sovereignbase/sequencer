@@ -119,12 +119,13 @@ function measure(
         })
         break
       case 'replace':
-        observed = p.replace(
-          'z',
-          size >>> 1,
-          (size >>> 1) + 1,
-          mode === 'single.range' || mode === 'ranges' ? 3 : undefined
-        )
+        observed = p.replace({
+          value: 'z',
+          start: size >>> 1,
+          end: (size >>> 1) + 1,
+          attachment:
+            mode === 'single.range' || mode === 'ranges' ? 3 : undefined,
+        })
         break
       case 'remove':
         observed = p.remove({ start: size >>> 1, end: (size >>> 1) + 1 })

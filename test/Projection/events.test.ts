@@ -128,14 +128,15 @@ function create(mode: Mode) {
   return new Projection<Mode, number, unknown>({ mode, actorID: 1 })
 }
 function write(projection: ReturnType<typeof create>, value: number) {
-  projection.replace(
-    projection.mode === 'text'
-      ? String(value)
-      : projection.mode === 'list' || projection.mode === 'tuple'
-        ? [value]
-        : value,
-    projection.mode === 'map' ? 0 : undefined
-  )
+  projection.replace({
+    value:
+      projection.mode === 'text'
+        ? String(value)
+        : projection.mode === 'list' || projection.mode === 'tuple'
+          ? [value]
+          : value,
+    start: projection.mode === 'map' ? 0 : undefined,
+  })
 }
 function frame(mode: Mode, value: number) {
   return mode === 'text' ? String(value)[0] : value

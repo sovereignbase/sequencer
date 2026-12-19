@@ -1,4 +1,4 @@
-import type { Footage, Sequence } from './types/data.js'
+import type { Sequence } from './types/data.js'
 
 import type {
   Editor,
@@ -18,6 +18,7 @@ import type {
   FootageParams,
   InsertParams,
   RemoveParams,
+  ReplaceParams,
 } from './types/parameters.js'
 
 import {
@@ -377,26 +378,22 @@ export class Projection<
   }
 
   /** Replaces a half-open range, a mapionary key, or the current value. */
-  public replace(
-    value: Footage<F, M>,
-    start?: M extends 'map' ? K : M extends 'value' ? never : number,
-    end?: M extends 'map' | 'value' ? never : number,
-    attachment?: M extends 'map' | 'tuple' | 'value' ? never : A
-  ): void {
+  public replace(params: ReplaceParams<M, F, A, K>): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+      const { value, start, end, attachment } = params
       if (this.mode === 'map') {
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
             'Map keys do not have range ends.'
           )
-        this.assertKey(start)
+        void this.assertKey(start)
       } else if (this.mode === 'value') {
         if (start !== undefined || end !== undefined)
           throw new SequencerError('CALLER_ERROR', 'value mode has no range.')
-      } else this.assertRange(start, end)
-      this.assertFootage(value, start ?? 0, attachment)
+      } else void this.assertRange(start, end)
+      void this.assertFootage(value, start ?? 0, attachment)
       if (
         this.mode === 'tuple' &&
         this.maxLength !== undefined &&
@@ -408,7 +405,7 @@ export class Projection<
           'CALLER_ERROR',
           'Replacement exceeds maxLength.'
         )
-      replace(this, value, start, end, attachment)
+      void replace(this, value, start, end, attachment)
     } catch (cause) {
       throw unknownError(cause, 'replace')
     }
@@ -454,7 +451,7 @@ export class Projection<
   public destroy(): void {
     try {
       if (this.wasmRef < 0) return
-      destroy(this)
+      void destroy(this)
       delete this.eventTarget
     } catch (cause) {
       throw unknownError(cause, 'destroy')
@@ -467,7 +464,7 @@ export class Projection<
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
       if (!Number.isInteger(actorID) || actorID < 0 || actorID > 0xffffffff)
         throw new SequencerError('CALLER_ERROR', 'actorID must be a uint32.')
-      retire(this, actorID)
+      void retire(this, actorID)
     } catch (cause) {
       throw unknownError(cause, 'retire')
     }

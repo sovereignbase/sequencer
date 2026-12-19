@@ -203,14 +203,14 @@ function edit(
       peer.remove({ start: key })
       expected.delete(key)
     } else {
-      peer.replace(value, key)
+      peer.replace({ value, start: key })
       expected.set(key, value)
     }
     return expected
   }
   if (mode === 'value') {
     if (kind === 1) peer.remove()
-    else peer.replace(value)
+    else peer.replace({ value })
     return kind === 1 ? undefined : value
   }
   if (mode === 'tuple') {
@@ -221,7 +221,7 @@ function edit(
       peer.remove({ start: at, end })
       expected.fill(undefined, at, end)
     } else {
-      peer.replace([value], at, end)
+      peer.replace({ value: [value], start: at, end })
       expected.fill(undefined, at, end)
       expected[at] = value
     }
@@ -236,7 +236,7 @@ function edit(
     input = mode === 'text' ? String.fromCharCode(65 + (value & 15)) : [value]
   if (kind === 0) peer.insert({ value: input, at })
   else if (kind === 1) peer.remove({ start: at, end })
-  else peer.replace(input, at, end)
+  else peer.replace({ value: input, start: at, end })
   const remove = kind === 0 ? 0 : end - at,
     inserted = kind === 1 ? (mode === 'text' ? '' : []) : input
   if (mode === 'text')

@@ -19,7 +19,7 @@ describe('pending replace pair', () => {
       author.insert({ value: ['parent'], at: 0 })
     )
     const replacement = publish(author, () =>
-      author.replace(['replacement'], 0, 1)
+      author.replace({ value: ['replacement'], start: 0, end: 1 })
     )
     // Ordered receiver observes the causal order directly.
     const ordered = new Projection<'list', string>({

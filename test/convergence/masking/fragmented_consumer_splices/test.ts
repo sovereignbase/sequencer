@@ -68,7 +68,11 @@ it('reports replacement splices against the view left by preceding removals', ()
   const view = receiver.footage().slice()
   const result = observe(receiver, () =>
     receiver.apply(
-      structuredClone(publish(author, () => author.replace(['R'], 1, 5)))
+      structuredClone(
+        publish(author, () =>
+          author.replace({ value: ['R'], start: 1, end: 5 })
+        )
+      )
     )
   )!
   const expected = ['a', 'R', 'X', 'Y', 'Z', 'f']

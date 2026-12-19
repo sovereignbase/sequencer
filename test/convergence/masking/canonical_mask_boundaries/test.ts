@@ -116,12 +116,20 @@ it('retains an offline insertion inside repeated tail replacement history', () =
     ),
   })
   for (let index = 0; index < 128; ++index)
-    author.apply(publish(receiver, () => receiver.replace([index + 2], 1, 2)))
+    author.apply(
+      publish(receiver, () =>
+        receiver.replace({ value: [index + 2], start: 1, end: 2 })
+      )
+    )
   const insertion = publish(author, () =>
     author.insert({ value: [999], at: 1 })
   )
   for (let index = 0; index < 128; ++index)
-    author.apply(publish(receiver, () => receiver.replace([index + 130], 1, 2)))
+    author.apply(
+      publish(receiver, () =>
+        receiver.replace({ value: [index + 130], start: 1, end: 2 })
+      )
+    )
   receiver.apply(insertion)
   expect(receiver.footage()).toEqual(author.footage())
   expect(receiver.footage()).toEqual([0, 999, 257])

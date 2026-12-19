@@ -10,9 +10,9 @@ describe('Runtime lifetime', () => {
       const listSnapshot = list.sequence(),
         tupleSnapshot = tuple.sequence()
       list.insert({ value: ['c'], at: 2 })
-      tuple.replace(['Y'], 1, 2)
+      tuple.replace({ value: ['Y'], start: 1, end: 2 })
       list.remove({ start: 1, end: 2 })
-      tuple.replace(['Q'], 0, 1)
+      tuple.replace({ value: ['Q'], start: 0, end: 1 })
       expect(list.footage()).toEqual(['a', 'c'])
       expect(tuple.footage()).toEqual(['Q', 'Y', 'z'])
       expect(listSnapshot[2]).toEqual(['a', 'b'])

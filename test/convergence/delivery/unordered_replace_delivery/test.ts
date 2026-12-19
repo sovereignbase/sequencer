@@ -131,7 +131,11 @@ describe('unordered replace delivery', () => {
           const count = Math.min(frameCount, length - start)
           mutations.push(
             publish(replica, () =>
-              replica.replace(frames.slice(0, count), start, start + count)
+              replica.replace({
+                value: frames.slice(0, count),
+                start,
+                end: start + count,
+              })
             )
           )
         }

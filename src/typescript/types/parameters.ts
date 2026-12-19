@@ -229,3 +229,16 @@ export type RemoveParams<M extends Mode, K extends Autonymous = Autonymous> = {
   start?: M extends 'map' ? K : M extends 'value' ? never : number
   end?: M extends 'map' | 'value' ? never : number
 }
+
+/** */
+export type ReplaceParams<
+  M extends Mode,
+  F,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = {
+  value: Footage<F, M>
+  start?: M extends 'map' ? K : M extends 'value' ? never : number
+  end?: M extends 'map' | 'value' ? never : number
+  attachment?: M extends 'map' | 'tuple' | 'value' ? never : A
+}

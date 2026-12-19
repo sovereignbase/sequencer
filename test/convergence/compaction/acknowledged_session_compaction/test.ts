@@ -258,7 +258,7 @@ it('discards repeated acknowledged replacements without retaining their mask ide
   let small = 0
   try {
     for (let n = 0; n < 1000; ++n) {
-      author.replace([String(n)], 1, 2)
+      author.replace({ value: [String(n)], start: 1, end: 2 })
       if (n === 99) small = author.sequence()[1].length
     }
     const snapshot = author.sequence()

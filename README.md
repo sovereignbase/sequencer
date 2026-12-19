@@ -33,7 +33,7 @@ import { Projection } from '@sovereignbase/sequencer'
 
 const map = new Projection<'map', string>({ mode: 'map', actorID: 1 })
 map.insert({ value: 'Ada', at: 'name' })
-map.replace('Lovelace', 'name')
+map.replace({ value: 'Lovelace', start: 'name' })
 console.log(map.frame({ at: 'name' })) // 'Lovelace'
 console.log(map.attachments()) // ['name']
 console.log(map.footage()) // ['Lovelace']
@@ -113,7 +113,7 @@ all ranges are half-open.
 ```ts
 const list = new Projection<'list', string>({ mode: 'list', actorID: 1 })
 list.insert({ value: ['Hello', 'World'], at: 0 })
-list.replace(['Dude'], 1, 2)
+list.replace({ value: ['Dude'], start: 1, end: 2 })
 console.log(list.frame()) // 'Hello'
 console.log(list.footage()) // ['Hello', 'Dude']
 list.remove({ start: 0, end: 1 })
@@ -255,7 +255,7 @@ Text stays in strings. Indices and lengths count UTF-16 code units.
 ```ts
 const text = new Projection({ mode: 'text', actorID: 1 })
 text.insert({ value: 'Hello', at: 0 })
-text.replace('h', 0, 1)
+text.replace({ value: 'h', start: 0, end: 1 })
 console.log(text.frame()) // 'h'
 console.log(text.footage({ inclusiveStart: 0, exclusiveEnd: 4 })) // 'hell'
 const snapshot = text.sequence()
@@ -454,7 +454,7 @@ const tuple = new Projection<'tuple', string>({
   maxLength: 4,
 })
 tuple.insert({ value: ['hello'], at: 2 })
-tuple.replace(['world'], 2, 3)
+tuple.replace({ value: ['world'], start: 2, end: 3 })
 tuple.remove({ start: 2, end: 3 })
 console.log(tuple.footage()) // [undefined, undefined, undefined, undefined]
 tuple.destroy()
@@ -562,7 +562,7 @@ const value = new Projection<'value', number[]>({ mode: 'value', actorID: 1 })
 value.insert({ value: [10, 20] })
 console.log(value.frame()) // [10, 20]
 console.log(value.footage()) // [10, 20]
-value.replace([30])
+value.replace({ value: [30] })
 value.remove()
 console.log(value.length) // 0
 value.destroy()
@@ -677,7 +677,7 @@ milliseconds after the first edit, including `group()` calls within that window.
 const text = new Projection({ mode: 'text', actorID: 1, batchFor: 10 })
 text.group((edit) => {
   edit.insert({ value: 'hello', at: 0 })
-  edit.replace('H', 0, 1)
+  edit.replace({ value: 'H', start: 0, end: 1 })
 })
 console.log(text.footage()) // 'Hello'
 text.destroy()
@@ -845,7 +845,7 @@ application predicates.
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-19T18:49:32.600Z · local run
+2026-12-19T19:00:51.865Z · local run
 
 The latest verification passed 611 Vitest tests and 342 compatibility checks.
 Coverage was not collected in the latest Vitest run.
@@ -854,7 +854,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-19T18:50:02.684Z · local run
+2026-12-19T19:01:24.129Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

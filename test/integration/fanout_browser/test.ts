@@ -50,14 +50,14 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
               violations.push(event.detail)
             )
           try {
-            left.replace(
-              mode === 'list' || mode === 'tuple' ? ['left'] : 'left',
-              mode === 'value' ? undefined : 0
-            )
-            right.replace(
-              mode === 'list' || mode === 'tuple' ? ['right'] : 'right',
-              mode === 'value' ? undefined : 0
-            )
+            left.replace({
+              value: mode === 'list' || mode === 'tuple' ? ['left'] : 'left',
+              start: mode === 'value' ? undefined : 0,
+            })
+            right.replace({
+              value: mode === 'list' || mode === 'tuple' ? ['right'] : 'right',
+              start: mode === 'value' ? undefined : 0,
+            })
             for (const packet of [...fromLeft, ...fromRight])
               forward.apply(packet)
             for (const packet of [...fromRight, ...fromLeft])

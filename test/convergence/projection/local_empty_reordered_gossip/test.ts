@@ -145,7 +145,9 @@ describe('local emptying and reordered gossip', () => {
             break
           case 2:
             delta = count
-              ? publish(peer, () => peer.replace([value], at, at + count))
+              ? publish(peer, () =>
+                  peer.replace({ value: [value], start: at, end: at + count })
+                )
               : publish(peer, () => peer.insert({ value: [value], at }))
             break
           case 3:
@@ -157,7 +159,11 @@ describe('local emptying and reordered gossip', () => {
           case 4:
             if (length)
               delta = publish(peer, () =>
-                peer.replace([value], at % length, (at % length) + 1)
+                peer.replace({
+                  value: [value],
+                  start: at % length,
+                  end: (at % length) + 1,
+                })
               )
             break
         }

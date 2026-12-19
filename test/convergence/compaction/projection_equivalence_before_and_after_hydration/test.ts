@@ -27,7 +27,7 @@ it.each([false, true])(
     })
     // A membership-only claim from another Actor keeps all masks unacknowledged.
     if (!compact) state.apply([state.id, acknowledgement([2])])
-    for (let i = 0; i < 8; ++i) state.replace([i], 1, 2)
+    for (let i = 0; i < 8; ++i) state.replace({ value: [i], start: 1, end: 2 })
     const expected = [1, 7, ...new Array(78).fill(79), 1]
     expect(state.length).toBe(81)
     expect(state.footage()).toEqual(expected)
@@ -124,8 +124,8 @@ describe('projection equivalence before and after hydration', () => {
       // Keep masks in the exported history while exercising the same visible edits.
       if (!compact) projection.apply([projection.id, acknowledgement([2])])
       projection.insert({ value: ['a', 'b'], at: 0 })
-      projection.replace(['x', 'y'], 0, 1)
-      projection.replace(['z'], 0, 2)
+      projection.replace({ value: ['x', 'y'], start: 0, end: 1 })
+      projection.replace({ value: ['z'], start: 0, end: 2 })
       const snapshot = structuredClone(projection.sequence())
       expect(
         sequenceInsertions(snapshot).some(

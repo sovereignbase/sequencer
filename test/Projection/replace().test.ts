@@ -22,7 +22,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
             if (mode === 'map') {
               for (const [key, value] of initial.entries())
                 projection.insert({ value, at: key })
-              projection.replace(inserted, start)
+              projection.replace({ value: inserted, start })
               const expected = new Map<number, unknown>(
                 initial.map((value, key) => [key, value])
               )
@@ -37,7 +37,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
               ).toEqual(expected)
             } else if (mode === 'value') {
               projection.insert({ value: initial })
-              projection.replace(inserted)
+              projection.replace({ value: inserted })
               expect(projection.frame()).toBe(inserted)
               expect(projection.length).toBe(1)
             } else {
@@ -45,11 +45,11 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
                 value: mode === 'text' ? text(initial) : initial,
                 at: 0,
               })
-              projection.replace(
-                mode === 'text' ? text(inserted) : inserted,
+              projection.replace({
+                value: mode === 'text' ? text(inserted) : inserted,
                 start,
-                end
-              )
+                end,
+              })
               const expected: (number | undefined)[] = initial.slice()
               if (mode === 'tuple') {
                 for (let i = start; i < end; ++i) expected[i] = undefined
@@ -74,7 +74,9 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
       const projection = create(mode)
       try {
         projection.insert({ value: 'original', at: 0 })
-        expect(() => projection.replace(null)).toThrow(SequencerError)
+        expect(() => projection.replace({ value: null })).toThrow(
+          SequencerError
+        )
         expect(projection.footage()).toBe('original')
       } finally {
         projection.destroy()
@@ -99,10 +101,10 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
       })
       const before = projection.footage()
       expect(() =>
-        projection.replace(
-          mode === 'list' || mode === 'tuple' ? ['bad'] : 'bad',
-          mode === 'map' ? 'key' : undefined
-        )
+        projection.replace({
+          value: mode === 'list' || mode === 'tuple' ? ['bad'] : 'bad',
+          start: mode === 'map' ? 'key' : undefined,
+        })
       ).toThrow(SequencerError)
       expect(projection.footage()).toEqual(before)
     } finally {
@@ -122,11 +124,11 @@ describe('Projection.replace() unsupported ranges', () => {
           at: mode === 'map' ? 'key' : undefined,
         })
         expect(() =>
-          projection.replace(
-            'after',
-            mode === 'map' ? 'key' : undefined,
-            1 as never
-          )
+          projection.replace({
+            value: 'after',
+            start: mode === 'map' ? 'key' : undefined,
+            end: 1 as never,
+          })
         ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
         expect(projection.footage()).toEqual(
           mode === 'map' ? ['before'] : 'before'
@@ -140,9 +142,9 @@ describe('Projection.replace() unsupported ranges', () => {
   it('rejects a Value start position', () => {
     const projection = create('value')
     try {
-      expect(() => projection.replace('after', 0 as never)).toThrowError(
-        expect.objectContaining({ code: 'CALLER_ERROR' })
-      )
+      expect(() =>
+        projection.replace({ value: 'after', start: 0 as never })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       expect(projection.footage()).toBeUndefined()
     } finally {
       projection.destroy()
@@ -157,9 +159,9 @@ describe('Projection.replace() unsupported ranges', () => {
     })
     try {
       projection.insert({ value: [1, 2], at: 0 })
-      expect(() => projection.replace([3, 4], 1, 2)).toThrowError(
-        expect.objectContaining({ code: 'CALLER_ERROR' })
-      )
+      expect(() =>
+        projection.replace({ value: [3, 4], start: 1, end: 2 })
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
       expect(projection.footage()).toEqual([1, 2])
     } finally {
       projection.destroy()
@@ -176,7 +178,7 @@ describe('Projection.replace() fixed Tuple default range', () => {
     })
     try {
       projection.insert({ value: [1, 2], at: 0 })
-      projection.replace([3])
+      projection.replace({ value: [3] })
       expect(projection.footage()).toEqual([3, undefined])
     } finally {
       projection.destroy()

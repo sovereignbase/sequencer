@@ -86,13 +86,15 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         for (const peer of peers) expect(view(peer)).toEqual(view(first))
 
         for (const queue of outgoing.values()) queue.length = 0
-        first.replace(
-          mode === 'text' || mode === 'map' || mode === 'value' ? '!' : ['!'],
-          mode === 'value' ? undefined : 0,
-          mode === 'map' || mode === 'value'
-            ? undefined
-            : Math.min(1, first.length)
-        )
+        first.replace({
+          value:
+            mode === 'text' || mode === 'map' || mode === 'value' ? '!' : ['!'],
+          start: mode === 'value' ? undefined : 0,
+          end:
+            mode === 'map' || mode === 'value'
+              ? undefined
+              : Math.min(1, first.length),
+        })
         const boundary = outgoing.get(first)!.splice(0)
         for (const peer of peers)
           for (const packet of boundary) peer.apply(packet)
@@ -155,10 +157,10 @@ function edit(peer: Peer, selector: number, ordinal: number, value: string) {
     input = mode === 'text' || scalar ? value : [value]
   if (scalar) {
     if (ordinal % 3 === 1) peer.remove({ start: at })
-    else peer.replace(input, at)
+    else peer.replace({ value: input, start: at })
   } else if (!length || at === length || ordinal % 3 === 0)
     peer.insert({ value: input, at })
   else if (ordinal % 3 === 1)
     peer.remove({ start: at, end: (at as number) + 1 })
-  else peer.replace(input, at, (at as number) + 1)
+  else peer.replace({ value: input, start: at, end: (at as number) + 1 })
 }

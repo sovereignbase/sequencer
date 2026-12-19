@@ -105,7 +105,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.replace(['v', 'w', 'x'], 0, 3)
+    projection.replace({ value: ['v', 'w', 'x'], start: 0, end: 3 })
     expect_projection(projection, [
       'v',
       'w',
@@ -167,7 +167,7 @@ describe('local editing lifecycle', () => {
       'q',
       'r',
     ])
-    projection.replace(['y', 'z'], 10, 12)
+    projection.replace({ value: ['y', 'z'], start: 10, end: 12 })
     expect_projection(projection, [
       'g',
       'h',

@@ -716,7 +716,11 @@ describe('Randomized incoming data', () => {
                   editor.remove({ start: at, end: at + count })
                   model.splice(at, count)
                 } else {
-                  editor.replace(edit.values, at, at + count)
+                  editor.replace({
+                    value: edit.values,
+                    start: at,
+                    end: at + count,
+                  })
                   model.splice(at, count, ...edit.values)
                 }
               }
@@ -817,7 +821,7 @@ describe('Mode-specific incoming shapes', () => {
       })
       source.group((edit) => {
         edit.insert({ value: 1, at: mode === 'map' ? 'a' : undefined })
-        edit.replace(2, mode === 'map' ? 'b' : undefined)
+        edit.replace({ value: 2, start: mode === 'map' ? 'b' : undefined })
       })
       const entry = packet[1] as unknown[]
       expect(

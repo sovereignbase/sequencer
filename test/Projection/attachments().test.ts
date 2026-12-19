@@ -241,7 +241,12 @@ describe('Projection.attachments() validation', () => {
           attachment: 'bold',
         })
         expect(() =>
-          projection.replace(mode === 'text' ? 'y' : ['y'], 0, 1, 42)
+          projection.replace({
+            value: mode === 'text' ? 'y' : ['y'],
+            start: 0,
+            end: 1,
+            attachment: 42,
+          })
         ).toThrowError(
           expect.objectContaining({ code: 'ATTACHMENT_VALIDATION_FAILED' })
         )
@@ -315,7 +320,12 @@ describe.each(['list', 'text'] as const)(
                   ...values.map((value) => ({ value, attachment }))
                 )
               } else if (edit.kind === 1) {
-                source.replace(input, at, end, edit.attachment)
+                source.replace({
+                  value: input,
+                  start: at,
+                  end,
+                  attachment: edit.attachment,
+                })
                 model.splice(
                   at,
                   end - at,

@@ -161,7 +161,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   online.push(
     accepted(
       publish(online_2, () =>
-        online_2.replace(['online-2'], online_2.length - 1)
+        online_2.replace({ value: ['online-2'], start: online_2.length - 1 })
       )
     )
   )
@@ -222,7 +222,10 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
     ),
     accepted(
       publish(offline_2, () =>
-        offline_2.replace(['offline-2-2'], offline_2.length - 1)
+        offline_2.replace({
+          value: ['offline-2-2'],
+          start: offline_2.length - 1,
+        })
       )
     ),
   ]
@@ -254,7 +257,10 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
     ),
     accepted(
       publish(offline_3, () =>
-        offline_3.replace(['offline-3-2'], offline_3.length - 1)
+        offline_3.replace({
+          value: ['offline-3-2'],
+          start: offline_3.length - 1,
+        })
       )
     ),
   ]

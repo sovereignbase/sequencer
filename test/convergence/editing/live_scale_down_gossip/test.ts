@@ -112,7 +112,11 @@ const primaryWorkload = (runtime: Runtime): void => {
     runtime.state,
     runtime.peer,
     publish(runtime.state, () =>
-      runtime.state.replace(values, frameIndex, frameIndex + strip.length)
+      runtime.state.replace({
+        value: values,
+        start: frameIndex,
+        end: frameIndex + strip.length,
+      })
     )
   )
   runtime.strips.replace(stripIndex, {
@@ -138,7 +142,11 @@ const peerReplacement = (runtime: Runtime): void => {
     runtime.peer,
     runtime.state,
     publish(runtime.peer, () =>
-      runtime.peer.replace(values, frameIndex, frameIndex + strip.length)
+      runtime.peer.replace({
+        value: values,
+        start: frameIndex,
+        end: frameIndex + strip.length,
+      })
     )
   )
   runtime.strips.replace(stripIndex, {

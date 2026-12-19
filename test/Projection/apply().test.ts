@@ -182,7 +182,7 @@ describe('Projection.apply() dictionary keys', () => {
       for (const packet of authoredA) b.apply(packet)
       for (const packet of authoredB) a.apply(packet)
       fromA.length = 0
-      a.replace(3, 'shared')
+      a.replace({ value: 3, start: 'shared' })
       for (const packet of fromA) b.apply(packet)
       expect(violations).toEqual([])
       expect(a.frame({ at: 'shared' })).toBe(3)

@@ -85,7 +85,7 @@ describe('same actor in multiple replicas', () => {
       left.insert({ value: ['left-0', 'left-1'], at: 1 })
     )
     const leftReplace = publish(left, () =>
-      left.replace(['left-r0', 'left-r1'], 2, 4)
+      left.replace({ value: ['left-r0', 'left-r1'], start: 2, end: 4 })
     )
     const rightInsert = publish(right, () =>
       right.insert({ value: ['right-0', 'right-1'], at: 3 })
@@ -107,7 +107,9 @@ describe('same actor in multiple replicas', () => {
     const leftTail = publish(left, () =>
       left.insert({ value: ['left-tail'], at: left.length })
     )
-    const rightHead = publish(right, () => right.replace(['right-head'], 0, 1))
+    const rightHead = publish(right, () =>
+      right.replace({ value: ['right-head'], start: 0, end: 1 })
+    )
     gossip(right, left, rightHead)
     gossip(left, right, leftTail)
     /**

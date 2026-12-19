@@ -117,9 +117,10 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
             ? undefined
             : Math.min(length, (at as number) + 1),
       })
-    else if (mode === 'map' || mode === 'value') author.replace(text, at)
+    else if (mode === 'map' || mode === 'value')
+      author.replace({ value: text, start: at })
     else if (mixed && (at as number) < length && i % 4 === 1)
-      author.replace(value, at, (at as number) + 1)
+      author.replace({ value, start: at, end: (at as number) + 1 })
     else author.insert({ value, at })
     updates.push(...watch(author).outgoing.splice(0))
   }

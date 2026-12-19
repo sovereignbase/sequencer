@@ -228,7 +228,7 @@ function prepare(
         operation === 'apply.replace' ||
         operation === 'apply.duplicateReplace'
       )
-        sender.replace(payloads[index], at, at + 1)
+        sender.replace({ value: payloads[index], start: at, end: at + 1 })
       else sender.insert({ value: payloads[index], at: sender.length })
       updates.push(...channel.outgoing.splice(0))
     }
@@ -291,7 +291,7 @@ function prepare(
       case 'replace.random':
       case 'replace.sameIndex': {
         const at = position(operation, index)
-        return state.replace(payloads[index], at, at + 1)
+        return state.replace({ value: payloads[index], start: at, end: at + 1 })
       }
       case 'frame.head':
       case 'frame.tail':

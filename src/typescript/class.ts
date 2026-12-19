@@ -1,18 +1,22 @@
+import type { Sequence } from './types/data.js'
+
 import type {
-  Configuration,
-  Sequence,
-  Footage,
   Editor,
-  Frame,
+  Attachments,
+  FrameResult,
   FootageResult,
   ProjectionEventMap,
   ProjectionEventListenerFor,
+} from './types/runtime.js'
+
+import type {
   Mode,
-  Attachments,
+  Configuration,
+  FootageValidator,
   AttachmentsParams,
   FrameParams,
-  FootageValidator,
-} from './types/type.js'
+} from './types/parameters.js'
+
 import {
   apply,
   merge,
@@ -75,7 +79,7 @@ export class Projection<
     try {
       if (
         !config ||
-        !['dict', 'list', 'text', 'tuple', 'value'].includes(config.mode) ||
+        !['map', 'list', 'text', 'tuple', 'value'].includes(config.mode) ||
         !Number.isInteger(config.actorID) ||
         config.actorID < 0 ||
         config.actorID > 0xffffffff
@@ -173,9 +177,9 @@ export class Projection<
     }
   }
 
-  /** Returns Dict keys or flat [inclusiveStart, exclusiveEnd, attachment, ...] ranges. */
+  /** Returns map keys or flat [inclusiveStart, exclusiveEnd, attachment, ...] ranges. */
   public attachments(
-    params?: M extends 'dict' ? never : AttachmentsParams
+    params?: M extends 'map' ? never : AttachmentsParams
   ): Attachments<A, M, K> {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
@@ -185,11 +189,11 @@ export class Projection<
           'attachments() is not supported in this mode.'
         )
       const { inclusiveStart, exclusiveEnd } = params ?? {}
-      if (this.mode === 'dict') {
+      if (this.mode === 'map') {
         if (inclusiveStart !== undefined || exclusiveEnd !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
-            'Dictionary keys do not have range positions.'
+            'Map keys do not have range positions.'
           )
       } else assertRange(this, inclusiveStart, exclusiveEnd)
       return attachments(
@@ -205,7 +209,7 @@ export class Projection<
   /** Reads a frame, optionally paired with its attachment. */
   public frame<WithAttachment extends boolean = false>(
     params?: FrameParams<M, WithAttachment, K>
-  ): Frame<F, A, WithAttachment, M, K> {
+  ): FrameResult<F, A, WithAttachment, M, K> {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
       const { at, withAttachment } = params ?? {}
@@ -219,7 +223,7 @@ export class Projection<
           'CALLER_ERROR',
           'withAttachment must be a boolean and is not supported in tuple or value mode.'
         )
-      if (this.mode === 'dict') {
+      if (this.mode === 'map') {
         if (at !== undefined) assertKey(this, at)
       } else if (
         at !== undefined &&
@@ -232,7 +236,7 @@ export class Projection<
           'CALLER_ERROR',
           'at must be a non-negative index within the Projection.'
         )
-      return frame(this, at ?? 0, withAttachment) as Frame<
+      return frame(this, at ?? 0, withAttachment) as FrameResult<
         F,
         A,
         WithAttachment,
@@ -246,8 +250,8 @@ export class Projection<
 
   /** Reads Footage, optionally paired with its attachments. */
   public footage<WithAttachments extends boolean = false>(
-    inclusiveStart?: M extends 'dict' | 'value' ? never : number,
-    exclusiveEnd?: M extends 'dict' | 'value' ? never : number,
+    inclusiveStart?: M extends 'map' | 'value' ? never : number,
+    exclusiveEnd?: M extends 'map' | 'value' ? never : number,
     withAttachments?: M extends 'tuple' | 'value' ? never : WithAttachments
   ): FootageResult<F, M, A, WithAttachments, K> {
     try {
@@ -262,7 +266,7 @@ export class Projection<
           'CALLER_ERROR',
           'withAttachments is not supported in this mode or is not a boolean.'
         )
-      if (this.mode === 'dict' || this.mode === 'value') {
+      if (this.mode === 'map' || this.mode === 'value') {
         if (inclusiveStart !== undefined || exclusiveEnd !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
@@ -314,12 +318,12 @@ export class Projection<
   /** Inserts Footage at a visible boundary, or writes values at stable tuple indices. */
   public insert(
     value: Footage<F, M>,
-    at?: M extends 'dict' ? K : M extends 'value' ? never : number,
-    attachment?: M extends 'tuple' | 'dict' | 'value' ? never : A
+    at?: M extends 'map' ? K : M extends 'value' ? never : number,
+    attachment?: M extends 'tuple' | 'map' | 'value' ? never : A
   ): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (this.mode === 'dict') assertKey(this, at)
+      if (this.mode === 'map') assertKey(this, at)
       else if (this.mode === 'value') {
         if (at !== undefined)
           throw new SequencerError(
@@ -344,18 +348,18 @@ export class Projection<
     }
   }
 
-  /** Removes a half-open range, a dictionary key, or the current value. */
+  /** Removes a half-open range, a map key, or the current value. */
   public remove(
-    start?: M extends 'dict' ? K : M extends 'value' ? never : number,
-    end?: M extends 'dict' | 'value' ? never : number
+    start?: M extends 'map' ? K : M extends 'value' ? never : number,
+    end?: M extends 'map' | 'value' ? never : number
   ): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (this.mode === 'dict') {
+      if (this.mode === 'map') {
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
-            'Dictionary keys do not have range ends.'
+            'mapionary keys do not have range ends.'
           )
         if (start !== undefined) assertKey(this, start)
       } else if (this.mode === 'value') {
@@ -368,20 +372,20 @@ export class Projection<
     }
   }
 
-  /** Replaces a half-open range, a dictionary key, or the current value. */
+  /** Replaces a half-open range, a mapionary key, or the current value. */
   public replace(
     value: Footage<F, M>,
-    start?: M extends 'dict' ? K : M extends 'value' ? never : number,
-    end?: M extends 'dict' | 'value' ? never : number,
-    attachment?: M extends 'dict' | 'tuple' | 'value' ? never : A
+    start?: M extends 'map' ? K : M extends 'value' ? never : number,
+    end?: M extends 'map' | 'value' ? never : number,
+    attachment?: M extends 'map' | 'tuple' | 'value' ? never : A
   ): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (this.mode === 'dict') {
+      if (this.mode === 'map') {
         if (end !== undefined)
           throw new SequencerError(
             'CALLER_ERROR',
-            'Dictionary keys do not have range ends.'
+            'mapionary keys do not have range ends.'
           )
         assertKey(this, start)
       } else if (this.mode === 'value') {
@@ -547,118 +551,134 @@ export class Projection<
       throw unknownError(cause, 'dispatchEvent')
     }
   }
-}
 
-export type * from './types/type.js'
-export { SequencerError, type SequencerErrorCode } from './errors/class.js'
+  /**
+   *  █████╗ ███████╗███████╗███████╗██████╗ ████████╗██╗ ██████╗ ███╗   ██╗███████╗
+   * ██╔══██╗██╔════╝██╔════╝██╔════╝██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║██╔════╝
+   * ███████║███████╗███████╗█████╗  ██████╔╝   ██║   ██║██║   ██║██╔██╗ ██║███████╗
+   * ██╔══██║╚════██║╚════██║██╔══╝  ██╔══██╗   ██║   ██║██║   ██║██║╚██╗██║╚════██║
+   * ██║  ██║███████║███████║███████╗██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║███████║
+   * ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+   */
 
-function assertKey<M extends Mode, F, A, K extends Autonymous>(
-  projection: Projection<M, F, A, K>,
-  key: unknown
-): void {
-  if (
-    typeof key !== 'string' &&
-    (typeof key !== 'number' || !Number.isFinite(key))
-  )
-    throw new SequencerError(
-      'CALLER_ERROR',
-      'Dictionary keys must be strings or finite numbers.'
-    )
-  const validator = projection.attachmentConfig?.validator as
-    ((key: unknown, owner: unknown) => boolean) | undefined
-  if (validator && !validator(key, projection))
-    throw new SequencerError('ATTACHMENT_VALIDATION_FAILED')
-}
-function assertRange<M extends Mode, F, A, K extends Autonymous>(
-  projection: Projection<M, F, A, K>,
-  start: unknown,
-  end: unknown
-): void {
-  const length = projection.length
-  if (
-    (start !== undefined &&
-      (typeof start !== 'number' ||
-        !Number.isInteger(start) ||
-        start < 0 ||
-        start > length)) ||
-    (end !== undefined &&
-      (typeof end !== 'number' ||
-        !Number.isInteger(end) ||
-        end < 0 ||
-        end > length)) ||
-    ((start as number | undefined) ?? 0) >
-      ((end as number | undefined) ?? length)
-  )
-    throw new SequencerError(
-      'CALLER_ERROR',
-      'The half-open range must be within Projection.length.'
-    )
-}
-function assertFootage<M extends Mode, F, A, K extends Autonymous>(
-  projection: Projection<M, F, A, K>,
-  value: unknown,
-  at: unknown,
-  attachment: unknown
-): void {
-  const { mode, isValidFootage } = projection
-  if (mode === 'text') {
-    if (typeof value !== 'string')
-      throw new SequencerError('CALLER_ERROR', 'Text Footage must be a string.')
-  } else if (mode === 'dict' || mode === 'value') {
+  /** */
+  private assertKey<M extends Mode, F, A, K extends Autonymous>(
+    projection: Projection<M, F, A, K>,
+    key: unknown
+  ): void {
     if (
-      value !== undefined &&
-      isValidFootage &&
-      !(mode === 'dict'
-        ? (
-            isValidFootage as (
-              key: unknown,
-              value: unknown,
-              owner: unknown
-            ) => boolean
-          )(at, value, projection)
-        : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
-            value,
-            projection
-          ))
+      typeof key !== 'string' &&
+      (typeof key !== 'number' || !Number.isFinite(key))
     )
-      throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
-  } else {
-    if (!Array.isArray(value))
       throw new SequencerError(
         'CALLER_ERROR',
-        'List and tuple Footage must be arrays.'
-      )
-    if (isValidFootage)
-      for (let i = 0; i < value.length; ++i) {
-        const frame = value[i]
-        if (
-          frame !== undefined &&
-          !(mode === 'tuple'
-            ? (
-                isValidFootage as (
-                  index: number,
-                  value: unknown,
-                  owner: unknown
-                ) => boolean
-              )((at as number) + i, frame, projection)
-            : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
-                frame,
-                projection
-              ))
-        )
-          throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
-      }
-  }
-  if (attachment !== undefined) {
-    if (mode === 'tuple' || mode === 'dict' || mode === 'value')
-      throw new SequencerError(
-        'CALLER_ERROR',
-        'This mode does not support attachments.'
+        'mapionary keys must be strings or finite numbers.'
       )
     const validator = projection.attachmentConfig?.validator as
-      ((value: unknown, owner: unknown) => boolean) | undefined
-    if (validator && !validator(attachment, projection))
+      ((key: unknown, owner: unknown) => boolean) | undefined
+    if (validator && !validator(key, projection))
       throw new SequencerError('ATTACHMENT_VALIDATION_FAILED')
   }
-  if (projection.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+
+  /** */
+  private assertRange<M extends Mode, F, A, K extends Autonymous>(
+    projection: Projection<M, F, A, K>,
+    start: unknown,
+    end: unknown
+  ): void {
+    const length = projection.length
+    if (
+      (start !== undefined &&
+        (typeof start !== 'number' ||
+          !Number.isInteger(start) ||
+          start < 0 ||
+          start > length)) ||
+      (end !== undefined &&
+        (typeof end !== 'number' ||
+          !Number.isInteger(end) ||
+          end < 0 ||
+          end > length)) ||
+      ((start as number | undefined) ?? 0) >
+        ((end as number | undefined) ?? length)
+    )
+      throw new SequencerError(
+        'CALLER_ERROR',
+        'The half-open range must be within Projection.length.'
+      )
+  }
+
+  private assertFootage<M extends Mode, F, A, K extends Autonymous>(
+    projection: Projection<M, F, A, K>,
+    value: unknown,
+    at: unknown,
+    attachment: unknown
+  ): void {
+    const { mode, isValidFootage } = projection
+    if (mode === 'text') {
+      if (typeof value !== 'string')
+        throw new SequencerError(
+          'CALLER_ERROR',
+          'Text Footage must be a string.'
+        )
+    } else if (mode === 'map' || mode === 'value') {
+      if (
+        value !== undefined &&
+        isValidFootage &&
+        !(mode === 'map'
+          ? (
+              isValidFootage as (
+                key: unknown,
+                value: unknown,
+                owner: unknown
+              ) => boolean
+            )(at, value, projection)
+          : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
+              value,
+              projection
+            ))
+      )
+        throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
+    } else {
+      if (!Array.isArray(value))
+        throw new SequencerError(
+          'CALLER_ERROR',
+          'List and tuple Footage must be arrays.'
+        )
+      if (isValidFootage)
+        for (let i = 0; i < value.length; ++i) {
+          const frame = value[i]
+          if (
+            frame !== undefined &&
+            !(mode === 'tuple'
+              ? (
+                  isValidFootage as (
+                    index: number,
+                    value: unknown,
+                    owner: unknown
+                  ) => boolean
+                )((at as number) + i, frame, projection)
+              : (isValidFootage as (value: unknown, owner: unknown) => boolean)(
+                  frame,
+                  projection
+                ))
+          )
+            throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
+        }
+    }
+    if (attachment !== undefined) {
+      if (mode === 'tuple' || mode === 'map' || mode === 'value')
+        throw new SequencerError(
+          'CALLER_ERROR',
+          'This mode does not support attachments.'
+        )
+      const validator = projection.attachmentConfig?.validator as
+        ((value: unknown, owner: unknown) => boolean) | undefined
+      if (validator && !validator(attachment, projection))
+        throw new SequencerError('ATTACHMENT_VALIDATION_FAILED')
+    }
+    if (projection.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
+  }
 }
+
+export type * from './types/runtime.js'
+export { SequencerError, type SequencerErrorCode } from './errors/class.js'

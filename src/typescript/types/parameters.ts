@@ -1,0 +1,202 @@
+import type { Projection } from '../class.js'
+import type { Autonymous } from '@sovereignbase/utils'
+
+/** Validates incoming Footage at a stable key. */
+export type MapFootageValidator<K extends Autonymous, F> = (
+  key: K,
+  footage: unknown,
+  projection: Projection<'map', F, never, K>
+) => footage is F
+//
+
+/** Validates an incoming List value. */
+export type ListFootageValidator<F, A> = (
+  footage: unknown,
+  projection: Projection<'list', F, A>
+) => footage is F
+//
+
+/** Validates incoming Footage at a stable index. */
+export type TupleFootageValidator<F> = (
+  index: number,
+  footage: unknown,
+  projection: Projection<'tuple', F>
+) => footage is F
+//
+
+/** Validates incoming Value Footage. */
+export type ValueFootageValidator<F> = (
+  footage: unknown,
+  projection: Projection<'value', F>
+) => footage is F
+//
+
+export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
+  map: MapFootageValidator<K, F>
+  list: ListFootageValidator<F, A>
+  tuple: TupleFootageValidator<F>
+  text: never
+  value: ValueFootageValidator<F>
+}[M]
+
+/** Validates incoming Attachment data. */
+export type AttachmentValidator<F, A> = (
+  attachment: unknown,
+  projection: Projection<Mode, F, A>
+) => attachment is A
+//
+
+/**
+ * ██████╗  █████╗ ██████╗  █████╗ ███╗   ███╗███████╗████████╗███████╗██████╗ ███████╗
+ * ██╔══██╗██╔══██╗██╔══██╗██╔══██╗████╗ ████║██╔════╝╚══██╔══╝██╔════╝██╔══██╗██╔════╝
+ * ██████╔╝███████║██████╔╝███████║██╔████╔██║█████╗     ██║   █████╗  ██████╔╝███████╗
+ * ██╔═══╝ ██╔══██║██╔══██╗██╔══██║██║╚██╔╝██║██╔══╝     ██║   ██╔══╝  ██╔══██╗╚════██║
+ * ██║     ██║  ██║██║  ██║██║  ██║██║ ╚═╝ ██║███████╗   ██║   ███████╗██║  ██║███████║
+ * ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚══════╝
+ */
+
+/**
+ * Projection configuration.
+ *
+ * @typeParam F - Footage value type.
+ * @typeParam A - Attachment value type.
+ */
+export type Configuration<
+  M extends Mode,
+  F,
+  A = never,
+  K extends Autonymous = Autonymous,
+> = {
+  mode: M
+
+  /** Validates incoming Footage according to the projection mode. */
+  isValidFootage?: FootageValidator<M, F, A, K>
+} & (
+  | {
+      /** Projects a dynamic Mapionary of key-value pairs. */
+      mode: 'map'
+
+      /** Validates Mapionary keys. */
+      attachments?: {
+        validator?: (
+          key: unknown,
+          projection: Projection<'map', F, never, K>
+        ) => key is K
+      }
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Collects Gossip for this many milliseconds after the first edit.*/
+      batchFor?: number
+    }
+  | {
+      /** Projects a dynamic list of values. */
+      mode: 'list'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Enables attachments and configures their behavior. */
+      attachments?: {
+        /**
+         * Inherits the attachment of the preceding Frame,
+         * or the first Frame when inserting at index 0.
+         */
+        inheritance?: boolean
+
+        /** Validates incoming attachment shape. */
+        validator?: AttachmentValidator<F, A>
+      }
+
+      /** Collects Gossip for this many milliseconds after the first edit.*/
+      batchFor?: number
+    }
+  | {
+      /** Projects a dynamic text document. */
+      mode: 'text'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Enables attachments and configures their behavior. */
+      attachments?: {
+        /**
+         * Inherits the attachment of the preceding Frame,
+         * or the first Frame when inserting at index 0.
+         */
+        inheritance?: boolean
+
+        /** Validates incoming attachment shape. */
+        validator?: AttachmentValidator<F, A>
+      }
+
+      /** Collects Gossip for this many milliseconds after the first edit.*/
+      batchFor?: number
+    }
+  | {
+      /** Projects independently resolved values at stable indices. */
+      mode: 'tuple'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Maximum tuple length. Omit to allow dynamic growth. */
+      maxLength?: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Collects Gossip for this many milliseconds after the first edit.*/
+      batchFor?: number
+    }
+  | {
+      /** Projects independently resolved value. */
+      mode: 'value'
+
+      /** Identifies the local actor. */
+      actorID: number
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
+      /** Collects Gossip for this many milliseconds after the first edit.*/
+      batchFor?: number
+    }
+)
+
+//
+
+/** Supported projection modes. */
+export type Mode = 'map' | 'list' | 'text' | 'tuple' | 'value'
+
+/** */
+export type AttachmentsParams = {
+  inclusiveStart?: number
+  exclusiveEnd?: number
+}
+
+/** */
+export type FrameParams<
+  M extends Mode,
+  WithAttachment extends boolean = false,
+  K extends Autonymous = Autonymous,
+> = {
+  at?: M extends 'map' ? K : M extends 'value' ? 0 : number
+  withAttachment?: WithAttachment
+} & (M extends 'tuple' | 'value'
+  ? true extends WithAttachment
+    ? never
+    : { withAttachment?: never }
+  : true extends WithAttachment
+    ? { withAttachment: WithAttachment }
+    : unknown)

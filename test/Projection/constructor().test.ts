@@ -9,7 +9,7 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
         const projection = new Projection({ mode, actorID })
         try {
           expect(projection.mode).toBe(mode)
-          expect(projection.id).toMatch(/^[\w-]{22}$/)
+          expect(projection.id).toMatch(/^[\w-]{32}$/)
           expect(projection.length).toBe(0)
           expect(projection.frame()).toBeUndefined()
         } finally {

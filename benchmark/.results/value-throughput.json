@@ -2,9 +2,11 @@
   "schemaVersion": 1,
   "suite": "throughput",
   "mode": "value",
-  "generatedAt": "2026-12-20T14:33:09.760Z",
+  "generatedAt": "2026-12-20T16:38:39.506Z",
   "environment": "Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
   "runs": 3,
+  "warmupMilliseconds": 25,
+  "minimumMilliseconds": 100,
   "settings": {
     "applicationValidation": false,
     "attachments": false,
@@ -16,528 +18,552 @@
       "scale": 1,
       "frameCount": 1,
       "operation": "create.empty",
-      "calls": 4096,
-      "totalNanoseconds": 49184800
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "create.sequence",
-      "calls": 4096,
-      "totalNanoseconds": 44588600
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "group",
-      "calls": 4096,
-      "totalNanoseconds": 35078800
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.remove",
-      "calls": 803,
-      "totalNanoseconds": 10000300.000000019
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.replace",
-      "calls": 4096,
-      "totalNanoseconds": 24072100
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.duplicate",
-      "calls": 4096,
-      "totalNanoseconds": 18292500
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "merge.duplicate",
-      "calls": 8192,
-      "totalNanoseconds": 13583700
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "sequence",
-      "calls": 8192,
-      "totalNanoseconds": 12173600
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "footage",
-      "calls": 24576,
-      "totalNanoseconds": 11520000
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "length",
-      "calls": 65536,
-      "totalNanoseconds": 10108099.999999998
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.head",
-      "calls": 102400,
-      "totalNanoseconds": 10112300.000000002
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.middle",
-      "calls": 24576,
-      "totalNanoseconds": 10525100
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.random",
-      "calls": 86016,
-      "totalNanoseconds": 11728899.999999998
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.sameIndex",
-      "calls": 61440,
-      "totalNanoseconds": 10169300
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.tail",
-      "calls": 53248,
-      "totalNanoseconds": 10071200.000000002
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.head",
-      "calls": 4096,
-      "totalNanoseconds": 17804600
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.middle",
-      "calls": 4096,
-      "totalNanoseconds": 48399200
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.random",
-      "calls": 4096,
-      "totalNanoseconds": 14393600
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.sameIndex",
-      "calls": 4096,
-      "totalNanoseconds": 12874300
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.tail",
-      "calls": 4096,
-      "totalNanoseconds": 13877200
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "insert.random",
-      "calls": 4096,
-      "totalNanoseconds": 25848000
-    },
-    {
-      "run": 1,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "remove.index",
-      "calls": 1589,
-      "totalNanoseconds": 10005299.99999998
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "create.empty",
-      "calls": 4096,
-      "totalNanoseconds": 31691400
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "create.sequence",
-      "calls": 4096,
-      "totalNanoseconds": 27863100
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "group",
-      "calls": 4096,
-      "totalNanoseconds": 17584900
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.remove",
-      "calls": 1620,
-      "totalNanoseconds": 10002599.999999965
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.replace",
-      "calls": 4096,
-      "totalNanoseconds": 20765800
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.duplicate",
-      "calls": 8192,
-      "totalNanoseconds": 18637999.999999996
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "merge.duplicate",
-      "calls": 8192,
-      "totalNanoseconds": 10399600
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "sequence",
       "calls": 12288,
-      "totalNanoseconds": 12524000
+      "totalNanoseconds": 117919500
     },
     {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "footage",
-      "calls": 28672,
-      "totalNanoseconds": 10476300
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "length",
-      "calls": 32768,
-      "totalNanoseconds": 10866100
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.head",
-      "calls": 61440,
-      "totalNanoseconds": 10003899.999999998
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.middle",
-      "calls": 28672,
-      "totalNanoseconds": 10242900
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.random",
-      "calls": 61440,
-      "totalNanoseconds": 10457300
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.sameIndex",
-      "calls": 57344,
-      "totalNanoseconds": 10504100.000000002
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "frame.tail",
-      "calls": 45056,
-      "totalNanoseconds": 10221300.000000002
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.head",
-      "calls": 4096,
-      "totalNanoseconds": 16179200.000000002
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.middle",
-      "calls": 4096,
-      "totalNanoseconds": 11819400
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.random",
-      "calls": 4096,
-      "totalNanoseconds": 15489200
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.sameIndex",
-      "calls": 4096,
-      "totalNanoseconds": 20620300
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "replace.tail",
-      "calls": 8192,
-      "totalNanoseconds": 15539600
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "insert.random",
-      "calls": 8192,
-      "totalNanoseconds": 16974800.000000004
-    },
-    {
-      "run": 2,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "remove.index",
-      "calls": 2429,
-      "totalNanoseconds": 10001600.000000153
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "create.empty",
-      "calls": 4096,
-      "totalNanoseconds": 27337800
-    },
-    {
-      "run": 3,
+      "run": 1,
       "scale": 1,
       "frameCount": 1,
       "operation": "create.sequence",
-      "calls": 4096,
-      "totalNanoseconds": 20046700
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "group",
-      "calls": 4096,
-      "totalNanoseconds": 13546700
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.remove",
-      "calls": 1199,
-      "totalNanoseconds": 10032400.000000013
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.replace",
-      "calls": 4096,
-      "totalNanoseconds": 20018500
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "apply.duplicate",
-      "calls": 4096,
-      "totalNanoseconds": 11752200
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "merge.duplicate",
-      "calls": 4096,
-      "totalNanoseconds": 10408400
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "sequence",
-      "calls": 12288,
-      "totalNanoseconds": 19746400
-    },
-    {
-      "run": 3,
-      "scale": 1,
-      "frameCount": 1,
-      "operation": "footage",
       "calls": 16384,
-      "totalNanoseconds": 10673300.000000002
+      "totalNanoseconds": 110896000
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "group",
+      "calls": 20480,
+      "totalNanoseconds": 122735999.99999999
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.insert",
+      "calls": 8192,
+      "totalNanoseconds": 138731800
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.remove",
+      "calls": 13319,
+      "totalNanoseconds": 100003000.0000005
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.replace",
+      "calls": 28672,
+      "totalNanoseconds": 121933100
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.duplicate",
+      "calls": 32768,
+      "totalNanoseconds": 105237600
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "merge.duplicate",
+      "calls": 110592,
+      "totalNanoseconds": 101613500
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "sequence",
+      "calls": 139264,
+      "totalNanoseconds": 102109099.99999999
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "footage",
+      "calls": 880640,
+      "totalNanoseconds": 100101499.99999999
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "length",
+      "calls": 2510848,
+      "totalNanoseconds": 100081600.00000001
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.head",
+      "calls": 1974272,
+      "totalNanoseconds": 100091299.99999993
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.middle",
+      "calls": 1798144,
+      "totalNanoseconds": 100000099.99999991
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.random",
+      "calls": 1687552,
+      "totalNanoseconds": 100140399.99999988
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.sameIndex",
+      "calls": 1437696,
+      "totalNanoseconds": 100061600.00000006
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.tail",
+      "calls": 1187840,
+      "totalNanoseconds": 100001000.00000012
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.head",
+      "calls": 49152,
+      "totalNanoseconds": 100128199.99999999
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.middle",
+      "calls": 40960,
+      "totalNanoseconds": 106036500.00000001
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.random",
+      "calls": 32768,
+      "totalNanoseconds": 100697600
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.sameIndex",
+      "calls": 45056,
+      "totalNanoseconds": 123731800
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.tail",
+      "calls": 45056,
+      "totalNanoseconds": 100342900
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "insert.random",
+      "calls": 45056,
+      "totalNanoseconds": 101649499.99999999
+    },
+    {
+      "run": 1,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "remove.index",
+      "calls": 34037,
+      "totalNanoseconds": 100000299.99999677
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "create.empty",
+      "calls": 20480,
+      "totalNanoseconds": 103565100
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "create.sequence",
+      "calls": 24576,
+      "totalNanoseconds": 117824900
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "group",
+      "calls": 32768,
+      "totalNanoseconds": 106841000
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.insert",
+      "calls": 24576,
+      "totalNanoseconds": 105523299.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.remove",
+      "calls": 23564,
+      "totalNanoseconds": 100000899.99999833
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.replace",
+      "calls": 32768,
+      "totalNanoseconds": 105050300
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.duplicate",
+      "calls": 49152,
+      "totalNanoseconds": 107797199.99999997
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "merge.duplicate",
+      "calls": 122880,
+      "totalNanoseconds": 105204799.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "sequence",
+      "calls": 172032,
+      "totalNanoseconds": 101535099.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "footage",
+      "calls": 1060864,
+      "totalNanoseconds": 100328599.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "length",
+      "calls": 3088384,
+      "totalNanoseconds": 100086699.99999997
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.head",
+      "calls": 1314816,
+      "totalNanoseconds": 100136099.99999997
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.middle",
+      "calls": 1261568,
+      "totalNanoseconds": 100287299.99999997
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.random",
+      "calls": 1351680,
+      "totalNanoseconds": 100153699.99999996
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.sameIndex",
+      "calls": 1269760,
+      "totalNanoseconds": 100152299.99999997
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "frame.tail",
+      "calls": 1277952,
+      "totalNanoseconds": 100071299.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.head",
+      "calls": 57344,
+      "totalNanoseconds": 125145099.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.middle",
+      "calls": 49152,
+      "totalNanoseconds": 125963599.99999999
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.random",
+      "calls": 53248,
+      "totalNanoseconds": 119931400.00000001
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.sameIndex",
+      "calls": 45056,
+      "totalNanoseconds": 107536700
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "replace.tail",
+      "calls": 53248,
+      "totalNanoseconds": 103993200.00000001
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "insert.random",
+      "calls": 45056,
+      "totalNanoseconds": 100538100
+    },
+    {
+      "run": 2,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "remove.index",
+      "calls": 36520,
+      "totalNanoseconds": 100001499.99998714
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "create.empty",
+      "calls": 20480,
+      "totalNanoseconds": 102884300.00000001
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "create.sequence",
+      "calls": 24576,
+      "totalNanoseconds": 124285600
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "group",
+      "calls": 36864,
+      "totalNanoseconds": 100656900
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.insert",
+      "calls": 24576,
+      "totalNanoseconds": 104606200
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.remove",
+      "calls": 24772,
+      "totalNanoseconds": 100000000.00000054
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.replace",
+      "calls": 32768,
+      "totalNanoseconds": 103619300.00000003
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "apply.duplicate",
+      "calls": 49152,
+      "totalNanoseconds": 106547999.99999999
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "merge.duplicate",
+      "calls": 131072,
+      "totalNanoseconds": 101626299.99999999
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "sequence",
+      "calls": 176128,
+      "totalNanoseconds": 102455900.00000001
+    },
+    {
+      "run": 3,
+      "scale": 1,
+      "frameCount": 1,
+      "operation": "footage",
+      "calls": 1007616,
+      "totalNanoseconds": 100313599.99999999
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "length",
-      "calls": 53248,
-      "totalNanoseconds": 10391700
+      "calls": 2969600,
+      "totalNanoseconds": 100028500.00000003
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "frame.head",
-      "calls": 77824,
-      "totalNanoseconds": 10211700.000000002
+      "calls": 1015808,
+      "totalNanoseconds": 100102600
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "frame.middle",
-      "calls": 77824,
-      "totalNanoseconds": 10288200
+      "calls": 1146880,
+      "totalNanoseconds": 100324799.99999999
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "frame.random",
-      "calls": 45056,
-      "totalNanoseconds": 10328899.999999998
+      "calls": 1085440,
+      "totalNanoseconds": 100187100.00000004
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "frame.sameIndex",
-      "calls": 77824,
-      "totalNanoseconds": 10229500.000000002
+      "calls": 1122304,
+      "totalNanoseconds": 100341500.00000001
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "frame.tail",
-      "calls": 77824,
-      "totalNanoseconds": 10015799.999999998
+      "calls": 1130496,
+      "totalNanoseconds": 100217300.00000007
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "replace.head",
-      "calls": 8192,
-      "totalNanoseconds": 16553600
+      "calls": 53248,
+      "totalNanoseconds": 106961399.99999999
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "replace.middle",
-      "calls": 8192,
-      "totalNanoseconds": 15192800
+      "calls": 53248,
+      "totalNanoseconds": 104249800
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "replace.random",
-      "calls": 8192,
-      "totalNanoseconds": 14561500
+      "calls": 53248,
+      "totalNanoseconds": 100399200.00000001
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "replace.sameIndex",
-      "calls": 8192,
-      "totalNanoseconds": 14903800
+      "calls": 49152,
+      "totalNanoseconds": 103577099.99999999
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "replace.tail",
-      "calls": 8192,
-      "totalNanoseconds": 32738400
+      "calls": 45056,
+      "totalNanoseconds": 105383000.00000001
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "insert.random",
-      "calls": 8192,
-      "totalNanoseconds": 16635800
+      "calls": 40960,
+      "totalNanoseconds": 103856300
     },
     {
       "run": 3,
       "scale": 1,
       "frameCount": 1,
       "operation": "remove.index",
-      "calls": 1685,
-      "totalNanoseconds": 10004599.999999925
+      "calls": 37567,
+      "totalNanoseconds": 100001199.999994
     }
   ]
 }

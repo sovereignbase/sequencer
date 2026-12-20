@@ -17,18 +17,28 @@ Every scale-up step grows the visible Strip count by exactly one and every
 scale-down step shrinks it by exactly one. The timed operations are:
 
 ```text
-apply.random
+apply.insert
+apply.remove
+apply.replace
 insert.head
+insert.middle
 insert.random
+insert.sameIndex
 insert.tail
 remove.head
+remove.middle
 remove.random
+remove.sameIndex
 remove.tail
 replace.head
+replace.middle
 replace.random
+replace.sameIndex
 replace.tail
 frame.head
+frame.middle
 frame.random
+frame.sameIndex
 frame.tail
 ```
 
@@ -39,14 +49,22 @@ peer with `apply`. Gossip event acknowledgements are immediately sent back with 
 Results use `method.case` names and alphabetical method/case order, matching
 throughput. Console and Markdown tables separate `method` and `case` columns.
 
-Each step reads the first, a random, and the last visible Frame, and replaces
-the first, a random, and the last Strip with an equal-length Strip.
+Each step reads and replaces at the head, middle, a random position, a repeated
+index and the tail. Local remove/insert pairs rotate through the same five
+placements in both phases. Middle follows the live midpoint; repeated indices
+are fixed at checkpoint recreation and clamped while shrinking.
+Frame reads retain a visible Frame index; whole-Strip edits retain a workload
+Strip index, which is converted to the current visible boundary before timing.
 
-For `apply.random`, the peer performs an equal-length replacement outside the
-timed region. The measured Projection then applies the remote Gossip inside the
-timed region, after which any acknowledgements are sent back outside it. The
-final scale-down step has no `apply.random` sample because no visible Strip
-remains to replace.
+Every step also applies fresh remote removal, insertion and replacement Gossip
+at random workload-group boundaries. The removal/insertion pair preserves the
+group count; replacement preserves the selected group's Frame count. Peer
+authoring and acknowledgement delivery are outside the timed apply call.
+The final scale-down step measures all three before removing the last group.
+
+This workload supersedes the earlier replacement-only remote workload. Its
+operation mix and resulting history differ, so optimization comparisons must use
+a new baseline measured with this same benchmark version.
 
 ## Checkpoints
 

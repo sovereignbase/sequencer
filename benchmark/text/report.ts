@@ -1,10 +1,9 @@
 import type { Report } from './index.ts'
 import { sourceLine } from '../.shared/readme.ts'
-import { memoryUnit } from '../.shared/units.ts'
+import { formatBytes, formatRate, formatSeconds } from '../.shared/units.ts'
 
 /** Median API latency and dispersion for each payload size and representation. */
 export function render(report: Report, summary = false): string {
-  const memory = memoryUnit(report.space.map((sample) => sample.estimatedBytes))
   const quantile = (values: number[], p: number) => {
     const sorted = values.toSorted((a, b) => a - b),
       at = (sorted.length - 1) * p
@@ -18,7 +17,7 @@ export function render(report: Report, summary = false): string {
     sourceLine(report),
     'Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.',
     '',
-    `${report.runs} runs; ${summary ? 'median throughput in ops/s. Sizes are UTF-16 code units.' : 'times are median ns/call. IQR is Q3 minus Q1.'}`,
+    `${report.runs} runs; ${summary ? 'median throughput in Hz. Sizes are UTF-16 code units.' : 'times are median latency per call. IQR is Q3 minus Q1.'}`,
     '',
   ]
   const keys = [
@@ -48,17 +47,13 @@ export function render(report: Report, summary = false): string {
               s.operation === operation
           )
           .map((s) => (s.milliseconds * 1e6) / s.calls)
-        return values.length
-          ? (1e9 / quantile(values, 0.5)).toLocaleString('en-US', {
-              maximumFractionDigits: 0,
-            })
-          : '—'
+        return values.length ? formatRate(1e9 / quantile(values, 0.5)) : '—'
       })
       lines.push(`| ${operation} | ${rates.join(' | ')} |`)
     }
   } else {
     lines.push(
-      '| UTF-16 code units | Operation | Representation | Median ns | IQR ns |',
+      '| UTF-16 code units | Operation | Representation | Median | IQR |',
       '| ---: | --- | --- | ---: | ---: |'
     )
     for (const key of keys) {
@@ -66,7 +61,7 @@ export function render(report: Report, summary = false): string {
         .filter((s) => `${s.size}/${s.operation}/${s.representation}` === key)
         .map((s) => (s.milliseconds * 1e6) / s.calls)
       lines.push(
-        `| ${key.split('/').join(' | ')} | ${quantile(values, 0.5).toFixed(2)} | ${(quantile(values, 0.75) - quantile(values, 0.25)).toFixed(2)} |`
+        `| ${key.split('/').join(' | ')} | ${formatSeconds(quantile(values, 0.5) / 1e9)} | ${formatSeconds((quantile(values, 0.75) - quantile(values, 0.25)) / 1e9)} |`
       )
     }
   }
@@ -78,7 +73,7 @@ export function render(report: Report, summary = false): string {
       ? '#### Memory and encoded size'
       : '## Estimated retained memory and snapshot size',
     '',
-    `| UTF-16 code units | Representation | Estimated ${memory.label} | Snapshot MessagePack KiB | Snapshot gzip KiB | Gossip MessagePack KiB | Gossip gzip KiB |`,
+    '| UTF-16 code units | Representation | Estimated memory | Snapshot MessagePack | Snapshot gzip | Gossip MessagePack | Gossip gzip |',
     '| ---: | --- | ---: | ---: | ---: | ---: | ---: |'
   )
   for (const key of [
@@ -102,9 +97,7 @@ export function render(report: Report, summary = false): string {
             rows.map((r) => r[k]),
             0.5
           )
-          return k === 'estimatedBytes'
-            ? memory.format(value)
-            : (value / 1024).toFixed(2)
+          return formatBytes(value)
         })
         .join(' | ')} |`
     )

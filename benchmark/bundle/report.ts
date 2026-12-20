@@ -1,22 +1,22 @@
 import type { Report } from './index.ts'
 import { sourceLine } from '../.shared/readme.ts'
+import { formatBytes } from '../.shared/units.ts'
 
-/** Displays emitted byte counts in SI kilobytes using the same measurements as JSON. */
+/** Displays emitted byte counts with automatically scaled SI units. */
 export function render(report: Report): string {
   return [
     '### Moderate bundle size',
     '',
-    '| Format | bundle kB | min kB | min + gzip kB |',
-    '| --- | ---: | ---: | ---: |',
+    '| Format | Bundle | Minified | Minified + gzip |',
+    '| :--- | ---: | ---: | ---: |',
     ...Object.entries(report.bundles).map(
       ([format, sizes]) =>
-        `| ${format} | ${[sizes.bundleBytes, sizes.minifiedBytes, sizes.gzipBytes].map((bytes) => (bytes / 1000).toFixed(2)).join(' | ')} |`
+        `| ${format} | ${[sizes.bundleBytes, sizes.minifiedBytes, sizes.gzipBytes].map(formatBytes).join(' | ')} |`
     ),
     '',
-    'All measurements include WASM. Bundled and minified using tsdown.',
-    'Reproduce with `npm run bench:bundle`.',
-    '',
-    sourceLine(report),
+    sourceLine(report, 'npm run bench:bundle'),
+    '<br>',
+    '<sub>Bundled and minified using tsdown. All measurements include WASM.</sub>',
     '',
   ].join('\n')
 }

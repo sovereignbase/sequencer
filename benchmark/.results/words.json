@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:35:51.840Z",
+  "generatedAt": "2026-12-20T16:42:02.047Z",
   "settings": {
     "applicationValidation": false,
     "attachments": false,
@@ -14,24 +14,24 @@
       "workload": "append",
       "mode": "map",
       "operation": "sequence",
-      "calls": 10,
-      "milliseconds": 20.569700000000125
+      "calls": 21,
+      "milliseconds": 20.06129999999996
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "map",
       "operation": "encode",
-      "calls": 59,
-      "milliseconds": 20.05269999999905
+      "calls": 140,
+      "milliseconds": 20.098400000000538
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "map",
       "operation": "decode",
-      "calls": 58,
-      "milliseconds": 20.00969999999961
+      "calls": 160,
+      "milliseconds": 20.027499999999918
     },
     {
       "run": 1,
@@ -39,15 +39,15 @@
       "mode": "map",
       "operation": "create",
       "calls": 4,
-      "milliseconds": 21.017500000000155
+      "milliseconds": 23.26260000000002
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "map",
       "operation": "load",
-      "calls": 4,
-      "milliseconds": 21.593000000000075
+      "calls": 5,
+      "milliseconds": 24.194799999999987
     },
     {
       "run": 1,
@@ -55,7 +55,7 @@
       "mode": "map",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 37.79130000000009
+      "milliseconds": 32.8737000000001
     },
     {
       "run": 1,
@@ -63,7 +63,7 @@
       "mode": "map",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 49.18419999999992
+      "milliseconds": 50.782900000000154
     },
     {
       "run": 1,
@@ -71,47 +71,47 @@
       "mode": "list",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 19.884500000006938
+      "milliseconds": 13.781500000004144
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "list",
       "operation": "encode",
-      "calls": 42,
-      "milliseconds": 20.10620000000108
+      "calls": 83,
+      "milliseconds": 20.0190999999993
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "list",
       "operation": "decode",
-      "calls": 17,
-      "milliseconds": 20.071500000000015
+      "calls": 47,
+      "milliseconds": 20.142999999999347
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "list",
       "operation": "create",
-      "calls": 974,
-      "milliseconds": 20.02920000000222
+      "calls": 1626,
+      "milliseconds": 20.006899999994403
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "list",
       "operation": "load",
-      "calls": 24,
-      "milliseconds": 20.152100000001155
+      "calls": 37,
+      "milliseconds": 20.0337999999997
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "list",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.802500000000236
+      "calls": 2,
+      "milliseconds": 27.939800000000332
     },
     {
       "run": 1,
@@ -119,7 +119,7 @@
       "mode": "list",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 23.17139999999972
+      "milliseconds": 23.433099999999968
     },
     {
       "run": 1,
@@ -127,39 +127,39 @@
       "mode": "text",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 16.10500000000684
+      "milliseconds": 13.872099999971852
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "text",
       "operation": "encode",
-      "calls": 360,
-      "milliseconds": 20.008800000000065
+      "calls": 607,
+      "milliseconds": 20.027699999994184
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "text",
       "operation": "decode",
-      "calls": 3069,
-      "milliseconds": 20.001100000002225
+      "calls": 5698,
+      "milliseconds": 20.002200000014454
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "text",
       "operation": "create",
-      "calls": 1313,
-      "milliseconds": 20.012499999998454
+      "calls": 2527,
+      "milliseconds": 20.006099999990965
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "text",
       "operation": "load",
-      "calls": 900,
-      "milliseconds": 20.002000000006774
+      "calls": 950,
+      "milliseconds": 20.016500000004726
     },
     {
       "run": 1,
@@ -167,7 +167,7 @@
       "mode": "text",
       "operation": "apply",
       "calls": 2,
-      "milliseconds": 24.905399999999645
+      "milliseconds": 21.688900000000103
     },
     {
       "run": 1,
@@ -175,559 +175,559 @@
       "mode": "text",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 29.171100000000024
+      "milliseconds": 20.97460000000001
     },
     {
       "run": 1,
       "workload": "append",
       "mode": "tuple",
+      "operation": "sequence",
+      "calls": 12,
+      "milliseconds": 20.06979999999976
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 50,
+      "milliseconds": 20.084600000000137
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 25,
+      "milliseconds": 20.470899999998892
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 11,
+      "milliseconds": 20.136300000000574
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 22.45130000000063
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 27.13050000000021
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 21.0309000000002
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "sequence",
+      "calls": 23,
+      "milliseconds": 20.210499999998774
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "encode",
+      "calls": 130,
+      "milliseconds": 20.0288000000005
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "decode",
+      "calls": 304,
+      "milliseconds": 20.03860000000259
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "create",
+      "calls": 8,
+      "milliseconds": 20.347800000000916
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 21.54649999999947
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 32.42009999999982
+    },
+    {
+      "run": 1,
+      "workload": "append",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 24.24440000000004
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 23,
+      "milliseconds": 20.452699999999822
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 147,
+      "milliseconds": 20.012500000000273
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 328,
+      "milliseconds": 20.03210000000263
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "create",
+      "calls": 9,
+      "milliseconds": 20.837400000000343
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "load",
+      "calls": 9,
+      "milliseconds": 22.293200000000525
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 21.990899999999783
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 27.236899999999878
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 37,
+      "milliseconds": 20.420600000003105
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 91,
+      "milliseconds": 20.167499999998654
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 41,
+      "milliseconds": 20.391399999996793
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "create",
+      "calls": 33,
+      "milliseconds": 20.15059999999903
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "load",
+      "calls": 14,
+      "milliseconds": 20.877199999999903
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 20.246799999999894
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 24.6929999999993
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 52,
+      "milliseconds": 20.16269999999986
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 527,
+      "milliseconds": 20.017800000003263
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 6483,
+      "milliseconds": 20.000899999999092
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "create",
+      "calls": 33,
+      "milliseconds": 20.124700000000303
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "load",
+      "calls": 34,
+      "milliseconds": 20.577500000000327
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 23.80529999999999
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 24.863099999999577
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 37,
+      "milliseconds": 20.04860000000008
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 76,
+      "milliseconds": 20.089700000005905
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 51,
+      "milliseconds": 20.185300000000097
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 34,
+      "milliseconds": 20.534199999997327
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 18,
+      "milliseconds": 20.054199999998673
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 24.046800000000076
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 24.507400000000416
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "value",
       "operation": "sequence",
       "calls": 15,
-      "milliseconds": 20.811399999999594
+      "milliseconds": 20.211399999995592
     },
     {
       "run": 1,
-      "workload": "append",
-      "mode": "tuple",
+      "workload": "prepend",
+      "mode": "value",
       "operation": "encode",
-      "calls": 42,
-      "milliseconds": 20.41610000000128
+      "calls": 164,
+      "milliseconds": 20.000999999998385
     },
     {
       "run": 1,
-      "workload": "append",
-      "mode": "tuple",
+      "workload": "prepend",
+      "mode": "value",
       "operation": "decode",
-      "calls": 27,
-      "milliseconds": 20.062900000001264
+      "calls": 293,
+      "milliseconds": 20.056900000007772
     },
     {
       "run": 1,
-      "workload": "append",
-      "mode": "tuple",
+      "workload": "prepend",
+      "mode": "value",
       "operation": "create",
-      "calls": 23,
-      "milliseconds": 20.06670000000031
+      "calls": 8,
+      "milliseconds": 22.376800000000003
     },
     {
       "run": 1,
-      "workload": "append",
-      "mode": "tuple",
+      "workload": "prepend",
+      "mode": "value",
       "operation": "load",
-      "calls": 4,
-      "milliseconds": 21.10230000000047
+      "calls": 8,
+      "milliseconds": 22.385200000002442
     },
     {
       "run": 1,
-      "workload": "append",
-      "mode": "tuple",
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 33.274099999999635
+    },
+    {
+      "run": 1,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 32.60869999999977
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 24,
+      "milliseconds": 20.627300000002833
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 87,
+      "milliseconds": 20.087299999991956
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 276,
+      "milliseconds": 20.05270000001201
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "create",
+      "calls": 10,
+      "milliseconds": 20.7545999999993
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "load",
+      "calls": 10,
+      "milliseconds": 21.913000000001375
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 21.753200000000106
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 31.178400000000693
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 18,
+      "milliseconds": 20.3121000000001
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 94,
+      "milliseconds": 20.122099999997772
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 133,
+      "milliseconds": 20.0150999999978
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "create",
+      "calls": 11,
+      "milliseconds": 20.32510000000002
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 20.26000000000022
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 21.337000000000444
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 25.42910000000029
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 20.10739999999896
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 328,
+      "milliseconds": 20.034099999993487
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 7271,
+      "milliseconds": 20.000800000026175
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
+      "operation": "create",
+      "calls": 13,
+      "milliseconds": 20.257800000001225
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
+      "operation": "load",
+      "calls": 13,
+      "milliseconds": 20.71860000000106
+    },
+    {
+      "run": 1,
+      "workload": "random",
+      "mode": "text",
       "operation": "apply",
       "calls": 2,
-      "milliseconds": 34.20679999999993
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 27.134100000000217
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.201699999999164
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 151,
-      "milliseconds": 20.00159999999687
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 120,
-      "milliseconds": 20.05120000000079
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 22.08339999999953
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 23.179900000000544
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 36.61789999999928
-    },
-    {
-      "run": 1,
-      "workload": "append",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 64.76159999999982
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.610599999999977
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 100,
-      "milliseconds": 20.161400000000867
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 158,
-      "milliseconds": 20.007400000000416
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 22.312300000001414
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 21.026199999998425
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 41.317300000000614
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 48.9963000000007
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 25,
-      "milliseconds": 20.658699999998134
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 64,
-      "milliseconds": 20.02679999999873
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 19,
-      "milliseconds": 20.418299999998453
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "create",
-      "calls": 18,
-      "milliseconds": 20.800100000002203
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "load",
-      "calls": 10,
-      "milliseconds": 21.497699999998986
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.123199999999997
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 27.39599999999973
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 38,
-      "milliseconds": 20.18630000000212
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 486,
-      "milliseconds": 20.024799999998322
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 2901,
-      "milliseconds": 20.002500000021428
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "create",
-      "calls": 22,
-      "milliseconds": 20.49199999999837
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "load",
-      "calls": 24,
-      "milliseconds": 20.57090000000153
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 24.711699999999837
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 22.131000000000313
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 12,
-      "milliseconds": 20.13220000000092
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 31,
-      "milliseconds": 20.274899999999434
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 25,
-      "milliseconds": 20.190599999998085
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 14,
-      "milliseconds": 20.04230000000007
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 10,
-      "milliseconds": 20.244300000001203
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.129700000000412
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 30.286399999999958
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.09150000000227
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 111,
-      "milliseconds": 20.132700000001023
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 197,
-      "milliseconds": 20.003599999997277
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 20.857999999999265
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 22.375299999999697
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 34.23899999999958
-    },
-    {
-      "run": 1,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 59.065599999999904
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 12,
-      "milliseconds": 21.10190000000057
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 52,
-      "milliseconds": 20.154499999996915
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 147,
-      "milliseconds": 20.01350000000366
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 20.153000000000247
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.06209999999919
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 39.5671999999995
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 52.35729999999967
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 10,
-      "milliseconds": 20.04740000000129
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 52,
-      "milliseconds": 20.13260000000264
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 66,
-      "milliseconds": 20.074399999999514
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 20.028500000003987
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 20.548399999999674
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 27.275300000001153
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 36.88600000000042
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 19,
-      "milliseconds": 20.3624000000018
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 381,
-      "milliseconds": 20.01680000000124
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 3762,
-      "milliseconds": 20.00370000001749
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "create",
-      "calls": 12,
-      "milliseconds": 20.08050000000003
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "load",
-      "calls": 11,
-      "milliseconds": 21.684500000003027
-    },
-    {
-      "run": 1,
-      "workload": "random",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 28.326500000001033
+      "milliseconds": 33.85910000000058
     },
     {
       "run": 1,
@@ -735,7 +735,7 @@
       "mode": "text",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 28.94470000000001
+      "milliseconds": 26.471299999999246
     },
     {
       "run": 1,
@@ -743,39 +743,39 @@
       "mode": "tuple",
       "operation": "sequence",
       "calls": 30,
-      "milliseconds": 20.10900000000038
+      "milliseconds": 20.500199999999495
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "tuple",
       "operation": "encode",
-      "calls": 98,
-      "milliseconds": 20.061799999995856
+      "calls": 128,
+      "milliseconds": 20.12960000000112
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "tuple",
       "operation": "decode",
-      "calls": 110,
-      "milliseconds": 20.01690000000417
+      "calls": 215,
+      "milliseconds": 20.03769999999713
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "tuple",
       "operation": "create",
-      "calls": 8,
-      "milliseconds": 20.386799999996583
+      "calls": 12,
+      "milliseconds": 21.59310000000005
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "tuple",
       "operation": "load",
-      "calls": 7,
-      "milliseconds": 21.5015999999996
+      "calls": 9,
+      "milliseconds": 21.04370000000108
     },
     {
       "run": 1,
@@ -783,7 +783,7 @@
       "mode": "tuple",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 28.621499999999287
+      "milliseconds": 20.056800000000294
     },
     {
       "run": 1,
@@ -791,47 +791,47 @@
       "mode": "tuple",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 32.06419999999889
+      "milliseconds": 24.059400000000096
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "value",
       "operation": "sequence",
-      "calls": 21,
-      "milliseconds": 20.67069999999876
+      "calls": 25,
+      "milliseconds": 20.720100000000457
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "value",
       "operation": "encode",
-      "calls": 82,
-      "milliseconds": 20.050900000002002
+      "calls": 137,
+      "milliseconds": 20.14560000000438
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "value",
       "operation": "decode",
-      "calls": 190,
-      "milliseconds": 20.055200000004334
+      "calls": 372,
+      "milliseconds": 20.01730000000498
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "value",
       "operation": "create",
-      "calls": 6,
-      "milliseconds": 20.704099999999016
+      "calls": 12,
+      "milliseconds": 21.09900000000016
     },
     {
       "run": 1,
       "workload": "random",
       "mode": "value",
       "operation": "load",
-      "calls": 6,
-      "milliseconds": 21.82589999999982
+      "calls": 12,
+      "milliseconds": 21.052700000002005
     },
     {
       "run": 1,
@@ -839,7 +839,7 @@
       "mode": "value",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 31.796800000000076
+      "milliseconds": 21.98660000000018
     },
     {
       "run": 1,
@@ -847,103 +847,103 @@
       "mode": "value",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 37.29579999999987
+      "milliseconds": 26.743099999999686
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "map",
       "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.122499999994034
+      "calls": 25,
+      "milliseconds": 20.337399999998524
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "map",
       "operation": "encode",
-      "calls": 66,
-      "milliseconds": 20.16620000000148
+      "calls": 112,
+      "milliseconds": 20.079400000016904
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "map",
       "operation": "decode",
-      "calls": 134,
-      "milliseconds": 20.117099999988568
+      "calls": 269,
+      "milliseconds": 20.001999999985856
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "map",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 20.499700000000303
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 21.62210000000232
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 26.29229999999916
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 34.948200000000725
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 14,
-      "milliseconds": 23.34049999999661
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 109,
-      "milliseconds": 20.155899999999747
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 46,
-      "milliseconds": 20.160299999999552
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "list",
       "operation": "create",
       "calls": 10,
-      "milliseconds": 21.442299999996976
+      "milliseconds": 21.338299999999435
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 20.977199999999357
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 26.397500000000946
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 40.28240000000005
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 18,
+      "milliseconds": 20.947400000000926
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 104,
+      "milliseconds": 20.14850000000115
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 60,
+      "milliseconds": 20.060300000002826
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "create",
+      "calls": 11,
+      "milliseconds": 21.094800000004398
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "list",
       "operation": "load",
-      "calls": 6,
-      "milliseconds": 20.16059999999743
+      "calls": 8,
+      "milliseconds": 21.269400000001042
     },
     {
       "run": 1,
@@ -951,7 +951,7 @@
       "mode": "list",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 33.26330000000053
+      "milliseconds": 23.339900000000853
     },
     {
       "run": 1,
@@ -959,159 +959,159 @@
       "mode": "list",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 41.666300000000774
+      "milliseconds": 32.29179999999906
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "text",
+      "operation": "sequence",
+      "calls": 29,
+      "milliseconds": 20.49380000000201
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 365,
+      "milliseconds": 20.054500000025655
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 4346,
+      "milliseconds": 20.001300000008996
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "create",
+      "calls": 13,
+      "milliseconds": 21.290600000007544
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 20.106000000001586
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 24.46059999999852
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 21.015300000000934
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 24,
+      "milliseconds": 21.46549999999843
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 106,
+      "milliseconds": 20.039599999994607
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 100,
+      "milliseconds": 20.207799999983763
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 15,
+      "milliseconds": 20.583599999999933
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 20.264900000000125
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 22.374700000000303
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 22.009600000001228
+    },
+    {
+      "run": 1,
+      "workload": "concurrent",
+      "mode": "value",
       "operation": "sequence",
       "calls": 17,
-      "milliseconds": 20.003700000001118
+      "milliseconds": 20.213299999999435
     },
     {
       "run": 1,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "encode",
-      "calls": 241,
-      "milliseconds": 20.075099999978192
+      "calls": 144,
+      "milliseconds": 20.134000000000015
     },
     {
       "run": 1,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "decode",
-      "calls": 3184,
-      "milliseconds": 20.003800000025876
+      "calls": 301,
+      "milliseconds": 20.00379999999859
     },
     {
       "run": 1,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "create",
-      "calls": 4,
-      "milliseconds": 21.78399999999965
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 21.454799999999523
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 30.36959999999999
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 48.604699999999866
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 14,
-      "milliseconds": 20.22559999999976
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 74,
-      "milliseconds": 20.201499999999214
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 42,
-      "milliseconds": 20.06300000000374
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 10,
-      "milliseconds": 20.592200000004595
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "load",
       "calls": 6,
-      "milliseconds": 21.650599999997212
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 77.98790000000008
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 53.292199999999866
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 13,
-      "milliseconds": 20.995300000000498
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 121,
-      "milliseconds": 20.08530000000428
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 66,
-      "milliseconds": 20.039600000000064
-    },
-    {
-      "run": 1,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "create",
-      "calls": 4,
-      "milliseconds": 22.76770000000215
+      "milliseconds": 21.923900000001595
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "value",
       "operation": "load",
-      "calls": 5,
-      "milliseconds": 20.04790000000139
+      "calls": 8,
+      "milliseconds": 22.736899999999878
     },
     {
       "run": 1,
@@ -1119,7 +1119,7 @@
       "mode": "value",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 32.23239999999896
+      "milliseconds": 26.819899999998597
     },
     {
       "run": 1,
@@ -1127,7 +1127,7 @@
       "mode": "value",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 41.20839999999953
+      "milliseconds": 36.71180000000095
     },
     {
       "run": 2,
@@ -1135,23 +1135,23 @@
       "mode": "value",
       "operation": "sequence",
       "calls": 15,
-      "milliseconds": 20.105800000003
+      "milliseconds": 21.13999999999578
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "value",
       "operation": "encode",
-      "calls": 163,
-      "milliseconds": 20.146199999995588
+      "calls": 145,
+      "milliseconds": 20.13940000000366
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "value",
       "operation": "decode",
-      "calls": 74,
-      "milliseconds": 20.08379999999852
+      "calls": 259,
+      "milliseconds": 20.020399999988513
     },
     {
       "run": 2,
@@ -1159,79 +1159,79 @@
       "mode": "value",
       "operation": "create",
       "calls": 6,
-      "milliseconds": 22.3841999999986
+      "milliseconds": 20.030400000001464
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "value",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.424199999999473
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 42.200300000000425
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 48.2541999999994
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 23,
-      "milliseconds": 20.487399999994523
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 61,
-      "milliseconds": 20.015200000008917
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 36,
-      "milliseconds": 21.06499999999869
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 16,
-      "milliseconds": 20.670600000003105
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "tuple",
       "operation": "load",
       "calls": 7,
-      "milliseconds": 20.510299999998097
+      "milliseconds": 21.539700000001176
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 27.450700000001234
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 33.47979999999916
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 22,
+      "milliseconds": 20.89929999999731
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 64,
+      "milliseconds": 20.139399999998204
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 55,
+      "milliseconds": 20.34410000000571
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 26,
+      "milliseconds": 20.530800000002273
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 13,
+      "milliseconds": 21.145000000002256
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "tuple",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.957399999999325
+      "calls": 2,
+      "milliseconds": 20.802700000000186
     },
     {
       "run": 2,
@@ -1239,55 +1239,55 @@
       "mode": "tuple",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 32.77640000000247
+      "milliseconds": 20.696200000000317
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "sequence",
-      "calls": 8737,
-      "milliseconds": 20.000900000133697
+      "calls": 10000,
+      "milliseconds": 14.58619999988332
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "encode",
-      "calls": 405,
-      "milliseconds": 20.019399999990128
+      "calls": 549,
+      "milliseconds": 20.005600000013146
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "decode",
-      "calls": 2920,
-      "milliseconds": 20.00320000006468
+      "calls": 3862,
+      "milliseconds": 20.0036000000091
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "create",
-      "calls": 997,
-      "milliseconds": 20.0075000000179
+      "calls": 1814,
+      "milliseconds": 20.00460000001476
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "load",
-      "calls": 814,
-      "milliseconds": 20.012900000056106
+      "calls": 723,
+      "milliseconds": 20.021400000005087
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "text",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 22.455700000002253
+      "calls": 2,
+      "milliseconds": 28.867600000001403
     },
     {
       "run": 2,
@@ -1295,7 +1295,7 @@
       "mode": "text",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 28.251100000001315
+      "milliseconds": 20.573699999999008
     },
     {
       "run": 2,
@@ -1303,79 +1303,79 @@
       "mode": "list",
       "operation": "sequence",
       "calls": 10000,
-      "milliseconds": 16.9574000000066
+      "milliseconds": 16.869100000138133
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "list",
-      "operation": "encode",
-      "calls": 60,
-      "milliseconds": 20.554900000002817
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 31,
-      "milliseconds": 20.331899999990128
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "list",
-      "operation": "create",
-      "calls": 520,
-      "milliseconds": 20.02519999994547
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "list",
-      "operation": "load",
-      "calls": 7,
-      "milliseconds": 20.064500000000407
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 30.283699999999953
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 29.866299999997864
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 12,
-      "milliseconds": 20.55500000000029
-    },
-    {
-      "run": 2,
-      "workload": "append",
-      "mode": "map",
       "operation": "encode",
       "calls": 55,
-      "milliseconds": 20.397799999998824
+      "milliseconds": 20.67290000000503
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 25,
+      "milliseconds": 20.457799999992858
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "list",
+      "operation": "create",
+      "calls": 1002,
+      "milliseconds": 20.03940000000148
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "list",
+      "operation": "load",
+      "calls": 15,
+      "milliseconds": 20.214500000000044
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 28.882799999999406
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 35.02109999999993
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 10,
+      "milliseconds": 20.446999999998297
+    },
+    {
+      "run": 2,
+      "workload": "append",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 74,
+      "milliseconds": 20.060199999998076
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "map",
       "operation": "decode",
-      "calls": 229,
-      "milliseconds": 20.043799999977637
+      "calls": 209,
+      "milliseconds": 20.031700000005003
     },
     {
       "run": 2,
@@ -1383,15 +1383,15 @@
       "mode": "map",
       "operation": "create",
       "calls": 5,
-      "milliseconds": 25.179199999998673
+      "milliseconds": 22.501099999999497
     },
     {
       "run": 2,
       "workload": "append",
       "mode": "map",
       "operation": "load",
-      "calls": 3,
-      "milliseconds": 20.44050000000061
+      "calls": 4,
+      "milliseconds": 21.099899999999252
     },
     {
       "run": 2,
@@ -1399,7 +1399,7 @@
       "mode": "map",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 63.52429999999731
+      "milliseconds": 41.268299999999726
     },
     {
       "run": 2,
@@ -1407,1671 +1407,1671 @@
       "mode": "map",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 42.80229999999938
+      "milliseconds": 43.53689999999915
     },
     {
       "run": 2,
       "workload": "prepend",
       "mode": "value",
-      "operation": "sequence",
-      "calls": 17,
-      "milliseconds": 20.923600000005536
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 84,
-      "milliseconds": 20.084399999974266
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 131,
-      "milliseconds": 20.038500000009662
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 22.202399999998306
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 21.878899999996065
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 41.898800000002666
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 37.46600000000035
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 25,
-      "milliseconds": 20.154500000000553
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 46,
-      "milliseconds": 20.55069999999614
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 20,
-      "milliseconds": 20.256099999995058
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 25,
-      "milliseconds": 20.427299999988463
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 7,
-      "milliseconds": 21.31710000000021
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 21.098500000000058
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 28.195699999996577
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 23,
-      "milliseconds": 20.15469999999914
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 523,
-      "milliseconds": 20.010699999969802
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 3898,
-      "milliseconds": 20.000399999957153
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "create",
-      "calls": 26,
-      "milliseconds": 20.247100000007777
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "load",
-      "calls": 28,
-      "milliseconds": 20.299300000002404
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.49750000000131
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 22.54320000000007
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 25,
-      "milliseconds": 20.63599999998769
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 38,
-      "milliseconds": 20.127799999987474
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 28,
-      "milliseconds": 20.075299999996787
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "create",
-      "calls": 23,
-      "milliseconds": 20.031900000005407
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "load",
-      "calls": 10,
-      "milliseconds": 20.84650000000329
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 21.467500000002474
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 20.56999999999971
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 18,
-      "milliseconds": 20.25510000000577
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 100,
-      "milliseconds": 20.17139999999199
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 281,
-      "milliseconds": 20.01390000000174
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 20.499700000000303
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.637399999995978
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 40.13119999999981
-    },
-    {
-      "run": 2,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 50.512399999999616
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 22,
-      "milliseconds": 21.10020000000077
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 107,
-      "milliseconds": 20.08969999996407
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 373,
-      "milliseconds": 20.031299999965995
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "create",
-      "calls": 9,
-      "milliseconds": 20.718000000000757
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "load",
-      "calls": 7,
-      "milliseconds": 20.622000000003027
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 33.45930000000226
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 39.23110000000088
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 27,
-      "milliseconds": 20.18349999999191
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 91,
-      "milliseconds": 20.173000000002503
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 130,
-      "milliseconds": 20.012200000008306
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 10,
-      "milliseconds": 21.560199999999895
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 8,
-      "milliseconds": 22.94949999999517
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 28.125199999998586
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 45.0025999999998
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 19,
-      "milliseconds": 21.170700000006036
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 323,
-      "milliseconds": 20.01760000001741
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 3163,
-      "milliseconds": 22.12630000001809
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "create",
-      "calls": 9,
-      "milliseconds": 20.563599999997678
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "load",
-      "calls": 10,
-      "milliseconds": 20.664700000001176
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 33.916400000001886
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 39.53470000000016
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 13,
-      "milliseconds": 20.494200000001
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 92,
-      "milliseconds": 20.07759999999689
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 37,
-      "milliseconds": 20.653600000012375
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 21.452400000001944
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "load",
-      "calls": 3,
-      "milliseconds": 20.981700000000274
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 50.13220000000001
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 49.932999999997264
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
       "operation": "sequence",
       "calls": 15,
-      "milliseconds": 20.513800000004267
+      "milliseconds": 20.74749999999949
     },
     {
       "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 83,
-      "milliseconds": 20.106199999991077
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 284,
-      "milliseconds": 20.048200000030192
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 22.14009999999689
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.75409999999465
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 39.914199999999255
-    },
-    {
-      "run": 2,
-      "workload": "random",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 43.5625
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 8,
-      "milliseconds": 21.108100000001286
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "encode",
-      "calls": 77,
-      "milliseconds": 20.351499999989755
+      "calls": 40,
+      "milliseconds": 20.12630000000172
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "decode",
-      "calls": 234,
-      "milliseconds": 20.001499999983935
+      "calls": 195,
+      "milliseconds": 20.001400000010108
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "create",
       "calls": 7,
-      "milliseconds": 22.635900000004767
+      "milliseconds": 22.679400000004534
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "load",
-      "calls": 4,
-      "milliseconds": 20.497200000001612
+      "calls": 7,
+      "milliseconds": 22.446099999997386
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 36.61360000000059
+      "milliseconds": 27.839500000000044
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "value",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 62.613900000000285
+      "milliseconds": 44.32159999999931
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.647800000002462
+      "calls": 31,
+      "milliseconds": 20.229800000002797
     },
     {
       "run": 2,
-      "workload": "concurrent",
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "encode",
-      "calls": 62,
-      "milliseconds": 20.142500000001746
+      "calls": 57,
+      "milliseconds": 20.04580000000351
     },
     {
       "run": 2,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 27,
-      "milliseconds": 20.03800000001138
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 14,
-      "milliseconds": 20.011799999996583
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 9,
-      "milliseconds": 23.390899999994872
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 20.27049999999872
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 33.91279999999824
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 25,
-      "milliseconds": 20.421700000009878
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 372,
-      "milliseconds": 20.051300000013725
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 3771,
-      "milliseconds": 20.001800000216463
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "create",
-      "calls": 10,
-      "milliseconds": 20.0698000000084
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "load",
-      "calls": 8,
-      "milliseconds": 20.454499999996187
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 33.41739999999845
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 49.62969999999768
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 9,
-      "milliseconds": 21.701899999996385
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 53,
-      "milliseconds": 20.362299999982497
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 23,
-      "milliseconds": 20.45940000000337
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 21.058999999997468
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 20.48040000000401
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 40.252300000000105
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 51.77209999999832
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 19,
-      "milliseconds": 20.10710000000836
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 72,
-      "milliseconds": 20.171099999988655
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 77,
-      "milliseconds": 20.05870000000141
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 21.992899999997462
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.509900000000926
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 36.16610000000219
-    },
-    {
-      "run": 2,
-      "workload": "concurrent",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 56.81029999999737
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 7,
-      "milliseconds": 21.165600000007544
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 62,
-      "milliseconds": 20.275900000000547
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 128,
-      "milliseconds": 20.04770000001008
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 21.168100000002596
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 20.015199999998003
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 42.34360000000015
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 33.990200000000186
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 7746,
-      "milliseconds": 20.0010999997794
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 58,
-      "milliseconds": 20.23540000000503
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 15,
-      "milliseconds": 20.034399999989546
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "create",
-      "calls": 847,
-      "milliseconds": 20.010199999906035
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "load",
-      "calls": 21,
-      "milliseconds": 20.353900000005524
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 2,
-      "milliseconds": 27.701700000001438
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 21.04949999999735
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 9597,
-      "milliseconds": 20.000500000158354
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 456,
-      "milliseconds": 20.020000000018626
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 3950,
-      "milliseconds": 20.002899999792135
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "create",
-      "calls": 1512,
-      "milliseconds": 20.00269999993543
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "load",
-      "calls": 1025,
-      "milliseconds": 20.00569999989966
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 2,
-      "milliseconds": 29.049299999998766
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 2,
-      "milliseconds": 26.404499999996915
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 23,
-      "milliseconds": 20.103300000017043
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 60,
-      "milliseconds": 20.13600000000224
-    },
-    {
-      "run": 3,
-      "workload": "append",
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "decode",
       "calls": 39,
-      "milliseconds": 20.427899999998772
+      "milliseconds": 20.405599999994593
     },
     {
-      "run": 3,
-      "workload": "append",
+      "run": 2,
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "create",
-      "calls": 18,
-      "milliseconds": 20.061600000004546
+      "calls": 26,
+      "milliseconds": 20.331600000003164
     },
     {
-      "run": 3,
-      "workload": "append",
+      "run": 2,
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "load",
-      "calls": 7,
-      "milliseconds": 21.860900000003312
+      "calls": 17,
+      "milliseconds": 20.85979999999836
     },
     {
-      "run": 3,
-      "workload": "append",
+      "run": 2,
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 26.11449999999968
+      "calls": 3,
+      "milliseconds": 30.2646999999979
     },
     {
-      "run": 3,
-      "workload": "append",
+      "run": 2,
+      "workload": "prepend",
       "mode": "tuple",
       "operation": "receive",
-      "calls": 1,
-      "milliseconds": 26.913700000000972
+      "calls": 2,
+      "milliseconds": 29.272100000001956
     },
     {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 18,
-      "milliseconds": 20.385199999996985
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 96,
-      "milliseconds": 20.133600000019214
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 76,
-      "milliseconds": 20.01070000000618
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "create",
-      "calls": 7,
-      "milliseconds": 21.11040000000139
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 22.535200000002078
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 29.197900000002846
-    },
-    {
-      "run": 3,
-      "workload": "append",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 49.480100000000675
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 18,
-      "milliseconds": 20.97960000000967
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 68,
-      "milliseconds": 20.141400000011345
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 59,
-      "milliseconds": 20.10459999996965
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "create",
-      "calls": 5,
-      "milliseconds": 23.615200000000186
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 20.14549999999872
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 40.11499999999796
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 49.69920000000275
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "sequence",
-      "calls": 25,
-      "milliseconds": 20.226599999994505
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "encode",
-      "calls": 54,
-      "milliseconds": 20.145299999996496
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "decode",
-      "calls": 47,
-      "milliseconds": 20.040799999973387
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "create",
-      "calls": 25,
-      "milliseconds": 20.370499999997264
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "load",
-      "calls": 11,
-      "milliseconds": 21.235999999989872
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 24.792099999998754
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "list",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 31.22609999999986
-    },
-    {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "sequence",
-      "calls": 18,
-      "milliseconds": 20.629999999990105
+      "calls": 48,
+      "milliseconds": 20.27650000000358
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "encode",
-      "calls": 354,
-      "milliseconds": 20.025900000036927
+      "calls": 575,
+      "milliseconds": 20.01749999999629
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "decode",
-      "calls": 4552,
-      "milliseconds": 20.000699999895005
+      "calls": 7239,
+      "milliseconds": 20.001799999927243
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "create",
       "calls": 28,
-      "milliseconds": 20.4944000000105
+      "milliseconds": 20.12760000000344
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "load",
-      "calls": 23,
-      "milliseconds": 20.121699999996054
+      "calls": 28,
+      "milliseconds": 20.07949999998891
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
       "mode": "text",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 25.031199999997625
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 21.771099999998114
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 5,
-      "milliseconds": 21.422899999997753
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 29,
-      "milliseconds": 20.50999999999476
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 20,
-      "milliseconds": 20.694900000002235
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "create",
-      "calls": 18,
-      "milliseconds": 21.18289999999979
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 5,
-      "milliseconds": 20.121699999996054
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 35.32619999999588
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 24.001799999998184
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 15,
-      "milliseconds": 20.72589999999036
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 68,
-      "milliseconds": 20.267699999982142
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 61,
-      "milliseconds": 20.01270000002114
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "create",
-      "calls": 5,
-      "milliseconds": 21.843400000005204
-    },
-    {
-      "run": 3,
-      "workload": "prepend",
-      "mode": "value",
-      "operation": "load",
       "calls": 3,
-      "milliseconds": 21.61380000000645
+      "milliseconds": 27.520500000002357
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
-      "mode": "value",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 47.21910000000207
+      "mode": "text",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 27.83940000000075
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "prepend",
-      "mode": "value",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 55.87449999999808
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "sequence",
-      "calls": 12,
-      "milliseconds": 21.519899999999325
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "encode",
-      "calls": 33,
-      "milliseconds": 20.453199999981734
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "decode",
-      "calls": 193,
-      "milliseconds": 20.042100000020582
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "create",
-      "calls": 8,
-      "milliseconds": 20.653500000007625
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 21.45919999999751
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 39.32549999999901
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "map",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 59.78330000000278
-    },
-    {
-      "run": 3,
-      "workload": "random",
       "mode": "list",
       "operation": "sequence",
-      "calls": 12,
-      "milliseconds": 25.45839999998134
+      "calls": 27,
+      "milliseconds": 20.15259999999762
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "encode",
-      "calls": 52,
-      "milliseconds": 20.001599999966857
+      "calls": 58,
+      "milliseconds": 20.196500000001834
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "decode",
-      "calls": 62,
-      "milliseconds": 20.155099999989034
+      "calls": 48,
+      "milliseconds": 20.101999999995314
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "create",
-      "calls": 8,
-      "milliseconds": 20.67189999999391
+      "calls": 32,
+      "milliseconds": 20.4666999999954
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.434200000010605
+      "calls": 17,
+      "milliseconds": 21.08759999999893
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 48.88850000000093
+      "calls": 2,
+      "milliseconds": 20.322700000000623
     },
     {
-      "run": 3,
-      "workload": "random",
+      "run": 2,
+      "workload": "prepend",
       "mode": "list",
       "operation": "receive",
-      "calls": 1,
-      "milliseconds": 48.616000000001804
+      "calls": 2,
+      "milliseconds": 25.124800000001414
     },
     {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "sequence",
-      "calls": 15,
-      "milliseconds": 22.354499999979453
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "encode",
-      "calls": 216,
-      "milliseconds": 20.04390000004787
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "decode",
-      "calls": 4817,
-      "milliseconds": 20.002200000104494
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "create",
-      "calls": 11,
-      "milliseconds": 20.209900000001653
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "load",
-      "calls": 8,
-      "milliseconds": 20.554100000008475
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 57.870899999994435
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 37.47960000000603
-    },
-    {
-      "run": 3,
-      "workload": "random",
-      "mode": "tuple",
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
       "operation": "sequence",
       "calls": 19,
-      "milliseconds": 20.839100000019243
+      "milliseconds": 20.203399999994872
     },
     {
-      "run": 3,
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 95,
+      "milliseconds": 20.126699999989796
+    },
+    {
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 299,
+      "milliseconds": 20.020800000016607
+    },
+    {
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "create",
+      "calls": 5,
+      "milliseconds": 21.811600000000908
+    },
+    {
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "load",
+      "calls": 6,
+      "milliseconds": 21.398999999997613
+    },
+    {
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 83.38519999999698
+    },
+    {
+      "run": 2,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 41.15359999999782
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "sequence",
+      "calls": 23,
+      "milliseconds": 20.248700000007375
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "encode",
+      "calls": 127,
+      "milliseconds": 20.111000000018976
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "decode",
+      "calls": 365,
+      "milliseconds": 20.040199999992183
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "create",
+      "calls": 11,
+      "milliseconds": 20.313600000004953
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 20.262299999994866
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 34.443299999999
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 26.77049999999872
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 20.073799999991024
+    },
+    {
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "encode",
-      "calls": 97,
-      "milliseconds": 20.077999999986787
+      "calls": 133,
+      "milliseconds": 20.06460000000152
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "decode",
-      "calls": 182,
-      "milliseconds": 20.068300000028103
+      "calls": 250,
+      "milliseconds": 20.019900000050256
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "create",
-      "calls": 9,
-      "milliseconds": 20.19560000000638
+      "calls": 12,
+      "milliseconds": 21.652000000001863
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "load",
-      "calls": 4,
-      "milliseconds": 23.35920000000624
+      "calls": 10,
+      "milliseconds": 21.663799999998446
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 33.17729999999574
+      "calls": 2,
+      "milliseconds": 29.618000000002212
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
       "mode": "tuple",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 51.210400000003574
+      "milliseconds": 21.7074999999968
     },
     {
-      "run": 3,
+      "run": 2,
       "workload": "random",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 24,
+      "milliseconds": 20.65299999999843
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 350,
+      "milliseconds": 20.045599999986734
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 5801,
+      "milliseconds": 20.001399999873684
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "create",
+      "calls": 13,
+      "milliseconds": 21.01130000000194
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "load",
+      "calls": 13,
+      "milliseconds": 20.99079999999958
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 21.27570000000196
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 23.520199999999022
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 23,
+      "milliseconds": 20.034700000007433
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 99,
+      "milliseconds": 20.191999999999098
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 126,
+      "milliseconds": 20.010299999998097
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "create",
+      "calls": 12,
+      "milliseconds": 21.298099999999977
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 20.54949999999735
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 27.108399999997346
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 29.508600000001024
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 18,
+      "milliseconds": 20.07989999999336
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 117,
+      "milliseconds": 20.12020000000848
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 266,
+      "milliseconds": 20.011499999982334
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "create",
+      "calls": 9,
+      "milliseconds": 20.61779999999635
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "load",
+      "calls": 9,
+      "milliseconds": 21.42250000000422
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 22.268499999998312
+    },
+    {
+      "run": 2,
+      "workload": "random",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 29.374100000000908
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
       "mode": "value",
       "operation": "sequence",
       "calls": 22,
-      "milliseconds": 20.29660000000149
+      "milliseconds": 20.346799999999348
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "encode",
+      "calls": 119,
+      "milliseconds": 20.160200000012992
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "decode",
+      "calls": 239,
+      "milliseconds": 20.030599999990955
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "create",
+      "calls": 9,
+      "milliseconds": 20.764900000001944
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 21.748100000004342
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 25.847600000000966
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 31.918000000001484
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 23,
+      "milliseconds": 20.280299999998533
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 81,
+      "milliseconds": 20.032300000024406
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 80,
+      "milliseconds": 20.216400000030262
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 19,
+      "milliseconds": 20.197200000005978
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 16,
+      "milliseconds": 20.248999999999796
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 24.497700000003533
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 20.262800000000425
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 29,
+      "milliseconds": 20.214500000001863
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 317,
+      "milliseconds": 20.02809999996316
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 5835,
+      "milliseconds": 20.00050000009287
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "create",
+      "calls": 12,
+      "milliseconds": 20.286499999994703
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "load",
+      "calls": 12,
+      "milliseconds": 20.210800000000745
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 28.143199999994977
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 20.7416000000012
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 20,
+      "milliseconds": 20.00220000000627
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 87,
+      "milliseconds": 20.033600000006118
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 71,
+      "milliseconds": 20.026699999998527
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "create",
+      "calls": 12,
+      "milliseconds": 20.060599999997066
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "load",
+      "calls": 8,
+      "milliseconds": 22.426900000002206
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 22.640800000001036
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 33.06629999999859
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 20.744699999984732
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 111,
+      "milliseconds": 20.051400000000285
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 266,
+      "milliseconds": 20.003600000054576
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "create",
+      "calls": 10,
+      "milliseconds": 21.40169999999489
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 20.698899999999412
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 33.07719999999608
+    },
+    {
+      "run": 2,
+      "workload": "concurrent",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 24.74040000000241
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 17,
+      "milliseconds": 20.891799999990326
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 97,
+      "milliseconds": 20.051399999996647
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 271,
+      "milliseconds": 20.031100000014703
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "create",
+      "calls": 7,
+      "milliseconds": 20.46509999999762
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 21.065699999999197
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 20.970900000000256
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 27.769599999999627
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 10000,
+      "milliseconds": 11.923800000015035
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 57,
+      "milliseconds": 20.11850000000777
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 47,
+      "milliseconds": 20.08320000000458
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "create",
+      "calls": 2111,
+      "milliseconds": 20.00129999998535
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "load",
+      "calls": 41,
+      "milliseconds": 20.531799999986106
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 24.64060000000245
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 20.711699999999837
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 10000,
+      "milliseconds": 8.935399999958463
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 540,
+      "milliseconds": 20.01790000001347
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 5341,
+      "milliseconds": 20.002000000167754
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "create",
+      "calls": 2338,
+      "milliseconds": 20.002099999954225
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "load",
+      "calls": 1363,
+      "milliseconds": 20.01310000007652
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 23.794300000001385
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 25.54649999999674
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 26,
+      "milliseconds": 20.068500000001222
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 55,
+      "milliseconds": 20.444799999975658
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 49,
+      "milliseconds": 20.19119999999384
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 22,
+      "milliseconds": 20.545200000004115
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 9,
+      "milliseconds": 20.05750000000262
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 23.23070000000007
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 27.192699999999604
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "sequence",
+      "calls": 18,
+      "milliseconds": 20.014100000003964
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "encode",
+      "calls": 111,
+      "milliseconds": 20.162499999998545
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "decode",
+      "calls": 239,
+      "milliseconds": 20.022700000008626
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "create",
+      "calls": 8,
+      "milliseconds": 20.27350000000297
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 20.161999999996624
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 34.0763999999981
+    },
+    {
+      "run": 3,
+      "workload": "append",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 35.74430000000211
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 15,
+      "milliseconds": 20.365900000000693
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 90,
+      "milliseconds": 20.151500000014494
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 283,
+      "milliseconds": 20.003300000025774
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "create",
+      "calls": 7,
+      "milliseconds": 20.379199999995762
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 20.46099999999933
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 27.321599999999307
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 32.15599999999904
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 31,
+      "milliseconds": 20.663999999993393
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 60,
+      "milliseconds": 20.051499999986845
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 55,
+      "milliseconds": 20.210599999994884
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "create",
+      "calls": 33,
+      "milliseconds": 20.01700000001074
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "load",
+      "calls": 22,
+      "milliseconds": 20.462800000001153
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 21.679199999998673
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 29.06460000000152
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 51,
+      "milliseconds": 20.3413000000146
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 551,
+      "milliseconds": 20.03149999998641
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 4901,
+      "milliseconds": 20.003700000041135
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "create",
+      "calls": 31,
+      "milliseconds": 20.178700000011304
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "load",
+      "calls": 30,
+      "milliseconds": 20.366799999999785
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 20.28110000000015
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 26.40299999999843
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 38,
+      "milliseconds": 20.537200000024313
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 62,
+      "milliseconds": 20.28280000000086
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 40,
+      "milliseconds": 20.244800000014948
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 31,
+      "milliseconds": 20.225500000004104
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 19,
+      "milliseconds": 20.083699999999226
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 3,
+      "milliseconds": 30.03940000000148
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 2,
+      "milliseconds": 29.340400000004593
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "sequence",
+      "calls": 18,
+      "milliseconds": 20.103799999993498
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "encode",
+      "calls": 114,
+      "milliseconds": 20.10760000001028
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "decode",
+      "calls": 266,
+      "milliseconds": 20.04030000000057
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "create",
+      "calls": 6,
+      "milliseconds": 20.392400000000634
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "load",
+      "calls": 7,
+      "milliseconds": 21.536700000000565
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 29.068699999999808
+    },
+    {
+      "run": 3,
+      "workload": "prepend",
+      "mode": "value",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 30.607700000000477
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "sequence",
+      "calls": 20,
+      "milliseconds": 20.082000000002154
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "encode",
+      "calls": 119,
+      "milliseconds": 20.038200000009965
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "decode",
+      "calls": 328,
+      "milliseconds": 20.019599999985076
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "create",
+      "calls": 10,
+      "milliseconds": 21.32980000000316
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "load",
+      "calls": 10,
+      "milliseconds": 20.99989999999889
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 20.839500000001863
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "map",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 34.107099999997445
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "sequence",
+      "calls": 21,
+      "milliseconds": 20.06529999999475
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "encode",
+      "calls": 110,
+      "milliseconds": 20.151800000010553
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "decode",
+      "calls": 94,
+      "milliseconds": 20.08470000001398
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "create",
+      "calls": 12,
+      "milliseconds": 21.382999999994354
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 21.913899999999558
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 22.33929999999964
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 31.367299999998068
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 20.60930000000735
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 362,
+      "milliseconds": 20.061599999982718
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 9729,
+      "milliseconds": 20.00089999974807
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "create",
+      "calls": 13,
+      "milliseconds": 20.382900000000518
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "load",
+      "calls": 13,
+      "milliseconds": 20.708699999999226
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 1,
+      "milliseconds": 20.283299999999144
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 26.879400000001624
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 31,
+      "milliseconds": 20.43800000000192
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 133,
+      "milliseconds": 20.099200000004203
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 345,
+      "milliseconds": 20.009999999951106
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "create",
+      "calls": 11,
+      "milliseconds": 21.85819999999876
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "load",
+      "calls": 9,
+      "milliseconds": 20.992599999994127
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 31.928900000002614
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "tuple",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 24.165100000001985
+    },
+    {
+      "run": 3,
+      "workload": "random",
+      "mode": "value",
+      "operation": "sequence",
+      "calls": 24,
+      "milliseconds": 20.29090000001088
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "value",
       "operation": "encode",
-      "calls": 107,
-      "milliseconds": 20.003900000017893
+      "calls": 132,
+      "milliseconds": 20.00300000000425
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "value",
       "operation": "decode",
-      "calls": 51,
-      "milliseconds": 20.46940000001632
+      "calls": 362,
+      "milliseconds": 20.012399999995978
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "value",
       "operation": "create",
-      "calls": 2,
-      "milliseconds": 21.326500000002852
+      "calls": 10,
+      "milliseconds": 20.793000000001484
     },
     {
       "run": 3,
       "workload": "random",
       "mode": "value",
       "operation": "load",
-      "calls": 1,
-      "milliseconds": 24.636500000000524
+      "calls": 12,
+      "milliseconds": 21.400499999985186
     },
     {
       "run": 3,
@@ -3079,7 +3079,7 @@
       "mode": "value",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 63.67410000000382
+      "milliseconds": 20.756199999999808
     },
     {
       "run": 3,
@@ -3087,39 +3087,39 @@
       "mode": "value",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 67.40769999999611
+      "milliseconds": 36.95709999999963
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "map",
       "operation": "sequence",
-      "calls": 14,
-      "milliseconds": 20.97589999999036
+      "calls": 25,
+      "milliseconds": 20.08129999999801
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "map",
       "operation": "encode",
-      "calls": 78,
-      "milliseconds": 20.247600000016973
+      "calls": 121,
+      "milliseconds": 20.03749999999127
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "map",
       "operation": "decode",
-      "calls": 103,
-      "milliseconds": 20.106199999994715
+      "calls": 275,
+      "milliseconds": 20.025800000032177
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "map",
       "operation": "create",
-      "calls": 2,
-      "milliseconds": 24.393500000005588
+      "calls": 10,
+      "milliseconds": 20.113200000003417
     },
     {
       "run": 3,
@@ -3127,7 +3127,7 @@
       "mode": "map",
       "operation": "load",
       "calls": 9,
-      "milliseconds": 21.014099999985774
+      "milliseconds": 20.237200000003213
     },
     {
       "run": 3,
@@ -3135,7 +3135,7 @@
       "mode": "map",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 25.501600000003236
+      "milliseconds": 21.490399999998772
     },
     {
       "run": 3,
@@ -3143,215 +3143,215 @@
       "mode": "map",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 32.388999999995576
+      "milliseconds": 29.359599999999773
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "list",
       "operation": "sequence",
-      "calls": 6,
-      "milliseconds": 22.913399999983085
+      "calls": 24,
+      "milliseconds": 20.81810000000769
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "list",
       "operation": "encode",
-      "calls": 27,
-      "milliseconds": 20.32529999998951
+      "calls": 77,
+      "milliseconds": 20.125199999994948
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "list",
       "operation": "decode",
+      "calls": 86,
+      "milliseconds": 20.1132999999827
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "create",
+      "calls": 12,
+      "milliseconds": 21.059000000008382
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 21.37000000000262
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 32.28819999999905
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "list",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 27.451600000000326
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "sequence",
+      "calls": 31,
+      "milliseconds": 20.35429999999178
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "encode",
+      "calls": 379,
+      "milliseconds": 20.058600000022125
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "decode",
+      "calls": 5476,
+      "milliseconds": 20.002300000091054
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "create",
+      "calls": 13,
+      "milliseconds": 20.567199999997683
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "load",
+      "calls": 11,
+      "milliseconds": 21.246499999997468
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "apply",
+      "calls": 2,
+      "milliseconds": 29.140599999998813
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "text",
+      "operation": "receive",
+      "calls": 1,
+      "milliseconds": 22.94170000000304
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "sequence",
+      "calls": 25,
+      "milliseconds": 20.491399999995338
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "encode",
+      "calls": 85,
+      "milliseconds": 20.020800000002055
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "decode",
+      "calls": 99,
+      "milliseconds": 20.07260000002134
+    },
+    {
+      "run": 3,
+      "workload": "concurrent",
+      "mode": "tuple",
+      "operation": "create",
       "calls": 18,
-      "milliseconds": 20.44840000000113
+      "milliseconds": 20.23990000000049
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "list",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 23.335499999993772
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "list",
+      "mode": "tuple",
       "operation": "load",
-      "calls": 5,
-      "milliseconds": 22.18869999999879
+      "calls": 11,
+      "milliseconds": 20.4874000000018
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "list",
+      "mode": "tuple",
       "operation": "apply",
-      "calls": 1,
-      "milliseconds": 83.31120000000374
+      "calls": 2,
+      "milliseconds": 23.22099999999773
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "list",
+      "mode": "tuple",
       "operation": "receive",
-      "calls": 1,
-      "milliseconds": 96.00469999999768
+      "calls": 2,
+      "milliseconds": 26.632100000002538
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "sequence",
-      "calls": 16,
-      "milliseconds": 20.851900000008754
+      "calls": 17,
+      "milliseconds": 20.379200000013952
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "encode",
-      "calls": 234,
-      "milliseconds": 20.076500000031956
+      "calls": 104,
+      "milliseconds": 20.207800000018324
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "text",
+      "mode": "value",
       "operation": "decode",
-      "calls": 2516,
-      "milliseconds": 20.001100000088627
+      "calls": 189,
+      "milliseconds": 20.024199999952543
     },
     {
       "run": 3,
       "workload": "concurrent",
-      "mode": "text",
-      "operation": "create",
-      "calls": 6,
-      "milliseconds": 24.434899999992922
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "load",
-      "calls": 6,
-      "milliseconds": 22.76799999999639
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 45.57259999999951
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "text",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 104.62900000000081
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "sequence",
-      "calls": 5,
-      "milliseconds": 34.22290000000794
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "encode",
-      "calls": 16,
-      "milliseconds": 21.87449999997625
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "decode",
-      "calls": 16,
-      "milliseconds": 20.771199999995588
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
+      "mode": "value",
       "operation": "create",
       "calls": 8,
-      "milliseconds": 21.097099999977218
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "load",
-      "calls": 4,
-      "milliseconds": 20.87890000000334
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "apply",
-      "calls": 1,
-      "milliseconds": 36.27009999999427
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "tuple",
-      "operation": "receive",
-      "calls": 1,
-      "milliseconds": 43.56390000000101
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "sequence",
-      "calls": 11,
-      "milliseconds": 21.096700000001874
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "encode",
-      "calls": 63,
-      "milliseconds": 20.184199999996054
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "decode",
-      "calls": 82,
-      "milliseconds": 20.05029999999533
-    },
-    {
-      "run": 3,
-      "workload": "concurrent",
-      "mode": "value",
-      "operation": "create",
-      "calls": 5,
-      "milliseconds": 24.910200000005716
+      "milliseconds": 20.714000000007218
     },
     {
       "run": 3,
       "workload": "concurrent",
       "mode": "value",
       "operation": "load",
-      "calls": 5,
-      "milliseconds": 24.97259999999369
+      "calls": 6,
+      "milliseconds": 21.25040000000081
     },
     {
       "run": 3,
@@ -3359,7 +3359,7 @@
       "mode": "value",
       "operation": "apply",
       "calls": 1,
-      "milliseconds": 39.25409999999829
+      "milliseconds": 21.95100000000093
     },
     {
       "run": 3,
@@ -3367,7 +3367,7 @@
       "mode": "value",
       "operation": "receive",
       "calls": 1,
-      "milliseconds": 49.71530000000348
+      "milliseconds": 30.09559999999692
     }
   ],
   "space": [
@@ -3377,7 +3377,7 @@
       "mode": "map",
       "metadataBytes": 86314,
       "documentBytes": 92550,
-      "documentGzipBytes": 35879,
+      "documentGzipBytes": 35878,
       "averageUpdateBytes": 58.382333333333335
     },
     {
@@ -3386,7 +3386,7 @@
       "mode": "list",
       "metadataBytes": 21,
       "documentBytes": 12058,
-      "documentGzipBytes": 5021,
+      "documentGzipBytes": 5027,
       "averageUpdateBytes": 37.97866666666667
     },
     {
@@ -3395,7 +3395,7 @@
       "mode": "text",
       "metadataBytes": 21,
       "documentBytes": 6057,
-      "documentGzipBytes": 3726,
+      "documentGzipBytes": 3716,
       "averageUpdateBytes": 36.97983333333333
     },
     {
@@ -3413,7 +3413,7 @@
       "mode": "value",
       "metadataBytes": 57773,
       "documentBytes": 63805,
-      "documentGzipBytes": 23561,
+      "documentGzipBytes": 23557,
       "averageUpdateBytes": 55.61333333333334
     },
     {
@@ -3422,7 +3422,7 @@
       "mode": "map",
       "metadataBytes": 57773,
       "documentBytes": 63807,
-      "documentGzipBytes": 23560,
+      "documentGzipBytes": 23566,
       "averageUpdateBytes": 58.61333333333334
     },
     {
@@ -3440,7 +3440,7 @@
       "mode": "text",
       "metadataBytes": 25,
       "documentBytes": 6061,
-      "documentGzipBytes": 3736,
+      "documentGzipBytes": 3735,
       "averageUpdateBytes": 36.989666666666665
     },
     {
@@ -3449,7 +3449,7 @@
       "mode": "tuple",
       "metadataBytes": 25,
       "documentBytes": 12062,
-      "documentGzipBytes": 5025,
+      "documentGzipBytes": 5034,
       "averageUpdateBytes": 37.312333333333335
     },
     {
@@ -3467,7 +3467,7 @@
       "mode": "map",
       "metadataBytes": 56275,
       "documentBytes": 60983,
-      "documentGzipBytes": 34347,
+      "documentGzipBytes": 34351,
       "averageUpdateBytes": 52.9622372639829
     },
     {
@@ -3476,7 +3476,7 @@
       "mode": "list",
       "metadataBytes": 35445,
       "documentBytes": 41485,
-      "documentGzipBytes": 28446,
+      "documentGzipBytes": 28447,
       "averageUpdateBytes": 45.53869246164109
     },
     {
@@ -3485,7 +3485,7 @@
       "mode": "text",
       "metadataBytes": 35351,
       "documentBytes": 39888,
-      "documentGzipBytes": 28084,
+      "documentGzipBytes": 28082,
       "averageUpdateBytes": 44.768845897264846
     },
     {
@@ -3494,7 +3494,7 @@
       "mode": "tuple",
       "metadataBytes": 43292,
       "documentBytes": 47969,
-      "documentGzipBytes": 28121,
+      "documentGzipBytes": 28123,
       "averageUpdateBytes": 45.290166666666664
     },
     {
@@ -3503,7 +3503,7 @@
       "mode": "value",
       "metadataBytes": 41273,
       "documentBytes": 45805,
-      "documentGzipBytes": 18749,
+      "documentGzipBytes": 18752,
       "averageUpdateBytes": 49.60966666666667
     },
     {
@@ -3512,7 +3512,7 @@
       "mode": "map",
       "metadataBytes": 60310,
       "documentBytes": 65255,
-      "documentGzipBytes": 34405,
+      "documentGzipBytes": 34411,
       "averageUpdateBytes": 56.95995575221239
     },
     {
@@ -3521,16 +3521,16 @@
       "mode": "list",
       "metadataBytes": 29632,
       "documentBytes": 37709,
-      "documentGzipBytes": 21791,
+      "documentGzipBytes": 21905,
       "averageUpdateBytes": 44.97048642740025
     },
     {
       "run": 1,
       "workload": "concurrent",
       "mode": "text",
-      "metadataBytes": 29719,
-      "documentBytes": 34747,
-      "documentGzipBytes": 21616,
+      "metadataBytes": 29718,
+      "documentBytes": 34746,
+      "documentGzipBytes": 21614,
       "averageUpdateBytes": 44.10639460739661
     },
     {
@@ -3539,7 +3539,7 @@
       "mode": "tuple",
       "metadataBytes": 37941,
       "documentBytes": 45572,
-      "documentGzipBytes": 23443,
+      "documentGzipBytes": 23445,
       "averageUpdateBytes": 40.9785
     },
     {
@@ -3557,7 +3557,7 @@
       "mode": "value",
       "metadataBytes": 57773,
       "documentBytes": 63805,
-      "documentGzipBytes": 23561,
+      "documentGzipBytes": 23564,
       "averageUpdateBytes": 55.61333333333334
     },
     {
@@ -3566,7 +3566,7 @@
       "mode": "tuple",
       "metadataBytes": 17841,
       "documentBytes": 29879,
-      "documentGzipBytes": 5496,
+      "documentGzipBytes": 5500,
       "averageUpdateBytes": 38.30233333333333
     },
     {
@@ -3575,7 +3575,7 @@
       "mode": "text",
       "metadataBytes": 21,
       "documentBytes": 6057,
-      "documentGzipBytes": 3729,
+      "documentGzipBytes": 3725,
       "averageUpdateBytes": 36.97983333333333
     },
     {
@@ -3602,7 +3602,7 @@
       "mode": "value",
       "metadataBytes": 57773,
       "documentBytes": 63805,
-      "documentGzipBytes": 23565,
+      "documentGzipBytes": 23555,
       "averageUpdateBytes": 55.61333333333334
     },
     {
@@ -3620,7 +3620,7 @@
       "mode": "text",
       "metadataBytes": 25,
       "documentBytes": 6061,
-      "documentGzipBytes": 3738,
+      "documentGzipBytes": 3734,
       "averageUpdateBytes": 36.989666666666665
     },
     {
@@ -3629,7 +3629,7 @@
       "mode": "list",
       "metadataBytes": 24,
       "documentBytes": 12061,
-      "documentGzipBytes": 5029,
+      "documentGzipBytes": 5032,
       "averageUpdateBytes": 37.98916666666667
     },
     {
@@ -3638,7 +3638,7 @@
       "mode": "map",
       "metadataBytes": 57773,
       "documentBytes": 63807,
-      "documentGzipBytes": 23566,
+      "documentGzipBytes": 23565,
       "averageUpdateBytes": 58.61333333333334
     },
     {
@@ -3647,7 +3647,7 @@
       "mode": "value",
       "metadataBytes": 41273,
       "documentBytes": 45805,
-      "documentGzipBytes": 18754,
+      "documentGzipBytes": 18755,
       "averageUpdateBytes": 49.60966666666667
     },
     {
@@ -3656,7 +3656,7 @@
       "mode": "tuple",
       "metadataBytes": 43292,
       "documentBytes": 47969,
-      "documentGzipBytes": 28128,
+      "documentGzipBytes": 28124,
       "averageUpdateBytes": 45.290166666666664
     },
     {
@@ -3674,7 +3674,7 @@
       "mode": "list",
       "metadataBytes": 35445,
       "documentBytes": 41485,
-      "documentGzipBytes": 28447,
+      "documentGzipBytes": 28446,
       "averageUpdateBytes": 45.53869246164109
     },
     {
@@ -3683,7 +3683,7 @@
       "mode": "map",
       "metadataBytes": 56275,
       "documentBytes": 60983,
-      "documentGzipBytes": 34349,
+      "documentGzipBytes": 34354,
       "averageUpdateBytes": 52.9622372639829
     },
     {
@@ -3692,7 +3692,7 @@
       "mode": "value",
       "metadataBytes": 57423,
       "documentBytes": 62708,
-      "documentGzipBytes": 24573,
+      "documentGzipBytes": 24575,
       "averageUpdateBytes": 52.150666666666666
     },
     {
@@ -3701,7 +3701,7 @@
       "mode": "tuple",
       "metadataBytes": 37941,
       "documentBytes": 45572,
-      "documentGzipBytes": 23445,
+      "documentGzipBytes": 23441,
       "averageUpdateBytes": 40.9785
     },
     {
@@ -3710,7 +3710,7 @@
       "mode": "text",
       "metadataBytes": 29718,
       "documentBytes": 34746,
-      "documentGzipBytes": 21616,
+      "documentGzipBytes": 21360,
       "averageUpdateBytes": 44.10639460739661
     },
     {
@@ -3719,7 +3719,7 @@
       "mode": "list",
       "metadataBytes": 29632,
       "documentBytes": 37709,
-      "documentGzipBytes": 21701,
+      "documentGzipBytes": 21573,
       "averageUpdateBytes": 44.97048642740025
     },
     {
@@ -3728,7 +3728,7 @@
       "mode": "map",
       "metadataBytes": 60310,
       "documentBytes": 65255,
-      "documentGzipBytes": 34411,
+      "documentGzipBytes": 34412,
       "averageUpdateBytes": 56.95995575221239
     },
     {
@@ -3737,7 +3737,7 @@
       "mode": "map",
       "metadataBytes": 86314,
       "documentBytes": 92550,
-      "documentGzipBytes": 35883,
+      "documentGzipBytes": 35876,
       "averageUpdateBytes": 58.382333333333335
     },
     {
@@ -3746,7 +3746,7 @@
       "mode": "list",
       "metadataBytes": 21,
       "documentBytes": 12058,
-      "documentGzipBytes": 5019,
+      "documentGzipBytes": 5022,
       "averageUpdateBytes": 37.97866666666667
     },
     {
@@ -3755,7 +3755,7 @@
       "mode": "text",
       "metadataBytes": 21,
       "documentBytes": 6057,
-      "documentGzipBytes": 3721,
+      "documentGzipBytes": 3729,
       "averageUpdateBytes": 36.97983333333333
     },
     {
@@ -3764,7 +3764,7 @@
       "mode": "tuple",
       "metadataBytes": 17841,
       "documentBytes": 29879,
-      "documentGzipBytes": 5494,
+      "documentGzipBytes": 5503,
       "averageUpdateBytes": 38.30233333333333
     },
     {
@@ -3773,7 +3773,7 @@
       "mode": "value",
       "metadataBytes": 57773,
       "documentBytes": 63805,
-      "documentGzipBytes": 23566,
+      "documentGzipBytes": 23561,
       "averageUpdateBytes": 55.61333333333334
     },
     {
@@ -3791,7 +3791,7 @@
       "mode": "list",
       "metadataBytes": 24,
       "documentBytes": 12061,
-      "documentGzipBytes": 5030,
+      "documentGzipBytes": 5033,
       "averageUpdateBytes": 37.98916666666667
     },
     {
@@ -3800,7 +3800,7 @@
       "mode": "text",
       "metadataBytes": 25,
       "documentBytes": 6061,
-      "documentGzipBytes": 3739,
+      "documentGzipBytes": 3735,
       "averageUpdateBytes": 36.989666666666665
     },
     {
@@ -3809,7 +3809,7 @@
       "mode": "tuple",
       "metadataBytes": 25,
       "documentBytes": 12062,
-      "documentGzipBytes": 5033,
+      "documentGzipBytes": 5029,
       "averageUpdateBytes": 37.312333333333335
     },
     {
@@ -3818,7 +3818,7 @@
       "mode": "value",
       "metadataBytes": 57773,
       "documentBytes": 63805,
-      "documentGzipBytes": 23562,
+      "documentGzipBytes": 23561,
       "averageUpdateBytes": 55.61333333333334
     },
     {
@@ -3827,7 +3827,7 @@
       "mode": "map",
       "metadataBytes": 56275,
       "documentBytes": 60983,
-      "documentGzipBytes": 34353,
+      "documentGzipBytes": 34344,
       "averageUpdateBytes": 52.9622372639829
     },
     {
@@ -3836,7 +3836,7 @@
       "mode": "list",
       "metadataBytes": 35445,
       "documentBytes": 41485,
-      "documentGzipBytes": 28448,
+      "documentGzipBytes": 28447,
       "averageUpdateBytes": 45.53869246164109
     },
     {
@@ -3845,7 +3845,7 @@
       "mode": "text",
       "metadataBytes": 35351,
       "documentBytes": 39888,
-      "documentGzipBytes": 28082,
+      "documentGzipBytes": 28081,
       "averageUpdateBytes": 44.768845897264846
     },
     {
@@ -3854,7 +3854,7 @@
       "mode": "tuple",
       "metadataBytes": 43292,
       "documentBytes": 47969,
-      "documentGzipBytes": 28123,
+      "documentGzipBytes": 28124,
       "averageUpdateBytes": 45.290166666666664
     },
     {
@@ -3863,7 +3863,7 @@
       "mode": "value",
       "metadataBytes": 41273,
       "documentBytes": 45805,
-      "documentGzipBytes": 18750,
+      "documentGzipBytes": 18757,
       "averageUpdateBytes": 49.60966666666667
     },
     {
@@ -3872,7 +3872,7 @@
       "mode": "map",
       "metadataBytes": 60310,
       "documentBytes": 65255,
-      "documentGzipBytes": 34412,
+      "documentGzipBytes": 34408,
       "averageUpdateBytes": 56.95995575221239
     },
     {
@@ -3881,7 +3881,7 @@
       "mode": "list",
       "metadataBytes": 29632,
       "documentBytes": 37709,
-      "documentGzipBytes": 21794,
+      "documentGzipBytes": 21792,
       "averageUpdateBytes": 44.97048642740025
     },
     {
@@ -3890,7 +3890,7 @@
       "mode": "text",
       "metadataBytes": 29718,
       "documentBytes": 34746,
-      "documentGzipBytes": 21360,
+      "documentGzipBytes": 21604,
       "averageUpdateBytes": 44.10639460739661
     },
     {
@@ -3899,7 +3899,7 @@
       "mode": "tuple",
       "metadataBytes": 37941,
       "documentBytes": 45572,
-      "documentGzipBytes": 23449,
+      "documentGzipBytes": 23450,
       "averageUpdateBytes": 40.9785
     },
     {
@@ -3908,7 +3908,7 @@
       "mode": "value",
       "metadataBytes": 57423,
       "documentBytes": 62708,
-      "documentGzipBytes": 24577,
+      "documentGzipBytes": 24575,
       "averageUpdateBytes": 52.150666666666666
     }
   ]

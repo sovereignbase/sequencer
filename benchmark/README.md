@@ -2,6 +2,11 @@
 
 Each mode reports its public API through lifecycle checkpoints and independent throughput tests.
 
+Size and memory usage are measured in bytes (B), and time in seconds (s).
+All values are automatically scaled using SI prefixes and displayed with up to
+three significant figures. JSON retains unrounded measurements.
+Throughput uses hertz (Hz): one measured operation per second is 1 Hz.
+
 `npm run bench:bundle` measures [bundle size](bundle/README.md) separately.
 `npm run bench:all` runs it once before the mode benchmarks.
 
@@ -19,6 +24,11 @@ and estimated library memory. Reports state whether application validation,
 attachments, batching and acknowledged compaction are enabled. Default mode
 measurements disable application predicates, attachments and batchFor. Intrinsic
 API and protocol validation remains enabled.
+
+All mode lifecycles distinguish fresh `apply.insert`, `apply.remove` and
+`apply.replace`. List and Text also cover head, middle, random, repeated-index
+and tail local reads and edits during both growth and shrinkage. Independent
+throughput separates duplicate delivery from fresh updates.
 
 List and Text grow and shrink visible workload Strips; one Strip may contain many
 Frames. Map grows and shrinks its entry count. Tuple capacity and Value capacity
@@ -50,6 +60,10 @@ Reports default to three runs, write JSON and Markdown under `.results` and
 refresh their README blocks. `--no-output` preserves existing reports. Reports
 identify local runs or link to their CI run. Independent throughput uses warmed
 fixtures; time-limited bursts retain their actual call counts and final sizes.
+
+Map, Tuple and Value throughput warm each case for 25 ms of API time, then
+measure at least 100 ms by default (`--min-ms`). Each burst prepares only the
+inputs it uses. Those controls are retained in JSON and the generated tables.
 
 Focused suites cover [large strings](text/README.md), [Cues](words/README.md),
 [grouped text edits](batch/README.md) and [text attachments](attachments/README.md).

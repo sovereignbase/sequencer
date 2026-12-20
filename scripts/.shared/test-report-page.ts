@@ -6,7 +6,9 @@ export interface ReportView {
   vitest?: Counts & { success: boolean }
   compatibility?: Counts
   coverage?: { metrics: Record<string, number>; met: boolean }
-  runtimes: Array<{ name: string; status: Status; reason?: string }>
+  runtimes: Array<
+    { name: string; status: Status; reason?: string } & Partial<Counts>
+  >
   links: Array<{ label: string; href: string }>
 }
 
@@ -74,11 +76,11 @@ export function render_report(view: ReportView): string {
         </div>
       </section>
       <section>
-        <h2>Works everywhere where JavaScript and Wasm works</h2>
+        <h2>Works in all runtimes that support WASM and JavaScript</h2>
         <div class="table-shell">
           <table>
-            <thead><tr><th>Runtime</th><th>Result</th><th>Details</th></tr></thead>
-            <tbody>${view.runtimes.map((runtime) => `<tr><th scope="row">${escape(runtime.name)}</th><td>${badge(runtime.status)}</td><td>${escape(runtime.reason ?? '')}</td></tr>`).join('\n')}</tbody>
+            <thead><tr><th>Runtime</th><th>Tests passed</th><th>Result</th><th>Details</th></tr></thead>
+            <tbody>${view.runtimes.map((runtime) => `<tr><th scope="row">${escape(runtime.name)}</th><td>${runtime.passed === undefined ? '—' : `${runtime.passed}/${runtime.passed + (runtime.failed ?? 0) + (runtime.skipped ?? 0)}`}</td><td>${badge(runtime.status)}</td><td>${escape(runtime.reason ?? '')}</td></tr>`).join('\n')}</tbody>
           </table>
         </div>
       </section>

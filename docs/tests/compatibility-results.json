@@ -1,35 +1,76 @@
 {
   "passed": 342,
-  "failed": 0,
+  "failed": 2,
   "skipped": 0,
   "runtimes": {
     "node.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
     "node.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
-    "bun": {
+    "bun.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
-    "deno": {
+    "bun.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "deno.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "deno.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
     "edge": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
     "workerd": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
     "chromium": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
       "status": "passed"
     },
     "firefox": {
-      "status": "passed"
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "status": "failed",
+      "reason": "matching Playwright browser binary unavailable"
     },
     "webkit": {
-      "status": "passed"
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "status": "failed",
+      "reason": "matching Playwright browser binary unavailable"
     }
   },
-  "generatedAt": "2026-12-20T13:37:58.200Z"
+  "generatedAt": "2026-12-20T18:27:23.945Z"
 }

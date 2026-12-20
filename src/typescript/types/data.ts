@@ -1,4 +1,5 @@
 import type { Mode } from './parameters.js'
+import type { Identifier } from '../runtime/identifier.js'
 import type { Autonymous } from '@sovereignbase/utils'
 
 /**
@@ -104,8 +105,8 @@ export type Gossip<
   K extends Autonymous = Autonymous,
 > = Readonly<
   [
-    /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
-    id: Base64URLString,
+    /** Identifier. (24 cryptographically random bytes encoded as unpadded Base64URL.) */
+    id: Identifier,
 
     ...entries: Array<Acknowledgement | Insertion<F, M, A, K>>,
   ]
@@ -147,8 +148,8 @@ export type Sequence<
   K extends Autonymous = Autonymous,
 > = Readonly<
   [
-    /** Identifier. (16 cryptographically random bytes encoded as unpadded Base64URL.) */
-    id: Base64URLString,
+    /** Identifier. (24 cryptographically random bytes encoded as unpadded Base64URL.) */
+    id: Identifier,
 
     /** Instructions for projecting Footage and Attachments. */
     cues: Cues,

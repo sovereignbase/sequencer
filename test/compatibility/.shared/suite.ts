@@ -112,7 +112,7 @@ export function runSuite(
         },
       ],
       [
-        `${mode}: acknowledged removal and checkpoint`,
+        `${mode}: acknowledged removal, Actor retirement and checkpoint`,
         () => {
           const source = create(mode),
             receiver = create(mode, 2, source.sequence()),
@@ -130,15 +130,26 @@ export function runSuite(
           source.remove()
           for (const packet of packets.splice(0)) receiver.apply(packet)
           for (const reply of replies) source.apply(reply)
+          source.retire(2)
           const restored = create(mode, 3, source.sequence())
           same(view(restored), view(source))
           equal(restored.frame(), undefined)
         },
       ],
       [
-        `${mode}: idempotent destruction and structured errors`,
+        `${mode}: event dispatch, listener removal and idempotent destruction`,
         () => {
-          const projection = create(mode)
+          const projection = create(mode),
+            received: unknown[] = [],
+            detail = { rejected: mode }
+          const listener = (event: Event & { detail: unknown }) =>
+            received.push(event.detail)
+          projection.addEventListener('violation', listener)
+          projection.dispatchEvent('violation', detail)
+          projection.removeEventListener('violation', listener)
+          projection.dispatchEvent('violation', detail)
+          equal(received.length, 1)
+          equal(received[0], detail)
           projection.destroy()
           projection.destroy()
           let failure: unknown

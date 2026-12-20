@@ -1,176 +1,176 @@
 # Words benchmarks
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 16:42 UTC · Local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
 
-| Workload | Mode | Sequence KiB | Sequence + gzip KiB | Mean Gossip B | Encode ops/s | Load ops/s | Receive batches/s |
+| Workload | Mode | Sequence | Sequence + gzip | Mean Gossip | Encode (Hz) | Load (Hz) | Receive batches (Hz) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| append | map | 90.38 | 35.04 | 58.38 | 2,942 | 185 | 23 |
-| append | list | 11.78 | 4.90 | 37.98 | 2,866 | 1,032 | 43 |
-| append | text | 5.92 | 3.64 | 36.98 | 20,230 | 44,996 | 35 |
-| append | tuple | 29.18 | 5.37 | 38.30 | 2,980 | 320 | 37 |
-| append | value | 62.31 | 23.01 | 55.61 | 7,549 | 222 | 20 |
-| prepend | map | 62.31 | 23.01 | 58.61 | 4,958 | 199 | 20 |
-| prepend | list | 11.78 | 4.91 | 37.99 | 2,681 | 480 | 37 |
-| prepend | text | 5.92 | 3.65 | 36.99 | 24,270 | 1,167 | 45 |
-| prepend | tuple | 11.78 | 4.91 | 37.31 | 1,529 | 328 | 35 |
-| prepend | value | 62.31 | 23.01 | 55.61 | 4,182 | 179 | 18 |
-| random | map | 59.55 | 33.54 | 52.96 | 2,580 | 272 | 19 |
-| random | list | 40.51 | 27.78 | 45.54 | 2,600 | 243 | 21 |
-| random | text | 38.95 | 27.42 | 44.77 | 16,136 | 484 | 27 |
-| random | tuple | 46.84 | 27.46 | 45.29 | 4,831 | 326 | 22 |
-| random | value | 44.73 | 18.31 | 49.61 | 5,326 | 275 | 25 |
-| concurrent | map | 63.73 | 33.60 | 56.96 | 3,569 | 277 | 29 |
-| concurrent | list | 36.83 | 21.28 | 44.97 | 2,603 | 225 | 19 |
-| concurrent | text | 33.93 | 21.11 | 44.11 | 12,005 | 264 | 20 |
-| concurrent | tuple | 44.50 | 22.90 | 40.98 | 3,078 | 277 | 23 |
-| concurrent | value | 61.24 | 24.00 | 52.15 | 3,784 | 200 | 20 |
+| append | map | 92.5 kB | 35.9 kB | 58.4 B | 4.84 kHz | 207 Hz | 23 Hz |
+| append | list | 12.1 kB | 5.02 kB | 38 B | 2.83 kHz | 1.85 kHz | 42.7 Hz |
+| append | text | 6.06 kB | 3.73 kB | 37 B | 27.4 kHz | 47.5 kHz | 48.6 Hz |
+| append | tuple | 29.9 kB | 5.5 kB | 38.3 B | 2.69 kHz | 449 Hz | 48.3 Hz |
+| append | value | 63.8 kB | 23.6 kB | 55.6 B | 6.49 kHz | 347 Hz | 29.9 Hz |
+| prepend | map | 63.8 kB | 23.6 kB | 58.6 B | 4.72 kHz | 342 Hz | 31.1 Hz |
+| prepend | list | 12.1 kB | 5.03 kB | 38 B | 2.99 kHz | 806 Hz | 79.6 Hz |
+| prepend | text | 6.06 kB | 3.73 kB | 37 B | 27.5 kHz | 1.47 kHz | 75.7 Hz |
+| prepend | tuple | 12.1 kB | 5.03 kB | 37.3 B | 3.06 kHz | 898 Hz | 68.3 Hz |
+| prepend | value | 63.8 kB | 23.6 kB | 55.6 B | 5.67 kHz | 325 Hz | 30.7 Hz |
+| random | map | 61 kB | 34.4 kB | 53 B | 5.82 kHz | 456 Hz | 32.1 Hz |
+| random | list | 41.5 kB | 28.4 kB | 45.5 B | 4.9 kHz | 502 Hz | 33.9 Hz |
+| random | text | 39.9 kB | 28.1 kB | 44.8 B | 17.5 kHz | 627 Hz | 37.8 Hz |
+| random | tuple | 48 kB | 28.1 kB | 45.3 B | 6.62 kHz | 429 Hz | 41.6 Hz |
+| random | value | 45.8 kB | 18.8 kB | 49.6 B | 6.6 kHz | 561 Hz | 37.4 Hz |
+| concurrent | map | 65.3 kB | 34.4 kB | 57 B | 5.58 kHz | 381 Hz | 34.1 Hz |
+| concurrent | list | 37.7 kB | 21.8 kB | 45 B | 4.34 kHz | 376 Hz | 31 Hz |
+| concurrent | text | 34.7 kB | 21.6 kB | 44.1 B | 18.2 kHz | 518 Hz | 47.6 Hz |
+| concurrent | tuple | 45.6 kB | 23.4 kB | 41 B | 4.25 kHz | 543 Hz | 49.4 Hz |
+| concurrent | value | 62.7 kB | 24.6 kB | 52.2 B | 5.9 kHz | 352 Hz | 31.3 Hz |
 
 ## API and transport latency
 
-| Workload | Mode | Operation | Median ns | IQR ns |
+| Workload | Mode | Operation | Median | IQR |
 | --- | --- | --- | ---: | ---: |
-| append | map | sequence | 2056970.00 | 655370.24 |
-| append | map | encode | 339876.27 | 21919.22 |
-| append | map | decode | 156622.66 | 128733.66 |
-| append | map | create | 5035840.00 | 863179.17 |
-| append | map | load | 5398250.00 | 904850.00 |
-| append | map | apply | 42343600.00 | 12866500.00 |
-| append | map | receive | 42802300.00 | 7597000.00 |
-| append | list | sequence | 1988.45 | 443.19 |
-| append | list | encode | 348886.21 | 68068.69 |
-| append | list | decode | 1180676.47 | 339879.46 |
-| append | list | create | 23624.79 | 8973.07 |
-| append | list | load | 969233.33 | 1013343.15 |
-| append | list | apply | 20802500.00 | 8216425.00 |
-| append | list | receive | 23171400.00 | 4408400.00 |
-| append | text | sequence | 2084.04 | 339.36 |
-| append | text | encode | 49430.62 | 5838.25 |
-| append | text | decode | 6517.14 | 893.19 |
-| append | text | create | 15241.81 | 3419.20 |
-| append | text | load | 22224.44 | 2534.06 |
-| append | text | apply | 14524650.00 | 5001500.00 |
-| append | text | receive | 28251100.00 | 7984425.00 |
-| append | tuple | sequence | 890756.52 | 256685.07 |
-| append | tuple | encode | 335600.00 | 78989.79 |
-| append | tuple | decode | 585138.89 | 109639.03 |
-| append | tuple | create | 1114533.33 | 209723.64 |
-| append | tuple | load | 3122985.71 | 1172766.07 |
-| append | tuple | apply | 20957400.00 | 4505550.00 |
-| append | tuple | receive | 27134100.00 | 2931350.00 |
-| append | value | sequence | 1262606.25 | 103937.78 |
-| append | value | encode | 132460.93 | 43064.34 |
-| append | value | decode | 263298.68 | 52154.68 |
-| append | value | create | 3680566.67 | 357464.29 |
-| append | value | load | 4507040.00 | 449306.67 |
-| append | value | apply | 36617900.00 | 6501200.00 |
-| append | value | receive | 49480100.00 | 8253700.00 |
-| prepend | map | sequence | 1165533.33 | 81439.58 |
-| prepend | map | encode | 201714.00 | 47291.53 |
-| prepend | map | decode | 126629.11 | 134766.04 |
-| prepend | map | create | 3718716.67 | 653211.67 |
-| prepend | map | load | 5036375.00 | 741825.00 |
-| prepend | map | apply | 40131200.00 | 601150.00 |
-| prepend | map | receive | 49699200.00 | 758050.00 |
-| prepend | list | sequence | 825440.00 | 8642.00 |
-| prepend | list | encode | 373061.11 | 108380.10 |
-| prepend | list | decode | 716975.00 | 324123.68 |
-| prepend | list | create | 870952.17 | 170370.56 |
-| prepend | list | load | 2084650.00 | 109612.27 |
-| prepend | list | apply | 21467500.00 | 2334450.00 |
-| prepend | list | receive | 27396000.00 | 5328050.00 |
-| prepend | text | sequence | 876291.30 | 307446.35 |
-| prepend | text | encode | 41203.29 | 9154.48 |
-| prepend | text | decode | 5130.94 | 1250.60 |
-| prepend | text | create | 778734.62 | 99755.84 |
-| prepend | text | load | 857120.83 | 74940.76 |
-| prepend | text | apply | 24711700.00 | 2266850.00 |
-| prepend | text | receive | 22131000.00 | 386050.00 |
-| prepend | tuple | sequence | 1677683.33 | 1739200.00 |
-| prepend | tuple | encode | 654029.03 | 130243.52 |
-| prepend | tuple | decode | 1012805.00 | 113560.50 |
-| prepend | tuple | create | 1176827.78 | 307250.43 |
-| prepend | tuple | load | 3045300.00 | 999955.00 |
-| prepend | tuple | apply | 21098500.00 | 7598250.00 |
-| prepend | tuple | receive | 28195700.00 | 3142300.00 |
-| prepend | value | sequence | 1255718.75 | 75463.33 |
-| prepend | value | encode | 239100.00 | 58339.37 |
-| prepend | value | decode | 152965.65 | 113267.97 |
-| prepend | value | create | 3700400.00 | 446173.33 |
-| prepend | value | load | 5593825.00 | 1414410.00 |
-| prepend | value | apply | 41898800.00 | 6490050.00 |
-| prepend | value | receive | 55874500.00 | 10799800.00 |
-| random | map | sequence | 1758491.67 | 212869.17 |
-| random | map | encode | 387586.54 | 188775.28 |
-| random | map | decode | 103845.08 | 32777.00 |
-| random | map | create | 3162871.43 | 388572.92 |
-| random | map | load | 3677016.67 | 107908.33 |
-| random | map | apply | 39567200.00 | 294350.00 |
-| random | map | receive | 52357300.00 | 8110400.00 |
-| random | list | sequence | 2004740.00 | 272528.21 |
-| random | list | encode | 384646.15 | 84465.30 |
-| random | list | decode | 325082.26 | 127023.91 |
-| random | list | create | 2861214.29 | 240320.54 |
-| random | list | load | 4109680.00 | 1627433.33 |
-| random | list | apply | 48888500.00 | 11428450.00 |
-| random | list | receive | 48616000.00 | 6523500.00 |
-| random | text | sequence | 1114247.37 | 209297.37 |
-| random | text | encode | 61973.99 | 20129.15 |
-| random | text | decode | 5317.30 | 1421.47 |
-| random | text | create | 1837263.64 | 305734.72 |
-| random | text | load | 2066470.00 | 298972.16 |
-| random | text | apply | 33916400.00 | 14772200.00 |
-| random | text | receive | 37479600.00 | 5295000.00 |
-| random | tuple | sequence | 747537.04 | 213247.37 |
-| random | tuple | encode | 206989.69 | 8484.54 |
-| random | tuple | decode | 153940.00 | 35853.22 |
-| random | tuple | create | 2243955.56 | 196165.00 |
-| random | tuple | load | 3071657.14 | 1485556.25 |
-| random | tuple | apply | 28621500.00 | 2526050.00 |
-| random | tuple | receive | 45002600.00 | 9573100.00 |
-| random | value | sequence | 959100.00 | 30873.16 |
-| random | value | encode | 187754.21 | 28785.42 |
-| random | value | decode | 105553.68 | 173828.78 |
-| random | value | create | 3450683.33 | 4180625.00 |
-| random | value | load | 3637650.00 | 10845250.00 |
-| random | value | apply | 33459300.00 | 15938650.00 |
-| random | value | receive | 39231100.00 | 15055950.00 |
-| concurrent | map | sequence | 1257656.25 | 220005.08 |
-| concurrent | map | encode | 280154.17 | 22981.93 |
-| concurrent | map | decode | 195205.83 | 55187.49 |
-| concurrent | map | create | 3416616.67 | 4527453.57 |
-| concurrent | map | load | 3603683.33 | 708375.00 |
-| concurrent | map | apply | 26292300.00 | 5332250.00 |
-| concurrent | map | receive | 34948200.00 | 12210650.00 |
-| concurrent | list | sequence | 2411322.22 | 1075860.71 |
-| concurrent | list | encode | 384194.34 | 283936.19 |
-| concurrent | list | decode | 889539.13 | 348877.42 |
-| concurrent | list | create | 3008428.57 | 872510.00 |
-| concurrent | list | load | 4437740.00 | 880000.00 |
-| concurrent | list | apply | 40252300.00 | 25023950.00 |
-| concurrent | list | receive | 51772100.00 | 27169200.00 |
-| concurrent | text | sequence | 1176688.24 | 243187.88 |
-| concurrent | text | encode | 83299.17 | 15947.83 |
-| concurrent | text | decode | 6282.60 | 1322.73 |
-| concurrent | text | create | 4072483.33 | 1719510.00 |
-| concurrent | text | load | 3794666.67 | 867073.75 |
-| concurrent | text | apply | 33417400.00 | 7601500.00 |
-| concurrent | text | receive | 49629700.00 | 28012150.00 |
-| concurrent | tuple | sequence | 1444685.71 | 2777046.25 |
-| concurrent | tuple | encode | 324879.03 | 547081.50 |
-| concurrent | tuple | decode | 742148.15 | 410254.76 |
-| concurrent | tuple | create | 2059220.00 | 603861.61 |
-| concurrent | tuple | load | 3608433.33 | 1310368.06 |
-| concurrent | tuple | apply | 36270100.00 | 28858700.00 |
-| concurrent | tuple | receive | 43563900.00 | 9689700.00 |
-| concurrent | value | sequence | 1917881.82 | 511744.71 |
-| concurrent | value | encode | 264305.19 | 77194.96 |
-| concurrent | value | decode | 244515.85 | 109076.90 |
-| concurrent | value | create | 4982040.00 | 1229112.50 |
-| concurrent | value | load | 4994520.00 | 557360.00 |
-| concurrent | value | apply | 36613600.00 | 3510850.00 |
-| concurrent | value | receive | 49715300.00 | 10702750.00 |
+| append | map | sequence | 1.23 ms | 545 µs |
+| append | map | encode | 207 µs | 63.8 µs |
+| append | map | decode | 95.8 µs | 25.6 µs |
+| append | map | create | 4.5 ms | 1.45 ms |
+| append | map | load | 4.84 ms | 1.13 ms |
+| append | map | apply | 32.9 ms | 10.1 ms |
+| append | map | receive | 43.5 ms | 11.5 ms |
+| append | list | sequence | 1.38 µs | 247 ns |
+| append | list | encode | 353 µs | 67.3 µs |
+| append | list | decode | 429 µs | 196 µs |
+| append | list | create | 12.3 µs | 5.26 µs |
+| append | list | load | 541 µs | 423 µs |
+| append | list | apply | 14 ms | 10.3 ms |
+| append | list | receive | 23.4 ms | 12.3 ms |
+| append | text | sequence | 1.39 µs | 283 ns |
+| append | text | encode | 36.4 µs | 2.04 µs |
+| append | text | decode | 3.74 µs | 835 ns |
+| append | text | create | 8.56 µs | 1.56 µs |
+| append | text | load | 21.1 µs | 6.5 µs |
+| append | text | apply | 10.8 ms | 3.25 ms |
+| append | text | receive | 20.6 ms | 4.1 ms |
+| append | tuple | sequence | 950 µs | 450 µs |
+| append | tuple | encode | 372 µs | 43.5 µs |
+| append | tuple | decode | 412 µs | 224 µs |
+| append | tuple | create | 934 µs | 520 µs |
+| append | tuple | load | 2.23 ms | 790 µs |
+| append | tuple | apply | 9.04 ms | 1.33 ms |
+| append | tuple | receive | 20.7 ms | 3.72 ms |
+| append | value | sequence | 1.11 ms | 265 µs |
+| append | value | encode | 154 µs | 21.4 µs |
+| append | value | decode | 77.3 µs | 8.93 µs |
+| append | value | create | 2.54 ms | 402 µs |
+| append | value | load | 2.88 ms | 192 µs |
+| append | value | apply | 17 ms | 5.62 ms |
+| append | value | receive | 33.5 ms | 5.75 ms |
+| prepend | map | sequence | 1.06 ms | 234 µs |
+| prepend | map | encode | 212 µs | 43.9 µs |
+| prepend | map | decode | 67 µs | 4.8 µs |
+| prepend | map | create | 2.91 ms | 1.02 ms |
+| prepend | map | load | 2.92 ms | 545 µs |
+| prepend | map | apply | 27.3 ms | 30.7 ms |
+| prepend | map | receive | 32.2 ms | 6.96 ms |
+| prepend | list | sequence | 667 µs | 97.2 µs |
+| prepend | list | encode | 334 µs | 63.3 µs |
+| prepend | list | decode | 419 µs | 64.9 µs |
+| prepend | list | create | 611 µs | 16.5 µs |
+| prepend | list | load | 1.24 ms | 281 µs |
+| prepend | list | apply | 10.2 ms | 358 µs |
+| prepend | list | receive | 12.6 ms | 1.09 ms |
+| prepend | text | sequence | 399 µs | 17.3 µs |
+| prepend | text | encode | 36.4 µs | 1.59 µs |
+| prepend | text | decode | 3.09 µs | 659 ns |
+| prepend | text | create | 651 µs | 54.5 µs |
+| prepend | text | load | 679 µs | 56 µs |
+| prepend | text | apply | 9.17 ms | 1.1 ms |
+| prepend | text | receive | 13.2 ms | 744 µs |
+| prepend | tuple | sequence | 542 µs | 56.1 µs |
+| prepend | tuple | encode | 327 µs | 43.7 µs |
+| prepend | tuple | decode | 506 µs | 63.7 µs |
+| prepend | tuple | create | 652 µs | 89 µs |
+| prepend | tuple | load | 1.11 ms | 85 µs |
+| prepend | tuple | apply | 10.1 ms | 1.01 ms |
+| prepend | tuple | receive | 14.6 ms | 1.21 ms |
+| prepend | value | sequence | 1.35 ms | 133 µs |
+| prepend | value | encode | 176 µs | 191 µs |
+| prepend | value | decode | 75.3 µs | 17.1 µs |
+| prepend | value | create | 3.24 ms | 301 µs |
+| prepend | value | load | 3.08 ms | 204 µs |
+| prepend | value | apply | 27.8 ms | 6.22 ms |
+| prepend | value | receive | 32.6 ms | 6.86 ms |
+| random | map | sequence | 1 ms | 128 µs |
+| random | map | encode | 172 µs | 31.3 µs |
+| random | map | decode | 72.7 µs | 7.1 µs |
+| random | map | create | 2.13 ms | 108 µs |
+| random | map | load | 2.19 ms | 140 µs |
+| random | map | apply | 21.8 ms | 714 µs |
+| random | map | receive | 31.2 ms | 2.37 ms |
+| random | list | sequence | 955 µs | 129 µs |
+| random | list | encode | 204 µs | 15.4 µs |
+| random | list | decode | 159 µs | 31.6 µs |
+| random | list | create | 1.78 ms | 36.4 µs |
+| random | list | load | 1.99 ms | 332 µs |
+| random | list | apply | 22.3 ms | 2.89 ms |
+| random | list | receive | 29.5 ms | 2.97 ms |
+| random | text | sequence | 824 µs | 28.1 µs |
+| random | text | encode | 57.3 µs | 2.83 µs |
+| random | text | decode | 2.75 µs | 696 ns |
+| random | text | create | 1.57 ms | 29 µs |
+| random | text | load | 1.59 ms | 10.9 µs |
+| random | text | apply | 20.3 ms | 2.17 ms |
+| random | text | receive | 26.5 ms | 1.68 ms |
+| random | tuple | sequence | 683 µs | 71.8 µs |
+| random | tuple | encode | 151 µs | 3.2 µs |
+| random | tuple | decode | 80.1 µs | 17.6 µs |
+| random | tuple | create | 1.8 ms | 93.8 µs |
+| random | tuple | load | 2.33 ms | 85.9 µs |
+| random | tuple | apply | 16 ms | 2.62 ms |
+| random | tuple | receive | 24.1 ms | 1.23 ms |
+| random | value | sequence | 845 µs | 25.8 µs |
+| random | value | encode | 152 µs | 5.65 µs |
+| random | value | decode | 54.9 µs | 736 ns |
+| random | value | create | 1.85 ms | 161 µs |
+| random | value | load | 1.78 ms | 43.8 µs |
+| random | value | apply | 20.8 ms | 2.38 ms |
+| random | value | receive | 26.8 ms | 5.11 ms |
+| concurrent | map | sequence | 813 µs | 13.3 µs |
+| concurrent | map | encode | 179 µs | 7.52 µs |
+| concurrent | map | decode | 74.4 µs | 1.19 µs |
+| concurrent | map | create | 2.13 ms | 64.4 µs |
+| concurrent | map | load | 2.62 ms | 354 µs |
+| concurrent | map | apply | 21.5 ms | 4.93 ms |
+| concurrent | map | receive | 29.4 ms | 7.77 ms |
+| concurrent | list | sequence | 1 ms | 148 µs |
+| concurrent | list | encode | 230 µs | 33.8 µs |
+| concurrent | list | decode | 282 µs | 50.2 µs |
+| concurrent | list | create | 1.75 ms | 123 µs |
+| concurrent | list | load | 2.66 ms | 430 µs |
+| concurrent | list | apply | 22.6 ms | 3.6 ms |
+| concurrent | list | receive | 32.3 ms | 2.81 ms |
+| concurrent | text | sequence | 697 µs | 25 µs |
+| concurrent | text | encode | 54.9 µs | 5.13 µs |
+| concurrent | text | decode | 3.65 µs | 587 ns |
+| concurrent | text | create | 1.64 ms | 54.2 µs |
+| concurrent | text | load | 1.93 ms | 415 µs |
+| concurrent | text | apply | 14.6 ms | 5.19 ms |
+| concurrent | text | receive | 21 ms | 1.1 ms |
+| concurrent | tuple | sequence | 882 µs | 37.4 µs |
+| concurrent | tuple | encode | 236 µs | 29.1 µs |
+| concurrent | tuple | decode | 203 µs | 25.3 µs |
+| concurrent | tuple | create | 1.12 ms | 155 µs |
+| concurrent | tuple | load | 1.84 ms | 298 µs |
+| concurrent | tuple | apply | 12.2 ms | 5.38 ms |
+| concurrent | tuple | receive | 20.3 ms | 4.35 ms |
+| concurrent | value | sequence | 1.19 ms | 137 µs |
+| concurrent | value | encode | 169 µs | 27.2 µs |
+| concurrent | value | decode | 83.8 µs | 19.7 µs |
+| concurrent | value | create | 2.59 ms | 673 µs |
+| concurrent | value | load | 2.84 ms | 412 µs |
+| concurrent | value | apply | 25.8 ms | 2.43 ms |
+| concurrent | value | receive | 31.9 ms | 3.31 ms |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.

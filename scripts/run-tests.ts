@@ -69,6 +69,6 @@ try {
 } finally {
   if (suite !== 'compatibility') recordSource(paths.vitest)
   if (suite !== 'vitest') recordSource(paths.compatibility)
-  update_reports()
+  await update_reports()
 }
 process.exitCode = status

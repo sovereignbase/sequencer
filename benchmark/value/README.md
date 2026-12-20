@@ -3,7 +3,7 @@
 `npm run bench:value` measures the single-value mode with three independent
 runs. Lifecycle alternates local and remote writes and removals, checks an
 independent value model, and exchanges acknowledgements outside timing.
-Checkpoints at 0, 100, 1,000 and 10,000 edits export compacted state, destroy both
+Checkpoints at 0, 1,000, 5,000, 10,000, 15,000, 20,000 and 25,000 edits export compacted state, destroy both
 peers and recreate them before measuring one instance's memory.
 
 Throughput measures construction, insert, replace, remove, group, apply, merge,

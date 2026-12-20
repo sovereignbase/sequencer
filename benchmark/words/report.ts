@@ -1,5 +1,6 @@
 import { sourceLine } from '../.shared/readme.ts'
 import type { Report } from './index.ts'
+import { formatBytes, formatRate, formatSeconds } from '../.shared/units.ts'
 
 /** Matched representation medians; the full report retains latency and dispersion. */
 export function render(report: Report, summary = false): string {
@@ -18,7 +19,7 @@ export function render(report: Report, summary = false): string {
     '',
     `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits. Median results.`,
     '',
-    '| Workload | Mode | Sequence KiB | Sequence + gzip KiB | Mean Gossip B | Encode ops/s | Load ops/s | Receive batches/s |',
+    '| Workload | Mode | Sequence | Sequence + gzip | Mean Gossip | Encode (Hz) | Load (Hz) | Receive batches (Hz) |',
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.space.map((s) => s.workload)))
@@ -46,16 +47,16 @@ export function render(report: Report, summary = false): string {
           'averageUpdateBytes',
         ]
           .map((key) =>
-            (
+            formatBytes(
               q(
                 rows.map((s) => s[key as keyof typeof s] as number),
                 0.5
-              ) / (key === 'averageUpdateBytes' ? 1 : 1024)
-            ).toFixed(2)
+              )
+            )
           )
           .join(
             ' | '
-          )} | ${['encode', 'load', 'receive'].map((op) => speed(op).toLocaleString('en-US', { maximumFractionDigits: 0 })).join(' | ')} |`
+          )} | ${['encode', 'load', 'receive'].map((op) => formatRate(speed(op))).join(' | ')} |`
       )
     }
   if (!summary) {
@@ -63,7 +64,7 @@ export function render(report: Report, summary = false): string {
       '',
       '## API and transport latency',
       '',
-      '| Workload | Mode | Operation | Median ns | IQR ns |',
+      '| Workload | Mode | Operation | Median | IQR |',
       '| --- | --- | --- | ---: | ---: |'
     )
     for (const key of new Set(
@@ -73,7 +74,7 @@ export function render(report: Report, summary = false): string {
         .filter((s) => `${s.workload}/${s.mode}/${s.operation}` === key)
         .map((s) => (s.milliseconds * 1e6) / s.calls)
       lines.push(
-        `| ${key.split('/').join(' | ')} | ${q(values, 0.5).toFixed(2)} | ${(q(values, 0.75) - q(values, 0.25)).toFixed(2)} |`
+        `| ${key.split('/').join(' | ')} | ${formatSeconds(q(values, 0.5) / 1e9)} | ${formatSeconds((q(values, 0.75) - q(values, 0.25)) / 1e9)} |`
       )
     }
   }

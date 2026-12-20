@@ -30,7 +30,9 @@ Compatibility
 runs even when coverage thresholds fail. Individual test commands update their
 own results; a run without coverage removes the previous coverage summary.
 [compatibility-report.ts](compatibility-report.ts) records Node's structured
-test counts and each runtime's passed, failed, or skipped state.
+test counts and each runtime's passed, failed, or skipped state. The README's
+`test:compatibility` block shows passed/total counts per runtime and the producing
+local or CI run.
 
 The overview template is [.shared/test-report.html](.shared/test-report.html).
 Missing suites appear as unexecuted; runs without coverage do not display old

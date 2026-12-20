@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { format, resolveConfig } from 'prettier'
 import vitest_config from '../../vitest.config.ts'
 import { render_report } from './test-report-page.ts'
 import { sourceLine, type RunSource } from './run-source.ts'
@@ -16,7 +17,7 @@ export interface Counts {
 }
 
 /** Result of one top-level runtime compatibility test. */
-export interface RuntimeResult {
+export interface RuntimeResult extends Counts {
   status: Status
   reason?: string
 }
@@ -41,15 +42,17 @@ type Coverage = Record<(typeof metrics)[number], { pct: number }>
 
 /** Human-readable runtime names corresponding to the compatibility tests. */
 const runtimes = [
-  ['node.esm', 'Node.js, ESM'],
-  ['node.cjs', 'Node.js, CommonJS'],
-  ['deno', 'Deno'],
-  ['bun', 'Bun'],
+  ['node.esm', 'Node.js (ESM)'],
+  ['node.cjs', 'Node.js (CommonJS)'],
+  ['deno.esm', 'Deno (ESM)'],
+  ['deno.cjs', 'Deno (CommonJS)'],
+  ['bun.esm', 'Bun (ESM)'],
+  ['bun.cjs', 'Bun (CommonJS)'],
   ['edge', 'Edge Runtime'],
-  ['workerd', 'Cloudflare Workers through workerd'],
-  ['chromium', 'Chromium browser windows'],
-  ['firefox', 'Firefox browser windows'],
-  ['webkit', 'WebKit browser windows'],
+  ['workerd', 'workerd'],
+  ['chromium', 'Chromium'],
+  ['firefox', 'Firefox'],
+  ['webkit', 'WebKit'],
 ] as const
 
 /** Stable report locations shared by npm entry points and the Node reporter. */
@@ -95,6 +98,12 @@ function count_suffix(counts: Counts): string {
   return parts.length ? ` (${parts.join(', ')})` : ''
 }
 
+/** Includes failures, skipped checks and launch errors in a runtime's result. */
+function runtime_counts(result?: RuntimeResult): string {
+  if (!result) return '— (not run)'
+  return `${result.passed}/${result.passed + result.failed + result.skipped}${count_suffix(result)}${result.reason ? ` — ${result.reason}` : ''}`
+}
+
 /**
  * Replaces one README section while preserving all surrounding content.
  * @param source Complete README text.
@@ -128,7 +137,7 @@ function replace_section(
 }
 
 /** Refreshes the README and HTML overview from the same runner results. */
-export function update_reports(): void {
+export async function update_reports(): Promise<void> {
   const vitest = read_report<VitestReport>(paths.vitest)
   const compatibility = read_report<CompatibilityReport>(paths.compatibility)
   const coverage = read_report<{ total: Coverage }>(paths.coverage)?.total
@@ -163,24 +172,71 @@ export function update_reports(): void {
     '[automated test report](https://sovereignbase.dev/sequencer/tests/).',
   ].join('\n')
   const runtime_text = [
-    ...(compatibility?.generatedAt ? [sourceLine(compatibility), ''] : []),
-    'Runtimes covered by the latest compatibility verification:',
+    '### Works in all runtimes that support WASM and JavaScript',
     '',
-    ...runtimes.map(([name, label]) => {
-      const result = compatibility?.runtimes[name]
-      return `- ${label}: ${result?.status ?? 'skipped'}${result?.reason ? ` (${result.reason})` : ''}`
+    '| Runtime | Tests passed |',
+    '| :--- | ---: |',
+    ...runtimes.flatMap(([name, label]) => {
+      if (name.endsWith('.cjs')) return []
+      const names = name.endsWith('.esm')
+        ? [name, name.replace('.esm', '.cjs')]
+        : [name]
+      const results = names.map((name) => compatibility?.runtimes[name])
+      const passed = results.every(
+        (result) =>
+          result?.status === 'passed' &&
+          !result.failed &&
+          !result.skipped &&
+          result.passed === results[0]?.passed
+      )
+      const counts =
+        names.length === 1 || passed
+          ? runtime_counts(results[0])
+          : results
+              .map(
+                (result, index) =>
+                  `${index ? 'CJS' : 'ESM'}: ${runtime_counts(result)}`
+              )
+              .join('<br>')
+      return [`| ${label.replace('(ESM)', '(ESM & CJS)')} | ${counts} |`]
     }),
+    '',
+    ...(compatibility?.generatedAt
+      ? [sourceLine(compatibility, 'npm run test:compatibility')]
+      : []),
+    '<br>',
+    '<sub>Each runtime is tested against the same suite covering all public `Projection` methods.</sub>',
   ].join('\n')
+  const markdown = await format(runtime_text, {
+    ...(await resolveConfig(paths.readme)),
+    parser: 'markdown',
+    endOfLine: 'lf',
+  })
   const original = readFileSync(paths.readme, 'utf8')
-  const updated = replace_section(
-    replace_section(
-      original,
-      'Behaviour guaranteed by excessive tests',
-      behavior
-    ),
-    'Works everywhere where JavaScript and Wasm works',
-    runtime_text
+  const with_behavior = replace_section(
+    original,
+    'Behaviour guaranteed by excessive tests',
+    behavior
   )
+  const begin = '<!-- BEGIN GENERATED:test:compatibility -->'
+  const end = '<!-- END GENERATED:test:compatibility -->'
+  const start = with_behavior.indexOf(begin)
+  const stop = with_behavior.indexOf(end)
+  if (
+    start < 0 ||
+    stop < start ||
+    with_behavior.indexOf(begin, start + begin.length) >= 0 ||
+    with_behavior.indexOf(end, stop + end.length) >= 0
+  )
+    throw new Error('Missing or duplicate README compatibility block')
+  const newline = original.includes('\r\n') ? '\r\n' : '\n'
+  const updated =
+    with_behavior.slice(0, start + begin.length) +
+    newline +
+    newline +
+    markdown.replaceAll('\n', newline) +
+    newline +
+    with_behavior.slice(stop)
   if (updated !== original) writeFileSync(paths.readme, updated)
 
   const html = render_report({

@@ -4,18 +4,28 @@ import type {
 } from './lifecycle-report.ts'
 /** Continuously timed lifecycle operations; positional suffixes describe workload placement. */
 export const operation_names = [
-  'apply.random',
+  'apply.insert',
+  'apply.remove',
+  'apply.replace',
   'insert.head',
+  'insert.middle',
   'insert.random',
+  'insert.sameIndex',
   'insert.tail',
   'remove.head',
+  'remove.middle',
   'remove.random',
+  'remove.sameIndex',
   'remove.tail',
   'replace.head',
+  'replace.middle',
   'replace.random',
+  'replace.sameIndex',
   'replace.tail',
   'frame.head',
+  'frame.middle',
   'frame.random',
+  'frame.sameIndex',
   'frame.tail',
 ] as const
 

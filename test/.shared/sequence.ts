@@ -7,7 +7,7 @@ export type CoordinateInsertion<T> = readonly [
   footage?: readonly (T | undefined)[],
 ]
 /** Shared document identity for fixed-coordinate fixtures; generated tests use fresh public snapshots. */
-export const fixtureID = 'AAAAAAAAAAAAAAAAAAAAAA'
+export const fixtureID = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 export const emptySequence = makeSequence<never>([], [])
 
 /** Writes fixed canonical snapshot records independently, without compression or runtime export. */

@@ -1,4 +1,4 @@
-2026-12-20T14:31:55.146Z · local run
+20 December 2026, 16:35 UTC · Local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -7,93 +7,99 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 **↑ Scale up**
 
-#### Average throughput during editing to checkpoint (ops/s)
+#### Average throughput during editing to checkpoint (Hz)
 
-| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>3,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>12,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>3,000 edits since recreation |
+| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| apply.insert | — | 143,079 | 173,739 | 181,423 |
-| apply.replace | — | 99,344 | 119,651 | 124,402 |
-| frame.random | — | 522,327 | 647,018 | 667,262 |
-| insert | — | 140,248 | 163,721 | 172,852 |
-| replace.random | — | 161,024 | 156,995 | 163,794 |
+| apply.insert | — | 171 kHz | 229 kHz | 235 kHz |
+| apply.remove | — | 150 kHz | 205 kHz | 213 kHz |
+| apply.replace | — | 121 kHz | 139 kHz | 146 kHz |
+| frame.random | — | 626 kHz | 860 kHz | 890 kHz |
+| insert | — | 193 kHz | 211 kHz | 226 kHz |
+| insert.random | — | 209 kHz | 254 kHz | 267 kHz |
+| remove.random | — | 170 kHz | 191 kHz | 205 kHz |
+| replace.random | — | 173 kHz | 204 kHz | 213 kHz |
 
-#### API throughput at checkpoint (ops/s)
+#### API throughput at checkpoint (Hz)
 
-| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>3,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>12,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>3,000 edits since recreation |
+| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| create | 30,872 | 1,440 | 473 | 496 |
-| sequence | 111,635 | 1,961 | 512 | 894 |
-| footage | 491,988 | 5,483 | 2,122 | 3,667 |
+| create | 32.2 kHz | 2.89 kHz | 629 Hz | 646 Hz |
+| sequence | 119 kHz | 1.32 kHz | 292 Hz | 741 Hz |
+| footage | 403 kHz | 6.38 kHz | 1.62 kHz | 3.6 kHz |
 
-#### Codec throughput at checkpoint (ops/s)
+#### Codec throughput at checkpoint (Hz)
 
-| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>3,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>12,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>3,000 edits since recreation |
+| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| Sequence encode | 75,634 | 7,608 | 1,898 | 1,774 |
-| Sequence decode | 111,397 | 9,689 | 5,519 | 6,256 |
-| Sequence load | 21,139 | 1,154 | 389 | 503 |
+| Sequence encode | 71.6 kHz | 3.37 kHz | 2.08 kHz | 2.25 kHz |
+| Sequence decode | 130 kHz | 13.7 kHz | 6.86 kHz | 6.38 kHz |
+| Sequence load | 22.3 kHz | 2.09 kHz | 539 Hz | 564 Hz |
 
-#### Gossip and Sequence size (KiB)
+#### Gossip and Sequence size
 
-| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>3,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>12,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>3,000 edits since recreation |
+| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| Sequence Cues | 0.01 | 5.11 | 27.31 | 32.28 |
-| Sequence MessagePack | 0.04 | 10.56 | 56.25 | 67.07 |
-| Sequence MessagePack + gzip | 0.05 | 7.32 | 35.94 | 44.31 |
-| Mean Gossip Cues | — | 0.01 | 0.01 | 0.01 |
-| Mean Gossip MessagePack | — | 0.05 | 0.05 | 0.05 |
-| Mean Gossip MessagePack + gzip | — | 0.07 | 0.07 | 0.07 |
+| Sequence Cues | 8 B | 5.43 kB | 29.5 kB | 34.7 kB |
+| Sequence MessagePack | 36 B | 11 kB | 59.1 kB | 70.3 kB |
+| Sequence MessagePack + gzip | 56 B | 7.63 kB | 37.8 kB | 46.7 kB |
+| Mean Gossip Cues | — | 13.4 B | 13.8 B | 13.8 B |
+| Mean Gossip MessagePack | — | 44.5 B | 45.5 B | 45.5 B |
+| Mean Gossip MessagePack + gzip | — | 65.5 B | 66.6 B | 66.6 B |
 
-#### Estimated library memory (KiB)
+#### Estimated library memory
 
-| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>3,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>12,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>3,000 edits since recreation |
+| Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| One instance | 0.40 | 108.03 | 539.91 | 615.19 |
+| One instance | 408 B | 111 kB | 554 kB | 632 kB |
 
 **↓ Scale down**
 
-#### Average throughput during editing to checkpoint (ops/s)
+#### Average throughput during editing to checkpoint (Hz)
 
-| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>3,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>12,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>2,998 edits since recreation |
+| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| apply.remove | 194,782 | 223,781 | 230,485 |
-| apply.replace | 160,237 | 178,057 | 182,731 |
-| frame.random | 946,727 | 1,038,037 | 1,046,412 |
-| remove | 203,597 | 242,400 | 253,566 |
-| replace.random | 221,246 | 234,673 | 244,428 |
+| apply.insert | 287 kHz | 311 kHz | 313 kHz |
+| apply.remove | 278 kHz | 285 kHz | 289 kHz |
+| apply.replace | 206 kHz | 208 kHz | 209 kHz |
+| frame.random | 1.3 MHz | 1.28 MHz | 1.26 MHz |
+| insert.random | 353 kHz | 368 kHz | 355 kHz |
+| remove | 284 kHz | 333 kHz | 342 kHz |
+| remove.random | 353 kHz | 336 kHz | 337 kHz |
+| replace.random | 269 kHz | 264 kHz | 271 kHz |
 
-#### API throughput at checkpoint (ops/s)
+#### API throughput at checkpoint (Hz)
 
-| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>3,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>12,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>2,998 edits since recreation |
+| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| create | 716 | 3,459 | 43,712 |
-| sequence | 787 | 640 | 3,056 |
-| footage | 4,750 | 9,617 | 308,545 |
+| create | 734 Hz | 3.14 kHz | 41.3 kHz |
+| sequence | 772 Hz | 415 Hz | 1.97 kHz |
+| footage | 4.67 kHz | 8.88 kHz | 245 kHz |
 
-#### Codec throughput at checkpoint (ops/s)
+#### Codec throughput at checkpoint (Hz)
 
-| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>3,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>12,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>2,998 edits since recreation |
+| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| Sequence encode | 2,382 | 7,542 | 254,925 |
-| Sequence decode | 7,121 | 14,862 | 429,563 |
-| Sequence load | 474 | 1,998 | 12,500 |
+| Sequence encode | 2.77 kHz | 6.29 kHz | 232 kHz |
+| Sequence decode | 7.62 kHz | 15.3 kHz | 419 kHz |
+| Sequence load | 518 Hz | 1.45 kHz | 11.7 kHz |
 
-#### Gossip and Sequence size (KiB)
+#### Gossip and Sequence size
 
-| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>3,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>12,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>2,998 edits since recreation |
+| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| Sequence Cues | 26.26 | 4.72 | 0.01 |
-| Sequence MessagePack | 55.27 | 10.53 | 0.04 |
-| Sequence MessagePack + gzip | 36.58 | 7.74 | 0.06 |
-| Mean Gossip Cues | 0.01 | 0.01 | 0.01 |
-| Mean Gossip MessagePack | 0.04 | 0.04 | 0.04 |
-| Mean Gossip MessagePack + gzip | 0.07 | 0.07 | 0.07 |
+| Sequence Cues | 28.5 kB | 5.24 kB | 9 B |
+| Sequence MessagePack | 58.2 kB | 11.2 kB | 37 B |
+| Sequence MessagePack + gzip | 37.5 kB | 7.62 kB | 58 B |
+| Mean Gossip Cues | 13.1 B | 13.5 B | 13.4 B |
+| Mean Gossip MessagePack | 44.1 B | 44.5 B | 44.4 B |
+| Mean Gossip MessagePack + gzip | 65.3 B | 66 B | 65.9 B |
 
-#### Estimated library memory (KiB)
+#### Estimated library memory
 
-| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>3,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>12,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>2,998 edits since recreation |
+| Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| One instance | 538.92 | 107.74 | 0.41 |
+| One instance | 553 kB | 111 kB | 416 B |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz.
 API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual messages and acknowledgements, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.

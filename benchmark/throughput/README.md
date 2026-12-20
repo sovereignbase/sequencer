@@ -52,7 +52,7 @@ removals consume one Frame per call. Full-document calls process the complete
 starting document. Constructor results are discarded; reported retained-state
 sizes describe their source fixture.
 
-`ops/sec` is calls divided by measured burst seconds. Average latency is burst
+Throughput in Hz is calls divided by measured burst seconds. Average latency is burst
 time divided by calls. Aggregates sum times and counts across all runs before
 division; they do not average rates or checkpoint averages. Individual-call
 minimum and maximum latencies are not measured.

@@ -68,7 +68,7 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
             (value) =>
               !Array.isArray(value) ||
               typeof value[0] !== 'string' ||
-              value[0].length !== 22
+              value[0].length !== 32
           ),
         (invalid) => {
           const projection = create(mode),

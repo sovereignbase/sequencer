@@ -378,7 +378,7 @@ function rawInput(): fc.Arbitrary<unknown> {
       (value) =>
         !Array.isArray(value) ||
         typeof value[0] !== 'string' ||
-        value[0].length !== 22
+        value[0].length !== 32
     )
 }
 function edits(mode: Mode) {

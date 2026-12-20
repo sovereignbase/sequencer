@@ -1,4 +1,4 @@
-2026-12-20T14:25:40.055Z · local run
+20 December 2026, 16:28 UTC · Local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -7,109 +7,129 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 **↑ Scale up**
 
-#### Average throughput during editing to checkpoint (ops/s)
+#### Average throughput during editing to checkpoint (Hz)
 
-| Method / measurement | 1,000 Strips<br>50,871 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 Strips<br>252,214 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 10,000 Strips<br>504,871 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>758,280 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 20,000 Strips<br>1,010,749 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 25,000 Strips<br>1,264,003 Frames<br>25,000 retained Insertions<br>35,000 edits since recreation |
+| Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply.replace | 74,339 | 89,885 | 91,677 | 94,125 | 94,974 | 94,532 |
-| frame.head | 437,606 | 739,704 | 794,926 | 817,788 | 893,849 | 938,152 |
-| frame.random | 541,486 | 525,947 | 508,657 | 509,878 | 514,947 | 518,492 |
-| frame.tail | 1,930,893 | 2,925,711 | 3,144,119 | 3,250,340 | 3,462,150 | 3,588,309 |
-| insert.head | 146,667 | 193,158 | 221,112 | 235,581 | 246,387 | 250,760 |
-| insert.random | 134,076 | 152,558 | 163,372 | 172,837 | 175,191 | 177,977 |
-| insert.tail | 166,452 | 208,106 | 222,457 | 239,501 | 251,755 | 256,352 |
-| remove.head | — | — | — | — | — | — |
-| remove.random | 119,827 | 139,809 | 143,367 | 151,293 | 157,505 | 160,213 |
-| remove.tail | — | — | — | — | — | — |
-| replace.head | 107,718 | 138,439 | 149,943 | 153,066 | 155,202 | 154,195 |
-| replace.random | 101,932 | 118,537 | 123,265 | 126,321 | 128,624 | 127,150 |
-| replace.tail | 101,538 | 134,149 | 146,882 | 151,514 | 153,575 | 144,217 |
+| apply.insert | 172 kHz | 207 kHz | 209 kHz | 210 kHz | 207 kHz | 205 kHz |
+| apply.remove | 143 kHz | 169 kHz | 172 kHz | 174 kHz | 172 kHz | 170 kHz |
+| apply.replace | 99.6 kHz | 129 kHz | 130 kHz | 131 kHz | 130 kHz | 129 kHz |
+| frame.head | 2.62 MHz | 3.33 MHz | 3.48 MHz | 3.46 MHz | 3.39 MHz | 3.31 MHz |
+| frame.middle | 352 kHz | 532 kHz | 557 kHz | 545 kHz | 521 kHz | 507 kHz |
+| frame.random | 717 kHz | 685 kHz | 653 kHz | 648 kHz | 646 kHz | 650 kHz |
+| frame.sameIndex | 1.61 MHz | 1.08 MHz | 979 kHz | 961 kHz | 940 kHz | 932 kHz |
+| frame.tail | 1.98 MHz | 3.63 MHz | 4.05 MHz | 4.09 MHz | 4.09 MHz | 4.07 MHz |
+| insert.head | 204 kHz | 270 kHz | 302 kHz | 316 kHz | 318 kHz | 318 kHz |
+| insert.middle | 192 kHz | 264 kHz | 289 kHz | 269 kHz | 274 kHz | 270 kHz |
+| insert.random | 161 kHz | 207 kHz | 211 kHz | 216 kHz | 216 kHz | 214 kHz |
+| insert.sameIndex | 218 kHz | 311 kHz | 335 kHz | 347 kHz | 348 kHz | 346 kHz |
+| insert.tail | 209 kHz | 299 kHz | 313 kHz | 329 kHz | 331 kHz | 327 kHz |
+| remove.head | 170 kHz | 225 kHz | 213 kHz | 230 kHz | 237 kHz | 240 kHz |
+| remove.middle | 155 kHz | 212 kHz | 222 kHz | 235 kHz | 241 kHz | 239 kHz |
+| remove.random | 154 kHz | 186 kHz | 173 kHz | 184 kHz | 187 kHz | 189 kHz |
+| remove.sameIndex | 173 kHz | 239 kHz | 250 kHz | 259 kHz | 269 kHz | 271 kHz |
+| remove.tail | 123 kHz | 184 kHz | 202 kHz | 218 kHz | 227 kHz | 230 kHz |
+| replace.head | 127 kHz | 173 kHz | 188 kHz | 194 kHz | 196 kHz | 192 kHz |
+| replace.middle | 139 kHz | 188 kHz | 199 kHz | 201 kHz | 200 kHz | 197 kHz |
+| replace.random | 118 kHz | 154 kHz | 160 kHz | 164 kHz | 162 kHz | 161 kHz |
+| replace.sameIndex | 147 kHz | 189 kHz | 197 kHz | 199 kHz | 199 kHz | 198 kHz |
+| replace.tail | 133 kHz | 193 kHz | 204 kHz | 207 kHz | 205 kHz | 204 kHz |
 
-#### API throughput at checkpoint (ops/s)
+#### API throughput at checkpoint (Hz)
 
-| Method / measurement | 1,000 Strips<br>50,871 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 Strips<br>252,214 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 10,000 Strips<br>504,871 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>758,280 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 20,000 Strips<br>1,010,749 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 25,000 Strips<br>1,264,003 Frames<br>25,000 retained Insertions<br>35,000 edits since recreation |
+| Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| create | 3,690 | 1,118 | 479 | 321 | 172 | 199 |
-| sequence | 721 | 189 | 83 | 64 | 38 | 35 |
-| footage | 1,098 | 292 | 126 | 119 | 101 | 79 |
+| create | 4.97 kHz | 1.14 kHz | 640 Hz | 383 Hz | 303 Hz | 252 Hz |
+| sequence | 662 Hz | 150 Hz | 86.5 Hz | 61 Hz | 41 Hz | 36.5 Hz |
+| footage | 1.29 kHz | 301 Hz | 166 Hz | 109 Hz | 94.3 Hz | 77.2 Hz |
 
-#### Codec throughput at checkpoint (ops/s)
+#### Codec throughput at checkpoint (Hz)
 
-| Method / measurement | 1,000 Strips<br>50,871 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 Strips<br>252,214 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 10,000 Strips<br>504,871 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>758,280 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 20,000 Strips<br>1,010,749 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 25,000 Strips<br>1,264,003 Frames<br>25,000 retained Insertions<br>35,000 edits since recreation |
+| Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence encode | 116 | 60 | 31 | 17 | 13 | 12 |
-| Sequence decode | 119 | 73 | 53 | 30 | 34 | 31 |
-| Sequence load | 128 | 69 | 44 | 40 | 29 | 27 |
+| Sequence encode | 186 Hz | 83.9 Hz | 41.1 Hz | 27.1 Hz | 21.9 Hz | 17 Hz |
+| Sequence decode | 180 Hz | 94 Hz | 75.9 Hz | 57.1 Hz | 45.7 Hz | 42.5 Hz |
+| Sequence load | 175 Hz | 93.2 Hz | 71.6 Hz | 50.8 Hz | 41.2 Hz | 36.3 Hz |
 
-#### Gossip and Sequence size (KiB)
+#### Gossip and Sequence size
 
-| Method / measurement | 1,000 Strips<br>50,871 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 Strips<br>252,214 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 10,000 Strips<br>504,871 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>758,280 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 20,000 Strips<br>1,010,749 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 25,000 Strips<br>1,264,003 Frames<br>25,000 retained Insertions<br>35,000 edits since recreation |
+| Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence Cues | 6.63 | 33.13 | 68.47 | 106.43 | 144.54 | 182.93 |
-| Sequence MessagePack | 155.70 | 772.07 | 1547.61 | 3394.82 | 4904.89 | 6265.30 |
-| Sequence MessagePack + gzip | 9.34 | 45.72 | 92.31 | 150.57 | 198.14 | 251.26 |
-| Mean Gossip Cues | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
-| Mean Gossip MessagePack | 0.12 | 0.12 | 0.12 | 0.13 | 0.14 | 0.15 |
-| Mean Gossip MessagePack + gzip | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 |
+| Sequence Cues | 6.78 kB | 35.2 kB | 71.1 kB | 109 kB | 148 kB | 188 kB |
+| Sequence MessagePack | 157 kB | 787 kB | 2.46 MB | 3.87 MB | 5.19 MB | 6.5 MB |
+| Sequence MessagePack + gzip | 9.63 kB | 47.4 kB | 101 kB | 153 kB | 203 kB | 256 kB |
+| Mean Gossip Cues | 18.7 B | 18.9 B | 19 B | 19 B | 19 B | 19 B |
+| Mean Gossip MessagePack | 118 B | 119 B | 136 B | 146 B | 152 B | 155 B |
+| Mean Gossip MessagePack + gzip | 70.1 B | 70.4 B | 71 B | 71.3 B | 71.5 B | 71.6 B |
 
-#### Estimated library memory (MiB)
+#### Estimated library memory
 
-| Method / measurement | 1,000 Strips<br>50,871 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 Strips<br>252,214 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 10,000 Strips<br>504,871 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>758,280 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 20,000 Strips<br>1,010,749 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 25,000 Strips<br>1,264,003 Frames<br>25,000 retained Insertions<br>35,000 edits since recreation |
+| Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| One instance | 0.55 | 2.71 | 5.43 | 8.23 | 10.87 | 13.86 |
+| One instance | 571 kB | 2.83 MB | 5.69 MB | 8.62 MB | 11.4 MB | 14.5 MB |
 
 **↓ Scale down**
 
-#### Average throughput during editing to checkpoint (ops/s)
+#### Average throughput during editing to checkpoint (Hz)
 
-| Method / measurement | 20,000 Strips<br>1,012,742 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>755,860 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 10,000 Strips<br>504,103 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 5,000 Strips<br>251,203 Frames<br>5,000 retained Insertions<br>35,000 edits since recreation | 1,000 Strips<br>51,057 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>6,999 edits since recreation |
+| Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply.replace | 90,833 | 93,438 | 93,244 | 93,856 | 92,181 | 92,325 |
-| frame.head | 907,597 | 923,646 | 907,455 | 917,617 | 907,499 | 909,703 |
-| frame.random | 538,924 | 550,863 | 543,791 | 541,187 | 530,377 | 536,649 |
-| frame.tail | 2,791,894 | 2,882,596 | 2,855,027 | 2,878,945 | 2,861,668 | 2,843,510 |
-| insert.head | — | — | — | — | — | — |
-| insert.random | 171,685 | 173,879 | 174,747 | 177,020 | 176,046 | 177,069 |
-| insert.tail | — | — | — | — | — | — |
-| remove.head | 202,886 | 212,849 | 208,702 | 213,009 | 211,386 | 211,290 |
-| remove.random | 172,361 | 178,551 | 176,401 | 177,929 | 176,811 | 177,431 |
-| remove.tail | 216,220 | 221,271 | 222,224 | 224,748 | 223,751 | 223,879 |
-| replace.head | 142,377 | 144,227 | 144,084 | 144,887 | 143,373 | 143,536 |
-| replace.random | 129,477 | 131,088 | 131,610 | 131,865 | 130,935 | 131,484 |
-| replace.tail | 135,830 | 123,861 | 111,655 | 92,941 | 97,720 | 98,976 |
+| apply.insert | 221 kHz | 213 kHz | 211 kHz | 212 kHz | 214 kHz | 215 kHz |
+| apply.remove | 146 kHz | 152 kHz | 157 kHz | 162 kHz | 165 kHz | 166 kHz |
+| apply.replace | 135 kHz | 130 kHz | 130 kHz | 132 kHz | 133 kHz | 134 kHz |
+| frame.head | 2.46 MHz | 2.36 MHz | 2.34 MHz | 2.38 MHz | 2.4 MHz | 2.42 MHz |
+| frame.middle | 542 kHz | 502 kHz | 489 kHz | 498 kHz | 508 kHz | 513 kHz |
+| frame.random | 716 kHz | 695 kHz | 681 kHz | 672 kHz | 669 kHz | 679 kHz |
+| frame.sameIndex | 973 kHz | 937 kHz | 915 kHz | 925 kHz | 974 kHz | 992 kHz |
+| frame.tail | 3.1 MHz | 2.96 MHz | 2.94 MHz | 2.94 MHz | 3.04 MHz | 3.06 MHz |
+| insert.head | 326 kHz | 321 kHz | 322 kHz | 326 kHz | 331 kHz | 332 kHz |
+| insert.middle | 298 kHz | 289 kHz | 290 kHz | 290 kHz | 296 kHz | 298 kHz |
+| insert.random | 227 kHz | 216 kHz | 214 kHz | 211 kHz | 214 kHz | 216 kHz |
+| insert.sameIndex | 349 kHz | 332 kHz | 327 kHz | 334 kHz | 341 kHz | 342 kHz |
+| insert.tail | 346 kHz | 334 kHz | 329 kHz | 335 kHz | 341 kHz | 342 kHz |
+| remove.head | 280 kHz | 264 kHz | 251 kHz | 258 kHz | 261 kHz | 261 kHz |
+| remove.middle | 292 kHz | 278 kHz | 275 kHz | 279 kHz | 283 kHz | 284 kHz |
+| remove.random | 233 kHz | 224 kHz | 222 kHz | 223 kHz | 225 kHz | 225 kHz |
+| remove.sameIndex | 342 kHz | 322 kHz | 317 kHz | 322 kHz | 326 kHz | 326 kHz |
+| remove.tail | 284 kHz | 270 kHz | 267 kHz | 270 kHz | 275 kHz | 276 kHz |
+| replace.head | 191 kHz | 170 kHz | 176 kHz | 181 kHz | 186 kHz | 187 kHz |
+| replace.middle | 208 kHz | 199 kHz | 197 kHz | 199 kHz | 203 kHz | 205 kHz |
+| replace.random | 177 kHz | 168 kHz | 168 kHz | 170 kHz | 171 kHz | 173 kHz |
+| replace.sameIndex | 216 kHz | 206 kHz | 204 kHz | 205 kHz | 208 kHz | 209 kHz |
+| replace.tail | 121 kHz | 83.6 kHz | 64.5 kHz | 63.2 kHz | 69.5 kHz | 71.4 kHz |
 
-#### API throughput at checkpoint (ops/s)
+#### API throughput at checkpoint (Hz)
 
-| Method / measurement | 20,000 Strips<br>1,012,742 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>755,860 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 10,000 Strips<br>504,103 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 5,000 Strips<br>251,203 Frames<br>5,000 retained Insertions<br>35,000 edits since recreation | 1,000 Strips<br>51,057 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>6,999 edits since recreation |
+| Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| create | 257 | 315 | 494 | 1,035 | 2,976 | 18,433 |
-| sequence | 48 | 66 | 75 | 126 | 160 | 6,342 |
-| footage | 110 | 132 | 169 | 347 | 762 | 55,277 |
+| create | 199 Hz | 408 Hz | 513 Hz | 1.03 kHz | 3.59 kHz | 26.9 kHz |
+| sequence | 44.1 Hz | 67.6 Hz | 82.1 Hz | 114 Hz | 181 Hz | 8.71 kHz |
+| footage | 104 Hz | 142 Hz | 194 Hz | 368 Hz | 1.25 kHz | 66.8 kHz |
 
-#### Codec throughput at checkpoint (ops/s)
+#### Codec throughput at checkpoint (Hz)
 
-| Method / measurement | 20,000 Strips<br>1,012,742 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>755,860 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 10,000 Strips<br>504,103 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 5,000 Strips<br>251,203 Frames<br>5,000 retained Insertions<br>35,000 edits since recreation | 1,000 Strips<br>51,057 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>6,999 edits since recreation |
+| Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence encode | 19 | 21 | 30 | 51 | 102 | 7,763 |
-| Sequence decode | 38 | 40 | 48 | 63 | 104 | 6,272 |
-| Sequence load | 32 | 37 | 46 | 83 | 102 | 6,665 |
+| Sequence encode | 23.7 Hz | 29.4 Hz | 45.3 Hz | 80.4 Hz | 197 Hz | 10.4 kHz |
+| Sequence decode | 46.6 Hz | 56.4 Hz | 72.5 Hz | 89.6 Hz | 185 Hz | 9.17 kHz |
+| Sequence load | 38.4 Hz | 54.6 Hz | 64.5 Hz | 97.7 Hz | 176 Hz | 8.41 kHz |
 
-#### Gossip and Sequence size (KiB)
+#### Gossip and Sequence size
 
-| Method / measurement | 20,000 Strips<br>1,012,742 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>755,860 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 10,000 Strips<br>504,103 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 5,000 Strips<br>251,203 Frames<br>5,000 retained Insertions<br>35,000 edits since recreation | 1,000 Strips<br>51,057 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>6,999 edits since recreation |
+| Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence Cues | 158.19 | 118.50 | 77.30 | 37.00 | 7.07 | 0.01 |
-| Sequence MessagePack | 5055.47 | 3789.98 | 2533.10 | 1263.31 | 256.40 | 0.03 |
-| Sequence MessagePack + gzip | 214.19 | 160.84 | 106.51 | 51.40 | 10.40 | 0.05 |
-| Mean Gossip Cues | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
-| Mean Gossip MessagePack | 0.15 | 0.15 | 0.15 | 0.15 | 0.14 | 0.14 |
-| Mean Gossip MessagePack + gzip | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 |
+| Sequence Cues | 160 kB | 120 kB | 78.3 kB | 37.6 kB | 7.44 kB | 7 B |
+| Sequence MessagePack | 5.23 MB | 3.93 MB | 2.61 MB | 1.31 MB | 257 kB | 34 B |
+| Sequence MessagePack + gzip | 218 kB | 164 kB | 107 kB | 52.1 kB | 10.9 kB | 54 B |
+| Mean Gossip Cues | 19 B | 19 B | 19 B | 19 B | 19 B | 19 B |
+| Mean Gossip MessagePack | 154 B | 153 B | 152 B | 152 B | 152 B | 152 B |
+| Mean Gossip MessagePack + gzip | 71.5 B | 71.5 B | 71.5 B | 71.4 B | 71.4 B | 71.4 B |
 
-#### Estimated library memory (MiB)
+#### Estimated library memory
 
-| Method / measurement | 20,000 Strips<br>1,012,742 Frames<br>20,000 retained Insertions<br>35,000 edits since recreation | 15,000 Strips<br>755,860 Frames<br>15,000 retained Insertions<br>35,000 edits since recreation | 10,000 Strips<br>504,103 Frames<br>10,000 retained Insertions<br>35,000 edits since recreation | 5,000 Strips<br>251,203 Frames<br>5,000 retained Insertions<br>35,000 edits since recreation | 1,000 Strips<br>51,057 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>6,999 edits since recreation |
+| Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| One instance | 10.90 | 8.23 | 5.43 | 2.71 | 0.55 | 0.00 |
+| One instance | 11.4 MB | 8.67 MB | 5.72 MB | 2.86 MB | 571 kB | 320 B |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz.
 API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual messages and acknowledgements, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.

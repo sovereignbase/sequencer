@@ -193,46 +193,44 @@
         <span class="eyebrow">Automated verification report</span>
         <h1>Behaviour guaranteed by excessive tests</h1>
         <div class="summary">
-          <span class="status passed">Checks passed</span>
-          <span>Updated 2026-12-20T13:37:58.300Z</span>
+          <span class="status failed">Checks failed</span>
+          <span>Updated 2026-12-20T18:27:24.362Z</span>
         </div>
       </header>
       <section>
         <h2>Verification summary</h2>
         <div class="stage-grid">
-          <article class="stage"><div><strong>Vitest</strong><p class="note">615 passed, 0 failed, 0 skipped</p></div><span class="status passed">passed</span></article>
-          <article class="stage"><div><strong>Runtime compatibility</strong><p class="note">342 passed, 0 failed, 0 skipped</p></div><span class="status passed">passed</span></article>
-          <article class="stage"><div><strong>Coverage thresholds</strong><p class="note">Met</p></div><span class="status passed">passed</span></article>
+          <article class="stage"><div><strong>Vitest</strong><p class="note">300 passed, 140 failed, 0 skipped</p></div><span class="status failed">failed</span></article>
+          <article class="stage"><div><strong>Runtime compatibility</strong><p class="note">342 passed, 2 failed, 0 skipped</p></div><span class="status failed">failed</span></article>
+          <article class="stage"><div><strong>Coverage thresholds</strong><p class="note">Not collected</p></div><span class="status skipped">skipped</span></article>
         </div>
       </section>
       <section>
-        <h2>Works everywhere where JavaScript and Wasm works</h2>
+        <h2>Works in all runtimes that support WASM and JavaScript</h2>
         <div class="table-shell">
           <table>
-            <thead><tr><th>Runtime</th><th>Result</th><th>Details</th></tr></thead>
-            <tbody><tr><th scope="row">Node.js, ESM</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Node.js, CommonJS</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Deno</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Bun</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Edge Runtime</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Cloudflare Workers through workerd</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Chromium browser windows</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">Firefox browser windows</th><td><span class="status passed">passed</span></td><td></td></tr>
-<tr><th scope="row">WebKit browser windows</th><td><span class="status passed">passed</span></td><td></td></tr></tbody>
+            <thead><tr><th>Runtime</th><th>Tests passed</th><th>Result</th><th>Details</th></tr></thead>
+            <tbody><tr><th scope="row">Node.js (ESM)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Node.js (CommonJS)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Deno (ESM)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Deno (CommonJS)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Bun (ESM)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Bun (CommonJS)</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Edge Runtime</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">workerd</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Chromium</th><td>38/38</td><td><span class="status passed">passed</span></td><td></td></tr>
+<tr><th scope="row">Firefox</th><td>0/1</td><td><span class="status failed">failed</span></td><td>matching Playwright browser binary unavailable</td></tr>
+<tr><th scope="row">WebKit</th><td>0/1</td><td><span class="status failed">failed</span></td><td>matching Playwright browser binary unavailable</td></tr></tbody>
           </table>
         </div>
       </section>
       <section>
         <h2>V8 coverage</h2>
-        <div class="metric-grid"><article class="metric"><span>statements</span><strong>100%</strong></article>
-<article class="metric"><span>branches</span><strong>100%</strong></article>
-<article class="metric"><span>functions</span><strong>100%</strong></article>
-<article class="metric"><span>lines</span><strong>100%</strong></article></div>
+        <p class="note">Coverage was not collected in the latest Vitest run.</p>
       </section>
       <section>
         <h2>Detailed evidence</h2>
         <nav class="links"><a href="./vitest/index.html"><span>Vitest report</span><strong>Open →</strong></a>
-<a href="./coverage/index.html"><span>V8 coverage</span><strong>Open →</strong></a>
 <a href="./vitest-results.json"><span>Vitest results JSON</span><strong>Open →</strong></a>
 <a href="./compatibility-results.json"><span>Compatibility results JSON</span><strong>Open →</strong></a></nav>
       </section>

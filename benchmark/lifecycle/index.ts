@@ -14,7 +14,7 @@ import {
 } from '../.shared/runtime.ts'
 import { caseColumns } from '../.shared/report.ts'
 import { runSource } from '../.shared/readme.ts'
-import { memoryUnit } from '../.shared/units.ts'
+import { formatBytes, formatRate, formatSeconds } from '../.shared/units.ts'
 import { measureProcessMemory, measureSpace } from '../.shared/space.ts'
 import { measureEncodedSequence } from './space.ts'
 import { watch, synchronize, assertAccepted } from '../.shared/transport.ts'
@@ -56,6 +56,9 @@ type Runtime = {
   strips: StripIndex
   random: Random
   nextStripId: number
+  sameStripIndex: number
+  sameFrameIndex: number
+  step: number
   metrics: OperationAccumulator
   gossip: GossipAccumulator
   lastCheckpointEdits: number
@@ -121,7 +124,7 @@ const insertAt = (
   runtime: Runtime,
   config: BenchmarkConfig,
   direction: Direction,
-  operationName: 'insert.tail' | 'insert.head' | 'insert.random',
+  operationName: Extract<OperationName, `insert.${string}`>,
   stripIndex: number
 ): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
@@ -137,7 +140,7 @@ const removeAt = (
   runtime: Runtime,
   config: BenchmarkConfig,
   direction: Direction,
-  operationName: 'remove.head' | 'remove.tail' | 'remove.random',
+  operationName: Extract<OperationName, `remove.${string}`>,
   stripIndex: number
 ): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
@@ -152,7 +155,7 @@ const removeAt = (
 const valueAt = (
   runtime: Runtime,
   direction: Direction,
-  operationName: 'frame.head' | 'frame.random' | 'frame.tail',
+  operationName: Extract<OperationName, `frame.${string}`>,
   frameIndex: number
 ): void => {
   const value = timeOperation(runtime, direction, operationName, () =>
@@ -165,7 +168,7 @@ const valueAt = (
 const replaceAt = (
   runtime: Runtime,
   direction: Direction,
-  operationName: 'replace.head' | 'replace.random' | 'replace.tail',
+  operationName: Extract<OperationName, `replace.${string}`>,
   stripIndex: number
 ): void => {
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
@@ -182,26 +185,42 @@ const replaceAt = (
   synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.replace(stripIndex, strip)
 }
-/** Times peer-authored replacement application; authoring and Acknowledgement exchange remain untimed. */
-const randomApply = (runtime: Runtime, direction: Direction): void => {
-  const stripIndex = runtime.random.integer(runtime.strips.count)
+/** Times fresh insert, remove and replace Gossip; peer authoring and acknowledgements are untimed. */
+const randomApply = (
+  runtime: Runtime,
+  config: BenchmarkConfig,
+  direction: Direction,
+  kind: 'insert' | 'remove' | 'replace'
+): void => {
+  const stripIndex = runtime.random.integer(
+    runtime.strips.count + (kind === 'insert' ? 1 : 0)
+  )
   const frameIndex = runtime.strips.frameOffsetAt(stripIndex)
-  const replaced = runtime.strips.at(stripIndex)
-  const strip = createReplacementStrip(runtime, replaced.length)
-  runtime.peer.replace({
-    value: strip.values,
-    start: frameIndex,
-    end: frameIndex + replaced.length,
-  })
+  const strip =
+    kind === 'insert'
+      ? createStrip(runtime, config)
+      : createReplacementStrip(runtime, runtime.strips.at(stripIndex).length)
+  if (kind === 'insert')
+    runtime.peer.insert({ value: strip.values, at: frameIndex })
+  else if (kind === 'remove')
+    runtime.peer.remove({ start: frameIndex, end: frameIndex + strip.length })
+  else
+    runtime.peer.replace({
+      value: strip.values,
+      start: frameIndex,
+      end: frameIndex + strip.length,
+    })
   const packets = watch(runtime.peer).outgoing.splice(0)
   if (packets.length !== 1) throw new Error('Expected one authored Gossip')
   runtime.gossip.observe(packets[0])
-  timeOperation(runtime, direction, 'apply.random', () =>
+  timeOperation(runtime, direction, `apply.${kind}`, () =>
     runtime.state.apply(packets[0])
   )
   assertAccepted(runtime.state)
   synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
-  runtime.strips.replace(stripIndex, strip)
+  if (kind === 'insert') runtime.strips.insert(stripIndex, strip)
+  else if (kind === 'remove') runtime.strips.remove(stripIndex)
+  else runtime.strips.replace(stripIndex, strip)
 }
 /** Exercises positional reads and mutations without changing net workload scale. */
 const runPrimaryWorkload = (
@@ -209,6 +228,20 @@ const runPrimaryWorkload = (
   config: BenchmarkConfig,
   direction: Direction
 ): void => {
+  // Keep the same workload-group index between checkpoints for repeated-index calls.
+  const sameIndex = Math.min(runtime.sameStripIndex, runtime.strips.count - 1)
+  valueAt(
+    runtime,
+    direction,
+    'frame.middle',
+    Math.floor(runtime.strips.frameCount / 2)
+  )
+  valueAt(
+    runtime,
+    direction,
+    'frame.sameIndex',
+    Math.min(runtime.sameFrameIndex, runtime.strips.frameCount - 1)
+  )
   valueAt(runtime, direction, 'frame.head', 0)
   valueAt(
     runtime,
@@ -225,20 +258,45 @@ const runPrimaryWorkload = (
     runtime.random.integer(runtime.strips.count)
   )
   replaceAt(runtime, direction, 'replace.tail', runtime.strips.count - 1)
-  removeAt(
+  replaceAt(
     runtime,
-    config,
     direction,
-    'remove.random',
-    runtime.random.integer(runtime.strips.count)
+    'replace.middle',
+    Math.floor(runtime.strips.count / 2)
   )
+  replaceAt(runtime, direction, 'replace.sameIndex', sameIndex)
+  const placement = ['head', 'middle', 'random', 'sameIndex', 'tail'][
+    runtime.step++ % 5
+  ] as 'head' | 'middle' | 'random' | 'sameIndex' | 'tail'
+  const removeIndex =
+    placement === 'head'
+      ? 0
+      : placement === 'tail'
+        ? runtime.strips.count - 1
+        : placement === 'middle'
+          ? Math.floor(runtime.strips.count / 2)
+          : placement === 'sameIndex'
+            ? sameIndex
+            : runtime.random.integer(runtime.strips.count)
+  removeAt(runtime, config, direction, `remove.${placement}`, removeIndex)
   insertAt(
     runtime,
     config,
     direction,
-    'insert.random',
-    runtime.random.integer(runtime.strips.count + 1)
+    `insert.${placement}`,
+    placement === 'head'
+      ? 0
+      : placement === 'tail'
+        ? runtime.strips.count
+        : placement === 'middle'
+          ? Math.floor(runtime.strips.count / 2)
+          : placement === 'sameIndex'
+            ? Math.min(runtime.sameStripIndex, runtime.strips.count)
+            : runtime.random.integer(runtime.strips.count + 1)
   )
+  randomApply(runtime, config, direction, 'remove')
+  randomApply(runtime, config, direction, 'insert')
+  randomApply(runtime, config, direction, 'replace')
 }
 /** Adds one workload Strip and exercises local and remote edits on the growing document. */
 const runScaleUpStep = (runtime: Runtime, config: BenchmarkConfig): void => {
@@ -251,7 +309,6 @@ const runScaleUpStep = (runtime: Runtime, config: BenchmarkConfig): void => {
     tail ? runtime.strips.count : 0
   )
   runPrimaryWorkload(runtime, config, 'up')
-  randomApply(runtime, 'up')
 }
 /** Exercises the document, then removes one workload Strip toward an empty Projection. */
 const runScaleDownStep = (runtime: Runtime, config: BenchmarkConfig): void => {
@@ -264,7 +321,6 @@ const runScaleDownStep = (runtime: Runtime, config: BenchmarkConfig): void => {
     head ? 'remove.head' : 'remove.tail',
     head ? 0 : runtime.strips.count - 1
   )
-  if (runtime.strips.count > 0) randomApply(runtime, 'down')
 }
 /** Times one checkpoint management call independently of continuous operation totals. */
 const managementMetric = <T>(operation: () => T): [MetricResult, T] => {
@@ -307,6 +363,8 @@ const observeReplica = (
     .reduce((sum, [, metric]) => sum + metric.count, 0)
   const editsSinceRestart = edits - runtime.lastCheckpointEdits
   runtime.lastCheckpointEdits = edits
+  runtime.sameStripIndex = Math.floor(runtime.strips.count / 2)
+  runtime.sameFrameIndex = Math.floor(runtime.strips.frameCount / 2)
   runtime.state.destroy()
   runtime.peer.destroy()
   const [createMetric, recreated] = managementMetric(() => {
@@ -413,8 +471,8 @@ const takeCheckpoint = async (
   }
 }
 /** Formats measured latency without turning absent calls into zero-time results. */
-const checkpointMicroseconds = (nanoseconds: number | null): string =>
-  nanoseconds === null ? '—' : (nanoseconds / 1000).toFixed(3)
+const checkpointTime = (nanoseconds: number | null): string =>
+  formatSeconds(nanoseconds === null ? null : nanoseconds / 1e9)
 /** Renders cumulative operation metrics and one checkpoint's management and space samples. */
 const printCheckpoint = (checkpoint: CheckpointResult): void => {
   const replicaNames: Array<ReplicaName> = ['A']
@@ -429,13 +487,10 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
           replica,
           ...caseColumns(operation),
           calls: metric.count,
-          'ops/sec':
-            metric.operationsPerSecond === null
-              ? '—'
-              : Math.round(metric.operationsPerSecond).toLocaleString('en-US'),
-          'avg µs': checkpointMicroseconds(metric.averageNanoseconds),
-          'min µs': checkpointMicroseconds(metric.minimumNanoseconds),
-          'max µs': checkpointMicroseconds(metric.maximumNanoseconds),
+          throughput: formatRate(metric.operationsPerSecond),
+          average: checkpointTime(metric.averageNanoseconds),
+          minimum: checkpointTime(metric.minimumNanoseconds),
+          maximum: checkpointTime(metric.maximumNanoseconds),
         }
       })
     )
@@ -447,22 +502,16 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
           replica,
           ...caseColumns(operation),
           calls: metric.count,
-          'ops/sec':
-            metric.operationsPerSecond === null
-              ? '—'
-              : Math.round(metric.operationsPerSecond).toLocaleString('en-US'),
-          'avg µs': checkpointMicroseconds(metric.averageNanoseconds),
+          throughput: formatRate(metric.operationsPerSecond),
+          average: checkpointTime(metric.averageNanoseconds),
         })
       )
     )
   )
   console.log('Sequencer memory usage')
-  const memory = memoryUnit([checkpoint.runtimeMemory.bytes])
   console.table([
     {
-      [`estimated memory ${memory.label}`]: memory.format(
-        checkpoint.runtimeMemory.bytes
-      ),
+      'estimated memory': formatBytes(checkpoint.runtimeMemory.bytes),
     },
   ])
   console.log('Exported Sequence representation')
@@ -475,12 +524,14 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
         'retained insertions': observed.strips.retainedDeltaCount,
         Frames: observed.strips.frameCount,
         'avg Strip Frames':
-          observed.strips.averageStripLength?.toFixed(3) ?? '—',
+          observed.strips.averageStripLength === null
+            ? '—'
+            : Number(observed.strips.averageStripLength.toPrecision(3)),
         'min Strip Frames': observed.strips.minimumStripLength ?? '—',
         'max Strip Frames': observed.strips.maximumStripLength ?? '—',
-        'estimated memory bytes': observed.memory.bytes,
-        'memory B/Strip': observed.memory.bytesPerStrip?.toFixed(3) ?? '—',
-        'memory B/Frame': observed.memory.bytesPerFrame?.toFixed(3) ?? '—',
+        'estimated memory': formatBytes(observed.memory.bytes),
+        'memory/Strip': formatBytes(observed.memory.bytesPerStrip),
+        'memory/Frame': formatBytes(observed.memory.bytesPerFrame),
       }
     })
   )
@@ -488,11 +539,13 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
   console.table(
     replicaNames.map((replica) => ({
       replica,
-      'sequence bytes': checkpoint.replicas[replica].storage.sequenceBytes,
-      'disk B/Strip':
-        checkpoint.replicas[replica].storage.bytesPerStrip?.toFixed(3) ?? '—',
-      'disk B/Frame':
-        checkpoint.replicas[replica].storage.bytesPerFrame?.toFixed(3) ?? '—',
+      sequence: formatBytes(checkpoint.replicas[replica].storage.sequenceBytes),
+      'disk/Strip': formatBytes(
+        checkpoint.replicas[replica].storage.bytesPerStrip
+      ),
+      'disk/Frame': formatBytes(
+        checkpoint.replicas[replica].storage.bytesPerFrame
+      ),
     }))
   )
 }
@@ -516,6 +569,9 @@ const makeRuntime = (
   strips: new StripIndex(),
   random: new Random(workloadSeed),
   nextStripId: 1,
+  sameStripIndex: 0,
+  sameFrameIndex: 0,
+  step: 0,
   metrics: new OperationAccumulator(),
   gossip: new GossipAccumulator(),
   lastCheckpointEdits: 0,
@@ -768,7 +824,7 @@ export async function runBenchmark(
       stripCount:
         'Scale is the number of visible logical Strips maintained by the benchmark model. Every mutation targets a complete Strip boundary.',
       ingest:
-        'The workload has two peers editing the same document. Every local Gossip is applied by the receiver and every acknowledgement returned by apply is gossiped back to the sender. apply.random times only the measured peer applying the remote replacement Gossip.',
+        'The workload has two peers editing the same document. Every local Gossip is applied by the receiver and every acknowledgement returned by apply is gossiped back to the sender. apply.insert, apply.remove and apply.replace time only the measured peer receiving the corresponding remote mutation.',
       average:
         'Operation averages are calculated directly from count and total measured nanoseconds; checkpoint averages are never averaged together.',
       memory:

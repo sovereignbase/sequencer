@@ -343,6 +343,30 @@ function mapLifecycle(run: number, config: Config): Point[] {
     edits++
     model.set(key, value + 1)
     sync()
+    for (const remote of [false, true]) {
+      for (const kind of ['remove', 'insert'] as const) {
+        const author = remote ? peer : state
+        const edit = () => {
+          if (kind === 'remove') author.remove({ start: key })
+          else author.insert({ value: value + 1, at: key })
+        }
+        if (remote) {
+          edit()
+          const packets = watch(peer).outgoing.splice(0)
+          assert.equal(packets.length, 1)
+          gossip.observe(packets[0])
+          add(
+            metrics,
+            `apply.${kind}`,
+            measure(() => state.apply(packets[0])).nanoseconds
+          )
+        } else add(metrics, `${kind}.random`, measure(edit).nanoseconds)
+        edits++
+        if (kind === 'remove') model.delete(key)
+        else model.set(key, value + 1)
+        sync()
+      }
+    }
     const read = measure(() => state.frame({ at: key }))
     add(metrics, 'frame.random', read.nanoseconds)
     assert.equal(read.result, model.get(key))
@@ -429,24 +453,7 @@ function burst(
   snapshot: Sequence<number, Mode>
 ) {
   const state = create(mode, size, 1, snapshot),
-    peer = create(mode, size, 2, snapshot, true),
-    indices = Array.from({ length: config.calls }, (_, index) =>
-      mode === 'value'
-        ? 0
-        : operation.endsWith('.head')
-          ? 0
-          : operation.endsWith('.tail')
-            ? size - 1
-            : operation.endsWith('.middle') || operation.endsWith('.sameIndex')
-              ? Math.floor(size / 2)
-              : (Math.imul(index + 1, 2654435761) >>> 0) % size
-    ),
-    values = indices.map((_, index) => input(mode, index + size)),
-    params = indices.map((at) => (mode === 'value' ? undefined : { at })),
-    updates: unknown[] = [],
-    created: Peer[] = []
-  watch(state)
-  watch(peer)
+    peer = create(mode, size, 2, snapshot, true)
   let count = config.calls
   if (
     operation.startsWith('create.') ||
@@ -458,7 +465,35 @@ function burst(
   if (operation.startsWith('remove.') || operation === 'apply.remove')
     count = size
   if (operation === 'remove.all') count = 1
+  const indices = Array.from({ length: count }, (_, index) =>
+      mode === 'value'
+        ? 0
+        : operation.endsWith('.head')
+          ? 0
+          : operation.endsWith('.tail')
+            ? size - 1
+            : operation.endsWith('.middle') || operation.endsWith('.sameIndex')
+              ? Math.floor(size / 2)
+              : (Math.imul(index + 1, 2654435761) >>> 0) % size
+    ),
+    values =
+      operation.startsWith('insert.') ||
+      operation.startsWith('replace.') ||
+      operation === 'group' ||
+      operation === 'apply.insert' ||
+      operation === 'apply.replace' ||
+      operation === 'apply.duplicate'
+        ? indices.map((_, index) => input(mode, index + size))
+        : [],
+    params = operation.startsWith('frame.')
+      ? indices.map((at) => (mode === 'value' ? undefined : { at }))
+      : [],
+    updates: unknown[] = [],
+    created: Peer[] = []
+  watch(state)
+  watch(peer)
   if (
+    operation === 'apply.insert' ||
     operation === 'apply.remove' ||
     operation === 'apply.replace' ||
     operation === 'apply.duplicate'
@@ -467,7 +502,9 @@ function burst(
     const authorCount = operation === 'apply.duplicate' ? 1 : count
     for (let i = 0; i < authorCount; ++i) {
       const at = operation === 'apply.remove' ? i : indices[i]
-      if (operation === 'apply.remove')
+      if (operation === 'apply.insert')
+        peer.insert({ value: values[i], at: slot(mode, at) })
+      else if (operation === 'apply.remove')
         peer.remove({ start: slot(mode, at), end: end(mode, at) })
       else
         peer.replace({
@@ -494,7 +531,11 @@ function burst(
     else if (operation === 'remove.all') state.remove()
     else if (operation.startsWith('remove.'))
       state.remove({ start: slot(mode, i), end: end(mode, i) })
-    else if (operation === 'apply.remove' || operation === 'apply.replace')
+    else if (
+      operation === 'apply.insert' ||
+      operation === 'apply.remove' ||
+      operation === 'apply.replace'
+    )
       state.apply(updates[i])
     else if (operation === 'apply.duplicate') state.apply(updates[0])
     else if (operation === 'merge.duplicate') state.merge(snapshot)
@@ -535,6 +576,7 @@ function throughput(
       'create.empty',
       'create.sequence',
       'group',
+      'apply.insert',
       'apply.remove',
       'apply.replace',
       'apply.duplicate',
@@ -553,13 +595,16 @@ function throughput(
   for (const operation of operations) {
     resetRuntime()
     const snapshot = fixture(mode, size)
-    burst(
-      mode,
-      size,
-      operation,
-      { ...config, calls: Math.min(config.calls, 64) },
-      snapshot
-    )
+    let warmupMilliseconds = 0
+    do {
+      warmupMilliseconds += burst(
+        mode,
+        size,
+        operation,
+        config,
+        snapshot
+      ).milliseconds
+    } while (warmupMilliseconds < 25)
     let calls = 0,
       milliseconds = 0
     do {
@@ -620,7 +665,7 @@ export async function runStableMode(
       sizes,
       edits: 25000,
       calls: 4096,
-      minimum: 10,
+      minimum: 100,
       suite,
       output: `benchmark/.results/${mode}${suite === 'both' ? '' : '-' + suite}.json`,
     },
@@ -708,6 +753,8 @@ export async function runStableMode(
         run: report.run,
         environment: report.environment,
         runs: report.runs,
+        warmupMilliseconds: 25,
+        minimumMilliseconds: config.minimum,
         settings: {
           applicationValidation: false,
           attachments: false,

@@ -1,5 +1,6 @@
 import type { Mode } from '../../dist/index.js'
 import { writeReportFiles } from './report.ts'
+import { formatRate, formatSeconds } from './units.ts'
 import {
   sourceLine,
   updateReadme,
@@ -14,6 +15,8 @@ export type ModeThroughputReport = RunSource & {
   mode: Mode
   environment: string
   runs: number
+  warmupMilliseconds?: number
+  minimumMilliseconds?: number
   settings: { applicationValidation: false; attachments: false; batchFor: null }
   samples: {
     run: number
@@ -49,7 +52,12 @@ export async function writeModeThroughput(
     sourceLine(report),
     '',
     'Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.',
-    `${report.runs} runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.`,
+    `${report.runs} runs; actual call-weighted throughput, in Hz. Each case starts from its own warmed fixture.`,
+    ...(report.warmupMilliseconds === undefined
+      ? []
+      : [
+          `${formatSeconds(report.warmupMilliseconds / 1000)} warmup; at least ${formatSeconds(report.minimumMilliseconds! / 1000)} measured API time per case.`,
+        ]),
     '',
     row([
       'Method / case',
@@ -71,7 +79,9 @@ export async function writeModeThroughput(
             (sum, sample) => sum + sample.totalNanoseconds,
             0
           )
-          return calls && elapsed > 0 ? format((calls * 1e9) / elapsed) : '—'
+          return calls && elapsed > 0
+            ? formatRate((calls * 1e9) / elapsed)
+            : '—'
         }),
       ])
     ),

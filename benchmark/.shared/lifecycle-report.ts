@@ -1,7 +1,7 @@
 import { encode, decode } from '@msgpack/msgpack'
 import { gzipSync } from 'node:zlib'
 import { measure } from './support.ts'
-import { memoryUnit } from './units.ts'
+import { formatBytes, formatRate } from './units.ts'
 import { sourceLine, reportLink, type RunSource } from './readme.ts'
 import type { Mode } from '../../dist/index.js'
 import type { RuntimeMemoryResult } from './types.ts'
@@ -133,14 +133,11 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
     value === null
       ? '—'
       : value.toLocaleString('en-US', { maximumFractionDigits: 0 })
-  const kib = (value: number | null) =>
-    value === null ? '—' : (value / 1024).toFixed(2)
   const rate = (metric: Timing | undefined) =>
     metric?.count && metric.totalNanoseconds > 0
       ? (metric.count * 1e9) / metric.totalNanoseconds
       : null
   const row = (cells: string[]) => `| ${cells.join(' | ')} |`
-  const unit = memoryUnit(report.checkpoints.map((point) => point.memory.bytes))
   const lines = [
     sourceLine(report),
     '',
@@ -201,34 +198,40 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
         ...new Set(points.flatMap((point) => Object.keys(point.editing))),
       ].sort()
       table(
-        'Average throughput during editing to checkpoint (ops/s)',
-        operations.map((name) => [name, (point) => rate(point.editing[name])])
+        'Average throughput during editing to checkpoint (Hz)',
+        operations.map((name) => [
+          name,
+          (point) => rate(point.editing[name]),
+          formatRate,
+        ])
       )
       table(
-        'API throughput at checkpoint (ops/s)',
+        'API throughput at checkpoint (Hz)',
         ['create', 'sequence', 'footage'].map((name) => [
           name,
           (point) => rate(point.management[name]),
+          formatRate,
         ])
       )
       table(
-        'Codec throughput at checkpoint (ops/s)',
+        'Codec throughput at checkpoint (Hz)',
         ['encode', 'decode', 'load'].map((name) => [
           `Sequence ${name}`,
           (point) => rate(point.sequence[name as 'encode' | 'decode' | 'load']),
+          formatRate,
         ])
       )
-      table('Gossip and Sequence size (KiB)', [
-        ['Sequence Cues', (point) => point.sequence.cuesBytes, kib],
+      table('Gossip and Sequence size', [
+        ['Sequence Cues', (point) => point.sequence.cuesBytes, formatBytes],
         [
           'Sequence MessagePack',
           (point) => point.sequence.messagePackBytes,
-          kib,
+          formatBytes,
         ],
         [
           'Sequence MessagePack + gzip',
           (point) => point.sequence.gzipBytes,
-          kib,
+          formatBytes,
         ],
         [
           'Mean Gossip Cues',
@@ -236,7 +239,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
             point.gossip.messages
               ? point.gossip.cuesBytes / point.gossip.messages
               : null,
-          kib,
+          formatBytes,
         ],
         [
           'Mean Gossip MessagePack',
@@ -244,7 +247,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
             point.gossip.messages
               ? point.gossip.messagePackBytes / point.gossip.messages
               : null,
-          kib,
+          formatBytes,
         ],
         [
           'Mean Gossip MessagePack + gzip',
@@ -252,15 +255,11 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
             point.gossip.messages
               ? point.gossip.gzipBytes / point.gossip.messages
               : null,
-          kib,
+          formatBytes,
         ],
       ])
-      table(`Estimated library memory (${unit.label})`, [
-        [
-          'One instance',
-          (point) => point.memory.bytes,
-          (value) => (value === null ? '—' : unit.format(value)),
-        ],
+      table('Estimated library memory', [
+        ['One instance', (point) => point.memory.bytes, formatBytes],
       ])
     }
   }

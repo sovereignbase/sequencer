@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "suite": "lifecycle",
-  "generatedAt": "2026-12-20T14:33:00.522Z",
+  "generatedAt": "2026-12-20T16:38:33.998Z",
   "mode": "value",
   "scaleUnit": "edits",
   "runs": 3,
@@ -26,32 +26,32 @@
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 132500
+          "totalNanoseconds": 83800
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 71100
+          "totalNanoseconds": 33900
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 18300
+          "totalNanoseconds": 13300
         }
       },
       "sequence": {
         "cuesBytes": 14,
         "messagePackBytes": 41,
-        "gzipBytes": 62,
+        "gzipBytes": 61,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 936400
+          "totalNanoseconds": 706000
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 1342200
+          "totalNanoseconds": 796900
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 317200
+          "totalNanoseconds": 146200
         }
       },
       "gossip": {
@@ -88,45 +88,45 @@
       "editing": {
         "remove": {
           "count": 167,
-          "totalNanoseconds": 2823500
+          "totalNanoseconds": 1937200
         },
         "frame": {
           "count": 1000,
-          "totalNanoseconds": 1703400
+          "totalNanoseconds": 1240400
         },
         "insert": {
           "count": 167,
-          "totalNanoseconds": 2282000
+          "totalNanoseconds": 1634600
         },
         "replace": {
           "count": 167,
-          "totalNanoseconds": 2235900
+          "totalNanoseconds": 1675800
         },
         "apply.remove": {
           "count": 167,
-          "totalNanoseconds": 2132200
+          "totalNanoseconds": 1413000
         },
         "apply.insert": {
           "count": 166,
-          "totalNanoseconds": 1974800
+          "totalNanoseconds": 1339600
         },
         "apply.replace": {
           "count": 166,
-          "totalNanoseconds": 3108700
+          "totalNanoseconds": 2181900
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 51100
+          "totalNanoseconds": 41400
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 187100
+          "totalNanoseconds": 145100
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 4200
+          "totalNanoseconds": 2700
         }
       },
       "sequence": {
@@ -135,29 +135,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 123300
+          "totalNanoseconds": 79900
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 5000
+          "totalNanoseconds": 3300
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 110500
+          "totalNanoseconds": 98100
         }
       },
       "gossip": {
         "messages": 1667,
         "cuesBytes": 21878,
         "messagePackBytes": 69630,
-        "gzipBytes": 103992,
+        "gzipBytes": 103526,
         "encode": {
           "count": 1667,
-          "totalNanoseconds": 13778100
+          "totalNanoseconds": 9443200
         },
         "decode": {
           "count": 1667,
-          "totalNanoseconds": 9381600
+          "totalNanoseconds": 6719800
         }
       },
       "memory": {
@@ -180,76 +180,76 @@
       "editing": {
         "remove": {
           "count": 834,
-          "totalNanoseconds": 10233100
+          "totalNanoseconds": 4821500
         },
         "frame": {
           "count": 5000,
-          "totalNanoseconds": 5934500
+          "totalNanoseconds": 2978300
         },
         "insert": {
           "count": 834,
-          "totalNanoseconds": 9697000
+          "totalNanoseconds": 6580300
         },
         "replace": {
           "count": 833,
-          "totalNanoseconds": 9038000
+          "totalNanoseconds": 4783200
         },
         "apply.remove": {
           "count": 833,
-          "totalNanoseconds": 10577800
+          "totalNanoseconds": 4824800
         },
         "apply.insert": {
           "count": 833,
-          "totalNanoseconds": 10000600
+          "totalNanoseconds": 4483900
         },
         "apply.replace": {
           "count": 833,
-          "totalNanoseconds": 13973000
+          "totalNanoseconds": 6718000
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 150800
+          "totalNanoseconds": 52500
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 764400
+          "totalNanoseconds": 408800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 18100
+          "totalNanoseconds": 10700
         }
       },
       "sequence": {
         "cuesBytes": 16,
         "messagePackBytes": 45,
-        "gzipBytes": 66,
+        "gzipBytes": 65,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 19600
+          "totalNanoseconds": 5300
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 8000
+          "totalNanoseconds": 2500
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 293700
+          "totalNanoseconds": 198700
         }
       },
       "gossip": {
         "messages": 8333,
         "cuesBytes": 110743,
         "messagePackBytes": 350479,
-        "gzipBytes": 520994,
+        "gzipBytes": 518991,
         "encode": {
           "count": 8333,
-          "totalNanoseconds": 68262000
+          "totalNanoseconds": 31840200
         },
         "decode": {
           "count": 8333,
-          "totalNanoseconds": 40033200
+          "totalNanoseconds": 17761200
         }
       },
       "memory": {
@@ -272,45 +272,45 @@
       "editing": {
         "remove": {
           "count": 1667,
-          "totalNanoseconds": 19691500
+          "totalNanoseconds": 7691700
         },
         "frame": {
           "count": 10000,
-          "totalNanoseconds": 8694100
+          "totalNanoseconds": 4468900
         },
         "insert": {
           "count": 1667,
-          "totalNanoseconds": 15854300
+          "totalNanoseconds": 17709200
         },
         "replace": {
           "count": 1667,
-          "totalNanoseconds": 14851200
+          "totalNanoseconds": 7967500
         },
         "apply.remove": {
           "count": 1667,
-          "totalNanoseconds": 17020500
+          "totalNanoseconds": 8396000
         },
         "apply.insert": {
           "count": 1666,
-          "totalNanoseconds": 16531300
+          "totalNanoseconds": 8243800
         },
         "apply.replace": {
           "count": 1666,
-          "totalNanoseconds": 22470200
+          "totalNanoseconds": 11634200
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 65600
+          "totalNanoseconds": 28000
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 872400
+          "totalNanoseconds": 534600
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 2700
+          "totalNanoseconds": 1500
         }
       },
       "sequence": {
@@ -319,29 +319,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 904900
+          "totalNanoseconds": 103000
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 20900
+          "totalNanoseconds": 4000
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 172000
+          "totalNanoseconds": 65300
         }
       },
       "gossip": {
         "messages": 16667,
         "cuesBytes": 221964,
         "messagePackBytes": 701716,
-        "gzipBytes": 1045865,
+        "gzipBytes": 1038447,
         "encode": {
           "count": 16667,
-          "totalNanoseconds": 121437200
+          "totalNanoseconds": 65585600
         },
         "decode": {
           "count": 16667,
-          "totalNanoseconds": 66675700
+          "totalNanoseconds": 29109300
         }
       },
       "memory": {
@@ -364,45 +364,45 @@
       "editing": {
         "remove": {
           "count": 2500,
-          "totalNanoseconds": 23389800
+          "totalNanoseconds": 10181200
         },
         "frame": {
           "count": 15000,
-          "totalNanoseconds": 10454000
+          "totalNanoseconds": 5871500
         },
         "insert": {
           "count": 2500,
-          "totalNanoseconds": 19373500
+          "totalNanoseconds": 20153200
         },
         "replace": {
           "count": 2500,
-          "totalNanoseconds": 18898300
+          "totalNanoseconds": 10762600
         },
         "apply.remove": {
           "count": 2500,
-          "totalNanoseconds": 21586700
+          "totalNanoseconds": 11610000
         },
         "apply.insert": {
           "count": 2500,
-          "totalNanoseconds": 21243500
+          "totalNanoseconds": 11575000
         },
         "apply.replace": {
           "count": 2500,
-          "totalNanoseconds": 32388300
+          "totalNanoseconds": 16495000
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 28500
+          "totalNanoseconds": 24400
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 487000
+          "totalNanoseconds": 412500
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1600
+          "totalNanoseconds": 1800
         }
       },
       "sequence": {
@@ -411,29 +411,29 @@
         "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 5600
+          "totalNanoseconds": 5800
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 3200
+          "totalNanoseconds": 2900
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 67500
+          "totalNanoseconds": 74300
         }
       },
       "gossip": {
         "messages": 25000,
         "cuesBytes": 333170,
         "messagePackBytes": 1052917,
-        "gzipBytes": 1565597,
+        "gzipBytes": 1559992,
         "encode": {
           "count": 25000,
-          "totalNanoseconds": 164760400
+          "totalNanoseconds": 89788400
         },
         "decode": {
           "count": 25000,
-          "totalNanoseconds": 84260100
+          "totalNanoseconds": 41841000
         }
       },
       "memory": {
@@ -456,76 +456,76 @@
       "editing": {
         "remove": {
           "count": 3334,
-          "totalNanoseconds": 26635300
+          "totalNanoseconds": 12731600
         },
         "frame": {
           "count": 20000,
-          "totalNanoseconds": 11930600
+          "totalNanoseconds": 6987700
         },
         "insert": {
           "count": 3334,
-          "totalNanoseconds": 22368600
+          "totalNanoseconds": 22474900
         },
         "replace": {
           "count": 3333,
-          "totalNanoseconds": 22325800
+          "totalNanoseconds": 13937400
         },
         "apply.remove": {
           "count": 3333,
-          "totalNanoseconds": 25588800
+          "totalNanoseconds": 16564200
         },
         "apply.insert": {
           "count": 3333,
-          "totalNanoseconds": 25002500
+          "totalNanoseconds": 14613800
         },
         "apply.replace": {
           "count": 3333,
-          "totalNanoseconds": 38113700
+          "totalNanoseconds": 20983800
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 29100
+          "totalNanoseconds": 26900
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 408300
+          "totalNanoseconds": 368600
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1600
+          "totalNanoseconds": 1400
         }
       },
       "sequence": {
         "cuesBytes": 16,
         "messagePackBytes": 45,
-        "gzipBytes": 65,
+        "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 4800
+          "totalNanoseconds": 5300
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 3400
+          "totalNanoseconds": 2400
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 72800
+          "totalNanoseconds": 72100
         }
       },
       "gossip": {
         "messages": 33333,
         "cuesBytes": 444375,
         "messagePackBytes": 1404111,
-        "gzipBytes": 2085343,
+        "gzipBytes": 2079464,
         "encode": {
           "count": 33333,
-          "totalNanoseconds": 197558700
+          "totalNanoseconds": 114185600
         },
         "decode": {
           "count": 33333,
-          "totalNanoseconds": 100051300
+          "totalNanoseconds": 55423100
         }
       },
       "memory": {
@@ -548,45 +548,45 @@
       "editing": {
         "remove": {
           "count": 4167,
-          "totalNanoseconds": 29913900
+          "totalNanoseconds": 15250000
         },
         "frame": {
           "count": 25000,
-          "totalNanoseconds": 13359600
+          "totalNanoseconds": 8123100
         },
         "insert": {
           "count": 4167,
-          "totalNanoseconds": 25840800
+          "totalNanoseconds": 24999700
         },
         "replace": {
           "count": 4167,
-          "totalNanoseconds": 25763100
+          "totalNanoseconds": 16709700
         },
         "apply.remove": {
           "count": 4167,
-          "totalNanoseconds": 29481300
+          "totalNanoseconds": 19787100
         },
         "apply.insert": {
           "count": 4166,
-          "totalNanoseconds": 29094800
+          "totalNanoseconds": 17678600
         },
         "apply.replace": {
           "count": 4166,
-          "totalNanoseconds": 43524100
+          "totalNanoseconds": 25400600
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 47300
+          "totalNanoseconds": 31700
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 606600
+          "totalNanoseconds": 369800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 2200
+          "totalNanoseconds": 3100
         }
       },
       "sequence": {
@@ -595,29 +595,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 595800
+          "totalNanoseconds": 369100
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 14000
+          "totalNanoseconds": 31500
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 119400
+          "totalNanoseconds": 82100
         }
       },
       "gossip": {
         "messages": 41667,
         "cuesBytes": 555596,
         "messagePackBytes": 1755348,
-        "gzipBytes": 2604903,
+        "gzipBytes": 2601102,
         "encode": {
           "count": 41667,
-          "totalNanoseconds": 231041400
+          "totalNanoseconds": 138656500
         },
         "decode": {
           "count": 41667,
-          "totalNanoseconds": 116679600
+          "totalNanoseconds": 69692100
         }
       },
       "memory": {
@@ -641,15 +641,15 @@
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 73700
+          "totalNanoseconds": 35400
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 23800
+          "totalNanoseconds": 20800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 2900
+          "totalNanoseconds": 1900
         }
       },
       "sequence": {
@@ -658,15 +658,15 @@
         "gzipBytes": 61,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 158900
+          "totalNanoseconds": 18400
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 9400
+          "totalNanoseconds": 7900
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 158100
+          "totalNanoseconds": 94100
         }
       },
       "gossip": {
@@ -703,45 +703,45 @@
       "editing": {
         "remove": {
           "count": 167,
-          "totalNanoseconds": 1473400
+          "totalNanoseconds": 1295900
         },
         "frame": {
           "count": 1000,
-          "totalNanoseconds": 1133000
+          "totalNanoseconds": 682300
         },
         "insert": {
           "count": 167,
-          "totalNanoseconds": 1106900
+          "totalNanoseconds": 2654500
         },
         "replace": {
           "count": 167,
-          "totalNanoseconds": 1249400
+          "totalNanoseconds": 930800
         },
         "apply.remove": {
           "count": 167,
-          "totalNanoseconds": 1287400
+          "totalNanoseconds": 862100
         },
         "apply.insert": {
           "count": 166,
-          "totalNanoseconds": 1388900
+          "totalNanoseconds": 890900
         },
         "apply.replace": {
           "count": 166,
-          "totalNanoseconds": 1900000
+          "totalNanoseconds": 1290000
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 31100
+          "totalNanoseconds": 22600
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 110900
+          "totalNanoseconds": 76500
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 8400
+          "totalNanoseconds": 5000
         }
       },
       "sequence": {
@@ -750,29 +750,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 7500
+          "totalNanoseconds": 4900
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 3300
+          "totalNanoseconds": 2200
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 96300
+          "totalNanoseconds": 71300
         }
       },
       "gossip": {
         "messages": 1667,
         "cuesBytes": 21878,
         "messagePackBytes": 69630,
-        "gzipBytes": 103691,
+        "gzipBytes": 103415,
         "encode": {
           "count": 1667,
-          "totalNanoseconds": 7280300
+          "totalNanoseconds": 5214400
         },
         "decode": {
           "count": 1667,
-          "totalNanoseconds": 3190800
+          "totalNanoseconds": 2278100
         }
       },
       "memory": {
@@ -795,45 +795,45 @@
       "editing": {
         "remove": {
           "count": 834,
-          "totalNanoseconds": 4926700
+          "totalNanoseconds": 4726300
         },
         "frame": {
           "count": 5000,
-          "totalNanoseconds": 3888700
+          "totalNanoseconds": 3069700
         },
         "insert": {
           "count": 834,
-          "totalNanoseconds": 4513900
+          "totalNanoseconds": 5984600
         },
         "replace": {
           "count": 833,
-          "totalNanoseconds": 4988200
+          "totalNanoseconds": 4686300
         },
         "apply.remove": {
           "count": 833,
-          "totalNanoseconds": 5588500
+          "totalNanoseconds": 5010700
         },
         "apply.insert": {
           "count": 833,
-          "totalNanoseconds": 5991700
+          "totalNanoseconds": 5425800
         },
         "apply.replace": {
           "count": 833,
-          "totalNanoseconds": 8471700
+          "totalNanoseconds": 7195300
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 36100
+          "totalNanoseconds": 22900
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 488600
+          "totalNanoseconds": 281400
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 6000
+          "totalNanoseconds": 3800
         }
       },
       "sequence": {
@@ -842,29 +842,29 @@
         "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 8000
+          "totalNanoseconds": 4500
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 6400
+          "totalNanoseconds": 2700
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 81700
+          "totalNanoseconds": 63100
         }
       },
       "gossip": {
         "messages": 8333,
         "cuesBytes": 110743,
         "messagePackBytes": 350479,
-        "gzipBytes": 522228,
+        "gzipBytes": 519616,
         "encode": {
           "count": 8333,
-          "totalNanoseconds": 33773300
+          "totalNanoseconds": 27012200
         },
         "decode": {
           "count": 8333,
-          "totalNanoseconds": 16406600
+          "totalNanoseconds": 17392200
         }
       },
       "memory": {
@@ -887,45 +887,45 @@
       "editing": {
         "remove": {
           "count": 1667,
-          "totalNanoseconds": 9106300
+          "totalNanoseconds": 13795600
         },
         "frame": {
           "count": 10000,
-          "totalNanoseconds": 7778200
+          "totalNanoseconds": 7138300
         },
         "insert": {
           "count": 1667,
-          "totalNanoseconds": 9054600
+          "totalNanoseconds": 10605200
         },
         "replace": {
           "count": 1667,
-          "totalNanoseconds": 9310400
+          "totalNanoseconds": 9281400
         },
         "apply.remove": {
           "count": 1667,
-          "totalNanoseconds": 9505800
+          "totalNanoseconds": 9035800
         },
         "apply.insert": {
           "count": 1666,
-          "totalNanoseconds": 9936800
+          "totalNanoseconds": 9401800
         },
         "apply.replace": {
           "count": 1666,
-          "totalNanoseconds": 13833400
+          "totalNanoseconds": 12998200
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 22200
+          "totalNanoseconds": 60700
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 476600
+          "totalNanoseconds": 423400
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1200
+          "totalNanoseconds": 1700
         }
       },
       "sequence": {
@@ -934,29 +934,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 110100
+          "totalNanoseconds": 480300
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 5400
+          "totalNanoseconds": 17400
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 78900
+          "totalNanoseconds": 145200
         }
       },
       "gossip": {
         "messages": 16667,
         "cuesBytes": 221964,
         "messagePackBytes": 701716,
-        "gzipBytes": 1043853,
+        "gzipBytes": 1039178,
         "encode": {
           "count": 16667,
-          "totalNanoseconds": 62876400
+          "totalNanoseconds": 55538900
         },
         "decode": {
           "count": 16667,
-          "totalNanoseconds": 29158400
+          "totalNanoseconds": 34098900
         }
       },
       "memory": {
@@ -979,45 +979,45 @@
       "editing": {
         "remove": {
           "count": 2500,
-          "totalNanoseconds": 12706800
+          "totalNanoseconds": 16754600
         },
         "frame": {
           "count": 15000,
-          "totalNanoseconds": 11967500
+          "totalNanoseconds": 10240900
         },
         "insert": {
           "count": 2500,
-          "totalNanoseconds": 12636200
+          "totalNanoseconds": 13577500
         },
         "replace": {
           "count": 2500,
-          "totalNanoseconds": 13066200
+          "totalNanoseconds": 12554100
         },
         "apply.remove": {
           "count": 2500,
-          "totalNanoseconds": 12973200
+          "totalNanoseconds": 11953000
         },
         "apply.insert": {
           "count": 2500,
-          "totalNanoseconds": 13761600
+          "totalNanoseconds": 12454600
         },
         "apply.replace": {
           "count": 2500,
-          "totalNanoseconds": 21005500
+          "totalNanoseconds": 17221300
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 24200
+          "totalNanoseconds": 20200
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 424100
+          "totalNanoseconds": 347000
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1100
+          "totalNanoseconds": 1300
         }
       },
       "sequence": {
@@ -1026,29 +1026,29 @@
         "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 6000
+          "totalNanoseconds": 7300
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 2700
+          "totalNanoseconds": 2800
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 75200
+          "totalNanoseconds": 73500
         }
       },
       "gossip": {
         "messages": 25000,
         "cuesBytes": 333170,
         "messagePackBytes": 1052917,
-        "gzipBytes": 1563330,
+        "gzipBytes": 1559903,
         "encode": {
           "count": 25000,
-          "totalNanoseconds": 101749700
+          "totalNanoseconds": 81906200
         },
         "decode": {
           "count": 25000,
-          "totalNanoseconds": 47160800
+          "totalNanoseconds": 44952700
         }
       },
       "memory": {
@@ -1071,123 +1071,31 @@
       "editing": {
         "remove": {
           "count": 3334,
-          "totalNanoseconds": 15501000
+          "totalNanoseconds": 19536900
         },
         "frame": {
           "count": 20000,
-          "totalNanoseconds": 13969500
+          "totalNanoseconds": 11943800
         },
         "insert": {
           "count": 3334,
-          "totalNanoseconds": 15462800
+          "totalNanoseconds": 16194000
         },
         "replace": {
           "count": 3333,
-          "totalNanoseconds": 16118400
+          "totalNanoseconds": 15474000
         },
         "apply.remove": {
           "count": 3333,
-          "totalNanoseconds": 15962600
+          "totalNanoseconds": 14667000
         },
         "apply.insert": {
           "count": 3333,
-          "totalNanoseconds": 16775200
+          "totalNanoseconds": 15016600
         },
         "apply.replace": {
           "count": 3333,
-          "totalNanoseconds": 25220200
-        }
-      },
-      "management": {
-        "create": {
-          "count": 1,
-          "totalNanoseconds": 21500
-        },
-        "sequence": {
-          "count": 1,
-          "totalNanoseconds": 359600
-        },
-        "footage": {
-          "count": 1,
-          "totalNanoseconds": 1100
-        }
-      },
-      "sequence": {
-        "cuesBytes": 16,
-        "messagePackBytes": 45,
-        "gzipBytes": 65,
-        "encode": {
-          "count": 1,
-          "totalNanoseconds": 4800
-        },
-        "decode": {
-          "count": 1,
-          "totalNanoseconds": 2200
-        },
-        "load": {
-          "count": 1,
-          "totalNanoseconds": 81700
-        }
-      },
-      "gossip": {
-        "messages": 33333,
-        "cuesBytes": 444375,
-        "messagePackBytes": 1404111,
-        "gzipBytes": 2084863,
-        "encode": {
-          "count": 33333,
-          "totalNanoseconds": 129912600
-        },
-        "decode": {
-          "count": 33333,
-          "totalNanoseconds": 58810500
-        }
-      },
-      "memory": {
-        "scope": "single-instance-runtime",
-        "measurement": "wasm-live-allocation-plus-js-slots",
-        "javascriptSlotBytes": 8,
-        "bytes": 584,
-        "wasmBytes": 560,
-        "javascriptBytes": 24
-      }
-    },
-    {
-      "run": 2,
-      "phase": "history",
-      "scale": 25000,
-      "capacity": 1,
-      "frameCount": 0,
-      "retainedInsertions": 0,
-      "editsSinceRestart": 5000,
-      "editing": {
-        "remove": {
-          "count": 4167,
-          "totalNanoseconds": 18388200
-        },
-        "frame": {
-          "count": 25000,
-          "totalNanoseconds": 15666100
-        },
-        "insert": {
-          "count": 4167,
-          "totalNanoseconds": 18505200
-        },
-        "replace": {
-          "count": 4167,
-          "totalNanoseconds": 19095200
-        },
-        "apply.remove": {
-          "count": 4167,
-          "totalNanoseconds": 18936000
-        },
-        "apply.insert": {
-          "count": 4166,
-          "totalNanoseconds": 19617200
-        },
-        "apply.replace": {
-          "count": 4166,
-          "totalNanoseconds": 29266700
+          "totalNanoseconds": 21247800
         }
       },
       "management": {
@@ -1197,11 +1105,103 @@
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 536300
+          "totalNanoseconds": 303400
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1900
+          "totalNanoseconds": 1300
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 65,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 4300
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 2300
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 545600
+        }
+      },
+      "gossip": {
+        "messages": 33333,
+        "cuesBytes": 444375,
+        "messagePackBytes": 1404111,
+        "gzipBytes": 2079649,
+        "encode": {
+          "count": 33333,
+          "totalNanoseconds": 109253900
+        },
+        "decode": {
+          "count": 33333,
+          "totalNanoseconds": 56601100
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 25000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 4167,
+          "totalNanoseconds": 22622100
+        },
+        "frame": {
+          "count": 25000,
+          "totalNanoseconds": 13604900
+        },
+        "insert": {
+          "count": 4167,
+          "totalNanoseconds": 19341700
+        },
+        "replace": {
+          "count": 4167,
+          "totalNanoseconds": 18774200
+        },
+        "apply.remove": {
+          "count": 4167,
+          "totalNanoseconds": 17593800
+        },
+        "apply.insert": {
+          "count": 4166,
+          "totalNanoseconds": 17770000
+        },
+        "apply.replace": {
+          "count": 4166,
+          "totalNanoseconds": 25481300
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 19900
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 379200
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1200
         }
       },
       "sequence": {
@@ -1210,29 +1210,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 636900
+          "totalNanoseconds": 114700
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 7700
+          "totalNanoseconds": 5000
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 144400
+          "totalNanoseconds": 69700
         }
       },
       "gossip": {
         "messages": 41667,
         "cuesBytes": 555596,
         "messagePackBytes": 1755348,
-        "gzipBytes": 2604690,
+        "gzipBytes": 2599887,
         "encode": {
           "count": 41667,
-          "totalNanoseconds": 156817700
+          "totalNanoseconds": 134631100
         },
         "decode": {
           "count": 41667,
-          "totalNanoseconds": 70302800
+          "totalNanoseconds": 70169200
         }
       },
       "memory": {
@@ -1256,15 +1256,15 @@
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 72800
+          "totalNanoseconds": 23900
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 14900
+          "totalNanoseconds": 6800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 6900
+          "totalNanoseconds": 3700
         }
       },
       "sequence": {
@@ -1273,15 +1273,15 @@
         "gzipBytes": 61,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 19900
+          "totalNanoseconds": 9000
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 3763500
+          "totalNanoseconds": 5400
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 254400
+          "totalNanoseconds": 32100
         }
       },
       "gossip": {
@@ -1318,45 +1318,45 @@
       "editing": {
         "remove": {
           "count": 167,
-          "totalNanoseconds": 1327800
+          "totalNanoseconds": 1059700
         },
         "frame": {
           "count": 1000,
-          "totalNanoseconds": 1159000
+          "totalNanoseconds": 752900
         },
         "insert": {
           "count": 167,
-          "totalNanoseconds": 1122800
+          "totalNanoseconds": 747400
         },
         "replace": {
           "count": 167,
-          "totalNanoseconds": 1238000
+          "totalNanoseconds": 834000
         },
         "apply.remove": {
           "count": 167,
-          "totalNanoseconds": 1172300
+          "totalNanoseconds": 914300
         },
         "apply.insert": {
           "count": 166,
-          "totalNanoseconds": 1278700
+          "totalNanoseconds": 1092300
         },
         "apply.replace": {
           "count": 166,
-          "totalNanoseconds": 1694600
+          "totalNanoseconds": 1355900
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 26600
+          "totalNanoseconds": 19100
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 116300
+          "totalNanoseconds": 76400
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1200
+          "totalNanoseconds": 1300
         }
       },
       "sequence": {
@@ -1365,7 +1365,7 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 10200
+          "totalNanoseconds": 7100
         },
         "decode": {
           "count": 1,
@@ -1373,21 +1373,21 @@
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 66800
+          "totalNanoseconds": 60800
         }
       },
       "gossip": {
         "messages": 1667,
         "cuesBytes": 21878,
         "messagePackBytes": 69630,
-        "gzipBytes": 103645,
+        "gzipBytes": 103296,
         "encode": {
           "count": 1667,
-          "totalNanoseconds": 7666100
+          "totalNanoseconds": 5593500
         },
         "decode": {
           "count": 1667,
-          "totalNanoseconds": 3186500
+          "totalNanoseconds": 2235200
         }
       },
       "memory": {
@@ -1410,45 +1410,45 @@
       "editing": {
         "remove": {
           "count": 834,
-          "totalNanoseconds": 7674200
+          "totalNanoseconds": 3979000
         },
         "frame": {
           "count": 5000,
-          "totalNanoseconds": 5159400
+          "totalNanoseconds": 2803000
         },
         "insert": {
           "count": 834,
-          "totalNanoseconds": 6981800
+          "totalNanoseconds": 3606800
         },
         "replace": {
           "count": 833,
-          "totalNanoseconds": 6987100
+          "totalNanoseconds": 3861900
         },
         "apply.remove": {
           "count": 833,
-          "totalNanoseconds": 7603300
+          "totalNanoseconds": 4253500
         },
         "apply.insert": {
           "count": 833,
-          "totalNanoseconds": 8312800
+          "totalNanoseconds": 4809500
         },
         "apply.replace": {
           "count": 833,
-          "totalNanoseconds": 10434800
+          "totalNanoseconds": 6193400
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 58400
+          "totalNanoseconds": 21700
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 589400
+          "totalNanoseconds": 276800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1900
+          "totalNanoseconds": 1400
         }
       },
       "sequence": {
@@ -1457,29 +1457,29 @@
         "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 20000
+          "totalNanoseconds": 4000
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 8300
+          "totalNanoseconds": 2300
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 147200
+          "totalNanoseconds": 80600
         }
       },
       "gossip": {
         "messages": 8333,
         "cuesBytes": 110743,
         "messagePackBytes": 350479,
-        "gzipBytes": 519326,
+        "gzipBytes": 518761,
         "encode": {
           "count": 8333,
-          "totalNanoseconds": 56473800
+          "totalNanoseconds": 25920000
         },
         "decode": {
           "count": 8333,
-          "totalNanoseconds": 31496300
+          "totalNanoseconds": 13378600
         }
       },
       "memory": {
@@ -1502,41 +1502,41 @@
       "editing": {
         "remove": {
           "count": 1667,
-          "totalNanoseconds": 13442100
+          "totalNanoseconds": 10195800
         },
         "frame": {
           "count": 10000,
-          "totalNanoseconds": 10144700
+          "totalNanoseconds": 6290400
         },
         "insert": {
           "count": 1667,
-          "totalNanoseconds": 12835800
+          "totalNanoseconds": 7535600
         },
         "replace": {
           "count": 1667,
-          "totalNanoseconds": 12467700
+          "totalNanoseconds": 7856900
         },
         "apply.remove": {
           "count": 1667,
-          "totalNanoseconds": 12995800
+          "totalNanoseconds": 8384500
         },
         "apply.insert": {
           "count": 1666,
-          "totalNanoseconds": 13986400
+          "totalNanoseconds": 8481100
         },
         "apply.replace": {
           "count": 1666,
-          "totalNanoseconds": 17981700
+          "totalNanoseconds": 11151500
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 62200
+          "totalNanoseconds": 21800
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 528700
+          "totalNanoseconds": 391600
         },
         "footage": {
           "count": 1,
@@ -1549,29 +1549,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 268600
+          "totalNanoseconds": 75200
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 8200
+          "totalNanoseconds": 3300
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 101500
+          "totalNanoseconds": 71700
         }
       },
       "gossip": {
         "messages": 16667,
         "cuesBytes": 221964,
         "messagePackBytes": 701716,
-        "gzipBytes": 1041212,
+        "gzipBytes": 1038603,
         "encode": {
           "count": 16667,
-          "totalNanoseconds": 94399100
+          "totalNanoseconds": 52027700
         },
         "decode": {
           "count": 16667,
-          "totalNanoseconds": 48115600
+          "totalNanoseconds": 26611000
         }
       },
       "memory": {
@@ -1594,54 +1594,54 @@
       "editing": {
         "remove": {
           "count": 2500,
-          "totalNanoseconds": 18038300
+          "totalNanoseconds": 13309800
         },
         "frame": {
           "count": 15000,
-          "totalNanoseconds": 16279400
+          "totalNanoseconds": 9689900
         },
         "insert": {
           "count": 2500,
-          "totalNanoseconds": 17623700
+          "totalNanoseconds": 10777800
         },
         "replace": {
           "count": 2500,
-          "totalNanoseconds": 17212600
+          "totalNanoseconds": 11403200
         },
         "apply.remove": {
           "count": 2500,
-          "totalNanoseconds": 18048300
+          "totalNanoseconds": 11856300
         },
         "apply.insert": {
           "count": 2500,
-          "totalNanoseconds": 19721700
+          "totalNanoseconds": 12259300
         },
         "apply.replace": {
           "count": 2500,
-          "totalNanoseconds": 24747800
+          "totalNanoseconds": 15839300
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 41200
+          "totalNanoseconds": 37700
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 793000
+          "totalNanoseconds": 690600
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1500
+          "totalNanoseconds": 1300
         }
       },
       "sequence": {
         "cuesBytes": 16,
         "messagePackBytes": 45,
-        "gzipBytes": 65,
+        "gzipBytes": 66,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 23400
+          "totalNanoseconds": 25900
         },
         "decode": {
           "count": 1,
@@ -1649,21 +1649,21 @@
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 123300
+          "totalNanoseconds": 156600
         }
       },
       "gossip": {
         "messages": 25000,
         "cuesBytes": 333170,
         "messagePackBytes": 1052917,
-        "gzipBytes": 1563743,
+        "gzipBytes": 1558080,
         "encode": {
           "count": 25000,
-          "totalNanoseconds": 135976600
+          "totalNanoseconds": 80914800
         },
         "decode": {
           "count": 25000,
-          "totalNanoseconds": 65409200
+          "totalNanoseconds": 41985100
         }
       },
       "memory": {
@@ -1686,45 +1686,45 @@
       "editing": {
         "remove": {
           "count": 3334,
-          "totalNanoseconds": 22133600
+          "totalNanoseconds": 16188000
         },
         "frame": {
           "count": 20000,
-          "totalNanoseconds": 19360000
+          "totalNanoseconds": 11458500
         },
         "insert": {
           "count": 3334,
-          "totalNanoseconds": 21801700
+          "totalNanoseconds": 13607400
         },
         "replace": {
           "count": 3333,
-          "totalNanoseconds": 21947400
+          "totalNanoseconds": 14437700
         },
         "apply.remove": {
           "count": 3333,
-          "totalNanoseconds": 22109800
+          "totalNanoseconds": 14905500
         },
         "apply.insert": {
           "count": 3333,
-          "totalNanoseconds": 23764800
+          "totalNanoseconds": 15228100
         },
         "apply.replace": {
           "count": 3333,
-          "totalNanoseconds": 30472700
+          "totalNanoseconds": 20118200
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 42900
+          "totalNanoseconds": 21500
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 654400
+          "totalNanoseconds": 401700
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 1000
+          "totalNanoseconds": 1100
         }
       },
       "sequence": {
@@ -1733,29 +1733,29 @@
         "gzipBytes": 65,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 11200
+          "totalNanoseconds": 5300
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 5200
+          "totalNanoseconds": 2200
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 170900
+          "totalNanoseconds": 69900
         }
       },
       "gossip": {
         "messages": 33333,
         "cuesBytes": 444375,
         "messagePackBytes": 1404111,
-        "gzipBytes": 2084615,
+        "gzipBytes": 2080524,
         "encode": {
           "count": 33333,
-          "totalNanoseconds": 178382300
+          "totalNanoseconds": 106347100
         },
         "decode": {
           "count": 33333,
-          "totalNanoseconds": 81102800
+          "totalNanoseconds": 55125600
         }
       },
       "memory": {
@@ -1778,45 +1778,45 @@
       "editing": {
         "remove": {
           "count": 4167,
-          "totalNanoseconds": 24946700
+          "totalNanoseconds": 18920600
         },
         "frame": {
           "count": 25000,
-          "totalNanoseconds": 21421200
+          "totalNanoseconds": 12935100
         },
         "insert": {
           "count": 4167,
-          "totalNanoseconds": 24743500
+          "totalNanoseconds": 16422100
         },
         "replace": {
           "count": 4167,
-          "totalNanoseconds": 25030500
+          "totalNanoseconds": 17194700
         },
         "apply.remove": {
           "count": 4167,
-          "totalNanoseconds": 25129500
+          "totalNanoseconds": 17930500
         },
         "apply.insert": {
           "count": 4166,
-          "totalNanoseconds": 26878100
+          "totalNanoseconds": 18205000
         },
         "apply.replace": {
           "count": 4166,
-          "totalNanoseconds": 34838600
+          "totalNanoseconds": 24378200
         }
       },
       "management": {
         "create": {
           "count": 1,
-          "totalNanoseconds": 25600
+          "totalNanoseconds": 21800
         },
         "sequence": {
           "count": 1,
-          "totalNanoseconds": 432800
+          "totalNanoseconds": 352800
         },
         "footage": {
           "count": 1,
-          "totalNanoseconds": 700
+          "totalNanoseconds": 1000
         }
       },
       "sequence": {
@@ -1825,29 +1825,29 @@
         "gzipBytes": 55,
         "encode": {
           "count": 1,
-          "totalNanoseconds": 92800
+          "totalNanoseconds": 79800
         },
         "decode": {
           "count": 1,
-          "totalNanoseconds": 3400
+          "totalNanoseconds": 3000
         },
         "load": {
           "count": 1,
-          "totalNanoseconds": 86000
+          "totalNanoseconds": 80000
         }
       },
       "gossip": {
         "messages": 41667,
         "cuesBytes": 555596,
         "messagePackBytes": 1755348,
-        "gzipBytes": 2606876,
+        "gzipBytes": 2602785,
         "encode": {
           "count": 41667,
-          "totalNanoseconds": 208404600
+          "totalNanoseconds": 132147000
         },
         "decode": {
           "count": 41667,
-          "totalNanoseconds": 94062900
+          "totalNanoseconds": 70100800
         }
       },
       "memory": {

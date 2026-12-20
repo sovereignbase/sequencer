@@ -35,8 +35,10 @@ const source = chunk.code
 const runtimes: Array<[string, () => Outcome[] | Promise<Outcome[]>]> = [
   ['node.esm', esm],
   ['node.cjs', cjs],
-  ['bun', bun],
-  ['deno', deno],
+  ['bun.esm', () => bun('esm')],
+  ['bun.cjs', () => bun('cjs')],
+  ['deno.esm', () => deno('esm')],
+  ['deno.cjs', () => deno('cjs')],
   ['edge', () => edge(source)],
   ['workerd', () => workerd(source)],
   ...Object.keys(browsers).map(

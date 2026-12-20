@@ -4,7 +4,8 @@
 and the minified output compressed with gzip. Both ESM and CommonJS include WASM.
 Builds use the project configuration and default minification. Gzip uses Node.js
 defaults (compression level 6), matching tsdown's size report.
-Sizes use SI units: 1 kB = 1,000 B. JSON retains byte counts.
+Sizes are automatically scaled using SI prefixes with up to three significant
+figures: 1 kB = 1,000 B. JSON retains byte counts.
 
 Results are written to `benchmark/.results/bundle.{json,md}` and the README's
 `benchmark:bundle` block. `bench:all` runs this suite once. Mode benchmarks do not

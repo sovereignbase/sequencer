@@ -1,136 +1,136 @@
 # Batch benchmarks
 
-2026-12-20T14:36:39.364Z · local run
+20 December 2026, 16:42 UTC · Local run
 Text mode. Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**. Grouping follows the delivery column.
 
 3 runs, 6,000 edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.
 
-| Workload | Delivery | Author edits/s | Apply edits/s | Receive edits/s | Gossip/author KiB | Sequence KiB | Memory MiB |
+| Workload | Delivery | Author edits (Hz) | Apply edits (Hz) | Receive edits (Hz) | Gossip/author | Sequence | Memory |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| append | individual | 205,774 | 495,925 | 369,720 | 76.07 | 6.01 | 0.00 |
-| append | group | 321,690 | 113,207,547 | 107,526,882 | 5.91 | 6.01 | 0.00 |
-| prepend | individual | 418,854 | 384,465 | 398,449 | 76.14 | 6.02 | 0.88 |
-| prepend | group | 448,957 | 830,059 | 912,131 | 5.91 | 6.02 | 0.88 |
-| random.characters | individual | 370,828 | 331,603 | 331,364 | 82.11 | 28.33 | 0.91 |
-| random.characters | group | 348,975 | 1,087,370 | 1,195,767 | 22.97 | 28.33 | 0.91 |
-| random.words | individual | 428,872 | 331,442 | 354,118 | 125.70 | 73.90 | 0.92 |
-| random.words | group | 423,224 | 778,240 | 867,880 | 59.73 | 73.90 | 0.92 |
-| concurrent.characters | individual | 313,467 | 445,871 | 366,748 | 82.07 | 56.43 | 1.81 |
-| concurrent.characters | group | 458,912 | 911,626 | 967,875 | 22.94 | 56.43 | 1.81 |
-| concurrent.words | individual | 272,884 | 374,473 | 335,620 | 125.77 | 147.83 | 1.84 |
-| concurrent.words | group | 386,739 | 910,761 | 960,430 | 59.81 | 147.83 | 1.84 |
-| concurrent.mixed | individual | 250,880 | 329,240 | 258,712 | 155.01 | 97.86 | 1.42 |
-| concurrent.mixed | group | 281,779 | 538,725 | 666,341 | 56.79 | 97.86 | 1.42 |
-| causal.characters | individual | 364,935 | 512,339 | 437,085 | 88.99 | 63.83 | 1.82 |
-| causal.characters | group | 415,280 | 1,104,433 | 1,032,871 | 23.21 | 63.83 | 1.82 |
-| causal.words | individual | 305,004 | 501,786 | 380,532 | 135.16 | 156.43 | 1.85 |
-| causal.words | group | 362,118 | 906,522 | 775,054 | 60.70 | 156.43 | 1.85 |
-| causal.mixed | individual | 235,431 | 283,394 | 273,318 | 161.30 | 103.77 | 1.42 |
-| causal.mixed | group | 318,525 | 823,706 | 803,025 | 57.32 | 103.77 | 1.42 |
+| append | individual | 442 kHz | 554 kHz | 453 kHz | 77.9 kB | 6.16 kB | 656 B |
+| append | group | 651 kHz | 164 MHz | 208 MHz | 6.05 kB | 6.16 kB | 656 B |
+| prepend | individual | 656 kHz | 622 kHz | 667 kHz | 78 kB | 6.16 kB | 927 kB |
+| prepend | group | 622 kHz | 1.87 MHz | 1.95 MHz | 6.05 kB | 6.16 kB | 927 kB |
+| random.characters | individual | 417 kHz | 513 kHz | 577 kHz | 84.1 kB | 29 kB | 949 kB |
+| random.characters | group | 548 kHz | 1.35 MHz | 1.36 MHz | 23.5 kB | 29 kB | 949 kB |
+| random.words | individual | 507 kHz | 536 kHz | 509 kHz | 129 kB | 75.7 kB | 966 kB |
+| random.words | group | 573 kHz | 1.06 MHz | 998 kHz | 61.2 kB | 75.7 kB | 966 kB |
+| concurrent.characters | individual | 470 kHz | 582 kHz | 445 kHz | 84 kB | 57.8 kB | 1.9 MB |
+| concurrent.characters | group | 623 kHz | 1.05 MHz | 1.18 MHz | 23.5 kB | 57.8 kB | 1.9 MB |
+| concurrent.words | individual | 438 kHz | 607 kHz | 555 kHz | 129 kB | 151 kB | 1.93 MB |
+| concurrent.words | group | 642 kHz | 1.21 MHz | 1.13 MHz | 61.2 kB | 151 kB | 1.93 MB |
+| concurrent.mixed | individual | 322 kHz | 443 kHz | 393 kHz | 159 kB | 100 kB | 1.49 MB |
+| concurrent.mixed | group | 543 kHz | 1.05 MHz | 1.11 MHz | 58.2 kB | 100 kB | 1.49 MB |
+| causal.characters | individual | 364 kHz | 557 kHz | 560 kHz | 91.1 kB | 65.4 kB | 1.91 MB |
+| causal.characters | group | 417 kHz | 1.16 MHz | 1.14 MHz | 23.8 kB | 65.4 kB | 1.91 MB |
+| causal.words | individual | 339 kHz | 560 kHz | 497 kHz | 138 kB | 160 kB | 1.94 MB |
+| causal.words | group | 572 kHz | 1.19 MHz | 1.19 MHz | 62.2 kB | 160 kB | 1.94 MB |
+| causal.mixed | individual | 336 kHz | 421 kHz | 306 kHz | 165 kB | 106 kB | 1.49 MB |
+| causal.mixed | group | 452 kHz | 1.03 MHz | 1.09 MHz | 58.7 kB | 106 kB | 1.49 MB |
 
 ## Timing dispersion
 
-| Workload | Mode | Operation | Median ms | IQR ms |
+| Workload | Mode | Operation | Median | IQR |
 | --- | --- | --- | ---: | ---: |
-| append | individual | author | 29.158 | 18.561 |
-| append | individual | apply | 12.099 | 9.705 |
-| append | individual | receive | 16.229 | 10.172 |
-| append | individual | encode | 12.297 | 5.716 |
-| append | individual | decode | 9.894 | 5.008 |
-| append | group | author | 18.651 | 3.407 |
-| append | group | apply | 0.053 | 0.009 |
-| append | group | receive | 0.056 | 0.014 |
-| append | group | encode | 0.562 | 0.138 |
-| append | group | decode | 0.192 | 0.048 |
-| prepend | individual | author | 14.325 | 5.503 |
-| prepend | individual | apply | 15.606 | 5.091 |
-| prepend | individual | receive | 15.058 | 14.386 |
-| prepend | individual | encode | 8.260 | 4.043 |
-| prepend | individual | decode | 13.388 | 10.018 |
-| prepend | group | author | 13.364 | 4.363 |
-| prepend | group | apply | 7.228 | 1.175 |
-| prepend | group | receive | 6.578 | 1.499 |
-| prepend | group | encode | 0.809 | 0.149 |
-| prepend | group | decode | 0.230 | 0.042 |
-| random.characters | individual | author | 16.180 | 0.605 |
-| random.characters | individual | apply | 18.094 | 3.306 |
-| random.characters | individual | receive | 18.107 | 1.509 |
-| random.characters | individual | encode | 10.809 | 1.817 |
-| random.characters | individual | decode | 17.449 | 4.249 |
-| random.characters | group | author | 17.193 | 3.592 |
-| random.characters | group | apply | 5.518 | 2.081 |
-| random.characters | group | receive | 5.018 | 1.782 |
-| random.characters | group | encode | 0.510 | 0.219 |
-| random.characters | group | decode | 0.144 | 0.040 |
-| random.words | individual | author | 13.990 | 0.947 |
-| random.words | individual | apply | 18.103 | 0.612 |
-| random.words | individual | receive | 16.943 | 2.395 |
-| random.words | individual | encode | 9.812 | 1.046 |
-| random.words | individual | decode | 11.705 | 1.524 |
-| random.words | group | author | 14.177 | 0.602 |
-| random.words | group | apply | 7.710 | 1.444 |
-| random.words | group | receive | 6.913 | 0.850 |
-| random.words | group | encode | 0.753 | 0.083 |
-| random.words | group | decode | 0.142 | 0.024 |
-| concurrent.characters | individual | author | 38.282 | 5.233 |
-| concurrent.characters | individual | apply | 26.914 | 3.075 |
-| concurrent.characters | individual | receive | 32.720 | 6.762 |
-| concurrent.characters | individual | encode | 12.388 | 1.654 |
-| concurrent.characters | individual | decode | 17.951 | 1.625 |
-| concurrent.characters | group | author | 26.149 | 2.690 |
-| concurrent.characters | group | apply | 13.163 | 5.725 |
-| concurrent.characters | group | receive | 12.398 | 2.046 |
-| concurrent.characters | group | encode | 0.928 | 0.130 |
-| concurrent.characters | group | decode | 0.240 | 0.028 |
-| concurrent.words | individual | author | 43.975 | 9.157 |
-| concurrent.words | individual | apply | 32.045 | 5.246 |
-| concurrent.words | individual | receive | 35.755 | 7.139 |
-| concurrent.words | individual | encode | 18.636 | 2.737 |
-| concurrent.words | individual | decode | 20.709 | 2.128 |
-| concurrent.words | group | author | 31.029 | 4.895 |
-| concurrent.words | group | apply | 13.176 | 1.232 |
-| concurrent.words | group | receive | 12.494 | 0.937 |
-| concurrent.words | group | encode | 1.403 | 0.116 |
-| concurrent.words | group | decode | 0.242 | 0.041 |
-| concurrent.mixed | individual | author | 47.832 | 8.783 |
-| concurrent.mixed | individual | apply | 36.448 | 7.223 |
-| concurrent.mixed | individual | receive | 46.384 | 3.480 |
-| concurrent.mixed | individual | encode | 17.158 | 2.503 |
-| concurrent.mixed | individual | decode | 15.382 | 2.959 |
-| concurrent.mixed | group | author | 42.587 | 11.543 |
-| concurrent.mixed | group | apply | 22.275 | 2.496 |
-| concurrent.mixed | group | receive | 18.009 | 1.898 |
-| concurrent.mixed | group | encode | 2.034 | 0.564 |
-| concurrent.mixed | group | decode | 0.523 | 0.093 |
-| causal.characters | individual | author | 32.883 | 4.990 |
-| causal.characters | individual | apply | 23.422 | 7.743 |
-| causal.characters | individual | receive | 27.455 | 0.638 |
-| causal.characters | individual | encode | 11.701 | 1.371 |
-| causal.characters | individual | decode | 16.157 | 0.661 |
-| causal.characters | group | author | 28.896 | 2.343 |
-| causal.characters | group | apply | 10.865 | 3.665 |
-| causal.characters | group | receive | 11.618 | 1.705 |
-| causal.characters | group | encode | 0.666 | 0.158 |
-| causal.characters | group | decode | 0.292 | 0.054 |
-| causal.words | individual | author | 39.344 | 4.738 |
-| causal.words | individual | apply | 23.915 | 3.168 |
-| causal.words | individual | receive | 31.535 | 3.077 |
-| causal.words | individual | encode | 14.177 | 5.195 |
-| causal.words | individual | decode | 16.948 | 2.912 |
-| causal.words | group | author | 33.138 | 3.216 |
-| causal.words | group | apply | 13.237 | 0.686 |
-| causal.words | group | receive | 15.483 | 3.353 |
-| causal.words | group | encode | 1.465 | 0.027 |
-| causal.words | group | decode | 0.306 | 0.016 |
-| causal.mixed | individual | author | 50.970 | 7.213 |
-| causal.mixed | individual | apply | 42.344 | 4.894 |
-| causal.mixed | individual | receive | 43.905 | 7.867 |
-| causal.mixed | individual | encode | 17.663 | 2.309 |
-| causal.mixed | individual | decode | 17.834 | 3.302 |
-| causal.mixed | group | author | 37.674 | 6.009 |
-| causal.mixed | group | apply | 14.568 | 1.839 |
-| causal.mixed | group | receive | 14.943 | 0.669 |
-| causal.mixed | group | encode | 0.956 | 0.347 |
-| causal.mixed | group | decode | 0.289 | 0.029 |
+| append | individual | author | 13.6 ms | 7.24 ms |
+| append | individual | apply | 10.8 ms | 7.85 ms |
+| append | individual | receive | 13.2 ms | 6.85 ms |
+| append | individual | encode | 6.8 ms | 3.77 ms |
+| append | individual | decode | 9.55 ms | 3.68 ms |
+| append | group | author | 9.22 ms | 4.04 ms |
+| append | group | apply | 36.5 µs | 15.3 µs |
+| append | group | receive | 28.8 µs | 63.1 µs |
+| append | group | encode | 339 µs | 143 µs |
+| append | group | decode | 106 µs | 58 µs |
+| prepend | individual | author | 9.15 ms | 9.26 ms |
+| prepend | individual | apply | 9.65 ms | 7.48 ms |
+| prepend | individual | receive | 9 ms | 5.01 ms |
+| prepend | individual | encode | 6.05 ms | 5.23 ms |
+| prepend | individual | decode | 6.99 ms | 5.41 ms |
+| prepend | group | author | 9.64 ms | 1.89 ms |
+| prepend | group | apply | 3.2 ms | 738 µs |
+| prepend | group | receive | 3.08 ms | 606 µs |
+| prepend | group | encode | 505 µs | 92.7 µs |
+| prepend | group | decode | 113 µs | 17.9 µs |
+| random.characters | individual | author | 14.4 ms | 6.33 ms |
+| random.characters | individual | apply | 11.7 ms | 6.86 ms |
+| random.characters | individual | receive | 10.4 ms | 7.74 ms |
+| random.characters | individual | encode | 6.06 ms | 2.92 ms |
+| random.characters | individual | decode | 7.79 ms | 3.87 ms |
+| random.characters | group | author | 10.9 ms | 2.61 ms |
+| random.characters | group | apply | 4.45 ms | 508 µs |
+| random.characters | group | receive | 4.4 ms | 634 µs |
+| random.characters | group | encode | 460 µs | 66.6 µs |
+| random.characters | group | decode | 119 µs | 12.4 µs |
+| random.words | individual | author | 11.8 ms | 1.41 ms |
+| random.words | individual | apply | 11.2 ms | 1.52 ms |
+| random.words | individual | receive | 11.8 ms | 1 ms |
+| random.words | individual | encode | 6.71 ms | 624 µs |
+| random.words | individual | decode | 8.92 ms | 2.81 ms |
+| random.words | group | author | 10.5 ms | 5.24 ms |
+| random.words | group | apply | 5.65 ms | 2.03 ms |
+| random.words | group | receive | 6.01 ms | 2.7 ms |
+| random.words | group | encode | 660 µs | 125 µs |
+| random.words | group | decode | 117 µs | 16.9 µs |
+| concurrent.characters | individual | author | 25.6 ms | 4.75 ms |
+| concurrent.characters | individual | apply | 20.6 ms | 1.12 ms |
+| concurrent.characters | individual | receive | 27 ms | 3.14 ms |
+| concurrent.characters | individual | encode | 10.3 ms | 1.8 ms |
+| concurrent.characters | individual | decode | 12.6 ms | 3.02 ms |
+| concurrent.characters | group | author | 19.3 ms | 1.42 ms |
+| concurrent.characters | group | apply | 11.4 ms | 353 µs |
+| concurrent.characters | group | receive | 10.2 ms | 374 µs |
+| concurrent.characters | group | encode | 791 µs | 105 µs |
+| concurrent.characters | group | decode | 241 µs | 161 µs |
+| concurrent.words | individual | author | 27.4 ms | 5.11 ms |
+| concurrent.words | individual | apply | 19.8 ms | 4.41 ms |
+| concurrent.words | individual | receive | 21.6 ms | 2.86 ms |
+| concurrent.words | individual | encode | 9.36 ms | 1.15 ms |
+| concurrent.words | individual | decode | 13.5 ms | 3.93 ms |
+| concurrent.words | group | author | 18.7 ms | 1.37 ms |
+| concurrent.words | group | apply | 9.96 ms | 350 µs |
+| concurrent.words | group | receive | 10.6 ms | 725 µs |
+| concurrent.words | group | encode | 1.19 ms | 74.2 µs |
+| concurrent.words | group | decode | 176 µs | 11 µs |
+| concurrent.mixed | individual | author | 37.2 ms | 6.27 ms |
+| concurrent.mixed | individual | apply | 27.1 ms | 2.04 ms |
+| concurrent.mixed | individual | receive | 30.5 ms | 2.25 ms |
+| concurrent.mixed | individual | encode | 9.27 ms | 1.03 ms |
+| concurrent.mixed | individual | decode | 10.6 ms | 1.99 ms |
+| concurrent.mixed | group | author | 22.1 ms | 887 µs |
+| concurrent.mixed | group | apply | 11.5 ms | 726 µs |
+| concurrent.mixed | group | receive | 10.8 ms | 1.44 ms |
+| concurrent.mixed | group | encode | 1.08 ms | 138 µs |
+| concurrent.mixed | group | decode | 167 µs | 10.4 µs |
+| causal.characters | individual | author | 33 ms | 8.56 ms |
+| causal.characters | individual | apply | 21.5 ms | 2.48 ms |
+| causal.characters | individual | receive | 21.4 ms | 5.07 ms |
+| causal.characters | individual | encode | 8.93 ms | 3.34 ms |
+| causal.characters | individual | decode | 11.8 ms | 2.68 ms |
+| causal.characters | group | author | 28.8 ms | 11.3 ms |
+| causal.characters | group | apply | 10.3 ms | 7.72 ms |
+| causal.characters | group | receive | 10.5 ms | 5.13 ms |
+| causal.characters | group | encode | 660 µs | 127 µs |
+| causal.characters | group | decode | 299 µs | 106 µs |
+| causal.words | individual | author | 35.4 ms | 5.13 ms |
+| causal.words | individual | apply | 21.4 ms | 1.86 ms |
+| causal.words | individual | receive | 24.1 ms | 2.07 ms |
+| causal.words | individual | encode | 10.2 ms | 2.05 ms |
+| causal.words | individual | decode | 13.6 ms | 1.85 ms |
+| causal.words | group | author | 21 ms | 4.26 ms |
+| causal.words | group | apply | 10.1 ms | 1.42 ms |
+| causal.words | group | receive | 10.1 ms | 2.34 ms |
+| causal.words | group | encode | 937 µs | 207 µs |
+| causal.words | group | decode | 281 µs | 65.6 µs |
+| causal.mixed | individual | author | 35.8 ms | 644 µs |
+| causal.mixed | individual | apply | 28.5 ms | 2.96 ms |
+| causal.mixed | individual | receive | 39.2 ms | 2.81 ms |
+| causal.mixed | individual | encode | 9.98 ms | 1.37 ms |
+| causal.mixed | individual | decode | 10.3 ms | 2.42 ms |
+| causal.mixed | group | author | 26.5 ms | 5.94 ms |
+| causal.mixed | group | apply | 11.6 ms | 4.83 ms |
+| causal.mixed | group | receive | 11 ms | 3.74 ms |
+| causal.mixed | group | encode | 818 µs | 7.25 ms |
+| causal.mixed | group | decode | 180 µs | 123 µs |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates include native allocations and JS array slots, including Footage arrays, for one receiver recreated from that compact checkpoint in a fresh runtime. The author runtime and referenced payload contents are excluded. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.

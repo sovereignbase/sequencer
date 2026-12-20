@@ -1,49 +1,49 @@
-2026-12-20T14:28:53.178Z · local run
+20 December 2026, 16:31 UTC · Local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
-3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
+3 runs; actual call-weighted throughput, in Hz. Each case starts from its own warmed fixture.
 
 | Method / case | 100 authored Strips<br>4,959 Frames | 1,000 authored Strips<br>51,335 Frames | 5,000 authored Strips<br>253,662 Frames | 10,000 authored Strips<br>505,598 Frames | 15,000 authored Strips<br>757,919 Frames | 20,000 authored Strips<br>1,012,086 Frames | 25,000 authored Strips<br>1,263,198 Frames |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply.duplicate | 519,956 | 495,455 | 372,677 | 513,333 | 583,737 | 595,222 | 680,996 |
-| apply.duplicateRemove | 319,887 | 275,595 | 233,783 | 334,411 | 326,543 | 344,176 | 348,134 |
-| apply.duplicateReplace | 241,878 | 204,559 | 116,584 | 239,330 | 261,243 | 267,847 | 235,814 |
-| apply.insert | 249,306 | 321,681 | 200,294 | 246,779 | 262,069 | 297,896 | 328,663 |
-| apply.remove | 208,187 | 240,691 | 186,223 | 262,361 | 322,468 | 322,395 | 251,172 |
-| apply.replace | 156,222 | 147,192 | 141,016 | 159,442 | 149,804 | 158,788 | 204,875 |
-| create.empty | 122,911 | 145,597 | 138,850 | 159,671 | 159,753 | 169,157 | 158,166 |
-| create.sequence | 129,273 | 155,980 | 143,597 | 163,726 | 151,101 | 177,033 | 175,324 |
-| footage | 158,849 | 4,777 | 1,605 | 757 | 328 | 266 | 243 |
-| footage.head | 1,627,701 | 768,624 | 2,321,137 | 2,268,328 | 1,969,732 | 2,139,480 | 2,648,118 |
-| footage.middle | 2,128,218 | 1,635,983 | 2,463,135 | 2,473,288 | 2,024,524 | 2,565,813 | 2,757,581 |
-| footage.random | 2,066,030 | 813,065 | 2,109,512 | 1,801,942 | 1,337,143 | 1,375,629 | 1,701,404 |
-| footage.sameIndex | 2,156,706 | 1,320,330 | 1,959,145 | 1,961,695 | 2,460,004 | 2,310,536 | 2,315,333 |
-| footage.tail | 2,216,541 | 1,722,050 | 2,191,685 | 1,839,994 | 2,221,432 | 2,622,997 | 2,692,926 |
-| frame.head | 2,558,374 | 2,429,838 | 2,986,709 | 3,300,366 | 486,924 | 2,949,853 | 3,374,844 |
-| frame.middle | 2,420,721 | 2,329,590 | 2,371,448 | 2,716,555 | 2,724,029 | 3,114,165 | 2,936,628 |
-| frame.random | 2,642,590 | 1,855,678 | 2,544,421 | 2,351,152 | 2,487,253 | 2,550,934 | 2,588,729 |
-| frame.sameIndex | 3,357,921 | 563,750 | 2,758,139 | 3,157,928 | 3,062,975 | 2,827,361 | 3,822,143 |
-| frame.tail | 2,936,541 | 929,463 | 3,227,924 | 2,569,439 | 3,383,293 | 2,739,176 | 2,710,027 |
-| insert.head | 286,596 | 303,270 | 209,059 | 281,374 | 305,794 | 341,536 | 381,227 |
-| insert.middle | 324,614 | 370,666 | 284,847 | 320,030 | 365,659 | 369,257 | 332,335 |
-| insert.random | 269,701 | 279,891 | 273,216 | 287,702 | 291,564 | 297,341 | 289,680 |
-| insert.sameIndex | 227,073 | 346,868 | 336,716 | 335,226 | 354,472 | 429,810 | 401,938 |
-| insert.tail | 274,232 | 282,557 | 308,067 | 295,431 | 310,510 | 313,867 | 322,719 |
-| length | 5,571,548 | 6,871,278 | 6,703,311 | 7,127,245 | 6,758,583 | 6,532,105 | 7,297,495 |
-| merge.duplicate | 404,901 | 411,378 | 445,582 | 483,124 | 411,991 | 507,494 | 427,001 |
-| merge.insert | 81,711 | 80,615 | 73,713 | 80,354 | 86,711 | 86,373 | 87,563 |
-| remove.head | 250,404 | 131,275 | 205,038 | 219,911 | 256,030 | 232,000 | 283,684 |
-| remove.middle | 214,700 | 145,346 | 255,540 | 236,431 | 281,072 | 267,233 | 292,217 |
-| remove.random | 214,160 | 181,327 | 193,554 | 242,122 | 278,016 | 253,162 | 278,526 |
-| remove.sameIndex | 188,766 | 245,428 | 223,579 | 269,171 | 291,596 | 259,838 | 310,767 |
-| remove.tail | 242,888 | 239,999 | 267,116 | 273,847 | 314,647 | 380,601 | 321,602 |
-| replace.head | 232,480 | 223,704 | 220,510 | 224,098 | 218,723 | 229,877 | 239,358 |
-| replace.middle | 230,195 | 211,178 | 222,584 | 244,373 | 178,942 | 259,551 | 238,507 |
-| replace.random | 159,829 | 206,508 | 187,934 | 204,418 | 173,297 | 179,464 | 217,004 |
-| replace.sameIndex | 213,547 | 162,369 | 230,239 | 230,156 | 220,000 | 256,185 | 244,484 |
-| replace.tail | 185,836 | 192,009 | 236,993 | 235,158 | 106,472 | 247,307 | 219,678 |
-| retire | 2,362,763 | 1,706,844 | 2,440,671 | 2,296,563 | 2,617,230 | 2,511,658 | 2,497,752 |
-| sequence | 532,593 | 357,239 | 539,982 | 485,581 | 534,399 | 582,970 | 570,383 |
+| apply.duplicate | 470 kHz | 600 kHz | 533 kHz | 706 kHz | 667 kHz | 718 kHz | 675 kHz |
+| apply.duplicateRemove | 331 kHz | 338 kHz | 330 kHz | 393 kHz | 413 kHz | 457 kHz | 273 kHz |
+| apply.duplicateReplace | 182 kHz | 275 kHz | 271 kHz | 305 kHz | 323 kHz | 334 kHz | 213 kHz |
+| apply.insert | 259 kHz | 429 kHz | 444 kHz | 403 kHz | 438 kHz | 402 kHz | 377 kHz |
+| apply.remove | 179 kHz | 287 kHz | 267 kHz | 369 kHz | 355 kHz | 413 kHz | 389 kHz |
+| apply.replace | 175 kHz | 137 kHz | 185 kHz | 192 kHz | 187 kHz | 187 kHz | 169 kHz |
+| create.empty | 143 kHz | 141 kHz | 167 kHz | 164 kHz | 185 kHz | 152 kHz | 174 kHz |
+| create.sequence | 133 kHz | 135 kHz | 172 kHz | 170 kHz | 185 kHz | 183 kHz | 178 kHz |
+| footage | 207 kHz | 5.6 kHz | 1.78 kHz | 914 Hz | 547 Hz | 381 Hz | 302 Hz |
+| footage.head | 2.75 MHz | 2.42 MHz | 2.82 MHz | 2.81 MHz | 2.68 MHz | 1.94 MHz | 2.75 MHz |
+| footage.middle | 2.5 MHz | 2.06 MHz | 2.43 MHz | 3.02 MHz | 3.19 MHz | 2.63 MHz | 2.99 MHz |
+| footage.random | 2.09 MHz | 1.87 MHz | 2.26 MHz | 2.31 MHz | 2.21 MHz | 1.69 MHz | 2.15 MHz |
+| footage.sameIndex | 2.53 MHz | 2.25 MHz | 2.86 MHz | 2.68 MHz | 3.08 MHz | 2.01 MHz | 2.79 MHz |
+| footage.tail | 2.47 MHz | 2.37 MHz | 2.81 MHz | 2.5 MHz | 3.13 MHz | 2.56 MHz | 3.07 MHz |
+| frame.head | 2.92 MHz | 2.32 MHz | 3.8 MHz | 3.86 MHz | 3.88 MHz | 2.81 MHz | 3.99 MHz |
+| frame.middle | 3.11 MHz | 2.5 MHz | 3.36 MHz | 3.62 MHz | 3.59 MHz | 3.51 MHz | 3.58 MHz |
+| frame.random | 3.46 MHz | 2.06 MHz | 3.1 MHz | 2.98 MHz | 3.21 MHz | 2.83 MHz | 3.1 MHz |
+| frame.sameIndex | 2.99 MHz | 3.19 MHz | 4.03 MHz | 4.13 MHz | 4.43 MHz | 4.27 MHz | 4.34 MHz |
+| frame.tail | 3.59 MHz | 3.25 MHz | 3.89 MHz | 3.67 MHz | 3.74 MHz | 3.92 MHz | 4.05 MHz |
+| insert.head | 350 kHz | 292 kHz | 412 kHz | 419 kHz | 389 kHz | 397 kHz | 407 kHz |
+| insert.middle | 324 kHz | 333 kHz | 394 kHz | 381 kHz | 415 kHz | 472 kHz | 446 kHz |
+| insert.random | 325 kHz | 316 kHz | 387 kHz | 372 kHz | 361 kHz | 329 kHz | 340 kHz |
+| insert.sameIndex | 380 kHz | 322 kHz | 422 kHz | 475 kHz | 490 kHz | 496 kHz | 491 kHz |
+| insert.tail | 285 kHz | 299 kHz | 297 kHz | 338 kHz | 358 kHz | 367 kHz | 357 kHz |
+| length | 8.05 MHz | 7.96 MHz | 7.69 MHz | 8.11 MHz | 6.36 MHz | 8.96 MHz | 8.51 MHz |
+| merge.duplicate | 482 kHz | 451 kHz | 491 kHz | 541 kHz | 523 kHz | 534 kHz | 530 kHz |
+| merge.insert | 83.8 kHz | 82.9 kHz | 89.9 kHz | 90.6 kHz | 91.6 kHz | 92 kHz | 90.1 kHz |
+| remove.head | 262 kHz | 296 kHz | 343 kHz | 320 kHz | 324 kHz | 335 kHz | 317 kHz |
+| remove.middle | 305 kHz | 333 kHz | 360 kHz | 357 kHz | 353 kHz | 312 kHz | 350 kHz |
+| remove.random | 276 kHz | 305 kHz | 318 kHz | 299 kHz | 328 kHz | 315 kHz | 289 kHz |
+| remove.sameIndex | 247 kHz | 321 kHz | 332 kHz | 353 kHz | 359 kHz | 347 kHz | 347 kHz |
+| remove.tail | 294 kHz | 401 kHz | 396 kHz | 385 kHz | 386 kHz | 400 kHz | 371 kHz |
+| replace.head | 283 kHz | 288 kHz | 288 kHz | 298 kHz | 271 kHz | 269 kHz | 300 kHz |
+| replace.middle | 304 kHz | 264 kHz | 265 kHz | 304 kHz | 286 kHz | 299 kHz | 279 kHz |
+| replace.random | 227 kHz | 225 kHz | 258 kHz | 255 kHz | 262 kHz | 245 kHz | 258 kHz |
+| replace.sameIndex | 283 kHz | 273 kHz | 296 kHz | 288 kHz | 323 kHz | 313 kHz | 303 kHz |
+| replace.tail | 282 kHz | 217 kHz | 294 kHz | 256 kHz | 286 kHz | 262 kHz | 267 kHz |
+| retire | 2.43 MHz | 1.67 MHz | 2.53 MHz | 2.58 MHz | 2.62 MHz | 2.79 MHz | 2.64 MHz |
+| sequence | 602 kHz | 371 kHz | 620 kHz | 597 kHz | 605 kHz | 530 kHz | 652 kHz |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Preparation, serialization, verification, destruction and explicit JS process garbage collection are outside API timings. Time-limited bursts retain their actual call counts; final states with different call counts are different document sizes.
 [Full throughput results](benchmark/.results/list-throughput.md).

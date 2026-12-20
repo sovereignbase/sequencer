@@ -3,7 +3,7 @@ import { watch, assertAccepted } from '../.shared/transport.ts'
 /** Isolated public-API bursts; fixture generation, serialization and observation are untimed. */
 import { caseColumns } from '../.shared/report.ts'
 import { runSource } from '../.shared/readme.ts'
-import { memoryUnit } from '../.shared/units.ts'
+import { formatBytes, formatRate, formatSeconds } from '../.shared/units.ts'
 import { arch, cpus, platform } from 'node:os'
 import type { Gossip, Sequence } from '../../dist/index.js'
 import {
@@ -536,10 +536,8 @@ export async function runThroughput(
       'initial Strips': initialStripCount,
       ...caseColumns(operation),
       calls: metric.count,
-      'ops/sec': Math.round(metric.operationsPerSecond!).toLocaleString(
-        'en-US'
-      ),
-      'avg µs': (metric.averageNanoseconds! / 1000).toFixed(3),
+      throughput: formatRate(metric.operationsPerSecond),
+      average: formatSeconds(metric.averageNanoseconds! / 1e9),
     }))
   )
   return {
@@ -569,31 +567,19 @@ function printCheckpoint(samples: Array<ThroughputSample>): void {
     samples.map(({ operation, metric, before, after }) => ({
       ...caseColumns(operation),
       calls: metric.count,
-      'ops/sec': Math.round(metric.operationsPerSecond!).toLocaleString(
-        'en-US'
-      ),
-      'avg µs': (metric.averageNanoseconds! / 1000).toFixed(3),
+      throughput: formatRate(metric.operationsPerSecond),
+      average: formatSeconds(metric.averageNanoseconds! / 1e9),
       'initial Frames': before.frameCount,
       'final Frames': after.frameCount,
     }))
   )
   console.log('Memory usage')
-  const memory = memoryUnit(
-    samples.flatMap(({ before, after }) => [
-      before.runtimeMemory.bytes,
-      after.runtimeMemory.bytes,
-    ])
-  )
   console.table(
     samples.map(({ operation, before, after }) => ({
       ...caseColumns(operation),
       'visible Strips': after.stripCount,
-      [`initial Sequencer ${memory.label}`]: memory.format(
-        before.runtimeMemory.bytes
-      ),
-      [`final Sequencer ${memory.label}`]: memory.format(
-        after.runtimeMemory.bytes
-      ),
+      'initial Sequencer memory': formatBytes(before.runtimeMemory.bytes),
+      'final Sequencer memory': formatBytes(after.runtimeMemory.bytes),
     }))
   )
   console.log('Disk usage (serialized Sequence)')
@@ -601,9 +587,9 @@ function printCheckpoint(samples: Array<ThroughputSample>): void {
     samples.map(({ operation, before, after }) => ({
       ...caseColumns(operation),
       'retained insertions': after.retainedInsertionCount,
-      'initial sequence bytes': before.storage.sequenceBytes,
-      'final sequence bytes': after.storage.sequenceBytes,
-      'disk B/Frame': after.storage.bytesPerFrame?.toFixed(3) ?? '—',
+      'initial sequence': formatBytes(before.storage.sequenceBytes),
+      'final sequence': formatBytes(after.storage.sequenceBytes),
+      'disk/Frame': formatBytes(after.storage.bytesPerFrame),
     }))
   )
 }

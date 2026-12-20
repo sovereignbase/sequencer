@@ -881,7 +881,7 @@ describe('Mode-specific incoming shapes', () => {
 })
 
 describe('Missing Footage and validation reentrancy', () => {
-  it('accepts only canonical sixteen-byte identifiers', () => {
+  it('accepts only canonical 24-byte identifiers', () => {
     const projection = track(new Projection({ mode: 'list', actorID: 1 }))
     expect(isIdentifier(projection.id)).toBe(true)
     for (const invalid of [
@@ -891,8 +891,9 @@ describe('Missing Footage and validation reentrancy', () => {
       {},
       '',
       '!',
-      'A'.repeat(21),
-      'A'.repeat(23),
+      'A'.repeat(22),
+      'A'.repeat(31),
+      'A'.repeat(33),
     ])
       expect(isIdentifier(invalid)).toBe(false)
   })
@@ -1096,12 +1097,12 @@ describe('Omitted incoming Footage ownership', () => {
 })
 
 describe('Canonical identifiers', () => {
-  it('accepts fresh sixteen-byte encodings and rejects strings outside the canonical grammar', () => {
+  it('accepts fresh 24-byte encodings and rejects strings outside the canonical grammar', () => {
     fc.assert(
       fc.property(
-        fc.uint8Array({ minLength: 16, maxLength: 16 }),
-        fc.integer({ min: 0, max: 21 }),
-        fc.string({ maxLength: 24 }),
+        fc.uint8Array({ minLength: 24, maxLength: 24 }),
+        fc.integer({ min: 0, max: 31 }),
+        fc.string({ maxLength: 34 }),
         fc.anything(),
         (bytes, at, replacement, arbitrary) => {
           const valid = Bytes.base64url.encode(bytes)
@@ -1115,8 +1116,7 @@ describe('Canonical identifiers', () => {
           ]) {
             const canonical =
               typeof candidate === 'string' &&
-              candidate.length === 22 &&
-              /^[\w-]{21}[AQgw]$/.test(candidate)
+              /^[A-Za-z0-9_-]{32}$/.test(candidate)
             expect(isIdentifier(candidate)).toBe(canonical)
           }
         }

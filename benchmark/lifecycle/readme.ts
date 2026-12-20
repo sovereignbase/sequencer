@@ -33,7 +33,7 @@ export function lifecycleReport(report: BenchmarkReport): LifecycleReport {
                   name as keyof typeof source.operations
                 ]
               : undefined
-          editing[name === 'apply.random' ? 'apply.replace' : name] = {
+          editing[name] = {
             count: metric.count - (before?.count ?? 0),
             totalNanoseconds:
               metric.totalNanoseconds - (before?.totalNanoseconds ?? 0),

@@ -38,7 +38,7 @@ The overview template is [.shared/test-report.html](.shared/test-report.html).
 Missing suites appear as unexecuted; runs without coverage do not display old
 coverage values. Reports refresh even when verification fails.
 
-CI runs `npm test`, `npm run bench`, `npm run bench:tuple` and `npm run bench:text`. Each run
+CI runs `npm test` and `npm run bench:all`. Each run
 uploads the generated README, test reports and benchmark reports as an artifact,
 including failed verification results. Pushes to `master` commit the README,
 tracked test reports and `benchmark/.results` so its full-result links use the
@@ -46,3 +46,13 @@ same measurements as the tables. Pull request runs expose the generated files
 through the artifact.
 Benchmark commands update their own README result blocks. Each test suite and
 benchmark records local or CI origin; CI results link to their producing Actions run.
+
+README badges follow the current development branch after a test run. Registry
+badges show the latest published npm and JSR versions.
+
+The publish job checks out the release tag. [prepare-release-readme.ts](prepare-release-readme.ts)
+uses that run's verification artifact to pin the package README's versions,
+successful CI run, line coverage and License link. Coverage links to the verified
+commit uploaded to Codecov. Committed sources must match the verified commit.
+The development README keeps live branch badges; npm and JSR receive the same
+pinned copy in the publishing checkout.

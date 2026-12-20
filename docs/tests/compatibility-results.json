@@ -1,6 +1,6 @@
 {
-  "passed": 342,
-  "failed": 2,
+  "passed": 380,
+  "failed": 1,
   "skipped": 0,
   "runtimes": {
     "node.esm": {
@@ -65,12 +65,11 @@
       "reason": "matching Playwright browser binary unavailable"
     },
     "webkit": {
-      "passed": 0,
-      "failed": 1,
+      "passed": 38,
+      "failed": 0,
       "skipped": 0,
-      "status": "failed",
-      "reason": "matching Playwright browser binary unavailable"
+      "status": "passed"
     }
   },
-  "generatedAt": "2026-12-20T18:27:23.945Z"
+  "generatedAt": "2026-12-20T18:37:18.752Z"
 }

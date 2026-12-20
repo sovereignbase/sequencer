@@ -5,7 +5,7 @@ import { formatBytes } from '../.shared/units.ts'
 /** Displays emitted byte counts with automatically scaled SI units. */
 export function render(report: Report): string {
   return [
-    '### Moderate bundle size',
+    '### Moderate bundle size 📦',
     '',
     '| Format | Bundle | Minified | Minified + gzip |',
     '| :--- | ---: | ---: | ---: |',

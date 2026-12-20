@@ -1,8 +1,12 @@
-[![npm version](https://img.shields.io/npm/v/@sovereignbase/sequencer)](https://www.npmjs.com/package/@sovereignbase/sequencer)
+<!-- BEGIN GENERATED:badges -->
+
+[![npm](https://img.shields.io/npm/v/@sovereignbase/sequencer)](https://www.npmjs.com/package/@sovereignbase/sequencer)
 [![JSR](https://jsr.io/badges/@sovereignbase/sequencer)](https://jsr.io/@sovereignbase/sequencer)
-[![CI](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml)
-[![codecov](https://codecov.io/gh/sovereignbase/sequencer/branch/master/graph/badge.svg)](https://codecov.io/gh/sovereignbase/sequencer)
-[![license](https://img.shields.io/npm/l/@sovereignbase/sequencer)](https://github.com/sovereignbase/sequencer/blob/master/LICENSE)
+[![CI](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=refactor%2Fsimplify-public-api)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml?query=branch%3Arefactor%2Fsimplify-public-api)
+[![Coverage](https://codecov.io/gh/sovereignbase/sequencer/branch/refactor%2Fsimplify-public-api/graph/badge.svg)](https://app.codecov.io/gh/sovereignbase/sequencer/tree/refactor%2Fsimplify-public-api)
+[![License](https://img.shields.io/static/v1?label=License&message=Apache-2.0&color=blue)](https://github.com/sovereignbase/sequencer/blob/refactor%2Fsimplify-public-api/LICENSE)
+
+<!-- END GENERATED:badges -->
 
 # Sequencer
 
@@ -12,14 +16,14 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 <!-- BEGIN GENERATED:benchmark:bundle -->
 
-### Moderate bundle size
+### Moderate bundle size 📦
 
 | Format   | Bundle | Minified | Minified + gzip |
 | :------- | -----: | -------: | --------------: |
 | ESM      | 226 kB |   178 kB |         61.7 kB |
 | CommonJS | 227 kB |   178 kB |         61.8 kB |
 
-20 December 2026, 16:26 UTC · Local run · $`npm run bench:bundle`
+20 December 2026, 18:53 UTC · Local run · $`npm run bench:bundle`
 <br>
 <sub>Bundled and minified using tsdown. All measurements include WASM.</sub>
 
@@ -27,7 +31,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 <!-- BEGIN GENERATED:test:compatibility -->
 
-### Works in all runtimes that support WASM and JavaScript
+### Works in all runtimes that support WASM and JavaScript 🔀
 
 | Runtime             |                                                    Tests passed |
 | :------------------ | --------------------------------------------------------------: |
@@ -38,11 +42,11 @@ Provides a total order guarantee for distributed editing. It enables independent
 | workerd             |                                                           38/38 |
 | Chromium            |                                                           38/38 |
 | Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
-| WebKit              | 0/1 (1 failed) — matching Playwright browser binary unavailable |
+| WebKit              |                                                           38/38 |
 
-20 December 2026, 18:27 UTC · Local run · $`npm run test:compatibility`
+20 December 2026, 18:37 UTC · Local run · $`npm run test:compatibility`
 <br>
-<sub>Each runtime is tested against the same suite covering all public `Projection` methods.</sub>
+<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
 
 <!-- END GENERATED:test:compatibility -->
 
@@ -1483,7 +1487,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 20 December 2026, 18:20 UTC · Local run
 
-The latest verification passed 300 Vitest tests (140 failed) and 342 compatibility checks (2 failed).
+The latest verification passed 300 Vitest tests (140 failed) and 380 compatibility checks (1 failed).
 Coverage was not collected in the latest Vitest run.
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).

@@ -1,10 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 import { format, resolveConfig } from 'prettier'
 import vitest_config from '../../vitest.config.ts'
 import { render_report } from './test-report-page.ts'
 import { sourceLine, type RunSource } from './run-source.ts'
+import { developmentBadges, replaceBadges } from './readme-badges.ts'
 
 /** Passed, failed, or unexecuted verification. */
 export type Status = 'passed' | 'failed' | 'skipped'
@@ -172,7 +174,7 @@ export async function update_reports(): Promise<void> {
     '[automated test report](https://sovereignbase.dev/sequencer/tests/).',
   ].join('\n')
   const runtime_text = [
-    '### Works in all runtimes that support WASM and JavaScript',
+    '### Works in all runtimes that support WASM and JavaScript 🔀',
     '',
     '| Runtime | Tests passed |',
     '| :--- | ---: |',
@@ -205,18 +207,32 @@ export async function update_reports(): Promise<void> {
       ? [sourceLine(compatibility, 'npm run test:compatibility')]
       : []),
     '<br>',
-    '<sub>Each runtime is tested against the same suite covering all public `Projection` methods.</sub>',
+    '<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>',
   ].join('\n')
   const markdown = await format(runtime_text, {
     ...(await resolveConfig(paths.readme)),
     parser: 'markdown',
     endOfLine: 'lf',
   })
+  const pkg = JSON.parse(
+    readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+  )
+  const branch =
+    process.env.GITHUB_HEAD_REF ||
+    process.env.GITHUB_REF_NAME ||
+    execFileSync('git', ['branch', '--show-current'], {
+      cwd: fileURLToPath(new URL('../../', import.meta.url)),
+      encoding: 'utf8',
+    }).trim() ||
+    'master'
   const original = readFileSync(paths.readme, 'utf8')
-  const with_behavior = replace_section(
-    original,
-    'Behaviour guaranteed by excessive tests',
-    behavior
+  const with_behavior = replaceBadges(
+    replace_section(
+      original,
+      'Behaviour guaranteed by excessive tests',
+      behavior
+    ),
+    developmentBadges(pkg, branch)
   )
   const begin = '<!-- BEGIN GENERATED:test:compatibility -->'
   const end = '<!-- END GENERATED:test:compatibility -->'

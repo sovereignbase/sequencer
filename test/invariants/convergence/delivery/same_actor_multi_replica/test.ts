@@ -1,13 +1,20 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   gossipInsertions,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Actor identifier used in Acknowledgements is shared across tabs; authoring Session clocks and Insertion identities remain per-instance. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
 /**
  * Materializes every visible Frame for exact Projection comparison.
  */

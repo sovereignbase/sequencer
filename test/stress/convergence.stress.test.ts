@@ -3,7 +3,7 @@
  * generated scenario runs in its own Worker so a native infinite loop becomes
  * a bounded test failure instead of blocking the complete test process.
  */
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { Worker } from 'node:worker_threads'
 import { describe, it } from 'vitest'
 
@@ -11,7 +11,10 @@ import { describe, it } from 'vitest'
 describe('generative convergence stress', () => {
   it(
     'converges or reports a bounded replayable native hang',
-    { timeout: 120_000 },
+    {
+      timeout:
+        process.env.SEQUENCER_TEST_BUILD === 'sanitizers' ? 600_000 : 120_000,
+    },
     async () => {
       const run_count = positive_integer(process.env.SEQUENCER_STRESS_RUNS, 64)
       const scenario_timeout = positive_integer(

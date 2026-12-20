@@ -1,10 +1,14 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Distinct historical anchors must reproduce author-time relationships without requiring same-anchor competition. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Sequence } from '../../../../src/typescript/types/data.ts'
-import { deliver } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Sequence } from '../../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../../.helpers/replica.ts'
 describe('author-time view equivalence', () => {
   /**
    * Verifies that same-actor insertions preserve the exact anchor points visible

@@ -6,16 +6,14 @@ import { fileURLToPath } from 'node:url'
 
 /** Repository directory against which CMake resolves its build and install paths. */
 const root = fileURLToPath(new URL('../', import.meta.url))
+const preset = process.argv[2] ?? 'wasm-release'
+if (!['wasm-release', 'wasm-sanitizers'].includes(preset))
+  throw new Error(`Unknown WASM build preset: ${preset}`)
 
 // Complete compilation before installing the generated module into the source tree.
 for (const args of [
-  ['--build', '--preset', 'wasm-release'],
-  [
-    '--install',
-    'temp/build/wasm-release',
-    '--prefix',
-    'src/typescript/wasm/raw',
-  ],
+  ['--build', '--preset', preset],
+  ['--install', `temp/build/${preset}`, '--prefix', 'src/typescript/wasm/raw'],
 ]) {
   const result = spawnSync('cmake', args, { cwd: root, stdio: 'inherit' })
   // A failed command must stop the build and preserve CMake's exit status.
@@ -38,6 +36,8 @@ const code = await readFile(modulePath, 'utf8')
 await writeFile(
   modulePath,
   code
-    .replace(/^async function Module/, 'function Module')
+    .replace(/^async function Module\b/m, 'function Module')
     .replace('await async function(){', 'void function(){')
+    .replace(/\basync function run\(\)/, 'function run()')
+    .replace(/\bawait run\(\);/, 'run();')
 )

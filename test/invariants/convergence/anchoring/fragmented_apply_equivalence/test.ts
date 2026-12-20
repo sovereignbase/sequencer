@@ -1,9 +1,13 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Local authoring and remote application must resolve the same boundary through replacement fragmentation. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 /**
  * Delivers one locally authored Gossip update to another replica and returns any
  * acknowledgement immediately to the author.

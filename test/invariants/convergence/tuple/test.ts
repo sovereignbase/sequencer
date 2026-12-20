@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { Projection, type Mode } from '../../../src/typescript/class.js'
-import { insertion, acknowledgement } from '../../.shared/cues.ts'
-import { sequenceMetadata } from '../../../benchmark/.shared/sequence.ts'
+import { Projection, type Mode } from '../../../../src/typescript/class.js'
+import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
 
 describe.each(['tuple', 'value', 'map'] as const)(
   'Existing version competition in %s mode',

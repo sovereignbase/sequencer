@@ -24,16 +24,41 @@ if (
   )
 
 const read = async (path: string) => JSON.parse(await readFile(path, 'utf8'))
-const [pkg, jsr, vitest, compatibility, coverage, readme] = await Promise.all([
+const [
+  pkg,
+  jsr,
+  vitest,
+  compatibility,
+  coverage,
+  sanitizers,
+  sanitizerCompatibility,
+  builds,
+  readme,
+] = await Promise.all([
   read('package.json') as Promise<PackageIdentity>,
   read('jsr.json'),
   read(join(directory, 'docs/tests/vitest-results.json')),
   read(join(directory, 'docs/tests/compatibility-results.json')),
   read(join(directory, 'docs/tests/coverage/coverage-summary.json')),
+  read(join(directory, 'docs/tests/sanitizers/vitest-results.json')),
+  read(join(directory, 'docs/tests/sanitizers/compatibility-results.json')),
+  read(join(directory, 'docs/tests/builds.json')),
   readFile(join(directory, 'README.md'), 'utf8'),
 ])
 if (pkg.name !== jsr.name || pkg.version !== jsr.version)
   throw new Error('npm and JSR release identities must match')
+if (
+  builds.run !== run ||
+  !['production', 'sanitizers'].every((build) =>
+    builds.results.some(
+      (result: { build: string; status: number }) =>
+        result.build === build && result.status === 0
+    )
+  )
+)
+  throw new Error(
+    'Both production and sanitizer verification must pass in this CI run'
+  )
 if (
   vitest.run !== run ||
   compatibility.run !== run ||
@@ -41,7 +66,14 @@ if (
   vitest.numFailedTests ||
   compatibility.failed ||
   !vitest.numPassedTests ||
-  !compatibility.passed
+  !compatibility.passed ||
+  sanitizers.run !== run ||
+  sanitizerCompatibility.run !== run ||
+  !sanitizers.success ||
+  sanitizers.numFailedTests ||
+  sanitizerCompatibility.failed ||
+  !sanitizers.numPassedTests ||
+  !sanitizerCompatibility.passed
 )
   throw new Error(
     'Release verification must be successful and belong to this CI run'

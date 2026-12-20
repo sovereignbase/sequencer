@@ -1,10 +1,17 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Snapshot reconstruction must preserve the resolved order of several concurrent root subtrees. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
-import { deliver } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../../.helpers/replica.ts'
 describe('concurrent root sequence', () => {
   /**
    * Verifies that three independently authored root subtrees retain one

@@ -3,6 +3,8 @@ import type { Counts, Status } from './test-report.ts'
 
 /** Available observations and links from the latest result of each suite. */
 export interface ReportView {
+  build?: 'production' | 'sanitizers'
+  builds?: { name: string; status: Status }[]
   vitest?: Counts & { success: boolean }
   compatibility?: Counts
   coverage?: { metrics: Record<string, number>; met: boolean }
@@ -52,7 +54,12 @@ export function render_report(view: ReportView): string {
       ? 'passed'
       : 'failed'
     : 'skipped'
-  const checks = [vitest_status, compatibility_status, coverage_status]
+  const checks = [
+    vitest_status,
+    compatibility_status,
+    coverage_status,
+    ...(view.builds?.map((build) => build.status) ?? []),
+  ]
   const overall = checks.includes('failed')
     ? 'failed'
     : checks.every((value) => value === 'passed')
@@ -62,6 +69,7 @@ export function render_report(view: ReportView): string {
       <header>
         <span class="eyebrow">Automated verification report</span>
         <h1>Behaviour guaranteed by excessive tests</h1>
+        <p class="note">Build: ${escape(view.build ?? 'production')}</p>
         <div class="summary">
           ${badge(overall, overall === 'skipped' ? 'Checks incomplete' : `Checks ${overall}`)}
           <span>Updated ${new Date().toISOString()}</span>
@@ -70,6 +78,7 @@ export function render_report(view: ReportView): string {
       <section>
         <h2>Verification summary</h2>
         <div class="stage-grid">
+          ${view.builds?.map((build) => `<article class="stage"><strong>${escape(build.name)}</strong>${badge(build.status)}</article>`).join('\n') ?? ''}
           <article class="stage"><div><strong>Vitest</strong><p class="note">${counts_text(view.vitest)}</p></div>${badge(vitest_status)}</article>
           <article class="stage"><div><strong>Runtime compatibility</strong><p class="note">${counts_text(view.compatibility)}</p></div>${badge(compatibility_status)}</article>
           <article class="stage"><div><strong>Coverage thresholds</strong><p class="note">${view.coverage ? (view.coverage.met ? 'Met' : 'Unmet') : 'Not collected'}</p></div>${badge(coverage_status)}</article>

@@ -1,10 +1,17 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Hydration and stale redelivery must retain complete causal subtrees of independent roots. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
-import { deliver } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../../.helpers/replica.ts'
 describe('concurrent root restart', () => {
   /**
    * Verifies that a concurrent root and the complete causal subtree of another

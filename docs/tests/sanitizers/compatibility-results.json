@@ -1,0 +1,76 @@
+{
+  "passed": 380,
+  "failed": 1,
+  "skipped": 0,
+  "runtimes": {
+    "node.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "node.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "bun.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "bun.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "deno.esm": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "deno.cjs": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "edge": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "workerd": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "chromium": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "firefox": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "status": "failed",
+      "reason": "matching Playwright browser binary unavailable"
+    },
+    "webkit": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    }
+  },
+  "generatedAt": "2026-12-20T20:36:45.552Z",
+  "build": "sanitizers"
+}

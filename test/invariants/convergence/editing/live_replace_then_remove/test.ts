@@ -1,9 +1,13 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Repeated live replacement and removal must have identical visible effects through local and remote paths. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 /**
  * Creates a repeated Footage range whose value identifies the operation that
  * produced it.

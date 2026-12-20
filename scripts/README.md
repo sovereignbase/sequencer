@@ -22,7 +22,9 @@ and Sphinx.
 both without writing files. The Husky pre-commit hook formats the repository;
 the commit-msg hook enforces Conventional Commits through commitlint.
 
-`npm test` uses [run-tests.ts](run-tests.ts) to run Vitest and compatibility
+`npm test` uses [the two build runners](../test/.runWith/README.md) to verify
+production and combined ASan/LSan/UBSan builds. Each uses
+[run-tests.ts](run-tests.ts) to run Vitest and compatibility
 verification before updating the README's test and runtime sections and
 `docs/tests/index.html`. The HTML overview uses the same JSON results and links
 to the Vitest report in `docs/tests/vitest` and coverage in `docs/tests/coverage`.
@@ -51,7 +53,7 @@ README badges follow the current development branch after a test run. Registry
 badges show the latest published npm and JSR versions.
 
 The publish job checks out the release tag. [prepare-release-readme.ts](prepare-release-readme.ts)
-uses that run's verification artifact to pin the package README's versions,
+requires both builds to pass and uses that run's verification artifact to pin the package README's versions,
 successful CI run, line coverage and License link. Coverage links to the verified
 commit uploaded to Codecov. Committed sources must match the verified commit.
 The development README keeps live branch badges; npm and JSR receive the same

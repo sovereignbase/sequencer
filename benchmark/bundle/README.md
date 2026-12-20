@@ -1,7 +1,8 @@
 # Bundle size
 
 `npm run bench:bundle` measures the normal tsdown build, tsdown with `minify: true`,
-and the minified output compressed with gzip. Both ESM and CommonJS include WASM.
+and the minified output compressed with gzip. Both ESM and CommonJS measurements
+include WASM and external dependencies. Published packages keep dependencies external.
 Builds use the project configuration and default minification. Gzip uses Node.js
 defaults (compression level 6), matching tsdown's size report.
 Sizes are automatically scaled using SI prefixes with up to three significant

@@ -1,8 +1,12 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Same-batch masks cannot rebase Footage before consumer Splices read their original spans. */
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 it.each(['apply', 'merge'] as const)(
   '%s preserves Splice Footage before same-batch masking rebases its binding',
   async (method) => {

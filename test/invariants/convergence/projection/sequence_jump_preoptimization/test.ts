@@ -1,10 +1,14 @@
-import type { CoordinateInsertion } from '../../../.shared/sequence.ts'
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import type { CoordinateInsertion } from '../../../../.shared/sequence.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Hydrated traversal must preserve indexed reads and subsequent edits across fragments and competitors. */
-import { makeSequence } from '../../../.shared/sequence.ts'
+import { makeSequence } from '../../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 describe('sequence jump preoptimization', () => {
   it('hydrates successive fragment boundaries and their same-point competitors', () => {
     const frames = Array.from({ length: 256 }, (_, index) => index)

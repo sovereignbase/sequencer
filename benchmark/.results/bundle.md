@@ -2,9 +2,9 @@
 
 | Format | Bundle | Minified | Minified + gzip |
 | :--- | ---: | ---: | ---: |
-| ESM | 226 kB | 178 kB | 61.7 kB |
-| CommonJS | 227 kB | 178 kB | 61.8 kB |
+| ESM | 233 kB | 180 kB | 62.3 kB |
+| CommonJS | 233 kB | 180 kB | 62.4 kB |
 
-20 December 2026, 18:53 UTC · Local run · $`npm run bench:bundle`
+20 December 2026, 20:19 UTC · Local run · $`npm run bench:bundle`
 <br>
-<sub>Bundled and minified using tsdown. All measurements include WASM.</sub>
+<sub>Bundled and minified using tsdown. All measurements include WASM and external dependencies.</sub>

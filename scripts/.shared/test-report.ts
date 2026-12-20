@@ -7,6 +7,10 @@ import vitest_config from '../../vitest.config.ts'
 import { render_report } from './test-report-page.ts'
 import { sourceLine, type RunSource } from './run-source.ts'
 import { developmentBadges, replaceBadges } from './readme-badges.ts'
+import {
+  reportDirectory,
+  testBuild,
+} from '../../test/.runWith/configuration.ts'
 
 /** Passed, failed, or unexecuted verification. */
 export type Status = 'passed' | 'failed' | 'skipped'
@@ -58,23 +62,18 @@ const runtimes = [
 ] as const
 
 /** Stable report locations shared by npm entry points and the Node reporter. */
+const reportRoot = new URL(`../../${reportDirectory}/`, import.meta.url)
 export const paths = {
-  html: fileURLToPath(new URL('../../docs/tests/index.html', import.meta.url)),
-  vitestHtml: fileURLToPath(
-    new URL('../../docs/tests/vitest/index.html', import.meta.url)
-  ),
-  coverageHtml: fileURLToPath(
-    new URL('../../docs/tests/coverage/index.html', import.meta.url)
-  ),
+  html: fileURLToPath(new URL('index.html', reportRoot)),
+  vitestHtml: fileURLToPath(new URL('vitest/index.html', reportRoot)),
+  coverageHtml: fileURLToPath(new URL('coverage/index.html', reportRoot)),
   readme: fileURLToPath(new URL('../../README.md', import.meta.url)),
-  vitest: fileURLToPath(
-    new URL('../../docs/tests/vitest-results.json', import.meta.url)
-  ),
+  vitest: fileURLToPath(new URL('vitest-results.json', reportRoot)),
   coverage: fileURLToPath(
-    new URL('../../docs/tests/coverage/coverage-summary.json', import.meta.url)
+    new URL('coverage/coverage-summary.json', reportRoot)
   ),
   compatibility: fileURLToPath(
-    new URL('../../docs/tests/compatibility-results.json', import.meta.url)
+    new URL('compatibility-results.json', reportRoot)
   ),
 }
 
@@ -253,9 +252,17 @@ export async function update_reports(): Promise<void> {
     markdown.replaceAll('\n', newline) +
     newline +
     with_behavior.slice(stop)
-  if (updated !== original) writeFileSync(paths.readme, updated)
+  if (testBuild === 'production' && updated !== original)
+    writeFileSync(paths.readme, updated)
 
   const html = render_report({
+    build: testBuild,
+    builds: read_report<{ results: { build: string; status: number }[] }>(
+      fileURLToPath(new URL('../../docs/tests/builds.json', import.meta.url))
+    )?.results.map((result) => ({
+      name: result.build,
+      status: result.status ? 'failed' : 'passed',
+    })),
     vitest: vitest
       ? { ...vitest_counts, success: vitest.success !== false }
       : undefined,
@@ -274,6 +281,10 @@ export async function update_reports(): Promise<void> {
       status: compatibility?.runtimes[name]?.status ?? 'skipped',
     })),
     links: [
+      ...(testBuild === 'production' &&
+      existsSync(new URL('sanitizers/index.html', reportRoot))
+        ? [{ label: 'Sanitizer verification', href: './sanitizers/index.html' }]
+        : []),
       ...(vitest && existsSync(paths.vitestHtml)
         ? [{ label: 'Vitest report', href: './vitest/index.html' }]
         : []),

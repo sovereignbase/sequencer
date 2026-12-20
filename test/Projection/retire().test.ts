@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { Projection, SequencerError } from '../../src/typescript/class.js'
 import { sequenceMetadata } from '../../benchmark/.shared/sequence.ts'

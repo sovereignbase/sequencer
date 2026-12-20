@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../src/typescript/class.ts'
-import { sequenceMetadata } from '../../../benchmark/.shared/sequence.ts'
+import { Projection } from '../../../../src/typescript/class.ts'
+import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
 
 describe.each(['list', 'text'] as const)(
   'Attachment convergence in %s mode',

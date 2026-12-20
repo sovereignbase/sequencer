@@ -1,9 +1,16 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Independent mixed edits must reconstruct one Projection through chronological, reverse and keyed Gossip order. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
 /**
  * Deterministic two-replica workload containing inserts, removes, and
  * replacements authored independently from the same retained Sequence.

@@ -11,10 +11,13 @@ if (process.argv.slice(2).some((argument) => argument !== '--check'))
   throw new Error('Usage: node scripts/format-cpp.ts [--check]')
 
 /** C++ source and header paths relative to the repository directory. */
-const files = await glob('src/c++/**/*.{c,cc,cpp,cxx,h,hh,hpp,hxx}', {
-  cwd: root,
-  onlyFiles: true,
-})
+const files = await glob(
+  ['src/c++/**/*.{c,cc,cpp,cxx,h,hh,hpp,hxx}', 'test/.runWith/**/*.cpp'],
+  {
+    cwd: root,
+    onlyFiles: true,
+  }
+)
 
 if (files.length) {
   // One invocation applies .clang-format consistently across all matching files.

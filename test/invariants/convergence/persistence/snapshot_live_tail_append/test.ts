@@ -1,14 +1,21 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   gossipInsertions,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Snapshot-based offline appends must converge with continuing live replacement history before and after acknowledgement consensus. */
-import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
+import {
+  makeSequence,
+  sequenceInsertions,
+} from '../../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 describe.each(['ordered', 'reverse', 'shuffled'] as const)(
   'snapshot/live tail append with %s delivery',
   (delivery) => {

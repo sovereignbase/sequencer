@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
-import type { Browser, Page } from 'playwright'
+import type { Browser, BrowserContext, Page } from 'playwright'
 import { build } from 'tsdown'
 import type { Projection, Mode } from '../../src/typescript/class.ts'
 import type { encode, decode } from '@msgpack/msgpack'
 import type * as fixture from './browser-entry.ts'
+import { markSanitizerFailure } from '../.runWith/check.ts'
 
 declare global {
   interface Window {
@@ -17,6 +18,7 @@ declare global {
 }
 /** Browser-scoped test origins permit BroadcastChannel peers to share one origin. */
 const origins = new WeakMap<Browser, string>()
+const auditedContexts = new WeakSet<BrowserContext>()
 
 /** Bundles current source and provides a real browser with a disposable local origin. */
 export async function browserRuntime() {
@@ -47,6 +49,16 @@ export async function browserRuntime() {
   if (!address || typeof address === 'string')
     throw new Error('Missing browser origin')
   const browser = await chromium.launch()
+  // Audit each page before its independent WASM instance is released.
+  const close = browser.close.bind(browser)
+  browser.close = async (options) => {
+    try {
+      for (const context of browser.contexts())
+        for (const page of context.pages()) await auditPage(page)
+    } finally {
+      await close(options)
+    }
+  }
   // Browser lifetime owns the origin server, preventing integration fixtures from leaking listeners.
   browser.once('disconnected', () => server.close())
   origins.set(browser, `http://127.0.0.1:${address.port}`)
@@ -55,6 +67,29 @@ export async function browserRuntime() {
 
 /** Installs the same public bundle in an independent page; runtime state remains page-local. */
 export async function loadProjection(page: Page, source: string) {
+  const context = page.context()
+  if (!auditedContexts.has(context)) {
+    auditedContexts.add(context)
+    const close = context.close.bind(context)
+    context.close = async (options) => {
+      try {
+        for (const page of context.pages()) await auditPage(page)
+      } finally {
+        await close(options)
+      }
+    }
+  }
+  const close = page.close.bind(page)
+  page.close = async (options) => {
+    try {
+      await auditPage(page)
+    } finally {
+      await close(options)
+    }
+  }
+  page.on('console', (message) => {
+    if (message.text() === 'SEQUENCER_SANITIZER_FAILURE') markSanitizerFailure()
+  })
   if (page.url() === 'about:blank') {
     await page.goto(origins.get(page.context().browser()!)!)
   }
@@ -80,6 +115,17 @@ export async function loadProjection(page: Page, source: string) {
       URL.revokeObjectURL(url)
     }
   }, source)
+}
+
+/** Releases the page's peer before its WASM memory becomes unreachable. */
+async function auditPage(page: Page): Promise<void> {
+  if (page.isClosed()) return
+  await page.evaluate(() => {
+    window.peer?.channel?.close()
+    window.peer?.socket?.close()
+    window.peer?.state.destroy()
+    globalThis.__sequencerSanitizers?.check?.()
+  })
 }
 
 /** Forks registered browser peers from one binary snapshot. */

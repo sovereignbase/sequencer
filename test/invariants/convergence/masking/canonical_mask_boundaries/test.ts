@@ -1,15 +1,22 @@
-import type { CoordinateInsertion } from '../../../.shared/sequence.ts'
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import type { CoordinateInsertion } from '../../../../.shared/sequence.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   insertionFixture,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Overlap preserves unacknowledged anchors; compaction preserves their delivered children. */
-import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
+import {
+  makeSequence,
+  sequenceInsertions,
+} from '../../../../.shared/sequence.ts'
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip, Sequence } from '../../../../../src/typescript/class.ts'
 /** Enumerates delivery orders without changing the operations or their identities. */
 function* permutations<T>(entries: readonly T[]): Generator<T[]> {
   if (!entries.length) {

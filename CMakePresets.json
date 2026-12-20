@@ -8,14 +8,23 @@
       "binaryDir": "${sourceDir}/temp/build/wasm-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "SEQUENCER_SANITIZERS": "OFF"
       }
+    },
+    {
+      "name": "wasm-sanitizers",
+      "inherits": "wasm-release",
+      "displayName": "Emscripten ASan, LSan and UBSan",
+      "binaryDir": "${sourceDir}/temp/build/wasm-sanitizers",
+      "cacheVariables": { "SEQUENCER_SANITIZERS": "ON" }
     }
   ],
   "buildPresets": [
     {
       "name": "wasm-release",
       "configurePreset": "wasm-release"
-    }
+    },
+    { "name": "wasm-sanitizers", "configurePreset": "wasm-sanitizers" }
   ]
 }

@@ -1,8 +1,12 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Gate content must remain correctly indexed as remote edits split, shift or remove its materialization. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 /** Checks observable lookup against bulk content without exposing native gate internals. */
 const expectGate = (
   projection: Projection<'list', string>,

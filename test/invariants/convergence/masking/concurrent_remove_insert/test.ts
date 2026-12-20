@@ -1,9 +1,13 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** A removal owns original Frames rather than concurrent Footage beside its target. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import { create_seed, deliver } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import { create_seed, deliver } from '../../../../.helpers/replica.ts'
 describe('concurrent remove and insert', () => {
   /**
    * Verifies that a remove only removes the Insertion it was authored against and

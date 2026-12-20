@@ -20,12 +20,12 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 | Format   | Bundle | Minified | Minified + gzip |
 | :------- | -----: | -------: | --------------: |
-| ESM      | 226 kB |   178 kB |         61.7 kB |
-| CommonJS | 227 kB |   178 kB |         61.8 kB |
+| ESM      | 233 kB |   180 kB |         62.3 kB |
+| CommonJS | 233 kB |   180 kB |         62.4 kB |
 
-20 December 2026, 18:53 UTC · Local run · $`npm run bench:bundle`
+20 December 2026, 20:19 UTC · Local run · $`npm run bench:bundle`
 <br>
-<sub>Bundled and minified using tsdown. All measurements include WASM.</sub>
+<sub>Bundled and minified using tsdown. All measurements include WASM and external dependencies.</sub>
 
 <!-- END GENERATED:benchmark:bundle -->
 
@@ -44,7 +44,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 | Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
 | WebKit              |                                                           38/38 |
 
-20 December 2026, 18:37 UTC · Local run · $`npm run test:compatibility`
+20 December 2026, 20:24 UTC · Local run · $`npm run test:compatibility`
 <br>
 <sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
 
@@ -1485,18 +1485,18 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 ### Behaviour guaranteed by excessive tests
 
-20 December 2026, 18:20 UTC · Local run
+20 December 2026, 20:24 UTC · Local run
 
-The latest verification passed 300 Vitest tests (140 failed) and 380 compatibility checks (1 failed).
-Coverage was not collected in the latest Vitest run.
+The latest verification passed 615 Vitest tests and 380 compatibility checks (1 failed).
+The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
 ### Tested realtime and offline text editing behaviour examples
 
-- [Online and offline editors](test/convergence/delivery/offline_realtime_editing/README.md): six editors converge through delayed, reversed and shuffled delivery, including offline changes arriving during online editing.
-- [Concurrent replacements](test/convergence/delivery/concurrent_replacement_delivery/README.md): independent replacement histories retain the same surviving content across delivery orders.
-- [Restart and redelivery](test/convergence/persistence/restart_redelivery/README.md): stored Sequences preserve visible content through hydration, duplicate delivery and further edits.
+- [Online and offline editors](test/invariants/convergence/delivery/offline_realtime_editing/README.md): six editors converge through delayed, reversed and shuffled delivery, including offline changes arriving during online editing.
+- [Concurrent replacements](test/invariants/convergence/delivery/concurrent_replacement_delivery/README.md): independent replacement histories retain the same surviving content across delivery orders.
+- [Restart and redelivery](test/invariants/convergence/persistence/restart_redelivery/README.md): stored Sequences preserve visible content through hydration, duplicate delivery and further edits.
 - [Peer-to-peer fanout](test/integration/fanout_peer_to_peer/README.md): independently editing browser peers synchronize through BroadcastChannel.
 - [WebSocket fanout](test/integration/fanout_websocket/README.md): three browser peers converge through a stateless binary Gossip relay.
 

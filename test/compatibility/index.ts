@@ -51,10 +51,17 @@ const runtimes: Array<[string, () => Outcome[] | Promise<Outcome[]>]> = [
 ]
 
 for (const [name, run] of runtimes) {
-  test(name, { timeout: 60_000 }, async (context) => {
-    const outcomes = await run()
-    assert(outcomes.length > 0, 'Runtime returned no test results')
-    for (const { name, error } of outcomes)
-      await context.test(name, () => assert.equal(error, null, error ?? name))
-  })
+  test(
+    name,
+    {
+      timeout:
+        process.env.SEQUENCER_TEST_BUILD === 'sanitizers' ? 300_000 : 60_000,
+    },
+    async (context) => {
+      const outcomes = await run()
+      assert(outcomes.length > 0, 'Runtime returned no test results')
+      for (const { name, error } of outcomes)
+        await context.test(name, () => assert.equal(error, null, error ?? name))
+    }
+  )
 }

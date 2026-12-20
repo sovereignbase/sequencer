@@ -1,13 +1,17 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   gossipInsertions,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Visible insertion boundaries must resolve to historical endpoints that survive removal, replay and hydration. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 describe('safe local anchor selection', () => {
   it.each([
     [1000, 1001],

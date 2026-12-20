@@ -1,9 +1,16 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Concurrent masks must consume original Frames once across chronological, reverse and keyed delivery. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
 /**
  * Deterministic three-replica workload containing overlapping removes,
  * replacements, and insertions against the same retained six-Frame origin.

@@ -116,7 +116,6 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
-      - run: npm run configure:wasm
       - run: npm test
       - run: npm run bench:all
 

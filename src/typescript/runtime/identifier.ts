@@ -1,4 +1,8 @@
-import { Bytes } from '@sovereignbase/bytecodec'
+import {
+  bytesFromBase64UrlString,
+  bytesToBase64UrlString,
+} from '@sovereignbase/bytecodec/base64'
+import { generateBytes } from '@sovereignbase/bytecodec/util'
 
 /**
  * 192-bit cryptographically random identifier.
@@ -23,15 +27,15 @@ export type Identifier = Base64URLString
  * @returns A canonical, unpadded base64url identifier.
  */
 export function generateIdentifier(): Identifier {
-  return Bytes.base64url.encode(Bytes.generate(24))
+  return bytesToBase64UrlString(generateBytes(24))
 }
 
 /** Checks the canonical Base64URL representation of 24 bytes. */
 export function isIdentifier(data: unknown): data is Identifier {
   try {
     if (typeof data !== 'string') throw null
-    const buffer = Bytes.base64url.decode(data)
-    return buffer.byteLength === 24 && Bytes.base64url.encode(buffer) === data
+    const buffer = bytesFromBase64UrlString(data)
+    return buffer.byteLength === 24 && bytesToBase64UrlString(buffer) === data
   } catch {
     return false
   }

@@ -1,8 +1,12 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Pending replacement must retain removal-before-insertion order when its parent arrives. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 describe('pending replace pair', () => {
   /**
    * Verifies that a Replace received before its causal parent retains the internal

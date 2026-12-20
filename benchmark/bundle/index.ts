@@ -1,5 +1,4 @@
 /** Measures the normal and minified tsdown builds once, including inline WASM. */
-import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { build } from 'tsdown'
@@ -14,14 +13,17 @@ export type Report = RunSource & {
   >
 }
 
-const minified = await build({
+const options = {
   config: fileURLToPath(new URL('../../tsdown.config.ts', import.meta.url)),
-  minify: true,
+  deps: { alwaysBundle: [/.*/] },
   write: false,
   clean: false,
   dts: false,
-  logLevel: 'silent',
-})
+  logLevel: 'silent' as const,
+}
+const bundled = await build({ ...options, minify: false })
+const minified = await build({ ...options, minify: true })
+const originalChunks = bundled.bundles.flatMap((bundle) => bundle.chunks)
 const chunks = minified.bundles.flatMap((bundle) => bundle.chunks)
 const bundles = {} as Report['bundles']
 for (const [format, file] of [
@@ -32,12 +34,14 @@ for (const [format, file] of [
     (chunk) =>
       chunk.type === 'chunk' && chunk.isEntry && chunk.fileName === file
   )
-  if (chunk?.type !== 'chunk')
-    throw new Error(`Missing minified ${format} bundle`)
+  const original = originalChunks.find(
+    (chunk) =>
+      chunk.type === 'chunk' && chunk.isEntry && chunk.fileName === file
+  )
+  if (chunk?.type !== 'chunk' || original?.type !== 'chunk')
+    throw new Error(`Missing ${format} bundle`)
   bundles[format] = {
-    bundleBytes: (
-      await readFile(new URL(`../../dist/${file}`, import.meta.url))
-    ).byteLength,
+    bundleBytes: Buffer.byteLength(original.code),
     minifiedBytes: Buffer.byteLength(chunk.code),
     gzipBytes: gzipSync(chunk.code).byteLength,
   }

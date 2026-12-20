@@ -1,16 +1,20 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   insertionFixture,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Active Actors gate whole-Session compaction; discarded anchors are not retained history. */
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 import {
   sequenceFrontiers,
   sequenceInsertions,
-} from '../../../.shared/sequence.ts'
+} from '../../../../.shared/sequence.ts'
 /** Replays public Splices against the consumer's previous visible sequence. */
 
 it.each([false, true])(

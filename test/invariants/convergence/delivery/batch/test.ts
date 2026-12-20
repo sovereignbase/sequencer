@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { Projection, type Mode } from '../../../../src/typescript/class.js'
-import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
-import { acknowledgement } from '../../../.shared/cues.ts'
+import { Projection, type Mode } from '../../../../../src/typescript/class.js'
+import { sequenceMetadata } from '../../../../../benchmark/.shared/sequence.ts'
+import { acknowledgement } from '../../../../.shared/cues.ts'
 
 describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'Packed and ordinary Gossip in %s mode',

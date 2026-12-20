@@ -11,6 +11,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { paths, update_reports } from './.shared/test-report.ts'
 import { runSource } from './.shared/run-source.ts'
+import { testBuild } from '../test/.runWith/configuration.ts'
 
 /** Repository directory used by both runners and their report destinations. */
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -48,7 +49,8 @@ function recordSource(path: string): void {
   const report = JSON.parse(readFileSync(path, 'utf8'))
   writeFileSync(
     path,
-    JSON.stringify({ ...report, ...runSource() }, null, 2) + '\n'
+    JSON.stringify({ ...report, ...runSource(), build: testBuild }, null, 2) +
+      '\n'
   )
 }
 

@@ -1,11 +1,13 @@
 /** Executes one generated history inside an interruptible Worker. */
 import { parentPort, workerData as scenario } from 'node:worker_threads'
 import { Projection } from '../../../dist/index.js'
+import { checkSanitizers } from '../../.runWith/check.ts'
 
 const owned = [],
   mode = scenario.mode
 let actor = 10000,
-  operationIndex = -1
+  operationIndex = -1,
+  result
 function create(actorID, trustedSequence) {
   const projection = new Projection({ mode, actorID, trustedSequence })
   owned.push(projection)
@@ -125,12 +127,21 @@ try {
         `expected=${expected}; actual=${actual}; scenario=${JSON.stringify(scenario)}`
       )
   }
-  parentPort.postMessage({ ok: true })
+  result = { ok: true }
 } catch (error) {
-  parentPort.postMessage({
+  result = {
     ok: false,
     message: `operation ${operationIndex}: ${error instanceof Error ? error.stack : String(error)}`,
-  })
+  }
 } finally {
-  for (const projection of owned) projection.destroy()
+  try {
+    for (const projection of owned) projection.destroy()
+    checkSanitizers()
+  } catch (error) {
+    result = {
+      ok: false,
+      message: error instanceof Error ? error.stack : String(error),
+    }
+  }
 }
+parentPort.postMessage(result)

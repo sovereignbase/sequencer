@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { insertion } from '../.shared/cues.ts'
 import { describe, expect, it } from 'vitest'
 import {

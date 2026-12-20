@@ -1,14 +1,21 @@
-import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import { sequenceMetadata } from '../../../../../benchmark/.shared/sequence.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   gossipInsertions,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Acknowledged export compaction must preserve visible content, retained child order and subsequent editing. */
-import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
+import {
+  makeSequence,
+  sequenceInsertions,
+} from '../../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 it.each([false, true])(
   'retains repeated middle replacements before an older mask with compaction %s',
   (compact) => {

@@ -1,10 +1,14 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Overlapping masks must shift the gate only by newly consumed original Frames. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
-import { deliver } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
+import { deliver } from '../../../../.helpers/replica.ts'
 describe('overlapping remove gate', () => {
   /**
    * Verifies that remote overlapping reducing operations keep the receiver's gate

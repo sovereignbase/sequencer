@@ -1,4 +1,5 @@
 import { Projection, SequencerError, type Mode } from '../../../dist/index.js'
+import { checkSanitizers } from '../../.runWith/check.ts'
 
 /** A portable check's name and failure, collected independently of the host runner. */
 export type Outcome = { name: string; error: string | null }
@@ -269,6 +270,7 @@ export function runSuite(
       }
     } finally {
       for (const p of owned.splice(0)) p.destroy()
+      checkSanitizers()
     }
   })
 }

@@ -1,10 +1,17 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Arrival reordering, hydration and duplicate prefix replay must preserve the same visible Projection. */
 import { expect, describe, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
-import { deliver, shuffle_mutations } from '../../../.helpers/replica.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
+import { deliver, shuffle_mutations } from '../../../../.helpers/replica.ts'
 describe('restart and redelivery', () => {
   /**
    * Verifies that convergence survives hostile delivery order, reconstruction from

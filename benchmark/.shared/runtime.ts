@@ -50,6 +50,7 @@ export let measureAllocatedMemory: () => number
 
 /** Starts an independent measurement without retaining earlier native high-water capacity. */
 export function resetRuntime(): void {
+  globalThis.__sequencerSanitizers?.check?.()
   const primary = createLibrary()
   const peer = createLibrary()
   Projection = primary.Projection
@@ -76,5 +77,6 @@ export function measureSnapshotMemory(
     return library.measureRuntimeMemory(mode === 'text')
   } finally {
     owner.destroy()
+    globalThis.__sequencerSanitizers?.check?.()
   }
 }

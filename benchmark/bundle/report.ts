@@ -16,7 +16,7 @@ export function render(report: Report): string {
     '',
     sourceLine(report, 'npm run bench:bundle'),
     '<br>',
-    '<sub>Bundled and minified using tsdown. All measurements include WASM.</sub>',
+    '<sub>Bundled and minified using tsdown. All measurements include WASM and external dependencies.</sub>',
     '',
   ].join('\n')
 }

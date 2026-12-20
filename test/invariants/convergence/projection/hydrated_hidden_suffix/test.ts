@@ -1,10 +1,17 @@
-import type { CoordinateInsertion } from '../../../.shared/sequence.ts'
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import type { CoordinateInsertion } from '../../../../.shared/sequence.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Unacknowledged hidden structural suffixes must not become visible-tail lookup endpoints. */
-import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
+import {
+  makeSequence,
+  sequenceInsertions,
+} from '../../../../.shared/sequence.ts'
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 it('retains its visible tail across concurrent removals of the same suffix', () => {
   const insertions: Array<CoordinateInsertion<number>> = []
   for (let index = 0; index < 18; ++index)

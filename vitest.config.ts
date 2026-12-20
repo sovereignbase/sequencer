@@ -1,17 +1,32 @@
 import { defineConfig as define_config } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
+import { fileURLToPath } from 'node:url'
+import { reportDirectory, testBuild } from './test/.runWith/configuration.ts'
 
 /**
- * Runs the Projection, convergence, and generative stress suites against
+ * Runs the Projection, invariant, and generative stress suites against
  * the current source tree while publishing test and V8 coverage reports.
  */
 export default define_config({
+  cacheDir: 'temp/vite-cache',
+  // Frozen test trees share dependencies outside their own root.
+  server: {
+    fs: {
+      allow: [
+        fileURLToPath(new URL('.', import.meta.url)),
+        fileURLToPath(
+          new URL('.', import.meta.resolve('@vitest/coverage-v8/browser'))
+        ),
+      ],
+    },
+  },
   test: {
     projects: [
       {
         extends: true,
         test: {
           name: 'Projection',
+          sequence: { groupOrder: 0 },
           include: ['test/Projection/**/*.test.ts'],
           environment: 'node',
         },
@@ -19,8 +34,12 @@ export default define_config({
       {
         extends: true,
         test: {
-          name: 'convergence',
-          include: ['test/convergence/**/test.ts'],
+          name: 'invariants',
+          sequence: { groupOrder: 1 },
+          include: [
+            'test/invariants/**/test.ts',
+            'test/invariants/**/*.test.ts',
+          ],
           browser: {
             enabled: true,
             headless: true,
@@ -33,6 +52,7 @@ export default define_config({
         extends: true,
         test: {
           name: 'stress',
+          sequence: { groupOrder: 2 },
           include: [
             'test/stress/**/*.test.ts',
             'test/integration/**/test.ts',
@@ -44,14 +64,17 @@ export default define_config({
     ],
     environment: 'node',
     fileParallelism: false,
-    testTimeout: 30_000,
+    testTimeout: testBuild === 'sanitizers' ? 300_000 : 30_000,
+    hookTimeout: testBuild === 'sanitizers' ? 300_000 : 30_000,
+    setupFiles: ['test/.runWith/setup.ts'],
+    sequence: { hooks: 'stack' },
     reporters: [
       'default',
-      ['html', { outputDir: 'docs/tests/vitest' }],
+      ['html', { outputDir: `${reportDirectory}/vitest` }],
       'json',
     ],
     outputFile: {
-      json: 'docs/tests/vitest-results.json',
+      json: `${reportDirectory}/vitest-results.json`,
     },
     coverage: {
       enabled: true,
@@ -68,7 +91,7 @@ export default define_config({
         'src/typescript/helpers/serializers/**',
       ],
       reporter: ['text', 'html', 'json-summary', 'lcov'],
-      reportsDirectory: 'docs/tests/coverage',
+      reportsDirectory: `${reportDirectory}/coverage`,
       reportOnFailure: true,
     },
   },

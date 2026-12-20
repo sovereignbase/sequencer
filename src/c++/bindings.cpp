@@ -16,6 +16,9 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #include <malloc.h>
+#if __has_feature(address_sanitizer)
+#include <sanitizer/allocator_interface.h>
+#endif
 #else
 #define EMSCRIPTEN_KEEPALIVE
 #endif
@@ -574,7 +577,13 @@ bool read_attachment_header(Word values) {
 extern "C" {
 #ifdef __EMSCRIPTEN__
 /** Returns live allocator bytes, excluding unused linear-memory capacity. */
-EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_allocated() { return mallinfo().uordblks; }
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_allocated() {
+#if __has_feature(address_sanitizer)
+  return std::uint32_t(__sanitizer_get_current_allocated_bytes());
+#else
+  return mallinfo().uordblks;
+#endif
+}
 #endif
 /** Seeds the local Session generator once per module.
  * @param seed JavaScript entropy; zero maps to a nonzero generator state.

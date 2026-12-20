@@ -1,7 +1,7 @@
-import { emptySequence, publish } from '../../../.helpers/replica.ts'
+import { emptySequence, publish } from '../../../../.helpers/replica.ts'
 /** A replacement followed by insertion must resolve against the surviving local gate boundary. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 describe('local replace gate', () => {
   /**
    * Verifies that a local replacement leaves the gate positioned against the left

@@ -1,9 +1,13 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Ordered exclusive-end Splices must preserve concurrent survivors between fragments of one canonical mask. */
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Change } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Change } from '../../../../../src/typescript/class.ts'
 /** Leaves receiver-only content inside the author's original removal target. */
 const fixture = () => {
   const author = new Projection<'list', string>({

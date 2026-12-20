@@ -1,16 +1,26 @@
-import type { CoordinateInsertion } from '../../../.shared/sequence.ts'
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
+import type { CoordinateInsertion } from '../../../../.shared/sequence.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
 import {
   insertion,
   acknowledgement,
   gossipInsertions,
   insertionFixture,
-} from '../../../.shared/cues.ts'
+} from '../../../../.shared/cues.ts'
 /** Same-Session suffix Gossip must replay under one canonical root without losing snapshot or consumer isolation. */
-import { makeSequence, sequenceInsertions } from '../../../.shared/sequence.ts'
+import {
+  makeSequence,
+  sequenceInsertions,
+} from '../../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip, Sequence } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type {
+  Gossip,
+  Sequence,
+} from '../../../../../src/typescript/types/data.ts'
 const root: CoordinateInsertion<string> = [
   [0, 0, 0, 100, 0, 2],
   ['a', 'b'],

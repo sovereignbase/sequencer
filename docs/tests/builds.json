@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-20T20:36:48.568Z",
+  "results": [
+    {
+      "build": "production",
+      "status": 1
+    },
+    {
+      "build": "sanitizers",
+      "status": 1
+    }
+  ]
+}

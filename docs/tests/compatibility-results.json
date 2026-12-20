@@ -71,5 +71,6 @@
       "status": "passed"
     }
   },
-  "generatedAt": "2026-12-20T18:37:18.752Z"
+  "generatedAt": "2026-12-20T20:24:07.983Z",
+  "build": "production"
 }

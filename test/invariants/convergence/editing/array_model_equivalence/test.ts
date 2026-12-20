@@ -1,9 +1,13 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Plain arrays model visible edits and consumer Splices; acknowledgement membership selects both compaction modes. */
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
 /** Generates valid edit intent; selectors resolve against the author's current visible length. */
 const operation = fc.record({
   kind: fc.constantFrom('insert', 'remove', 'replace', 'hydrate'),
@@ -38,7 +42,10 @@ it('reports a head insertion at zero after resolving a free original zero in the
   )
   const deliver = (
     author: number,
-    update: import('../../../../src/typescript/class.js').Gossip<string, 'list'>
+    update: import('../../../../../src/typescript/class.js').Gossip<
+      string,
+      'list'
+    >
   ) => {
     const result = observe(peers[1 - author], () =>
       peers[1 - author].apply(structuredClone(update))
@@ -143,7 +150,7 @@ it('uses masked interior boundaries independently of Session order', () => {
 
 it.each([false, true])(
   'matches array editing and consumer splices with compaction %s',
-  { timeout: 300000 },
+  { timeout: globalThis.__sequencerSanitizers ? 1_200_000 : 300_000 },
   (compact) => {
     fc.assert(
       fc.property(

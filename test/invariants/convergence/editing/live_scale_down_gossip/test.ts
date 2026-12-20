@@ -1,15 +1,19 @@
-import { emptySequence, publish, observe } from '../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import {
+  emptySequence,
+  publish,
+  observe,
+} from '../../../../.helpers/replica.ts'
+import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** Two live peers must retain indexed-read equivalence while a fragmented workload shrinks to empty. */
 import { describe, expect, it } from 'vitest'
-import { Projection } from '../../../../src/typescript/class.ts'
-import type { Gossip } from '../../../../src/typescript/types/data.ts'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 import {
   deriveSeed,
   Random,
   seedFromString,
   StripIndex,
-} from '../../../../benchmark/.shared/support.ts'
+} from '../../../../../benchmark/.shared/support.ts'
 type Runtime = {
   state: Projection<'list', number>
   peer: Projection<'list', number>

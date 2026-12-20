@@ -13,10 +13,11 @@ export function render(report: Report, summary = false): string {
   const lines = [
     ...(summary ? [] : ['# Batch benchmarks', '']),
     sourceLine(report),
+    'Text mode. Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**. Grouping follows the delivery column.',
     '',
     `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.`,
     '',
-    `| Workload | Mode | Author edits/s | Apply edits/s | Receive edits/s | Update/author KiB | Document KiB | Memory ${memory.label} |`,
+    `| Workload | Delivery | Author edits/s | Apply edits/s | Receive edits/s | Gossip/author KiB | Sequence KiB | Memory ${memory.label} |`,
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.samples.map((s) => s.workload)))

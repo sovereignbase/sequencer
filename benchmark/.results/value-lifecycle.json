@@ -1,0 +1,1863 @@
+{
+  "schemaVersion": 1,
+  "suite": "lifecycle",
+  "generatedAt": "2026-12-20T14:33:00.522Z",
+  "mode": "value",
+  "scaleUnit": "edits",
+  "runs": 3,
+  "environment": "Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+  "settings": {
+    "applicationValidation": false,
+    "attachments": false,
+    "batchFor": null,
+    "acknowledgedCompaction": true,
+    "checkpointRecreation": true
+  },
+  "checkpoints": [
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 0,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 0,
+      "editing": {},
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 132500
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 71100
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 18300
+        }
+      },
+      "sequence": {
+        "cuesBytes": 14,
+        "messagePackBytes": 41,
+        "gzipBytes": 62,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 936400
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 1342200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 317200
+        }
+      },
+      "gossip": {
+        "messages": 0,
+        "cuesBytes": 0,
+        "messagePackBytes": 0,
+        "gzipBytes": 0,
+        "encode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        },
+        "decode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 1000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 1000,
+      "editing": {
+        "remove": {
+          "count": 167,
+          "totalNanoseconds": 2823500
+        },
+        "frame": {
+          "count": 1000,
+          "totalNanoseconds": 1703400
+        },
+        "insert": {
+          "count": 167,
+          "totalNanoseconds": 2282000
+        },
+        "replace": {
+          "count": 167,
+          "totalNanoseconds": 2235900
+        },
+        "apply.remove": {
+          "count": 167,
+          "totalNanoseconds": 2132200
+        },
+        "apply.insert": {
+          "count": 166,
+          "totalNanoseconds": 1974800
+        },
+        "apply.replace": {
+          "count": 166,
+          "totalNanoseconds": 3108700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 51100
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 187100
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 4200
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 123300
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 5000
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 110500
+        }
+      },
+      "gossip": {
+        "messages": 1667,
+        "cuesBytes": 21878,
+        "messagePackBytes": 69630,
+        "gzipBytes": 103992,
+        "encode": {
+          "count": 1667,
+          "totalNanoseconds": 13778100
+        },
+        "decode": {
+          "count": 1667,
+          "totalNanoseconds": 9381600
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 5000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 4000,
+      "editing": {
+        "remove": {
+          "count": 834,
+          "totalNanoseconds": 10233100
+        },
+        "frame": {
+          "count": 5000,
+          "totalNanoseconds": 5934500
+        },
+        "insert": {
+          "count": 834,
+          "totalNanoseconds": 9697000
+        },
+        "replace": {
+          "count": 833,
+          "totalNanoseconds": 9038000
+        },
+        "apply.remove": {
+          "count": 833,
+          "totalNanoseconds": 10577800
+        },
+        "apply.insert": {
+          "count": 833,
+          "totalNanoseconds": 10000600
+        },
+        "apply.replace": {
+          "count": 833,
+          "totalNanoseconds": 13973000
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 150800
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 764400
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 18100
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 66,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 19600
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 8000
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 293700
+        }
+      },
+      "gossip": {
+        "messages": 8333,
+        "cuesBytes": 110743,
+        "messagePackBytes": 350479,
+        "gzipBytes": 520994,
+        "encode": {
+          "count": 8333,
+          "totalNanoseconds": 68262000
+        },
+        "decode": {
+          "count": 8333,
+          "totalNanoseconds": 40033200
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 10000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 1667,
+          "totalNanoseconds": 19691500
+        },
+        "frame": {
+          "count": 10000,
+          "totalNanoseconds": 8694100
+        },
+        "insert": {
+          "count": 1667,
+          "totalNanoseconds": 15854300
+        },
+        "replace": {
+          "count": 1667,
+          "totalNanoseconds": 14851200
+        },
+        "apply.remove": {
+          "count": 1667,
+          "totalNanoseconds": 17020500
+        },
+        "apply.insert": {
+          "count": 1666,
+          "totalNanoseconds": 16531300
+        },
+        "apply.replace": {
+          "count": 1666,
+          "totalNanoseconds": 22470200
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 65600
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 872400
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 2700
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 904900
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 20900
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 172000
+        }
+      },
+      "gossip": {
+        "messages": 16667,
+        "cuesBytes": 221964,
+        "messagePackBytes": 701716,
+        "gzipBytes": 1045865,
+        "encode": {
+          "count": 16667,
+          "totalNanoseconds": 121437200
+        },
+        "decode": {
+          "count": 16667,
+          "totalNanoseconds": 66675700
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 15000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 2500,
+          "totalNanoseconds": 23389800
+        },
+        "frame": {
+          "count": 15000,
+          "totalNanoseconds": 10454000
+        },
+        "insert": {
+          "count": 2500,
+          "totalNanoseconds": 19373500
+        },
+        "replace": {
+          "count": 2500,
+          "totalNanoseconds": 18898300
+        },
+        "apply.remove": {
+          "count": 2500,
+          "totalNanoseconds": 21586700
+        },
+        "apply.insert": {
+          "count": 2500,
+          "totalNanoseconds": 21243500
+        },
+        "apply.replace": {
+          "count": 2500,
+          "totalNanoseconds": 32388300
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 28500
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 487000
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1600
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 66,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 5600
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 3200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 67500
+        }
+      },
+      "gossip": {
+        "messages": 25000,
+        "cuesBytes": 333170,
+        "messagePackBytes": 1052917,
+        "gzipBytes": 1565597,
+        "encode": {
+          "count": 25000,
+          "totalNanoseconds": 164760400
+        },
+        "decode": {
+          "count": 25000,
+          "totalNanoseconds": 84260100
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 20000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 3334,
+          "totalNanoseconds": 26635300
+        },
+        "frame": {
+          "count": 20000,
+          "totalNanoseconds": 11930600
+        },
+        "insert": {
+          "count": 3334,
+          "totalNanoseconds": 22368600
+        },
+        "replace": {
+          "count": 3333,
+          "totalNanoseconds": 22325800
+        },
+        "apply.remove": {
+          "count": 3333,
+          "totalNanoseconds": 25588800
+        },
+        "apply.insert": {
+          "count": 3333,
+          "totalNanoseconds": 25002500
+        },
+        "apply.replace": {
+          "count": 3333,
+          "totalNanoseconds": 38113700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 29100
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 408300
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1600
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 65,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 4800
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 3400
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 72800
+        }
+      },
+      "gossip": {
+        "messages": 33333,
+        "cuesBytes": 444375,
+        "messagePackBytes": 1404111,
+        "gzipBytes": 2085343,
+        "encode": {
+          "count": 33333,
+          "totalNanoseconds": 197558700
+        },
+        "decode": {
+          "count": 33333,
+          "totalNanoseconds": 100051300
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 1,
+      "phase": "history",
+      "scale": 25000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 4167,
+          "totalNanoseconds": 29913900
+        },
+        "frame": {
+          "count": 25000,
+          "totalNanoseconds": 13359600
+        },
+        "insert": {
+          "count": 4167,
+          "totalNanoseconds": 25840800
+        },
+        "replace": {
+          "count": 4167,
+          "totalNanoseconds": 25763100
+        },
+        "apply.remove": {
+          "count": 4167,
+          "totalNanoseconds": 29481300
+        },
+        "apply.insert": {
+          "count": 4166,
+          "totalNanoseconds": 29094800
+        },
+        "apply.replace": {
+          "count": 4166,
+          "totalNanoseconds": 43524100
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 47300
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 606600
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 2200
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 595800
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 14000
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 119400
+        }
+      },
+      "gossip": {
+        "messages": 41667,
+        "cuesBytes": 555596,
+        "messagePackBytes": 1755348,
+        "gzipBytes": 2604903,
+        "encode": {
+          "count": 41667,
+          "totalNanoseconds": 231041400
+        },
+        "decode": {
+          "count": 41667,
+          "totalNanoseconds": 116679600
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 0,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 0,
+      "editing": {},
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 73700
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 23800
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 2900
+        }
+      },
+      "sequence": {
+        "cuesBytes": 14,
+        "messagePackBytes": 41,
+        "gzipBytes": 61,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 158900
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 9400
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 158100
+        }
+      },
+      "gossip": {
+        "messages": 0,
+        "cuesBytes": 0,
+        "messagePackBytes": 0,
+        "gzipBytes": 0,
+        "encode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        },
+        "decode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 1000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 1000,
+      "editing": {
+        "remove": {
+          "count": 167,
+          "totalNanoseconds": 1473400
+        },
+        "frame": {
+          "count": 1000,
+          "totalNanoseconds": 1133000
+        },
+        "insert": {
+          "count": 167,
+          "totalNanoseconds": 1106900
+        },
+        "replace": {
+          "count": 167,
+          "totalNanoseconds": 1249400
+        },
+        "apply.remove": {
+          "count": 167,
+          "totalNanoseconds": 1287400
+        },
+        "apply.insert": {
+          "count": 166,
+          "totalNanoseconds": 1388900
+        },
+        "apply.replace": {
+          "count": 166,
+          "totalNanoseconds": 1900000
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 31100
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 110900
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 8400
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 7500
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 3300
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 96300
+        }
+      },
+      "gossip": {
+        "messages": 1667,
+        "cuesBytes": 21878,
+        "messagePackBytes": 69630,
+        "gzipBytes": 103691,
+        "encode": {
+          "count": 1667,
+          "totalNanoseconds": 7280300
+        },
+        "decode": {
+          "count": 1667,
+          "totalNanoseconds": 3190800
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 5000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 4000,
+      "editing": {
+        "remove": {
+          "count": 834,
+          "totalNanoseconds": 4926700
+        },
+        "frame": {
+          "count": 5000,
+          "totalNanoseconds": 3888700
+        },
+        "insert": {
+          "count": 834,
+          "totalNanoseconds": 4513900
+        },
+        "replace": {
+          "count": 833,
+          "totalNanoseconds": 4988200
+        },
+        "apply.remove": {
+          "count": 833,
+          "totalNanoseconds": 5588500
+        },
+        "apply.insert": {
+          "count": 833,
+          "totalNanoseconds": 5991700
+        },
+        "apply.replace": {
+          "count": 833,
+          "totalNanoseconds": 8471700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 36100
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 488600
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 6000
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 66,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 8000
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 6400
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 81700
+        }
+      },
+      "gossip": {
+        "messages": 8333,
+        "cuesBytes": 110743,
+        "messagePackBytes": 350479,
+        "gzipBytes": 522228,
+        "encode": {
+          "count": 8333,
+          "totalNanoseconds": 33773300
+        },
+        "decode": {
+          "count": 8333,
+          "totalNanoseconds": 16406600
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 10000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 1667,
+          "totalNanoseconds": 9106300
+        },
+        "frame": {
+          "count": 10000,
+          "totalNanoseconds": 7778200
+        },
+        "insert": {
+          "count": 1667,
+          "totalNanoseconds": 9054600
+        },
+        "replace": {
+          "count": 1667,
+          "totalNanoseconds": 9310400
+        },
+        "apply.remove": {
+          "count": 1667,
+          "totalNanoseconds": 9505800
+        },
+        "apply.insert": {
+          "count": 1666,
+          "totalNanoseconds": 9936800
+        },
+        "apply.replace": {
+          "count": 1666,
+          "totalNanoseconds": 13833400
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 22200
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 476600
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1200
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 110100
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 5400
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 78900
+        }
+      },
+      "gossip": {
+        "messages": 16667,
+        "cuesBytes": 221964,
+        "messagePackBytes": 701716,
+        "gzipBytes": 1043853,
+        "encode": {
+          "count": 16667,
+          "totalNanoseconds": 62876400
+        },
+        "decode": {
+          "count": 16667,
+          "totalNanoseconds": 29158400
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 15000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 2500,
+          "totalNanoseconds": 12706800
+        },
+        "frame": {
+          "count": 15000,
+          "totalNanoseconds": 11967500
+        },
+        "insert": {
+          "count": 2500,
+          "totalNanoseconds": 12636200
+        },
+        "replace": {
+          "count": 2500,
+          "totalNanoseconds": 13066200
+        },
+        "apply.remove": {
+          "count": 2500,
+          "totalNanoseconds": 12973200
+        },
+        "apply.insert": {
+          "count": 2500,
+          "totalNanoseconds": 13761600
+        },
+        "apply.replace": {
+          "count": 2500,
+          "totalNanoseconds": 21005500
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 24200
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 424100
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1100
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 66,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 6000
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 2700
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 75200
+        }
+      },
+      "gossip": {
+        "messages": 25000,
+        "cuesBytes": 333170,
+        "messagePackBytes": 1052917,
+        "gzipBytes": 1563330,
+        "encode": {
+          "count": 25000,
+          "totalNanoseconds": 101749700
+        },
+        "decode": {
+          "count": 25000,
+          "totalNanoseconds": 47160800
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 20000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 3334,
+          "totalNanoseconds": 15501000
+        },
+        "frame": {
+          "count": 20000,
+          "totalNanoseconds": 13969500
+        },
+        "insert": {
+          "count": 3334,
+          "totalNanoseconds": 15462800
+        },
+        "replace": {
+          "count": 3333,
+          "totalNanoseconds": 16118400
+        },
+        "apply.remove": {
+          "count": 3333,
+          "totalNanoseconds": 15962600
+        },
+        "apply.insert": {
+          "count": 3333,
+          "totalNanoseconds": 16775200
+        },
+        "apply.replace": {
+          "count": 3333,
+          "totalNanoseconds": 25220200
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 21500
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 359600
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1100
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 65,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 4800
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 2200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 81700
+        }
+      },
+      "gossip": {
+        "messages": 33333,
+        "cuesBytes": 444375,
+        "messagePackBytes": 1404111,
+        "gzipBytes": 2084863,
+        "encode": {
+          "count": 33333,
+          "totalNanoseconds": 129912600
+        },
+        "decode": {
+          "count": 33333,
+          "totalNanoseconds": 58810500
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 2,
+      "phase": "history",
+      "scale": 25000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 4167,
+          "totalNanoseconds": 18388200
+        },
+        "frame": {
+          "count": 25000,
+          "totalNanoseconds": 15666100
+        },
+        "insert": {
+          "count": 4167,
+          "totalNanoseconds": 18505200
+        },
+        "replace": {
+          "count": 4167,
+          "totalNanoseconds": 19095200
+        },
+        "apply.remove": {
+          "count": 4167,
+          "totalNanoseconds": 18936000
+        },
+        "apply.insert": {
+          "count": 4166,
+          "totalNanoseconds": 19617200
+        },
+        "apply.replace": {
+          "count": 4166,
+          "totalNanoseconds": 29266700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 31000
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 536300
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1900
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 636900
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 7700
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 144400
+        }
+      },
+      "gossip": {
+        "messages": 41667,
+        "cuesBytes": 555596,
+        "messagePackBytes": 1755348,
+        "gzipBytes": 2604690,
+        "encode": {
+          "count": 41667,
+          "totalNanoseconds": 156817700
+        },
+        "decode": {
+          "count": 41667,
+          "totalNanoseconds": 70302800
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 0,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 0,
+      "editing": {},
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 72800
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 14900
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 6900
+        }
+      },
+      "sequence": {
+        "cuesBytes": 14,
+        "messagePackBytes": 41,
+        "gzipBytes": 61,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 19900
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 3763500
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 254400
+        }
+      },
+      "gossip": {
+        "messages": 0,
+        "cuesBytes": 0,
+        "messagePackBytes": 0,
+        "gzipBytes": 0,
+        "encode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        },
+        "decode": {
+          "count": 0,
+          "totalNanoseconds": 0
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 1000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 1000,
+      "editing": {
+        "remove": {
+          "count": 167,
+          "totalNanoseconds": 1327800
+        },
+        "frame": {
+          "count": 1000,
+          "totalNanoseconds": 1159000
+        },
+        "insert": {
+          "count": 167,
+          "totalNanoseconds": 1122800
+        },
+        "replace": {
+          "count": 167,
+          "totalNanoseconds": 1238000
+        },
+        "apply.remove": {
+          "count": 167,
+          "totalNanoseconds": 1172300
+        },
+        "apply.insert": {
+          "count": 166,
+          "totalNanoseconds": 1278700
+        },
+        "apply.replace": {
+          "count": 166,
+          "totalNanoseconds": 1694600
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 26600
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 116300
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1200
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 10200
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 2200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 66800
+        }
+      },
+      "gossip": {
+        "messages": 1667,
+        "cuesBytes": 21878,
+        "messagePackBytes": 69630,
+        "gzipBytes": 103645,
+        "encode": {
+          "count": 1667,
+          "totalNanoseconds": 7666100
+        },
+        "decode": {
+          "count": 1667,
+          "totalNanoseconds": 3186500
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 5000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 4000,
+      "editing": {
+        "remove": {
+          "count": 834,
+          "totalNanoseconds": 7674200
+        },
+        "frame": {
+          "count": 5000,
+          "totalNanoseconds": 5159400
+        },
+        "insert": {
+          "count": 834,
+          "totalNanoseconds": 6981800
+        },
+        "replace": {
+          "count": 833,
+          "totalNanoseconds": 6987100
+        },
+        "apply.remove": {
+          "count": 833,
+          "totalNanoseconds": 7603300
+        },
+        "apply.insert": {
+          "count": 833,
+          "totalNanoseconds": 8312800
+        },
+        "apply.replace": {
+          "count": 833,
+          "totalNanoseconds": 10434800
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 58400
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 589400
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1900
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 66,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 20000
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 8300
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 147200
+        }
+      },
+      "gossip": {
+        "messages": 8333,
+        "cuesBytes": 110743,
+        "messagePackBytes": 350479,
+        "gzipBytes": 519326,
+        "encode": {
+          "count": 8333,
+          "totalNanoseconds": 56473800
+        },
+        "decode": {
+          "count": 8333,
+          "totalNanoseconds": 31496300
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 10000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 1667,
+          "totalNanoseconds": 13442100
+        },
+        "frame": {
+          "count": 10000,
+          "totalNanoseconds": 10144700
+        },
+        "insert": {
+          "count": 1667,
+          "totalNanoseconds": 12835800
+        },
+        "replace": {
+          "count": 1667,
+          "totalNanoseconds": 12467700
+        },
+        "apply.remove": {
+          "count": 1667,
+          "totalNanoseconds": 12995800
+        },
+        "apply.insert": {
+          "count": 1666,
+          "totalNanoseconds": 13986400
+        },
+        "apply.replace": {
+          "count": 1666,
+          "totalNanoseconds": 17981700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 62200
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 528700
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1100
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 268600
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 8200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 101500
+        }
+      },
+      "gossip": {
+        "messages": 16667,
+        "cuesBytes": 221964,
+        "messagePackBytes": 701716,
+        "gzipBytes": 1041212,
+        "encode": {
+          "count": 16667,
+          "totalNanoseconds": 94399100
+        },
+        "decode": {
+          "count": 16667,
+          "totalNanoseconds": 48115600
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 15000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 2500,
+          "totalNanoseconds": 18038300
+        },
+        "frame": {
+          "count": 15000,
+          "totalNanoseconds": 16279400
+        },
+        "insert": {
+          "count": 2500,
+          "totalNanoseconds": 17623700
+        },
+        "replace": {
+          "count": 2500,
+          "totalNanoseconds": 17212600
+        },
+        "apply.remove": {
+          "count": 2500,
+          "totalNanoseconds": 18048300
+        },
+        "apply.insert": {
+          "count": 2500,
+          "totalNanoseconds": 19721700
+        },
+        "apply.replace": {
+          "count": 2500,
+          "totalNanoseconds": 24747800
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 41200
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 793000
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1500
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 65,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 23400
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 9000
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 123300
+        }
+      },
+      "gossip": {
+        "messages": 25000,
+        "cuesBytes": 333170,
+        "messagePackBytes": 1052917,
+        "gzipBytes": 1563743,
+        "encode": {
+          "count": 25000,
+          "totalNanoseconds": 135976600
+        },
+        "decode": {
+          "count": 25000,
+          "totalNanoseconds": 65409200
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 20000,
+      "capacity": 1,
+      "frameCount": 1,
+      "retainedInsertions": 1,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 3334,
+          "totalNanoseconds": 22133600
+        },
+        "frame": {
+          "count": 20000,
+          "totalNanoseconds": 19360000
+        },
+        "insert": {
+          "count": 3334,
+          "totalNanoseconds": 21801700
+        },
+        "replace": {
+          "count": 3333,
+          "totalNanoseconds": 21947400
+        },
+        "apply.remove": {
+          "count": 3333,
+          "totalNanoseconds": 22109800
+        },
+        "apply.insert": {
+          "count": 3333,
+          "totalNanoseconds": 23764800
+        },
+        "apply.replace": {
+          "count": 3333,
+          "totalNanoseconds": 30472700
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 42900
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 654400
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 1000
+        }
+      },
+      "sequence": {
+        "cuesBytes": 16,
+        "messagePackBytes": 45,
+        "gzipBytes": 65,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 11200
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 5200
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 170900
+        }
+      },
+      "gossip": {
+        "messages": 33333,
+        "cuesBytes": 444375,
+        "messagePackBytes": 1404111,
+        "gzipBytes": 2084615,
+        "encode": {
+          "count": 33333,
+          "totalNanoseconds": 178382300
+        },
+        "decode": {
+          "count": 33333,
+          "totalNanoseconds": 81102800
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 584,
+        "wasmBytes": 560,
+        "javascriptBytes": 24
+      }
+    },
+    {
+      "run": 3,
+      "phase": "history",
+      "scale": 25000,
+      "capacity": 1,
+      "frameCount": 0,
+      "retainedInsertions": 0,
+      "editsSinceRestart": 5000,
+      "editing": {
+        "remove": {
+          "count": 4167,
+          "totalNanoseconds": 24946700
+        },
+        "frame": {
+          "count": 25000,
+          "totalNanoseconds": 21421200
+        },
+        "insert": {
+          "count": 4167,
+          "totalNanoseconds": 24743500
+        },
+        "replace": {
+          "count": 4167,
+          "totalNanoseconds": 25030500
+        },
+        "apply.remove": {
+          "count": 4167,
+          "totalNanoseconds": 25129500
+        },
+        "apply.insert": {
+          "count": 4166,
+          "totalNanoseconds": 26878100
+        },
+        "apply.replace": {
+          "count": 4166,
+          "totalNanoseconds": 34838600
+        }
+      },
+      "management": {
+        "create": {
+          "count": 1,
+          "totalNanoseconds": 25600
+        },
+        "sequence": {
+          "count": 1,
+          "totalNanoseconds": 432800
+        },
+        "footage": {
+          "count": 1,
+          "totalNanoseconds": 700
+        }
+      },
+      "sequence": {
+        "cuesBytes": 8,
+        "messagePackBytes": 35,
+        "gzipBytes": 55,
+        "encode": {
+          "count": 1,
+          "totalNanoseconds": 92800
+        },
+        "decode": {
+          "count": 1,
+          "totalNanoseconds": 3400
+        },
+        "load": {
+          "count": 1,
+          "totalNanoseconds": 86000
+        }
+      },
+      "gossip": {
+        "messages": 41667,
+        "cuesBytes": 555596,
+        "messagePackBytes": 1755348,
+        "gzipBytes": 2606876,
+        "encode": {
+          "count": 41667,
+          "totalNanoseconds": 208404600
+        },
+        "decode": {
+          "count": 41667,
+          "totalNanoseconds": 94062900
+        }
+      },
+      "memory": {
+        "scope": "single-instance-runtime",
+        "measurement": "wasm-live-allocation-plus-js-slots",
+        "javascriptSlotBytes": 8,
+        "bytes": 424,
+        "wasmBytes": 408,
+        "javascriptBytes": 16
+      }
+    }
+  ]
+}

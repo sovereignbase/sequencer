@@ -1,3 +1,7 @@
+import type {
+  SnapshotObservation,
+  GossipObservation,
+} from './lifecycle-report.ts'
 /** Continuously timed lifecycle operations; positional suffixes describe workload placement. */
 export const operation_names = [
   'apply.random',
@@ -149,6 +153,10 @@ export type BundleSizes = Record<
 
 /** Cumulative operation counters plus one checkpoint's management and document observations. */
 export type ReplicaCheckpoint = {
+  runtimeMemory: RuntimeMemoryResult
+  sequence: SnapshotObservation
+  gossip: GossipObservation
+  editsSinceRestart: number
   operations: OperationMetrics
   management: Record<ManagementName, ManagementResult>
   memory: MemoryResult

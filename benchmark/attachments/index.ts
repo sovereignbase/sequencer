@@ -30,6 +30,11 @@ type Operation =
   | 'frame.attached'
   | 'footage.attached'
 export type Report = RunSource & {
+  settings: {
+    applicationValidation: false
+    attachments: 'per-case'
+    batchFor: null
+  }
   environment: string
   runs: number
   samples: {
@@ -199,6 +204,11 @@ if (
   )
 const report: Report = {
   ...runSource(),
+  settings: {
+    applicationValidation: false,
+    attachments: 'per-case',
+    batchFor: null,
+  },
   runs,
   environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
   samples: [],

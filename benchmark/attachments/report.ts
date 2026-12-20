@@ -13,6 +13,7 @@ export function render(report: Report, summary = false) {
     summary ? '' : '# Attachment benchmarks',
     '',
     sourceLine(report),
+    'Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachment settings are shown per case.',
     '',
     `${report.runs} runs; median throughput in ops/s. One attachment value per range, not per Frame.`,
     '',
@@ -50,7 +51,7 @@ export function render(report: Report, summary = false) {
   }
   lines.push(
     '',
-    `| Frames | Mode | Estimated ${memory.label} | Snapshot KiB | Snapshot gzip KiB | Update bytes |`,
+    `| Frames | Mode | Estimated ${memory.label} | Sequence KiB | Sequence + gzip KiB | Update bytes |`,
     '| ---: | --- | ---: | ---: | ---: | ---: |'
   )
   for (const key of new Set(report.space.map((s) => `${s.size}/${s.mode}`))) {

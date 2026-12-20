@@ -33,13 +33,20 @@ export function assertAccepted(projection: object) {
 /** Completes bidirectional packet and acknowledgement delivery outside API timings. */
 export function synchronize<M extends Mode, F, A, K extends Autonymous>(
   left: Projection<M, F, A, K>,
-  right: Projection<M, F, A, K>
+  right: Projection<M, F, A, K>,
+  observe?: (packet: unknown) => void
 ) {
   const a = watch(left),
     b = watch(right)
   while (a.outgoing.length || b.outgoing.length) {
-    for (const packet of a.outgoing.splice(0)) right.apply(packet)
-    for (const packet of b.outgoing.splice(0)) left.apply(packet)
+    for (const packet of a.outgoing.splice(0)) {
+      observe?.(packet)
+      right.apply(packet)
+    }
+    for (const packet of b.outgoing.splice(0)) {
+      observe?.(packet)
+      left.apply(packet)
+    }
   }
   assertAccepted(left)
   assertAccepted(right)

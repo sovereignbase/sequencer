@@ -14,10 +14,11 @@ export function render(report: Report, summary = false): string {
   const lines = [
     ...(summary ? [] : ['# Words benchmarks', '']),
     sourceLine(report),
+    'Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.',
     '',
     `${report.runs} runs, ${report.edits.toLocaleString('en-US')} edits. Median results.`,
     '',
-    '| Workload | Mode | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |',
+    '| Workload | Mode | Sequence KiB | Sequence + gzip KiB | Mean Gossip B | Encode ops/s | Load ops/s | Receive batches/s |',
     '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const workload of new Set(report.space.map((s) => s.workload)))

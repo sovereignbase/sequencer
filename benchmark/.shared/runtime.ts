@@ -58,3 +58,23 @@ export function resetRuntime(): void {
   measureAllocatedMemory = primary.measureAllocatedMemory
 }
 resetRuntime()
+
+/** Samples one hydrated owner without cooling the measured singleton or retaining its high-water buffers. */
+export function measureSnapshotMemory(
+  mode: Mode,
+  trustedSequence: unknown,
+  capacity?: number
+): RuntimeMemoryResult {
+  const library = createLibrary()
+  const owner = new library.Projection({
+    mode,
+    actorID: 1,
+    trustedSequence,
+    ...(mode === 'tuple' ? { maxLength: capacity } : {}),
+  })
+  try {
+    return library.measureRuntimeMemory(mode === 'text')
+  } finally {
+    owner.destroy()
+  }
+}

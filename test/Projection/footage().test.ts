@@ -74,6 +74,23 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
   })
 })
 
+describe('Projection.footage() List values', () => {
+  it('reads Array elements when concat spreading is disabled', () => {
+    const projection = new Projection<'list', number>({
+      mode: 'list',
+      actorID: 1,
+    })
+    const value = Object.assign([1, 2], { [Symbol.isConcatSpreadable]: false })
+    try {
+      projection.insert({ value, at: 0 })
+      projection.insert({ value: [3, 4], at: 0 })
+      expect(projection.footage()).toEqual([3, 4, 1, 2])
+    } finally {
+      projection.destroy()
+    }
+  })
+})
+
 describe('Projection.footage() mode restrictions', () => {
   it.each(['tuple', 'value'] as const)(
     'rejects an attachment flag in %s mode',

@@ -1,107 +1,108 @@
 # Large string benchmarks
 
-2026-12-19T10:19:10.509Z · local run
+2026-12-20T14:33:17.062Z · local run
+Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs; times are median ns/call. IQR is Q3 minus Q1.
 
 | UTF-16 code units | Operation | Representation | Median ns | IQR ns |
 | ---: | --- | --- | ---: | ---: |
-| 1024 | insert | list | 3313.68 | 1279.35 |
-| 1024 | insert.append | list | 40005.12 | 11471.36 |
-| 1024 | replace | list | 5391.72 | 2422.63 |
-| 1024 | remove | list | 5423.10 | 3715.46 |
-| 1024 | remove.middle | list | 7188.24 | 1246.94 |
-| 1024 | replace.middle | list | 7755.58 | 1930.19 |
-| 1024 | apply | list | 4118.80 | 796.71 |
-| 1024 | concurrent.apply | list | 10697.69 | 731.40 |
-| 1024 | merge | list | 5126.41 | 929.33 |
-| 1024 | create | list | 8371.14 | 697.59 |
-| 1024 | frame.random | list | 47.45 | 11.77 |
-| 1024 | footage.range | list | 119.93 | 28.88 |
-| 1024 | footage | list | 1458.00 | 44.35 |
-| 1024 | sequence | list | 2959.54 | 421.78 |
-| 1024 | sequence.edited | list | 4696.73 | 194.08 |
-| 1024 | sequence.masked | list | 4169.80 | 208.34 |
-| 1024 | insert | text | 4258.96 | 630.30 |
-| 1024 | insert.append | text | 34613.08 | 6291.06 |
-| 1024 | replace | text | 3960.48 | 843.65 |
-| 1024 | remove | text | 3322.51 | 498.30 |
-| 1024 | remove.middle | text | 3949.64 | 430.78 |
-| 1024 | replace.middle | text | 4795.21 | 517.14 |
-| 1024 | apply | text | 3547.64 | 461.77 |
-| 1024 | concurrent.apply | text | 10237.84 | 1220.23 |
-| 1024 | merge | text | 5062.48 | 1000.92 |
-| 1024 | create | text | 8471.59 | 483.74 |
-| 1024 | frame.random | text | 109.90 | 21.49 |
-| 1024 | footage.range | text | 105.59 | 10.86 |
-| 1024 | footage | text | 95.61 | 18.22 |
-| 1024 | sequence | text | 700.29 | 100.56 |
-| 1024 | sequence.edited | text | 883.98 | 116.52 |
-| 1024 | sequence.masked | text | 6850.11 | 513.68 |
-| 65536 | insert | list | 4844.98 | 701.42 |
-| 65536 | insert.append | list | 1949015.38 | 765006.90 |
-| 65536 | replace | list | 6111.90 | 528.16 |
-| 65536 | remove | list | 4003.28 | 363.90 |
-| 65536 | remove.middle | list | 184525.00 | 34177.85 |
-| 65536 | replace.middle | list | 146001.16 | 7344.13 |
-| 65536 | apply | list | 5625.13 | 183.20 |
-| 65536 | concurrent.apply | list | 14040.26 | 2518.97 |
-| 65536 | merge | list | 6833.07 | 395.60 |
-| 65536 | create | list | 10268.34 | 1480.46 |
-| 65536 | frame.random | list | 68.33 | 30.51 |
-| 65536 | footage.range | list | 113.01 | 12.65 |
-| 65536 | footage | list | 230779.53 | 30278.35 |
-| 65536 | sequence | list | 227986.61 | 16246.85 |
-| 65536 | sequence.edited | list | 524084.13 | 77027.41 |
-| 65536 | sequence.masked | list | 4934.68 | 1499.00 |
-| 65536 | insert | text | 3991.86 | 5674.44 |
-| 65536 | insert.append | text | 36055.33 | 32351.61 |
-| 65536 | replace | text | 4099.39 | 1869.79 |
-| 65536 | remove | text | 3353.92 | 218.17 |
-| 65536 | remove.middle | text | 3520.83 | 345.14 |
-| 65536 | replace.middle | text | 4552.18 | 413.51 |
-| 65536 | apply | text | 4128.35 | 226.29 |
-| 65536 | concurrent.apply | text | 10621.54 | 1358.92 |
-| 65536 | merge | text | 4706.65 | 433.25 |
-| 65536 | create | text | 6971.64 | 916.47 |
-| 65536 | frame.random | text | 103.53 | 40.17 |
-| 65536 | footage.range | text | 101.53 | 18.75 |
-| 65536 | footage | text | 101.93 | 12.38 |
-| 65536 | sequence | text | 626.46 | 149.03 |
-| 65536 | sequence.edited | text | 935.13 | 33.94 |
-| 65536 | sequence.masked | text | 7120.98 | 525.42 |
-| 1048576 | insert | list | 31087.95 | 4200.33 |
-| 1048576 | insert.append | list | 20503850.00 | 1035250.00 |
-| 1048576 | replace | list | 16926.79 | 1045.88 |
-| 1048576 | remove | list | 17183.16 | 2609.19 |
-| 1048576 | remove.middle | list | 2212950.00 | 177919.70 |
-| 1048576 | replace.middle | list | 2276118.18 | 756261.31 |
-| 1048576 | apply | list | 32776.02 | 2349.54 |
-| 1048576 | concurrent.apply | list | 45830.22 | 1392.13 |
-| 1048576 | merge | list | 32158.48 | 689.68 |
-| 1048576 | create | list | 57403.90 | 1712.14 |
-| 1048576 | frame.random | list | 121.40 | 29.70 |
-| 1048576 | footage.range | list | 115.50 | 7.80 |
-| 1048576 | footage | list | 3033000.00 | 718309.74 |
-| 1048576 | sequence | list | 2513290.00 | 277851.01 |
-| 1048576 | sequence.edited | list | 6967700.00 | 105612.50 |
-| 1048576 | sequence.masked | list | 5238.13 | 207.72 |
-| 1048576 | insert | text | 3691.83 | 131.72 |
-| 1048576 | insert.append | text | 21892.82 | 1785.37 |
-| 1048576 | replace | text | 4212.28 | 542.46 |
-| 1048576 | remove | text | 3486.85 | 326.30 |
-| 1048576 | remove.middle | text | 3455.93 | 127.10 |
-| 1048576 | replace.middle | text | 5384.84 | 491.02 |
-| 1048576 | apply | text | 4780.25 | 356.48 |
-| 1048576 | concurrent.apply | text | 13069.42 | 1003.95 |
-| 1048576 | merge | text | 5164.24 | 687.37 |
-| 1048576 | create | text | 8363.28 | 904.14 |
-| 1048576 | frame.random | text | 71.72 | 8.77 |
-| 1048576 | footage.range | text | 73.16 | 23.34 |
-| 1048576 | footage | text | 121.60 | 29.71 |
-| 1048576 | sequence | text | 565.34 | 123.60 |
-| 1048576 | sequence.edited | text | 868.58 | 27.35 |
-| 1048576 | sequence.masked | text | 6640.55 | 244.58 |
+| 1024 | insert | list | 8211.59 | 2708.24 |
+| 1024 | insert.append | list | 118906.16 | 50646.91 |
+| 1024 | replace | list | 10884.07 | 3307.78 |
+| 1024 | remove | list | 7394.38 | 1726.06 |
+| 1024 | remove.middle | list | 9844.61 | 1697.13 |
+| 1024 | replace.middle | list | 10564.55 | 952.75 |
+| 1024 | apply | list | 5244.23 | 2489.88 |
+| 1024 | concurrent.apply | list | 13792.66 | 9510.65 |
+| 1024 | merge | list | 7461.56 | 1494.36 |
+| 1024 | create | list | 11572.51 | 1560.69 |
+| 1024 | frame.random | list | 107.24 | 35.50 |
+| 1024 | footage.range | list | 233.12 | 39.33 |
+| 1024 | footage | list | 1835.13 | 214.18 |
+| 1024 | sequence | list | 3182.03 | 444.90 |
+| 1024 | sequence.edited | list | 7830.22 | 2243.34 |
+| 1024 | sequence.masked | list | 8108.68 | 3423.39 |
+| 1024 | insert | text | 6036.55 | 2324.50 |
+| 1024 | insert.append | text | 80120.77 | 31335.08 |
+| 1024 | replace | text | 9438.51 | 2851.69 |
+| 1024 | remove | text | 8568.27 | 3689.62 |
+| 1024 | remove.middle | text | 7357.61 | 1314.62 |
+| 1024 | replace.middle | text | 9111.75 | 9048.82 |
+| 1024 | apply | text | 8249.75 | 5488.95 |
+| 1024 | concurrent.apply | text | 23328.82 | 8152.88 |
+| 1024 | merge | text | 6614.26 | 4192.60 |
+| 1024 | create | text | 12237.84 | 4358.63 |
+| 1024 | frame.random | text | 125.96 | 207.36 |
+| 1024 | footage.range | text | 169.11 | 8.15 |
+| 1024 | footage | text | 99.77 | 16.28 |
+| 1024 | sequence | text | 1962.83 | 1129.67 |
+| 1024 | sequence.edited | text | 1864.86 | 738.95 |
+| 1024 | sequence.masked | text | 12218.02 | 7151.90 |
+| 65536 | insert | list | 21457.80 | 31504.47 |
+| 65536 | insert.append | list | 2623320.00 | 951710.71 |
+| 65536 | replace | list | 13898.05 | 8403.49 |
+| 65536 | remove | list | 9851.10 | 4414.80 |
+| 65536 | remove.middle | list | 200348.00 | 52015.87 |
+| 65536 | replace.middle | list | 183245.26 | 113144.98 |
+| 65536 | apply | list | 14237.93 | 7202.61 |
+| 65536 | concurrent.apply | list | 42461.12 | 25388.83 |
+| 65536 | merge | list | 10402.25 | 4126.92 |
+| 65536 | create | list | 15979.87 | 7256.64 |
+| 65536 | frame.random | list | 164.66 | 132.86 |
+| 65536 | footage.range | list | 237.75 | 66.12 |
+| 65536 | footage | list | 239881.10 | 80096.83 |
+| 65536 | sequence | list | 247467.72 | 32893.67 |
+| 65536 | sequence.edited | list | 504488.00 | 206945.61 |
+| 65536 | sequence.masked | list | 8900.00 | 3388.06 |
+| 65536 | insert | text | 5661.80 | 2501.47 |
+| 65536 | insert.append | text | 44565.95 | 13577.14 |
+| 65536 | replace | text | 5404.30 | 1128.73 |
+| 65536 | remove | text | 6950.78 | 1669.22 |
+| 65536 | remove.middle | text | 6412.95 | 1437.55 |
+| 65536 | replace.middle | text | 8021.46 | 2763.00 |
+| 65536 | apply | text | 7149.79 | 3128.87 |
+| 65536 | concurrent.apply | text | 16535.05 | 4944.57 |
+| 65536 | merge | text | 6273.16 | 3222.72 |
+| 65536 | create | text | 9918.29 | 2139.12 |
+| 65536 | frame.random | text | 115.06 | 34.25 |
+| 65536 | footage.range | text | 139.73 | 45.87 |
+| 65536 | footage | text | 153.86 | 43.24 |
+| 65536 | sequence | text | 1690.73 | 511.68 |
+| 65536 | sequence.edited | text | 1078.06 | 1215.06 |
+| 65536 | sequence.masked | text | 9452.86 | 1661.37 |
+| 1048576 | insert | list | 58181.63 | 15911.85 |
+| 1048576 | insert.append | list | 27575700.00 | 2801075.00 |
+| 1048576 | replace | list | 32134.83 | 8456.90 |
+| 1048576 | remove | list | 28206.20 | 7314.82 |
+| 1048576 | remove.middle | list | 2887955.56 | 3318713.33 |
+| 1048576 | replace.middle | list | 2387509.09 | 439437.50 |
+| 1048576 | apply | list | 51380.00 | 16615.86 |
+| 1048576 | concurrent.apply | list | 100816.94 | 43784.48 |
+| 1048576 | merge | list | 53024.58 | 24567.55 |
+| 1048576 | create | list | 110912.39 | 32835.00 |
+| 1048576 | frame.random | list | 69.95 | 43.46 |
+| 1048576 | footage.range | list | 223.56 | 50.53 |
+| 1048576 | footage | list | 3681200.00 | 834263.89 |
+| 1048576 | sequence | list | 4602116.67 | 1413572.22 |
+| 1048576 | sequence.edited | list | 9305500.00 | 2900837.50 |
+| 1048576 | sequence.masked | list | 7776.40 | 4320.04 |
+| 1048576 | insert | text | 12855.50 | 8331.33 |
+| 1048576 | insert.append | text | 93424.63 | 20548.81 |
+| 1048576 | replace | text | 8347.81 | 2564.33 |
+| 1048576 | remove | text | 8219.49 | 8246.11 |
+| 1048576 | remove.middle | text | 7050.58 | 2546.98 |
+| 1048576 | replace.middle | text | 9740.79 | 2431.64 |
+| 1048576 | apply | text | 11000.40 | 3142.43 |
+| 1048576 | concurrent.apply | text | 24962.38 | 9585.09 |
+| 1048576 | merge | text | 8393.56 | 1404.75 |
+| 1048576 | create | text | 12223.87 | 5527.79 |
+| 1048576 | frame.random | text | 127.48 | 89.52 |
+| 1048576 | footage.range | text | 198.33 | 103.61 |
+| 1048576 | footage | text | 119.90 | 117.29 |
+| 1048576 | sequence | text | 1835.78 | 600.65 |
+| 1048576 | sequence.edited | text | 1813.21 | 783.92 |
+| 1048576 | sequence.masked | text | 11340.71 | 2378.61 |
 
 Each mode exports its native Footage representation.
 
@@ -112,8 +113,8 @@ Each mode exports its native Footage representation.
 | 1024 | list | 0.01 | 2.04 | 0.08 | 2.04 | 0.07 |
 | 1024 | text | 0.00 | 1.04 | 0.07 | 1.04 | 0.06 |
 | 65536 | list | 0.50 | 128.04 | 0.22 | 128.04 | 0.22 |
-| 65536 | text | 0.13 | 64.04 | 0.16 | 64.04 | 0.16 |
+| 65536 | text | 0.13 | 64.04 | 0.16 | 64.04 | 0.15 |
 | 1048576 | list | 8.00 | 2048.04 | 2.08 | 2048.04 | 2.08 |
-| 1048576 | text | 2.00 | 1024.04 | 1.09 | 1024.04 | 1.09 |
+| 1048576 | text | 2.00 | 1024.04 | 1.09 | 1024.04 | 1.08 |
 
 Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. Payload preparation, peer authoring, encoding and explicit JS process garbage collection are outside API timings. insert.append inserts 16 chunks; concurrent.apply applies four concurrent messages.

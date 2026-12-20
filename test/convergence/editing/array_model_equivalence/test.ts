@@ -117,6 +117,30 @@ it('reports a head insertion at zero after resolving a free original zero in the
       expect(peer.frame({ at: index })).toBe(expected[index])
   }
 })
+it('uses masked interior boundaries independently of Session order', () => {
+  fc.assert(
+    fc.property(fc.integer(), (base) => {
+      const { peers, values, next } = maskedInterior(base)
+      try {
+        const expected = [...values.slice(0, 9), next, ...values.slice(9)]
+        const gossip = publish(peers[1], () =>
+          peers[1].insert({ value: [next], at: 9 })
+        )
+        expect(peers[1].footage()).toEqual(expected)
+        const result = observe(peers[0], () =>
+          peers[0].apply(structuredClone(gossip))
+        )
+        expect(result.violations).toEqual([])
+        expect(result.changes).toEqual([[9, 9, [next]]])
+        expect(peers[0].footage()).toEqual(expected)
+      } finally {
+        peers.forEach((peer) => peer.destroy())
+      }
+    }),
+    { numRuns: 100 }
+  )
+})
+
 it.each([false, true])(
   'matches array editing and consumer splices with compaction %s',
   { timeout: 300000 },
@@ -270,3 +294,53 @@ it.each([false, true])(
     )
   }
 )
+
+/** Preserves mask anchors through registered offline membership and models each setup edit. */
+function maskedInterior(base: number) {
+  const peers = [1, 2].map(
+    (actorID) =>
+      new Projection<'list', number>({
+        mode: 'list',
+        actorID,
+        trustedSequence: emptySequence,
+      })
+  )
+  for (const peer of peers)
+    peer.apply([
+      peer.id,
+      acknowledgement([1]),
+      acknowledgement([2]),
+      acknowledgement([3]),
+    ])
+  const steps = [
+    [0, 0, 3],
+    [1, 2, 8],
+    [0, 0, 1],
+    [5, 0, 1],
+    [0, 0, 5],
+    [15, 1, 0],
+    [0, 0, 2],
+    [17, 0, 1],
+    [18, 0, 1],
+    [19, 0, 1],
+    [9, 4, 0],
+  ] as const
+  const values: number[] = []
+  let next = base
+  for (const [at, removed, count] of steps) {
+    const frames = Array.from({ length: count }, () => next++)
+    const gossip = publish(peers[0], () => {
+      if (removed) {
+        if (count)
+          peers[0].replace({ value: frames, start: at, end: at + removed })
+        else peers[0].remove({ start: at, end: at + removed })
+      } else peers[0].insert({ value: frames, at })
+    })
+    values.splice(at, removed, ...frames)
+    const result = observe(peers[1], () =>
+      peers[1].apply(structuredClone(gossip))
+    )
+    if (result.gossip) peers[0].apply(result.gossip)
+  }
+  return { peers, values, next }
+}

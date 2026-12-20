@@ -61,6 +61,7 @@ export type Sample = {
   memory: RuntimeMemoryResult
 }
 export type Report = RunSource & {
+  settings: { applicationValidation: false; attachments: false; batchFor: null }
   environment: string
   runs: number
   edits: number
@@ -315,6 +316,11 @@ async function main() {
     throw new RangeError('Runs must be positive; edits must be in 16..100000.')
   const report: Report = {
     ...runSource(),
+    settings: {
+      applicationValidation: false,
+      attachments: false,
+      batchFor: null,
+    },
     environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
     runs,
     edits,

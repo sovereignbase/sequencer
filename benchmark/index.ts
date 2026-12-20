@@ -116,7 +116,7 @@ export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
   maximumStripCount ??= defaults.maximumStripCount[suite]
   outputPath =
     outputPath === undefined
-      ? `${defaults.outputDirectory}/${mode === 'list' ? '' : mode + '-'}${suite}.json`
+      ? `${defaults.outputDirectory}/${mode}-${suite}.json`
       : outputPath
   if (initialStripCount <= 0 || burstMilliseconds <= 0 || maximumCalls <= 0)
     throw new RangeError(

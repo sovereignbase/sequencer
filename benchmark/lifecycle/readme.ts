@@ -1,213 +1,59 @@
-import { reportLink, sourceLine, updateReadme } from '../.shared/readme.ts'
-import { memoryUnit } from '../.shared/units.ts'
 import {
-  management_names,
-  operation_names,
-  type BenchmarkReport,
-  type CheckpointResult,
-  type Direction,
-  type OperationName,
-} from '../.shared/types.ts'
+  lifecycleSettings,
+  type LifecycleReport,
+  type Timing,
+} from '../.shared/lifecycle-report.ts'
+import type { BenchmarkReport } from '../.shared/types.ts'
 
-/** Arithmetic mean of independent run observations; absent timings remain absent. */
-const mean = (values: Array<number | null>): number | null => {
-  const observed = values.filter((value): value is number => value !== null)
-  return observed.length
-    ? observed.reduce((sum, value) => sum + value, 0) / observed.length
-    : null
-}
-/** Binary storage units shared by bundle and Sequence tables. */
-const kib = (bytes: number | null): string =>
-  bytes === null
-    ? '—'
-    : (bytes / 1024).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+/** Projects the detailed workload counters onto the mode-independent graph schema. */
+export function lifecycleReport(report: BenchmarkReport): LifecycleReport {
+  return {
+    schemaVersion: 1,
+    suite: 'lifecycle',
+    generatedAt: report.generatedAt,
+    run: report.run,
+    mode: report.config.mode,
+    scaleUnit: 'visible-strips',
+    runs: report.runs.length,
+    environment: `Node ${report.environment.node}, V8 ${report.environment.v8}, ${report.environment.platform} ${report.environment.architecture}, ${report.environment.cpu}`,
+    settings: lifecycleSettings,
+    checkpoints: report.runs.flatMap((run) => {
+      const top = run.checkpoints.find(
+        (point) =>
+          point.direction === 'up' &&
+          point.stripCount === report.config.maximumStripCount
+      )!
+      return run.checkpoints.map((point) => {
+        const source = point.replicas.A,
+          editing: Record<string, Timing> = {}
+        for (const [name, metric] of Object.entries(source.operations)) {
+          const before =
+            point.direction === 'down'
+              ? top.replicas.A.operations[
+                  name as keyof typeof source.operations
+                ]
+              : undefined
+          editing[name === 'apply.random' ? 'apply.replace' : name] = {
+            count: metric.count - (before?.count ?? 0),
+            totalNanoseconds:
+              metric.totalNanoseconds - (before?.totalNanoseconds ?? 0),
+          }
+        }
+        return {
+          run: run.run,
+          phase: point.direction,
+          scale: point.stripCount,
+          capacity: null,
+          frameCount: point.frameCount,
+          retainedInsertions: source.strips.retainedDeltaCount,
+          editsSinceRestart: source.editsSinceRestart,
+          editing,
+          management: source.management,
+          memory: point.runtimeMemory,
+          sequence: source.sequence,
+          gossip: source.gossip,
+        }
       })
-const rate = (value: number | null): string =>
-  value === null
-    ? '—'
-    : value.toLocaleString('en-US', { maximumFractionDigits: 0 })
-
-/**
- * Replaces the README benchmark section with checkpoint means from the completed lifecycle.
- * @param report Independent runs and their measured bundle sizes.
- * @param markdownPath Full report linked from the README.
- */
-export async function updateLifecycleReadme(
-  report: BenchmarkReport,
-  markdownPath: string
-): Promise<void> {
-  const bundles = report.bundles
-  const memory = memoryUnit(
-    report.runs.flatMap((run) =>
-      run.checkpoints.map((point) => point.runtimeMemory.bytes)
-    )
-  )
-  if (!bundles) throw new Error('Missing bundle measurements')
-
-  const findCheckpoint = (
-    run: BenchmarkReport['runs'][number],
-    direction: Direction,
-    scale: number
-  ): CheckpointResult => {
-    const checkpoint = run.checkpoints.find(
-      (value) => value.direction === direction && value.stripCount === scale
-    )
-    if (!checkpoint)
-      throw new Error(
-        `Missing ${direction} checkpoint ${scale} in run ${run.run}`
-      )
-    return checkpoint
+    }),
   }
-  const maximum = report.config.maximumStripCount
-  const growthTotals = new Map(
-    report.runs.map((run) => [run.run, findCheckpoint(run, 'up', maximum)])
-  )
-  // Stored counters cover the entire lifecycle; subtract growth for shrink-only rates.
-  const phaseMetric = (point: CheckpointResult, operation: OperationName) => {
-    const current = point.replicas.A.operations[operation]
-    const baseline =
-      point.direction === 'down'
-        ? growthTotals.get(point.run)!.replicas.A.operations[operation]
-        : null
-    const count = current.count - (baseline?.count ?? 0)
-    const nanoseconds =
-      current.totalNanoseconds - (baseline?.totalNanoseconds ?? 0)
-    return {
-      count,
-      operationsPerSecond: count === 0 ? null : (count * 1e9) / nanoseconds,
-    }
-  }
-  const phases = (['up', 'down'] as const).map((direction) => {
-    const scales = report.config.checkpoints.filter((scale) =>
-      direction === 'up' ? scale > 0 : scale < maximum
-    )
-    if (direction === 'down') scales.reverse()
-    return {
-      label:
-        direction === 'up'
-          ? `**↑ Scale up (0 → ${rate(maximum)} Strips)**`
-          : `**↓ Scale down (${rate(maximum)} → 0 Strips)**`,
-      scales,
-      checkpoints: scales.map((scale) =>
-        report.runs.map((run) => findCheckpoint(run, direction, scale))
-      ),
-    }
-  })
-  const row = (cells: string[]): string => `| ${cells.join(' | ')} |`
-  type Measurement = [
-    label: string,
-    select: (checkpoint: CheckpointResult) => number | null,
-    format?: (value: number | null) => string,
-  ]
-  const tables = (label: string, measurements: Measurement[]): string[] =>
-    phases.flatMap((phase) => [
-      phase.label,
-      '',
-      row([
-        label,
-        ...phase.scales.map(
-          (scale, index) =>
-            `${rate(scale)} Strips<br>${rate(mean(phase.checkpoints[index].map((point) => point.frameCount)))} Frames`
-        ),
-      ]),
-      row(['---', ...phase.scales.map(() => '---:')]),
-      ...measurements.map(([name, select, format = rate]) =>
-        row([
-          name,
-          ...phase.checkpoints.map((points) =>
-            format(mean(points.map(select)))
-          ),
-        ])
-      ),
-      '',
-    ])
-  const link = reportLink(markdownPath)
-  const lines = [
-    sourceLine(report),
-    '',
-    '#### Moderate bundle size',
-    '',
-    '| Format | Raw (KiB) | Minified (KiB) | Minified + gzip (KiB) |',
-    '| --- | ---: | ---: | ---: |',
-    ...(['ESM', 'CommonJS'] as const).map((format) =>
-      row([
-        format,
-        kib(bundles[format].rawBytes),
-        kib(bundles[format].minifiedBytes),
-        kib(bundles[format].gzipBytes),
-      ])
-    ),
-    '',
-    'Both bundles include WASM. Terser uses three compression passes; gzip uses level 9.',
-    '',
-    '#### Average throughput during editing to checkpoint',
-    '',
-    `Arithmetic means of ${report.runs.length} runs, in ops/s, from each phase's start to checkpoint.`,
-    `Strips contain ${report.config.minimumStripFrameLength}–${report.config.maximumStripFrameLength} Frames (visible entries). Headers show Strip counts and mean Frame counts.`,
-    '',
-    ...tables(
-      'Method / case',
-      operation_names.map((operation) => [
-        operation,
-        (point) => phaseMetric(point, operation).operationsPerSecond,
-      ])
-    ),
-    '',
-    '#### API throughput at checkpoint',
-    '',
-    'Checkpoint calls, in ops/s, averaged across runs.',
-    '',
-    ...tables(
-      'Method',
-      management_names.map((operation) => [
-        operation === 'create'
-          ? 'new Projection({ mode, actorID, trustedSequence })'
-          : `${operation}()`,
-        (point) => point.replicas.A.management[operation].operationsPerSecond,
-      ])
-    ),
-    '',
-    '#### Sequence disk size at checkpoint',
-    '',
-    'Complete exported Sequences, including Footage and acknowledgements. Sizes are in KiB.',
-    '',
-    ...tables('Encoding', [
-      ['JSON', (point) => point.replicas.A.storage.jsonBytes, kib],
-      ['JSON + gzip', (point) => point.replicas.A.storage.jsonGzipBytes, kib],
-      [
-        'MessagePack',
-        (point) => point.replicas.A.storage.messagePackBytes,
-        kib,
-      ],
-      [
-        'MessagePack + gzip',
-        (point) => point.replicas.A.storage.messagePackGzipBytes,
-        kib,
-      ],
-    ]),
-    '',
-    '#### Memory usage at checkpoint',
-    '',
-    'One instance after checkpoint compaction and recreation: live native allocations and JS array slots, including Footage arrays. Referenced application data and unused WASM capacity are excluded.',
-    '',
-    ...tables('Measurement', [
-      [
-        `Estimated memory (${memory.label})`,
-        (point) => point.runtimeMemory.bytes,
-        memory.format,
-      ],
-    ]),
-    '',
-    `Measured on Node ${report.environment.node}, V8 ${report.environment.v8},`,
-    `${report.environment.platform} ${report.environment.architecture}, ${report.environment.cpu}.`,
-    'Peer synchronization, encoding and explicit JS process garbage collection are outside API timings.',
-    `[Full lifecycle results](${link}) · [Throughput results](benchmark/.results/${report.config.mode === 'text' ? 'text-' : ''}throughput.md).`,
-    '',
-  ]
-  await updateReadme(
-    report.config.mode === 'text' ? 'text:lifecycle' : 'projection:benchmarks',
-    lines.join('\n')
-  )
 }

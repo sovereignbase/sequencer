@@ -85,6 +85,7 @@ export type ThroughputSample = {
 /** Reproducible fixture configuration, raw samples and call-weighted timings. */
 export type ThroughputReport = {
   schemaVersion: 4
+  settings: { applicationValidation: false; attachments: false; batchFor: null }
   suite: 'throughput'
   generatedAt: string
   run?: string
@@ -543,6 +544,11 @@ export async function runThroughput(
   )
   return {
     schemaVersion: 4,
+    settings: {
+      applicationValidation: false,
+      attachments: false,
+      batchFor: null,
+    },
     suite: 'throughput',
     ...runSource(),
     config,

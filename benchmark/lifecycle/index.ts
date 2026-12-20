@@ -1,3 +1,7 @@
+import {
+  observeSnapshot,
+  GossipAccumulator,
+} from '../.shared/lifecycle-report.ts'
 import { createFootage } from '../.shared/footage.ts'
 /** Public-API lifecycle with acknowledged two-peer edits, growth and complete scale-down. */
 import { arch, cpus, platform } from 'node:os'
@@ -5,6 +9,7 @@ import {
   Projection,
   PeerProjection,
   measureRuntimeMemory,
+  measureSnapshotMemory,
   resetRuntime,
 } from '../.shared/runtime.ts'
 import { caseColumns } from '../.shared/report.ts'
@@ -52,6 +57,8 @@ type Runtime = {
   random: Random
   nextStripId: number
   metrics: OperationAccumulator
+  gossip: GossipAccumulator
+  lastCheckpointEdits: number
   space: Record<MetricScope, SpaceAccumulator>
 }
 let resultSink: unknown
@@ -122,7 +129,7 @@ const insertAt = (
   timeOperation(runtime, direction, operationName, () =>
     runtime.state.insert({ value: strip.values, at: frameIndex })
   )
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.insert(stripIndex, strip)
 }
 /** Removes one whole workload Strip using half-open public range bounds. */
@@ -138,7 +145,7 @@ const removeAt = (
   timeOperation(runtime, direction, operationName, () =>
     runtime.state.remove({ start: frameIndex, end: frameIndex + strip.length })
   )
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.remove(stripIndex)
 }
 /** Times one visible read, then verifies that the generated Frame has Footage. */
@@ -172,7 +179,7 @@ const replaceAt = (
       end: frameIndex + replaced.length,
     })
   )
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.replace(stripIndex, strip)
 }
 /** Times peer-authored replacement application; authoring and Acknowledgement exchange remain untimed. */
@@ -188,11 +195,12 @@ const randomApply = (runtime: Runtime, direction: Direction): void => {
   })
   const packets = watch(runtime.peer).outgoing.splice(0)
   if (packets.length !== 1) throw new Error('Expected one authored Gossip')
+  runtime.gossip.observe(packets[0])
   timeOperation(runtime, direction, 'apply.random', () =>
     runtime.state.apply(packets[0])
   )
   assertAccepted(runtime.state)
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.replace(stripIndex, strip)
 }
 /** Exercises positional reads and mutations without changing net workload scale. */
@@ -291,6 +299,14 @@ const observeReplica = (
   const [sequenceResult, checkpointSequence] = managementMetric(() =>
     runtime.state.sequence()
   )
+  const sequenceObservation = observeSnapshot(checkpointSequence, (decoded) =>
+    createReplica(runtime.actorId, decoded, runtime.state.mode)
+  )
+  const edits = Object.entries(runtime.metrics.snapshot())
+    .filter(([name]) => !name.startsWith('frame.'))
+    .reduce((sum, [, metric]) => sum + metric.count, 0)
+  const editsSinceRestart = edits - runtime.lastCheckpointEdits
+  runtime.lastCheckpointEdits = edits
   runtime.state.destroy()
   runtime.peer.destroy()
   const [createMetric, recreated] = managementMetric(() => {
@@ -329,6 +345,13 @@ const observeReplica = (
     frameCount
   )
   const checkpoint: ReplicaCheckpoint = {
+    runtimeMemory: measureSnapshotMemory(
+      runtime.state.mode,
+      checkpointSequence
+    ),
+    sequence: sequenceObservation,
+    gossip: runtime.gossip.snapshot(),
+    editsSinceRestart,
     operations: runtime.metrics.snapshot(),
     management: {
       create: createMetric,
@@ -384,7 +407,7 @@ const takeCheckpoint = async (
     direction,
     stripCount: replicas.A.strips.stripCount,
     frameCount: replicas.A.strips.frameCount,
-    runtimeMemory: measureRuntimeMemory(runtime.state.mode === 'text'),
+    runtimeMemory: replicas.A.runtimeMemory,
     processMemory: measureProcessMemory(),
     replicas,
   }
@@ -494,6 +517,8 @@ const makeRuntime = (
   random: new Random(workloadSeed),
   nextStripId: 1,
   metrics: new OperationAccumulator(),
+  gossip: new GossipAccumulator(),
+  lastCheckpointEdits: 0,
   space: {
     scaleUp: new SpaceAccumulator(),
     scaleDown: new SpaceAccumulator(),
@@ -529,7 +554,7 @@ async function runOneLifecycle(
   watch(runtime.state)
   watch(runtime.peer)
   runtime.state.merge(runtime.peer.sequence())
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   const checkpoints: Array<CheckpointResult> = []
   const checkpointSet = new Set(config.checkpoints)
   const record = async (direction: Direction): Promise<void> => {
@@ -573,7 +598,7 @@ export async function warmUp(config: BenchmarkConfig): Promise<void> {
   watch(runtime.state)
   watch(runtime.peer)
   runtime.state.merge(runtime.peer.sequence())
-  synchronize(runtime.state, runtime.peer)
+  synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   // Warm only the continuously measured operation paths. Running a hidden
   // lifecycle here also performs checkpoint sequences, restarts,
   // serialization, and forced JS process garbage collection, which is not warmup work.

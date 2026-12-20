@@ -26,6 +26,7 @@ export type Sample = {
   milliseconds: number
 }
 export type Report = RunSource & {
+  settings: { applicationValidation: false; attachments: false; batchFor: null }
   environment: string
   runs: number
   samples: Sample[]
@@ -294,6 +295,11 @@ async function main() {
     )
   const report: Report = {
     ...runSource(),
+    settings: {
+      applicationValidation: false,
+      attachments: false,
+      batchFor: null,
+    },
     environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
     runs,
     samples: [],

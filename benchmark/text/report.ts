@@ -16,6 +16,7 @@ export function render(report: Report, summary = false): string {
   const lines = [
     ...(summary ? [] : ['# Large string benchmarks', '']),
     sourceLine(report),
+    'Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.',
     '',
     `${report.runs} runs; ${summary ? 'median throughput in ops/s. Sizes are UTF-16 code units.' : 'times are median ns/call. IQR is Q3 minus Q1.'}`,
     '',

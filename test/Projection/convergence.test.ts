@@ -16,8 +16,53 @@ describe.each(modes())('Projection convergence in %s mode', (mode) => {
   })
 })
 
+describe.each(['list', 'text'] as const)(
+  'Projection extension replay in %s mode',
+  (mode) => {
+    it('keeps masked endpoint descendants before a delayed suffix', () => {
+      const { observations, violations } = replay(mode, maskedEndpointHistory())
+      expect(violations).toEqual([])
+      for (const { context, actual, expected } of observations)
+        expect(actual, context).toEqual(expected)
+      expect(
+        observations.find(({ context }) => context === 'final delivery 3')
+          ?.actual
+      ).toEqual(mode === 'text' ? 'BAAA' : [1, 0, 0, 0])
+    })
+  }
+)
+
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
+}
+
+/** A delayed suffix follows an endpoint whose inserted content was already removed. */
+function maskedEndpointHistory(): History {
+  const operations = [
+    ['insert', 0, 1],
+    ['insert', 1, 1],
+    ['insert', 0, 1],
+    ['remove', 0, 1],
+    ['insert', 1, 1],
+    ['remove', 3, 1],
+    ['insert', 0, 1],
+    ['remove', 0, 3],
+    ['insert', 0, 1],
+    ['insert', 0, 1],
+    ['insert', 0, 1, 1],
+  ] as const
+  return {
+    peers: 2,
+    operations: operations.map(([kind, index, width, value = 0]) => ({
+      author: 0,
+      kind: kind === 'insert' ? 0 : 1,
+      index,
+      width,
+      value,
+      delivery: 0,
+    })),
+    order: [1, 0, 0, 0, -1, 0, 0],
+  }
 }
 function history() {
   return fc.record({

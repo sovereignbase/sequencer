@@ -1,25 +1,27 @@
+import { writeModeThroughput } from './throughput-report.ts'
+import {
+  observeSnapshot,
+  GossipAccumulator,
+  writeLifecycleReport,
+  lifecycleSettings,
+  type LifecycleReport,
+  type SnapshotObservation,
+  type GossipObservation,
+} from './lifecycle-report.ts'
+import { sequenceCounts } from './sequence.ts'
+import type { RuntimeMemoryResult } from './types.ts'
 /** Shared measurement machinery for stable tuple indices, dictionary keys and scalar values. */
 import { strict as assert } from 'node:assert'
 import { arch, cpus, platform } from 'node:os'
-import { encode } from '@msgpack/msgpack'
-import { gzipSync } from 'node:zlib'
 import type { Sequence } from '../../dist/index.js'
 import {
   Projection,
   PeerProjection,
   resetRuntime,
-  measureRuntimeMemory,
+  measureSnapshotMemory,
 } from './runtime.ts'
 import { watch, synchronize, assertAccepted } from './transport.ts'
-import { writeReportFiles } from './report.ts'
-import {
-  runSource,
-  sourceLine,
-  updateReadme,
-  reportLink,
-  type RunSource,
-} from './readme.ts'
-import { memoryUnit } from './units.ts'
+import { runSource, type RunSource } from './readme.ts'
 import { measure } from './support.ts'
 
 type Mode = 'map' | 'tuple' | 'value'
@@ -29,12 +31,16 @@ type Point = {
   run: number
   size: number
   edits: number
+  scale: number
   metrics: Record<string, Metric>
   management: Record<string, number>
-  memoryBytes: number
-  documentBytes: number
-  gzipBytes: number
-  updateBytes: number
+  phase: 'up' | 'down' | 'history'
+  visibleFrames: number
+  retainedInsertions: number
+  editsSinceRestart: number
+  memory: RuntimeMemoryResult
+  sequence: SnapshotObservation
+  gossip: GossipObservation
 }
 type Sample = {
   run: number
@@ -139,46 +145,53 @@ function lifecycle(
   const model = new Map(Array.from({ length: size }, (_, at) => [at, at])),
     metrics: Record<string, Metric> = {},
     points: Point[] = [],
+    gossip = new GossipAccumulator(),
     checkpoints = new Set([
       0,
-      ...[100, 1000, 10000].filter((value) => value <= config.edits),
+      ...[1000, 5000, 10000, 15000, 20000, 25000].filter(
+        (value) => value <= config.edits
+      ),
       config.edits,
     ])
-  let updateBytes = 0,
-    updates = 0
+  let previousEdits = 0
   function checkpoint(edits: number) {
     assert.deepEqual(view(state), expected(mode, model, size))
     assert.deepEqual(view(peer), expected(mode, model, size))
     const footage = measure(() => state.footage()),
       snapshot = measure(() => state.sequence())
     retained = footage.result
-    const bytes = encode(snapshot.result),
-      gzipBytes = gzipSync(bytes, { level: 9 }).byteLength
+    const representation = observeSnapshot(snapshot.result, (decoded) =>
+      create(mode, size, 1, decoded)
+    )
     state.destroy()
     peer.destroy()
-    resetRuntime()
     const recreated = measure(() => create(mode, size, 1, snapshot.result))
     state = recreated.result
     peer = create(mode, size, 2, snapshot.result, true)
     watch(state)
     watch(peer)
-    const memoryBytes = measureRuntimeMemory().bytes
     assert.deepEqual(view(state), expected(mode, model, size))
     points.push({
       run,
       size,
       edits,
+      scale: edits,
+      phase: 'history',
+      visibleFrames: state.length,
+      retainedInsertions: sequenceCounts(snapshot.result[1])
+        .retainedInsertionCount,
+      editsSinceRestart: edits - previousEdits,
+      memory: measureSnapshotMemory(mode, snapshot.result, size),
+      sequence: representation,
+      gossip: gossip.snapshot(),
       metrics: structuredClone(metrics),
       management: {
         create: recreated.nanoseconds,
         sequence: snapshot.nanoseconds,
         footage: footage.nanoseconds,
       },
-      memoryBytes,
-      documentBytes: bytes.byteLength,
-      gzipBytes,
-      updateBytes: updates ? updateBytes / updates : 0,
     })
+    previousEdits = edits
   }
   try {
     checkpoint(0)
@@ -209,14 +222,13 @@ function lifecycle(
         else if (kind === 4) peer.insert({ value: valueInput, at: index })
         else peer.replace({ value: valueInput, start: index, end: until })
         const packets = watch(peer).outgoing.splice(0)
+        for (const packet of packets) gossip.observe(packet)
         assert.equal(packets.length, 1)
         add(
           metrics,
           operation,
           measure(() => state.apply(packets[0])).nanoseconds
         )
-        updateBytes += encode(packets[0]).byteLength
-        ++updates
       } else {
         add(
           metrics,
@@ -227,20 +239,150 @@ function lifecycle(
             else state.replace({ value: valueInput, start: index, end: until })
           }).nanoseconds
         )
-        for (const packet of watch(state).outgoing) {
-          updateBytes += encode(packet).byteLength
-          ++updates
-        }
       }
       if (kind === 0 || kind === 3) model.delete(at)
       else model.set(at, value)
-      synchronize(state, peer)
+      synchronize(state, peer, gossip.observe)
       const read = measure(() =>
         state.frame(mode === 'value' ? undefined : { at })
       )
       add(metrics, 'frame.random', read.nanoseconds)
       assert.equal(read.result, model.get(at))
       if (checkpoints.has(step + 1)) checkpoint(step + 1)
+    }
+    return points
+  } finally {
+    state.destroy()
+    peer.destroy()
+  }
+}
+
+/** Map cardinality grows and shrinks; its history is acknowledged by both Actors. */
+function mapLifecycle(run: number, config: Config): Point[] {
+  resetRuntime()
+  const maximum = Math.max(...config.sizes),
+    scales = new Set([
+      0,
+      ...[1000, 5000, 10000, 15000, 20000, 25000].filter((n) => n <= maximum),
+      maximum,
+    ]),
+    points: Point[] = [],
+    keys: number[] = [],
+    model = new Map<number, number>()
+  let state = create('map', maximum),
+    peer = create('map', maximum, 2, state.sequence(), true),
+    metrics: Record<string, Metric> = {},
+    gossip = new GossipAccumulator(),
+    edits = 0,
+    previousEdits = 0
+  watch(state)
+  watch(peer)
+  state.merge(peer.sequence())
+  synchronize(state, peer)
+  const sync = () => synchronize(state, peer, gossip.observe)
+  function checkpoint(phase: 'up' | 'down') {
+    assert.deepEqual(view(state), model)
+    assert.deepEqual(view(peer), model)
+    const footage = measure(() => state.footage()),
+      snapshot = measure(() => state.sequence())
+    retained = footage.result
+    const representation = observeSnapshot(snapshot.result, (decoded) =>
+      create('map', maximum, 1, decoded)
+    )
+    state.destroy()
+    peer.destroy()
+    const recreated = measure(() => create('map', maximum, 1, snapshot.result))
+    state = recreated.result
+    peer = create('map', maximum, 2, snapshot.result, true)
+    watch(state)
+    watch(peer)
+    points.push({
+      run,
+      size: maximum,
+      edits,
+      scale: keys.length,
+      phase,
+      visibleFrames: state.length,
+      retainedInsertions: sequenceCounts(snapshot.result[1])
+        .retainedInsertionCount,
+      editsSinceRestart: edits - previousEdits,
+      metrics: structuredClone(metrics),
+      management: {
+        create: recreated.nanoseconds,
+        sequence: snapshot.nanoseconds,
+        footage: footage.nanoseconds,
+      },
+      memory: measureSnapshotMemory('map', snapshot.result),
+      sequence: representation,
+      gossip: gossip.snapshot(),
+    })
+    previousEdits = edits
+    assert.deepEqual(view(state), model)
+  }
+  function editExisting(step: number) {
+    if (!keys.length) return
+    const key = keys[(Math.imul(step + 1, 2654435761) >>> 0) % keys.length],
+      value = maximum + step
+    add(
+      metrics,
+      'replace.random',
+      measure(() => state.replace({ value, start: key })).nanoseconds
+    )
+    edits++
+    model.set(key, value)
+    sync()
+    peer.replace({ value: value + 1, start: key })
+    const packets = watch(peer).outgoing.splice(0)
+    assert.equal(packets.length, 1)
+    gossip.observe(packets[0])
+    add(
+      metrics,
+      'apply.replace',
+      measure(() => state.apply(packets[0])).nanoseconds
+    )
+    edits++
+    model.set(key, value + 1)
+    sync()
+    const read = measure(() => state.frame({ at: key }))
+    add(metrics, 'frame.random', read.nanoseconds)
+    assert.equal(read.result, model.get(key))
+  }
+  try {
+    checkpoint('up')
+    for (let at = 0; at < maximum; at++) {
+      if (at % 2 === 0) add(metrics, 'insert', measure(() => state.insert({ value: at, at })).nanoseconds)
+      else {
+        peer.insert({ value: at, at })
+        const packets = watch(peer).outgoing.splice(0)
+        assert.equal(packets.length, 1); gossip.observe(packets[0])
+        add(metrics, 'apply.insert', measure(() => state.apply(packets[0])).nanoseconds)
+      }
+      edits++
+      keys.push(at)
+      model.set(at, at)
+      sync()
+      editExisting(at)
+      if (scales.has(keys.length)) checkpoint('up')
+    }
+    metrics = {}
+    gossip = new GossipAccumulator()
+    for (let step = 0; keys.length; step++) {
+      const at = (Math.imul(step + 1, 2654435761) >>> 0) % keys.length,
+        key = keys[at]
+      if (step % 2 === 0) add(metrics, 'remove', measure(() => state.remove({ start: key })).nanoseconds)
+      else {
+        peer.remove({ start: key })
+        const packets = watch(peer).outgoing.splice(0)
+        assert.equal(packets.length, 1); gossip.observe(packets[0])
+        add(metrics, 'apply.remove', measure(() => state.apply(packets[0])).nanoseconds)
+      }
+      edits++
+      model.delete(key)
+      keys[at] = keys[keys.length - 1]
+      keys.pop()
+      sync()
+      editExisting(maximum + step)
+      if (scales.has(keys.length)) checkpoint('down')
     }
     return points
   } finally {
@@ -410,89 +552,44 @@ function throughput(
   return samples
 }
 
-/** Reports each mode separately; memory units follow the largest result in that table. */
-function render(report: Report, summary = false): string {
-  const median = (values: number[]) => {
-      const a = values.toSorted((x, y) => x - y)
-      return (a[(a.length - 1) >>> 1] + a[a.length >>> 1]) / 2
-    },
-    unit = memoryUnit(report.lifecycle.map((point) => point.memoryBytes)),
-    lines = [sourceLine(report), '', `${report.runs} runs; median results.`, '']
-  if (report.lifecycle.length) {
-    lines.push(
-      '#### Lifecycle checkpoints',
-      '',
-      `| Indices / keys | Edits | Create ops/s | Sequence ops/s | Footage ops/s | Estimated ${unit.label} | Snapshot KiB | gzip KiB | Mean update KiB |`,
-      '| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
-    )
-    for (const key of new Set(
-      report.lifecycle.map((point) => `${point.size}/${point.edits}`)
-    )) {
-      const rows = report.lifecycle.filter(
-        (point) => `${point.size}/${point.edits}` === key
-      )
-      lines.push(
-        `| ${key.replace('/', ' | ')} | ${['create', 'sequence', 'footage'].map((operation) => Math.round(1e9 / median(rows.map((point) => point.management[operation]))).toLocaleString('en-US')).join(' | ')} | ${unit.format(median(rows.map((point) => point.memoryBytes)))} | ${(['documentBytes', 'gzipBytes', 'updateBytes'] as const).map((field) => (median(rows.map((point) => point[field])) / 1024).toFixed(2)).join(' | ')} |`
-      )
-    }
-    if (!summary)
-      lines.push(
-        '',
-        '#### Average throughput from 0 to checkpoint',
-        '',
-        '| Indices / keys | Edits | Operation | ops/s |',
-        '| ---: | ---: | --- | ---: |'
-      )
-    if (!summary)
-      for (const key of new Set(
-        report.lifecycle
-          .filter((point) => point.edits)
-          .map((point) => `${point.size}/${point.edits}`)
-      )) {
-        const rows = report.lifecycle.filter(
-          (point) => `${point.size}/${point.edits}` === key
-        )
-        for (const operation of Object.keys(rows[0].metrics))
-          lines.push(
-            `| ${key.replace('/', ' | ')} | ${operation} | ${Math.round(median(rows.map((point) => (point.metrics[operation].calls * 1e9) / point.metrics[operation].nanoseconds))).toLocaleString('en-US')} |`
-          )
-      }
+/** Stable modes share the ordered modes' checkpoint tables and graph schema. */
+function normalizedLifecycle(report: Report): LifecycleReport {
+  return {
+    schemaVersion: 1,
+    suite: 'lifecycle',
+    generatedAt: report.generatedAt,
+    run: report.run,
+    mode: report.mode,
+    scaleUnit: report.mode === 'map' ? 'visible-entries' : 'edits',
+    runs: report.runs,
+    environment: report.environment,
+    settings: lifecycleSettings,
+    checkpoints: report.lifecycle.map((point) => ({
+      run: point.run,
+      phase: point.phase,
+      scale: point.scale,
+      capacity: report.mode === 'map' ? null : point.size,
+      frameCount: point.visibleFrames,
+      retainedInsertions: point.retainedInsertions,
+      editsSinceRestart: point.editsSinceRestart,
+      editing: Object.fromEntries(
+        Object.entries(point.metrics).map(([name, value]) => [
+          report.mode === 'value' ? name.replace(/\.random$/, '') : name,
+          { count: value.calls, totalNanoseconds: value.nanoseconds },
+        ])
+      ),
+      management: Object.fromEntries(
+        Object.entries(point.management).map(([name, value]) => [
+          name,
+          { count: 1, totalNanoseconds: value },
+        ])
+      ),
+      sequence: point.sequence,
+      gossip: point.gossip,
+      memory: point.memory,
+    })),
   }
-  if (report.throughput.length) {
-    lines.push(
-      '',
-      '#### Independent throughput',
-      '',
-      '| Indices / keys | Operation | ops/s |',
-      '| ---: | --- | ---: |'
-    )
-    for (const key of new Set(
-      report.throughput
-        .filter(
-          (sample) =>
-            !summary ||
-            [
-              'create.sequence',
-              'sequence',
-              'footage',
-              'frame.random',
-              'replace.random',
-              'apply.replace',
-            ].includes(sample.operation)
-        )
-        .map((sample) => `${sample.size}/${sample.operation}`)
-    ))
-      lines.push(
-        `| ${key.replace('/', ' | ')} | ${Math.round(median(report.throughput.filter((sample) => `${sample.size}/${sample.operation}` === key).map((sample) => (sample.calls * 1000) / sample.milliseconds))).toLocaleString('en-US')} |`
-      )
-  }
-  lines.push(
-    '',
-    `Measured on ${report.environment}. Lifecycle checkpoints compact, destroy and recreate both peers. Memory estimates cover one instance's native allocation and JS containers; application payload contents and the separate peer runtime are excluded. Peer authoring, synchronization, encoding and explicit JS process garbage collection are outside API timings.`
-  )
-  return lines.join('\n') + '\n'
 }
-
 export async function runStableMode(
   mode: Mode,
   sizes: number[],
@@ -501,7 +598,7 @@ export async function runStableMode(
   const config: Config = {
       runs: 3,
       sizes,
-      edits: 10000,
+      edits: 25000,
       calls: 4096,
       minimum: 10,
       suite,
@@ -521,6 +618,8 @@ export async function runStableMode(
     else if (args[at] === '--no-output') config.output = null
     else throw new TypeError(`Unknown ${mode} benchmark option: ${args[at]}`)
   }
+  if (!args.includes('--output') && !args.includes('--no-output'))
+    config.output = `benchmark/.results/${mode}${config.suite === 'both' ? '' : '-' + config.suite}.json`
   if (
     ![
       config.runs,
@@ -550,18 +649,60 @@ export async function runStableMode(
   }
   for (let run = 1; run <= config.runs; ++run)
     for (const size of config.sizes) {
-      if (config.suite !== 'throughput')
+      if (
+        mode === 'map' &&
+        size === config.sizes[0] &&
+        config.suite !== 'throughput'
+      )
+        report.lifecycle.push(...mapLifecycle(run, config))
+      if (mode !== 'map' && config.suite !== 'throughput')
         report.lifecycle.push(...lifecycle(mode, size, run, config))
       if (config.suite !== 'lifecycle')
         report.throughput.push(...throughput(mode, size, run, config))
       console.log(`${mode}: run ${run}/${config.runs}, ${size} indices / keys`)
     }
-  const paths = await writeReportFiles(config.output, report, render(report))
-  if (paths) {
-    await updateReadme(
-      mode === 'tuple' ? 'tuple:lifecycle' : `${mode}:benchmarks`,
-      `${render(report, true)}\n[Full ${mode} results](${reportLink(paths.markdownPath)}).\n`
+  if (config.output === null) return
+  if (report.lifecycle.length) {
+    const normalized = normalizedLifecycle(report)
+    const path = config.output.replace(
+      /(\.json)?$/i,
+      config.suite === 'both' ? '-lifecycle.json' : '.json'
     )
-    console.log(paths.markdownPath)
+    await writeLifecycleReport(
+      normalized,
+      path,
+      mode === 'tuple' ? 'tuple:lifecycle' : mode + ':benchmarks'
+    )
+  }
+  if (report.throughput.length) {
+    const path = config.output.replace(
+      /(\.json)?$/i,
+      config.suite === 'both' ? '-throughput.json' : '.json'
+    )
+    await writeModeThroughput(
+      {
+        schemaVersion: 1,
+        suite: 'throughput',
+        mode,
+        generatedAt: report.generatedAt,
+        run: report.run,
+        environment: report.environment,
+        runs: report.runs,
+        settings: {
+          applicationValidation: false,
+          attachments: false,
+          batchFor: null,
+        },
+        samples: report.throughput.map((sample) => ({
+          run: sample.run,
+          scale: sample.size,
+          frameCount: sample.size,
+          operation: sample.operation,
+          calls: sample.calls,
+          totalNanoseconds: sample.milliseconds * 1e6,
+        })),
+      },
+      path
+    )
   }
 }

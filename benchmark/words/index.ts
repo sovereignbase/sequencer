@@ -28,6 +28,7 @@ const operations = [
 export type Workload = (typeof workloads)[number]
 export type Operation = (typeof operations)[number]
 export type Report = RunSource & {
+  settings: { applicationValidation: false; attachments: false; batchFor: null }
   environment: string
   runs: number
   edits: number
@@ -244,6 +245,11 @@ async function main() {
     )
   const report: Report = {
     ...runSource(),
+    settings: {
+      applicationValidation: false,
+      attachments: false,
+      batchFor: null,
+    },
     environment: `Node ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`,
     runs,
     edits,
@@ -288,10 +294,17 @@ async function main() {
       }
   const paths = await writeReportFiles(output, report, render(report))
   if (paths) {
-    await updateReadme(
-      'words:benchmarks',
-      `${render(report, true)}\n[Full Cues results](${reportLink(paths.markdownPath)}).\n`
-    )
+    for (const mode of new Set(report.space.map((sample) => sample.mode))) {
+      const selected = {
+        ...report,
+        samples: report.samples.filter((sample) => sample.mode === mode),
+        space: report.space.filter((sample) => sample.mode === mode),
+      }
+      await updateReadme(
+        `${mode}:words`,
+        `${render(selected, true)}\n[Full Cues results](${reportLink(paths.markdownPath)}).\n`
+      )
+    }
     console.log(paths.markdownPath)
   }
 }

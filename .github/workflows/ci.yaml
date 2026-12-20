@@ -112,12 +112,7 @@ jobs:
 
       - run: npm run configure:wasm
       - run: npm test
-      - run: npm run bench
-      - run: npm run bench:tuple
-      - run: npm run bench:text
-      - run: npm run bench:words
-      - run: npm run bench:batch
-      - run: npm run bench:attachments
+      - run: npm run bench:all
 
       - name: Format generated README
         if: always()

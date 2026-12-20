@@ -350,12 +350,22 @@ function mapLifecycle(run: number, config: Config): Point[] {
   try {
     checkpoint('up')
     for (let at = 0; at < maximum; at++) {
-      if (at % 2 === 0) add(metrics, 'insert', measure(() => state.insert({ value: at, at })).nanoseconds)
+      if (at % 2 === 0)
+        add(
+          metrics,
+          'insert',
+          measure(() => state.insert({ value: at, at })).nanoseconds
+        )
       else {
         peer.insert({ value: at, at })
         const packets = watch(peer).outgoing.splice(0)
-        assert.equal(packets.length, 1); gossip.observe(packets[0])
-        add(metrics, 'apply.insert', measure(() => state.apply(packets[0])).nanoseconds)
+        assert.equal(packets.length, 1)
+        gossip.observe(packets[0])
+        add(
+          metrics,
+          'apply.insert',
+          measure(() => state.apply(packets[0])).nanoseconds
+        )
       }
       edits++
       keys.push(at)
@@ -369,12 +379,22 @@ function mapLifecycle(run: number, config: Config): Point[] {
     for (let step = 0; keys.length; step++) {
       const at = (Math.imul(step + 1, 2654435761) >>> 0) % keys.length,
         key = keys[at]
-      if (step % 2 === 0) add(metrics, 'remove', measure(() => state.remove({ start: key })).nanoseconds)
+      if (step % 2 === 0)
+        add(
+          metrics,
+          'remove',
+          measure(() => state.remove({ start: key })).nanoseconds
+        )
       else {
         peer.remove({ start: key })
         const packets = watch(peer).outgoing.splice(0)
-        assert.equal(packets.length, 1); gossip.observe(packets[0])
-        add(metrics, 'apply.remove', measure(() => state.apply(packets[0])).nanoseconds)
+        assert.equal(packets.length, 1)
+        gossip.observe(packets[0])
+        add(
+          metrics,
+          'apply.remove',
+          measure(() => state.apply(packets[0])).nanoseconds
+        )
       }
       edits++
       model.delete(key)

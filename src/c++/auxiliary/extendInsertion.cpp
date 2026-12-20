@@ -42,9 +42,9 @@ Word Projection::extend(Index origin, Word count, Word content, Word source_star
   const auto next = strips.right[last];
   // An intact visible endpoint can grow in place. Existing children or interior
   // fragmentation require replay through the same anchor placement used for normal history.
-  if ((!next || (!original.fragmented &&
-                 !contains_anchor(original.coordinates, strips.identity[next].coordinates, 0,
-                                  end))) &&
+  if ((!next ||
+       (!original.fragmented &&
+        !contains_anchor(original.coordinates, strips.identity[next].coordinates, 0, end))) &&
       strips.fragment_diff[last] > 0 &&
       strips.fragment_start[last] + Word(strips.fragment_diff[last]) == end) {
     const auto at =

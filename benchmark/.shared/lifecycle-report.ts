@@ -7,7 +7,6 @@ import type { Mode } from '../../dist/index.js'
 import type { RuntimeMemoryResult } from './types.ts'
 import { writeReportFiles } from './report.ts'
 import { updateReadme } from './readme.ts'
-import { measureBundles } from './bundle.ts'
 
 /** Raw counters remain additive; rates are derived only when presenting results. */
 export type Timing = { count: number; totalNanoseconds: number }
@@ -284,21 +283,5 @@ export async function writeLifecycleReport(
   const paths = await writeReportFiles(path, report, markdown)
   if (!paths) return null
   await updateReadme(marker, markdown)
-  const bundles = await measureBundles()
-  await updateReadme(
-    'bundle:benchmarks',
-    [
-      '### Moderate bundle size',
-      '',
-      '| Format | Raw KiB | Minified KiB | Minified + gzip KiB |',
-      '| --- | ---: | ---: | ---: |',
-      ...(['ESM', 'CommonJS'] as const).map(
-        (format) =>
-          `| ${format} | ${[bundles[format].rawBytes, bundles[format].minifiedBytes, bundles[format].gzipBytes].map((bytes) => (bytes / 1024).toFixed(2)).join(' | ')} |`
-      ),
-      '',
-      'Both bundles include WASM. Terser uses three compression passes; gzip uses level 9.',
-    ].join('\n')
-  )
   return paths
 }

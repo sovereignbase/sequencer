@@ -6,20 +6,23 @@
 
 # Sequencer
 
-Sequencer provides a total order guarantee for distributed editing. It allows independently operating actors to make concurrent edits and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
+Sequencer provides a total order guarantee for distributed editing. It allows independently operating agents to make concurrent edits and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
 
-<!-- BEGIN GENERATED:bundle:benchmarks -->
+<!-- BEGIN GENERATED:benchmark:bundle -->
 
 ### Moderate bundle size
 
-| Format   | Raw KiB | Minified KiB | Minified + gzip KiB |
-| -------- | ------: | -----------: | ------------------: |
-| ESM      |  221.05 |       168.44 |               59.52 |
-| CommonJS |  221.41 |       172.28 |               59.92 |
+| Format   | bundle kB | min kB | min + gzip kB |
+| -------- | --------: | -----: | ------------: |
+| ESM      |    226.35 | 177.69 |         61.69 |
+| CommonJS |    226.73 | 177.86 |         61.82 |
 
-Both bundles include WASM. Terser uses three compression passes; gzip uses level 9.
+All measurements include WASM. Bundled and minified using tsdown.
+Reproduce with `npm run bench:bundle`.
 
-<!-- END GENERATED:bundle:benchmarks -->
+20 December 2026, 15:17 UTC · local run
+
+<!-- END GENERATED:benchmark:bundle -->
 
 ## Contents
 
@@ -82,7 +85,7 @@ a binary-aware serializer or structured clone.
 
 <!-- BEGIN GENERATED:map:benchmarks -->
 
-2026-12-20T14:31:55.146Z · local run
+20 December 2026, 14:31 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -189,7 +192,7 @@ API timings use a persistent Wasm singleton and exclude peer synchronization, co
 
 <!-- BEGIN GENERATED:map:throughput -->
 
-2026-12-20T14:32:06.754Z · local run
+20 December 2026, 14:32 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
@@ -230,7 +233,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:map:words -->
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 14:35 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
@@ -300,7 +303,7 @@ a binary-aware serializer or structured clone.
 
 <!-- BEGIN GENERATED:projection:benchmarks -->
 
-2026-12-20T14:25:40.055Z · local run
+20 December 2026, 14:25 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -423,7 +426,7 @@ API timings use a persistent Wasm singleton and exclude peer synchronization, co
 
 <!-- BEGIN GENERATED:list:throughput -->
 
-2026-12-20T14:28:53.178Z · local run
+20 December 2026, 14:28 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
@@ -479,7 +482,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:list:words -->
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 14:35 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
@@ -568,7 +571,7 @@ a binary-aware serializer or structured clone.
 
 <!-- BEGIN GENERATED:text:lifecycle -->
 
-2026-12-20T14:30:49.268Z · local run
+20 December 2026, 14:30 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -691,7 +694,7 @@ API timings use a persistent Wasm singleton and exclude peer synchronization, co
 
 <!-- BEGIN GENERATED:text:benchmarks -->
 
-2026-12-20T14:33:17.062Z · local run
+20 December 2026, 14:33 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs; median throughput in ops/s. Sizes are UTF-16 code units.
@@ -738,7 +741,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:text:throughput -->
 
-2026-12-20T14:31:54.223Z · local run
+20 December 2026, 14:31 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
@@ -794,7 +797,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:text:words -->
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 14:35 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
@@ -816,7 +819,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:batch:benchmarks -->
 
-2026-12-20T14:36:39.364Z · local run
+20 December 2026, 14:36 UTC · local run
 Text mode. Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**. Grouping follows the delivery column.
 
 3 runs, 6,000 edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.
@@ -854,7 +857,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:attachments:benchmarks -->
 
-2026-12-20T14:37:02.254Z · local run
+20 December 2026, 14:37 UTC · local run
 Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachment settings are shown per case.
 
 3 runs; median throughput in ops/s. One attachment value per range, not per Frame.
@@ -946,7 +949,7 @@ a binary-aware serializer or structured clone.
 
 <!-- BEGIN GENERATED:tuple:throughput -->
 
-2026-12-20T14:32:44.161Z · local run
+20 December 2026, 14:32 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
@@ -984,7 +987,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:tuple:lifecycle -->
 
-2026-12-20T14:32:20.002Z · local run
+20 December 2026, 14:32 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -1197,7 +1200,7 @@ API timings use a persistent Wasm singleton and exclude peer synchronization, co
 
 <!-- BEGIN GENERATED:tuple:words -->
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 14:35 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
@@ -1261,7 +1264,7 @@ a binary-aware serializer or structured clone.
 
 <!-- BEGIN GENERATED:value:benchmarks -->
 
-2026-12-20T14:33:00.522Z · local run
+20 December 2026, 14:33 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
@@ -1327,7 +1330,7 @@ API timings use a persistent Wasm singleton and exclude peer synchronization, co
 
 <!-- BEGIN GENERATED:value:throughput -->
 
-2026-12-20T14:33:09.760Z · local run
+20 December 2026, 14:33 UTC · local run
 
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 3 runs; actual call-weighted throughput, in ops/s. Each case starts from its own warmed fixture.
@@ -1366,7 +1369,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 <!-- BEGIN GENERATED:value:words -->
 
-2026-12-20T14:35:51.840Z · local run
+20 December 2026, 14:35 UTC · local run
 Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
 
 3 runs, 6,000 edits. Median results.
@@ -1400,7 +1403,7 @@ Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-20T13:37:58.186Z · local run
+20 December 2026, 13:37 UTC · local run
 
 The latest verification passed 615 Vitest tests and 342 compatibility checks.
 The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
@@ -1409,7 +1412,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-20T13:37:58.200Z · local run
+20 December 2026, 13:37 UTC · local run
 
 Runtimes covered by the latest compatibility verification:
 

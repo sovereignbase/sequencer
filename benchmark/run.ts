@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process'
 
 const suites = [
+  ['benchmark/bundle/index.ts'],
   ['benchmark/index.ts', '--mode', 'list', '--suite', 'lifecycle'],
   ['benchmark/index.ts', '--mode', 'list', '--suite', 'throughput'],
   ['benchmark/index.ts', '--mode', 'text', '--suite', 'lifecycle'],

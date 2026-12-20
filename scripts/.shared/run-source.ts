@@ -14,8 +14,20 @@ export function runSource(): RunSource {
 
 /** Compact date and origin used by README and Markdown reports. */
 export function sourceLine(source: Partial<RunSource>): string {
+  const date = source.generatedAt ? new Date(source.generatedAt) : undefined
   return [
-    source.generatedAt,
+    date &&
+      `${date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })}, ${date.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+        timeZone: 'UTC',
+      })} UTC`,
     source.run ? `[CI run](${source.run})` : 'local run',
   ]
     .filter(Boolean)

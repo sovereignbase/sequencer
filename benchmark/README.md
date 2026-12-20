@@ -2,6 +2,9 @@
 
 Each mode reports its public API through lifecycle checkpoints and independent throughput tests.
 
+`npm run bench:bundle` measures [bundle size](bundle/README.md) separately.
+`npm run bench:all` runs it once before the mode benchmarks.
+
 | Mode  | Lifecycle                       | Throughput                       |
 | ----- | ------------------------------- | -------------------------------- |
 | Map   | `npm run bench:map:lifecycle`   | `npm run bench:map:throughput`   |

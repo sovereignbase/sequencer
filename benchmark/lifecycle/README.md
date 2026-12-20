@@ -137,13 +137,13 @@ The default run count is three and the default maximum is 25,000 visible
 Strips. JSON and Markdown reports are written to
 `benchmark/.results/lifecycle.{json,md}` unless `--no-output` is supplied.
 
-Writing the lifecycle report also updates the README's raw and minified bundle sizes,
-checkpoint throughput, encoded Sequence sizes, and memory tables. Those tables
+Writing the lifecycle report updates the README's checkpoint throughput,
+encoded Sequence sizes, and memory tables. Those tables
 use growth and shrinkage checkpoints and arithmetic means of independent run observations.
 Shrinkage rates exclude growth-phase calls and timings.
 Checkpoint headers show Strip counts and the mean visible Frame count across runs.
-Bundle sizes include WASM and use Terser with three compression passes.
-Bundle and encoded sizes use KiB (1,024 bytes). Memory tables select B, KiB or MiB from their largest observation.
+Bundle size is measured separately by `npm run bench:bundle`.
+Encoded sizes use KiB (1,024 bytes). Memory tables select B, KiB or MiB from their largest observation.
 The memory tables show only the
 isolated instance's library estimate. The full report retains individual runs
 and distinguishes runtime memory from the exported Sequence representation.

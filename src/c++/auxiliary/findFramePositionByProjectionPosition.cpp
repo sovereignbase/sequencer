@@ -72,8 +72,7 @@ Word Projection::find_frame(Word position, bool for_insertion) {
              strips.identity[c].coordinates.session ||
          strips.identity[strips.left[m]].coordinates.start != strips.identity[c].coordinates.start);
     if ((original_zero || adjoining_mask || strips.fragment_start[c] == 0 ||
-         strips.identity[m].coordinates.anchor_session !=
-             strips.identity[c].coordinates.session ||
+         strips.identity[m].coordinates.anchor_session != strips.identity[c].coordinates.session ||
          strips.identity[m].coordinates.anchor_start != strips.identity[c].coordinates.start) &&
         mask && strips.identity[m].coordinates.diff < 0) {
       after = original_zero ? 0 : magnitude(strips.fragment_diff[m]);

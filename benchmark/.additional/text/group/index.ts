@@ -11,12 +11,7 @@ import {
 } from '../../../.shared/runtime.ts'
 import { Random, deriveSeed, seedFromString } from '../../../.shared/support.ts'
 import { writeReportFiles } from '../../../.shared/report.ts'
-import {
-  reportLink,
-  runSource,
-  updateReadme,
-  type RunSource,
-} from '../../../.shared/readme.ts'
+import { runSource, type RunSource } from '../../../.shared/readme.ts'
 import type {
   Gossip,
   Projection as PublicProjection,
@@ -347,15 +342,8 @@ async function main() {
         console.log(`Batch benchmark: run ${run}/${runs}, ${workload}, ${mode}`)
       }
     }
-  if (output) {
-    const files = await writeReportFiles(output, report, render(report))
-    if (files) {
-      await updateReadme(
-        'batch:benchmarks',
-        `${render(report, true)}\n[Full batch results](${reportLink(files.markdownPath)}).\n`
-      )
-      console.log(files.markdownPath)
-    }
-  } else console.log(render(report))
+  const paths = await writeReportFiles(output, report, render(report))
+  if (paths) console.log(paths.markdownPath)
+  else console.log(render(report))
 }
 await main()

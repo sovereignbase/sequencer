@@ -15,6 +15,6 @@ authors use a separate Wasm instance. It includes native allocations and JS
 array slots, including Footage arrays, excluding referenced payload contents.
 Update bytes are averaged per author.
 
-`npm run bench:additional:text:group` writes JSON and Markdown under `benchmark/.results` and
-refreshes its README result block with the same local/CI provenance as other
-benchmarks. Use `--runs`, `--edits`, `--output` or `--no-output` for local runs.
+`npm run bench:additional:text:group` writes JSON and Markdown under
+`benchmark/.results/additional/text/group.*`. Use `--runs`, `--edits`, `--output`
+or `--no-output` for local runs.

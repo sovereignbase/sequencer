@@ -14,7 +14,6 @@ import { watch, assertAccepted } from '../../../.shared/transport.ts'
 import { writeReportFiles } from '../../../.shared/report.ts'
 import { render } from './report.ts'
 import { runSource, type RunSource } from '../../../.shared/readme.ts'
-import { updateTextReadme } from './readme.ts'
 
 export type Representation = 'list' | 'text'
 export type Sample = {
@@ -360,7 +359,6 @@ async function main() {
       }
   const paths = await writeReportFiles(output, report, render(report))
   if (paths) {
-    await updateTextReadme(report, paths.markdownPath)
     console.log(paths.markdownPath)
   }
 }

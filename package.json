@@ -96,7 +96,8 @@
     "bench:additional:tuple:throughput": "npm run build:ts && node --expose-gc benchmark/.additional/tuple/throughput/index.ts",
     "bench:additional:value:cues": "npm run build:ts && node --expose-gc benchmark/.additional/value/cues/index.ts",
     "bench:additional:value:lifecycle": "npm run build:ts && node --expose-gc benchmark/.additional/value/lifecycle/index.ts",
-    "bench:additional:value:throughput": "npm run build:ts && node --expose-gc benchmark/.additional/value/throughput/index.ts"
+    "bench:additional:value:throughput": "npm run build:ts && node --expose-gc benchmark/.additional/value/throughput/index.ts",
+    "bench:lifecycle:readme": "node benchmark/lifecycle/readme.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

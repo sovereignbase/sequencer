@@ -106,7 +106,7 @@ describe('Projection.constructor() invalid options', () => {
     'rejects incomplete configuration %s',
     (config) => {
       expect(() => new Projection(config as never)).toThrowError(
-        expect.objectContaining({ code: 'INVALID_CONFIGURATION' })
+        expect.objectContaining({ code: 'CALLER_ERROR' })
       )
     }
   )
@@ -116,7 +116,7 @@ describe('Projection.constructor() invalid options', () => {
     (mode) => {
       expect(
         () => new Projection({ mode, actorID: 1, isValidFootage: 1 as never })
-      ).toThrowError(expect.objectContaining({ code: 'INVALID_CONFIGURATION' }))
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
     }
   )
 
@@ -128,7 +128,7 @@ describe('Projection.constructor() invalid options', () => {
           actorID: 1,
           isValidFootage: (() => true) as never,
         })
-    ).toThrowError(expect.objectContaining({ code: 'INVALID_CONFIGURATION' }))
+    ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
   })
 
   it.each(['tuple', 'value'] as const)(
@@ -136,7 +136,7 @@ describe('Projection.constructor() invalid options', () => {
     (mode) => {
       expect(
         () => new Projection({ mode, actorID: 1, attachments: {} } as never)
-      ).toThrowError(expect.objectContaining({ code: 'INVALID_CONFIGURATION' }))
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
     }
   )
 
@@ -150,7 +150,7 @@ describe('Projection.constructor() invalid options', () => {
             actorID: 1,
             attachments: attachments as never,
           })
-      ).toThrowError(expect.objectContaining({ code: 'INVALID_CONFIGURATION' }))
+      ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
     }
   )
 })

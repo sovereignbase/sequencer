@@ -75,8 +75,10 @@ Cues bytes by phase and retained-entry count after each call, pooled across runs
 Warmup is excluded; file I/O runs after measurement. Summary uses these exact
 samples once all mode reports provide them; older results retain interval means.
 `--output <path>` changes the destination; all-mode runs append the mode name.
-`--no-output` leaves reports untouched. These lifecycle runs do not edit the
-package README. `--help` lists the controls.
+`--no-output` leaves reports and the package README untouched. Saved runs also
+update the mode's README throughput tables. `npm run bench:lifecycle:readme`
+refreshes those tables from saved results without running measurements.
+`--help` lists the controls.
 
 JSON retains phases, raw call counts, nanoseconds and per-run observations for
 graphs. Tables separate scale up and scale down and use the arithmetic mean of

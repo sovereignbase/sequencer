@@ -1,10 +1,11 @@
 import { writeReportFiles } from '../../.shared/report.ts'
-import { render } from './readme.ts'
+import { render, renderRates } from './readme.ts'
+import { updateReadme } from '../../.shared/readme.ts'
 import type { Report } from './types.ts'
 import type { EditingTrace } from './editing.ts'
 import { basename, resolve } from 'node:path'
 
-/** JSON and Markdown use the same observations; no package README is modified. */
+/** Saved reports and the mode's README table use the same lifecycle observations. */
 export async function writeReport(
   report: Report,
   output: string | null,
@@ -18,6 +19,11 @@ export async function writeReport(
   const markdown = render(report)
   console.log(markdown)
   const paths = await writeReportFiles(output, report, markdown)
-  if (paths)
+  if (paths) {
+    await updateReadme(
+      `benchmark:lifecycle:${report.mode}`,
+      renderRates(report)
+    )
     console.log(`JSON: ${paths.jsonPath}\nMarkdown: ${paths.markdownPath}`)
+  }
 }

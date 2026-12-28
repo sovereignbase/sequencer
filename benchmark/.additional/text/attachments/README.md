@@ -16,5 +16,5 @@ storage and JS array slots, including Footage arrays, excluding referenced
 Footage and attachment payload contents.
 Snapshots are hydrated and checked before measurement.
 
-JSON and Markdown reports are written to `benchmark/.results/additional/text/attachments.*`;
-the README attachment block updates from the same results, locally and in CI.
+JSON and Markdown reports are written to
+`benchmark/.results/additional/text/attachments.*`.

@@ -24,6 +24,5 @@ These estimates do not measure the JS engine's physical string representation.
 
 Options: `--runs 3`, `--sizes 1024,65536,1048576`,
 `--representations list,text`, `--output <path>`, `--no-output`.
-Reports default to `.results/text.{json,md}` and update the README's large-string
-block with local/CI provenance. Text lifecycle and throughput have separate
-commands and result blocks; see [all benchmarks](../README.md).
+Reports default to `benchmark/.results/additional/text/large-text.{json,md}`.
+See [all additional benchmarks](../../README.md).

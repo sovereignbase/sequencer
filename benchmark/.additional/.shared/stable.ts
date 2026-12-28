@@ -733,11 +733,7 @@ export async function runStableMode(
       /(\.json)?$/i,
       config.suite === 'both' ? '-lifecycle.json' : '.json'
     )
-    await writeLifecycleReport(
-      normalized,
-      path,
-      mode === 'tuple' ? 'tuple:lifecycle' : mode + ':benchmarks'
-    )
+    await writeLifecycleReport(normalized, path)
   }
   if (report.throughput.length) {
     const path = config.output.replace(

@@ -100,7 +100,7 @@ export class Projection<
         !isShortIdentifier(config.actorID)
       )
         throw new SequencerError(
-          'INVALID_CONFIGURATION',
+          'CALLER_ERROR',
           'A supported mode and a uint32 actorID are required.'
         )
       const { mode, actorID, batchFor, trustedSequence } = config
@@ -109,7 +109,7 @@ export class Projection<
         (!Number.isSafeInteger(batchFor) || batchFor <= 0)
       )
         throw new SequencerError(
-          'INVALID_CONFIGURATION',
+          'CALLER_ERROR',
           'batchFor must be a positive integer.'
         )
       if (
@@ -117,12 +117,12 @@ export class Projection<
         typeof config.isValidFootage !== 'function'
       )
         throw new SequencerError(
-          'INVALID_CONFIGURATION',
+          'CALLER_ERROR',
           'isValidFootage must be a function.'
         )
       if (mode === 'text' && config.isValidFootage !== undefined)
         throw new SequencerError(
-          'INVALID_CONFIGURATION',
+          'CALLER_ERROR',
           'Text Footage is validated as a string.'
         )
       this.mode = mode
@@ -136,7 +136,7 @@ export class Projection<
             config.maxLength >= 0xffffffff)
         )
           throw new SequencerError(
-            'INVALID_CONFIGURATION',
+            'CALLER_ERROR',
             'maxLength must be a non-negative uint32 below UINT32_MAX.'
           )
         this.maxLength = config.maxLength
@@ -144,7 +144,7 @@ export class Projection<
       if ('attachments' in config && config.attachments !== undefined) {
         if (mode === 'tuple' || mode === 'value')
           throw new SequencerError(
-            'INVALID_CONFIGURATION',
+            'CALLER_ERROR',
             'This mode does not support attachments.'
           )
         const options = config.attachments
@@ -158,7 +158,7 @@ export class Projection<
             typeof options.inheritance !== 'boolean')
         )
           throw new SequencerError(
-            'INVALID_CONFIGURATION',
+            'CALLER_ERROR',
             'Invalid attachment configuration.'
           )
         this.isValidAttachment = options.validator

@@ -5,7 +5,6 @@ export type SequencerErrorCode =
   | 'UNKNOWN_ERROR'
   | 'PROJECTION_DESTROYED'
   | 'NATIVE_OPERATION_FAILED'
-  | 'INVALID_CONFIGURATION'
   | 'CALLER_ERROR'
 
 /** Error reported by Sequencer with a stable code and package-prefixed message. */

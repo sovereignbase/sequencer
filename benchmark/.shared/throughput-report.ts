@@ -1,12 +1,7 @@
 import type { Mode } from '../../dist/index.js'
 import { writeReportFiles } from './report.ts'
 import { formatRate, formatSeconds } from './units.ts'
-import {
-  sourceLine,
-  updateReadme,
-  reportLink,
-  type RunSource,
-} from './readme.ts'
+import { sourceLine, reportLink, type RunSource } from './readme.ts'
 
 /** Graph rows retain actual burst counts and their starting document sizes. */
 export type ModeThroughputReport = RunSource & {
@@ -92,6 +87,5 @@ export async function writeModeThroughput(
   ]
   const markdown = lines.join('\n'),
     paths = await writeReportFiles(path, report, markdown)
-  if (paths) await updateReadme(`${report.mode}:throughput`, markdown)
   return paths
 }

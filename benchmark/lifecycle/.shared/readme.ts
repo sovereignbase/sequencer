@@ -160,3 +160,77 @@ export function render(report: Report): string {
   )
   return lines.join('\n')
 }
+
+/** Publishes lifecycle rates using the same rows and checkpoint columns in every mode. */
+export function renderRates(report: Report): string {
+  type Select = (point: Checkpoint) => Timing | null | undefined
+  const rows: [string, Select][] = [
+    ...hotpaths.map((name): [string, Select] => [
+      name,
+      (point) => point.hotpaths[name],
+    ]),
+    ['constructor', (point) => point.after.project],
+    ['sequence', (point) => point.before.sequence],
+    ['footage (before compaction)', (point) => point.before.footage],
+    ['footage (after compaction)', (point) => point.after.footage],
+    ['attachments (before compaction)', (point) => point.before.attachments],
+    ['attachments (after compaction)', (point) => point.after.attachments],
+    ...[
+      'addEventListener',
+      'destroy',
+      'dispatchEvent',
+      'group',
+      'length',
+      'merge',
+      'removeEventListener',
+      'retire',
+    ].map((name): [string, Select] => [name, () => undefined]),
+  ]
+  rows.sort(([a], [b]) => a.localeCompare(b))
+  const power = (value: number) =>
+    `10${String(Math.log10(value)).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)])}`
+  const lines: string[] = []
+  for (const phase of ['up', 'down'] as const) {
+    const points = report.checkpoints.filter((point) => point.phase === phase)
+    if (!points.length) continue
+    const targets = [...new Set(points.map((point) => point.targetEntries))]
+    lines.push(
+      phase === 'up' ? '#### Scale up (Hz)' : '#### Scale down (Hz)',
+      '',
+      `| Method | ${targets.map(power).join(' | ')} |`,
+      `| :--- | ${targets.map(() => '---:').join(' | ')} |`
+    )
+    for (const [name, select] of rows) {
+      const cells = targets.map((target) => {
+        const available = points.filter(
+          (point): point is Checkpoint =>
+            point.targetEntries === target && !('unavailable' in point)
+        )
+        if (!available.length) return 'N/A'
+        const measurements = available.map(select)
+        if (measurements.every((value) => value === null)) return 'N/A'
+        const rates = measurements.flatMap((value) =>
+          value?.count && value.totalNanoseconds > 0
+            ? [(value.count * 1e9) / value.totalNanoseconds]
+            : []
+        )
+        return formatRate(
+          rates.length
+            ? rates.reduce((sum, value) => sum + value, 0) / rates.length
+            : null
+        )
+      })
+      lines.push(`| ${name} | ${cells.join(' | ')} |`)
+    }
+    lines.push('')
+  }
+  lines.push(
+    sourceLine(report, `npm run bench:${report.mode}:lifecycle`),
+    '<br>',
+    `<sub>Mean Hz across ${report.runs} runs. Checkpoints count causal entries after compaction. Application validation, optional attachments and batching disabled. N/A: unsupported operation or checkpoint. —: not measured.</sub>`,
+    '',
+    `[Full lifecycle results](benchmark/.results/${report.mode}-lifecycle.md).`,
+    ''
+  )
+  return lines.join('\n')
+}

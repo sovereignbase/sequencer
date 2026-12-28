@@ -11,12 +11,7 @@ import {
 } from '../../../.shared/runtime.ts'
 import { render } from './report.ts'
 import { writeReportFiles } from '../../../.shared/report.ts'
-import {
-  runSource,
-  updateReadme,
-  reportLink,
-  type RunSource,
-} from '../../../.shared/readme.ts'
+import { runSource, type RunSource } from '../../../.shared/readme.ts'
 type Mode = 'disabled' | 'enabled' | 'single.range' | 'ranges'
 type Operation =
   | 'insert'
@@ -278,11 +273,4 @@ for (let run = 1; run <= runs; ++run)
     }
   }
 const paths = await writeReportFiles(output, report, render(report))
-if (paths) {
-  await updateReadme(
-    'attachments:benchmarks',
-    render(report, true) +
-      `\n[Full attachment results](${reportLink(paths.markdownPath)}).\n`
-  )
-  console.log(paths.markdownPath)
-}
+if (paths) console.log(paths.markdownPath)

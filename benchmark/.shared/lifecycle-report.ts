@@ -6,7 +6,6 @@ import { sourceLine, reportLink, type RunSource } from './readme.ts'
 import type { Mode } from '../../dist/index.js'
 import type { RuntimeMemoryResult } from './types.ts'
 import { writeReportFiles } from './report.ts'
-import { updateReadme } from './readme.ts'
 
 /** Raw counters remain additive; rates are derived only when presenting results. */
 export type Timing = { count: number; totalNanoseconds: number }
@@ -272,15 +271,13 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
   return lines.join('\n')
 }
 
-/** Publishes a single data source to JSON, Markdown and its mode's README block. */
+/** Writes the same observations to JSON and Markdown. */
 export async function writeLifecycleReport(
   report: LifecycleReport,
-  path: string,
-  marker: string
+  path: string
 ) {
   const markdown = renderLifecycle(report, path.replace(/\.json$/i, '.md'))
   const paths = await writeReportFiles(path, report, markdown)
   if (!paths) return null
-  await updateReadme(marker, markdown)
   return paths
 }

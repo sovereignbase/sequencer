@@ -50,11 +50,7 @@ export async function run(
       const { lifecycleReport } = await import('./readme.ts')
       const { writeLifecycleReport } =
         await import('../../../.shared/lifecycle-report.ts')
-      await writeLifecycleReport(
-        lifecycleReport(report),
-        config.outputPath,
-        mode === 'text' ? 'text:lifecycle' : 'projection:benchmarks'
-      )
+      await writeLifecycleReport(lifecycleReport(report), config.outputPath)
     }
   }
 }

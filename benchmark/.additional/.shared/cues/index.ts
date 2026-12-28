@@ -7,12 +7,7 @@ import type { Mode, Sequence } from '../../../../dist/index.js'
 import { Projection, resetRuntime } from '../../../.shared/runtime.ts'
 import { watch, assertAccepted } from '../../../.shared/transport.ts'
 import { writeReportFiles } from '../../../.shared/report.ts'
-import {
-  runSource,
-  updateReadme,
-  reportLink,
-  type RunSource,
-} from '../../../.shared/readme.ts'
+import { runSource, type RunSource } from '../../../.shared/readme.ts'
 import { render } from './report.ts'
 
 const workloads = ['append', 'prepend', 'random', 'concurrent'] as const
@@ -295,18 +290,5 @@ export async function run(
         console.log(`Cues benchmark: run ${run}/${runs}, ${workload}, ${mode}`)
       }
   const paths = await writeReportFiles(output, report, render(report))
-  if (paths) {
-    for (const mode of new Set(report.space.map((sample) => sample.mode))) {
-      const selected = {
-        ...report,
-        samples: report.samples.filter((sample) => sample.mode === mode),
-        space: report.space.filter((sample) => sample.mode === mode),
-      }
-      await updateReadme(
-        `${mode}:words`,
-        `${render(selected, true)}\n[Full Cues results](${reportLink(paths.markdownPath)}).\n`
-      )
-    }
-    console.log(paths.markdownPath)
-  }
+  if (paths) console.log(paths.markdownPath)
 }

@@ -13,5 +13,5 @@ API timings. Each case warms for 5 ms and measures at least 20 ms, up to 10,000
 calls. The default is three runs.
 
 `--runs`, `--edits`, `--modes`, `--output` and `--no-output` override defaults.
-JSON/Markdown reports and the README block refresh automatically. Cues are always
+JSON and Markdown reports are saved separately from the standard lifecycle results. Cues are always
 binary; there is no numeric-array compatibility path.

@@ -4,6 +4,7 @@ import type { Benchmark } from '../.shared/types.ts'
 /** Dynamic text: one UTF-16 code unit per edit, with string-native Footage. */
 export const benchmark: Benchmark = {
   mode: 'text',
+  fixed: false,
   readAttachments: true,
   createModel: (random) => orderedModel('text', random),
   insert: (projection, at, value) =>

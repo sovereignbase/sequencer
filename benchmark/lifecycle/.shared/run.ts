@@ -80,7 +80,7 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
   let ordinal = 0
   let cycle = 0
   let edits = 0
-  const steps: Step[] = [
+  const up: Step[] = [
     ...placements.flatMap((placement): Step[] => [
       { method: 'insert', placement },
       { method: 'insert', placement },
@@ -93,6 +93,19 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     { method: 'remove', placement: 'random', remote: true },
   ]
 
+  const down: Step[] = [
+    { method: 'remove', placement: 'head' },
+    { method: 'remove', placement: 'random' },
+    { method: 'remove', placement: 'tail' },
+    { method: 'insert', placement: 'random' },
+    { method: 'replace', placement: 'random' },
+    ...placements.map((placement): Step => ({ method: 'frame', placement })),
+    { method: 'remove', placement: 'random', remote: true },
+    { method: 'insert', placement: 'random', remote: true },
+    { method: 'replace', placement: 'random', remote: true },
+  ]
+  let direction: 'up' | 'down' = 'up'
+
   function read(placement: Placement): void {
     if (model.indexed && !model.count) return
     const at = model.target('frame', placement)
@@ -102,25 +115,23 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     assert.equal(result.result, model.value(at))
   }
 
-  function edit(step: Step, remaining: number): void {
+  function edit(step: Step): void {
     const { method, remote } = step
     const placement =
-      !remote && method === 'remove'
+      direction === 'up' && !remote && method === 'remove'
         ? placements[cycle % placements.length]
         : step.placement
     if (method === 'frame') {
       read(placement)
       return
     }
-    const at = model.target(method, placement)
+    const at = model.target(method, placement, direction)
     const present = model.value(at) !== undefined
-    if (method === 'insert' ? !model.insertable(at) : !present) return
-    const maximumAdded = method === 'replace' ? 2 : 1
-    if (maximumAdded > remaining) {
-      fill()
-      return
-    }
-    const next = ++serial
+    if (method !== 'insert' && !present) return
+    const serialValue = ++serial
+    const next =
+      method === 'insert' ? model.insertionValue(at, serialValue) : serialValue
+    const before = getCausalEntryAmount()
     const author = remote ? peer : state
     const operation = () => benchmark[method](author, at, next)
     if (remote) {
@@ -139,22 +150,8 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
       if (model.indexed)
         add(metrics, `${method}.${placement}`, result.nanoseconds)
     }
-    model.change(method, at, next)
-    ++edits
-    synchronize(state, peer, observe)
-  }
-
-  /** Fixed slots are inserted only when empty, so a single-Frame removal adds one mask. */
-  function fill(): void {
-    const at = model.target('remove', 'head')
-    if (model.value(at) === undefined) {
-      edit({ method: 'insert', placement: 'head' }, Number.POSITIVE_INFINITY)
-      return
-    }
-    const result = measure(() => benchmark.remove(state, at))
-    add(metrics, 'remove', result.nanoseconds)
-    if (model.indexed) add(metrics, 'remove.head', result.nanoseconds)
-    model.change('remove', at, ++serial)
+    const extended = method === 'insert' && getCausalEntryAmount() === before
+    model.change(method, at, next, extended)
     ++edits
     synchronize(state, peer, observe)
   }
@@ -172,12 +169,14 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
 
   function checkpoint(
     run: number,
+    phase: 'up' | 'down',
     targetEntries: number,
     intervalStartEntries: number
   ): Checkpoint {
-    assert.equal(getCausalEntryAmount(), targetEntries)
+    assert.equal(model.retainedCount, targetEntries)
     for (const placement of model.indexed ? placements : (['random'] as const))
       read(placement)
+    const beforeEntries = getCausalEntryAmount()
     const beforeFrames = state.length
     const beforeMemory = measureRuntimeMemory(config.mode === 'text')
     const beforeFootage = measure(() => state.footage())
@@ -185,7 +184,7 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
       ? measure(() => state.attachments())
       : null
     const sequence = measure(() => state.sequence())
-    assert.equal(getCausalEntryAmount(), targetEntries)
+    assert.equal(getCausalEntryAmount(), beforeEntries)
     inspect(beforeFootage.result, beforeAttachments?.result)
     state.destroy()
     peer.destroy()
@@ -201,6 +200,7 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     const afterEntries = getCausalEntryAmount()
     const retained = sequenceCounts(sequence.result[1]).retainedInsertionCount
     assert.equal(afterEntries, retained)
+    assert.equal(afterEntries, targetEntries)
     peer = new PeerProjection(configuration(2, sequence.result))
     watch(state)
     watch(peer)
@@ -208,13 +208,14 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     synchronize(state, peer)
     const point: Checkpoint = {
       run,
+      phase,
       targetEntries,
       intervalStartEntries,
       edits,
       hotpaths: structuredClone(metrics),
       gossip: { ...gossip },
       before: {
-        causalEntries: targetEntries,
+        causalEntries: beforeEntries,
         visibleFrames: beforeFrames,
         memory: beforeMemory,
         footage: timing(beforeFootage.nanoseconds),
@@ -245,10 +246,22 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
   }
 
   return {
-    stepsPerCycle: steps.length,
-    step(remaining = Number.POSITIVE_INFINITY) {
-      edit(steps[ordinal++ % steps.length], remaining)
-      if (ordinal % steps.length === 0) ++cycle
+    stepsPerCycle: up.length,
+    get retainedCount() {
+      return model.retainedCount
+    },
+    step(phase: 'up' | 'down' = 'up', filling = false) {
+      if (phase !== direction) {
+        direction = phase
+        ordinal = cycle = 0
+      }
+      const steps = phase === 'up' ? up : down
+      edit(
+        filling
+          ? { method: 'insert', placement: 'random' }
+          : steps[ordinal++ % steps.length]
+      )
+      if (ordinal && ordinal % steps.length === 0) ++cycle
     },
     checkpoint,
     close() {
@@ -263,35 +276,69 @@ export async function runLifecycle(
   config: Config
 ): Promise<void> {
   assert.equal(benchmark.mode, config.mode)
-  const checkpoints: Checkpoint[] = []
+  const checkpoints: Report['checkpoints'] = []
   for (let run = 1; run <= config.runs; ++run) {
     resetRuntime()
     globalThis.gc?.()
     const warmup = workload(benchmark, config, `${config.seed}/warmup/${run}`)
     try {
-      for (let i = 0; i < config.warmupCycles * warmup.stepsPerCycle; ++i)
-        warmup.step()
+      for (let cycle = 0; cycle < config.warmupCycles; ++cycle) {
+        for (let step = 0; step < warmup.stepsPerCycle; ++step) warmup.step()
+        // Warm the same checkpoint reads and hydration path as the measured run.
+        if (cycle % 8 === 0 || cycle + 1 === config.warmupCycles)
+          warmup.checkpoint(0, 'up', warmup.retainedCount, 0)
+      }
     } finally {
       warmup.close()
     }
     const current = workload(benchmark, config, `${config.seed}/run/${run}`)
     try {
-      for (const target of config.checkpoints) {
-        const start = getCausalEntryAmount()
-        assert(start <= target)
-        let stalled = 0
-        while (getCausalEntryAmount() < target) {
-          const before = getCausalEntryAmount()
-          current.step(target - before)
-          const after = getCausalEntryAmount()
-          assert(
-            after <= target,
-            `Causal checkpoint exceeded: ${after} > ${target}`
-          )
-          stalled = after > before ? 0 : stalled + 1
-          assert(stalled < 1000, 'Workload stopped adding causal entries')
+      const stages = [
+        ...config.checkpoints.map((target) => ({
+          phase: 'up' as const,
+          target,
+        })),
+        ...config.checkpoints
+          .slice(0, -1)
+          .reverse()
+          .map((target) => ({ phase: 'down' as const, target })),
+      ]
+      for (const { phase, target } of stages) {
+        if (target > (benchmark.maxCompactedEntries ?? Infinity)) {
+          checkpoints.push({
+            run,
+            phase,
+            targetEntries: target,
+            unavailable:
+              'A causally synchronized Value compacts to at most one entry.',
+          })
+          continue
         }
-        checkpoints.push(current.checkpoint(run, target, start))
+        const start = getCausalEntryAmount()
+        let attempts = 0
+        let stalled = 0
+        while (current.retainedCount !== target) {
+          const before = current.retainedCount
+          // A fixed register removal can clear many candidates at once. Refill
+          // the resulting gap through real insertions; no snapshot is fabricated.
+          const filling =
+            (phase === 'down' && before < target) ||
+            (benchmark.fixed &&
+              phase === 'up' &&
+              attempts >= current.stepsPerCycle)
+          current.step(phase, filling)
+          const after = current.retainedCount
+          stalled = after !== before ? 0 : stalled + 1
+          assert(
+            stalled < 1000,
+            'Workload stopped changing retained causal entries'
+          )
+          assert(
+            ++attempts < Math.max(start, target, 1) * 100 + 10000,
+            'Lifecycle target was not reached'
+          )
+        }
+        checkpoints.push(current.checkpoint(run, phase, target, start))
       }
     } finally {
       current.close()
@@ -301,12 +348,12 @@ export async function runLifecycle(
   await writeReport(
     {
       ...runSource(),
-      schemaVersion: 2,
+      schemaVersion: 3,
       suite: 'lifecycle',
       seed: config.seed,
       warmupCycles: config.warmupCycles,
       mode: config.mode,
-      scaleUnit: 'causal-entries',
+      scaleUnit: 'compacted-causal-entries',
       runs: config.runs,
       environment,
       settings: {

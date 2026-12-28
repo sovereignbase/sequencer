@@ -50,6 +50,27 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 <!-- END GENERATED:test:compatibility -->
 
+<!-- BEGIN GENERATED:benchmark:summary -->
+
+### No ever growing history
+
+| Runtime             |                                               benchmarks passed |
+| :------------------ | --------------------------------------------------------------: |
+| Node.js (ESM & CJS) |                                                           38/38 |
+| Deno (ESM & CJS)    |                                                           38/38 |
+| Bun (ESM & CJS)     |                                                           38/38 |
+| Edge Runtime        |                                                           38/38 |
+| workerd             |                                                           38/38 |
+| Chromium            |                                                           38/38 |
+| Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
+| WebKit              |                                                           38/38 |
+
+20 December 2026, 20:24 UTC · Local run · $`npm run benchmark:summary`
+<br>
+<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
+
+<!-- END GENERATED:benchmark:summary -->
+
 ## Contents
 
 - [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)

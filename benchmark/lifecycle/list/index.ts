@@ -4,6 +4,7 @@ import type { Benchmark } from '../.shared/types.ts'
 /** Dynamic list: insert shifts values; remove and replace select one Frame. */
 export const benchmark: Benchmark = {
   mode: 'list',
+  fixed: false,
   readAttachments: true,
   createModel: (random) => orderedModel('list', random),
   insert: (projection, at, value) => projection.insert({ at, value: [value] }),

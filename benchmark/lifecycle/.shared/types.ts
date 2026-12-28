@@ -32,13 +32,19 @@ export type Owner = Projection<Mode, unknown, unknown>
 export type Model = {
   indexed: boolean
   readonly count: number
-  target(method: Method, placement: Placement): number | undefined
-  insertable(at: number | undefined): boolean
+  readonly retainedCount: number
+  insertionValue(at: number | undefined, serial: number): number
+  target(
+    method: Method,
+    placement: Placement,
+    phase?: 'up' | 'down'
+  ): number | undefined
   value(at: number | undefined): unknown
   change(
     method: Exclude<Method, 'frame'>,
     at: number | undefined,
-    value: number
+    value: number,
+    extended: boolean
   ): void
   verify(owner: Owner, footage: unknown, attachments: unknown): void
 }
@@ -47,6 +53,8 @@ export type Model = {
 export type Benchmark = {
   mode: Mode
   maxLength?: number
+  fixed: boolean
+  maxCompactedEntries?: number
   readAttachments: boolean
   createModel(random: Random): Model
   insert(owner: Owner, at: number | undefined, value: number): void
@@ -74,6 +82,7 @@ export type Reading = {
 
 export type Checkpoint = {
   run: number
+  phase: 'up' | 'down'
   targetEntries: number
   intervalStartEntries: number
   edits: number
@@ -94,13 +103,20 @@ export type Checkpoint = {
   }
 }
 
+export type UnavailableCheckpoint = Pick<
+  Checkpoint,
+  'run' | 'phase' | 'targetEntries'
+> & {
+  unavailable: string
+}
+
 export type Report = RunSource & {
-  schemaVersion: 2
+  schemaVersion: 3
   suite: 'lifecycle'
   seed: string
   warmupCycles: number
   mode: Mode
-  scaleUnit: 'causal-entries'
+  scaleUnit: 'compacted-causal-entries'
   runs: number
   environment: string
   settings: {
@@ -111,5 +127,5 @@ export type Report = RunSource & {
     checkpointRecreation: true
     tupleCapacity: number | null
   }
-  checkpoints: Checkpoint[]
+  checkpoints: (Checkpoint | UnavailableCheckpoint)[]
 }

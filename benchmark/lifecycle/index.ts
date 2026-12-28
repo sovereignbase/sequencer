@@ -6,9 +6,9 @@ import type { Config } from './.shared/types.ts'
 const modes = ['list', 'map', 'text', 'tuple', 'value'] as const
 const defaults = {
   maximumEntries: 100_000,
-  runs: 3,
+  runs: 5,
   warmupCycles: 64,
-  seed: 'sequencer-causal-lifecycle-v2',
+  seed: 'sequencer-causal-lifecycle-v3',
 }
 
 type Options = Omit<Config, 'mode' | 'output'> & {
@@ -16,7 +16,7 @@ type Options = Omit<Config, 'mode' | 'output'> & {
   output: string | null | undefined
 }
 
-/** All modes use the same retained-history checkpoints and measurement bounds. */
+/** All modes use the same compacted-history checkpoints and measurement bounds. */
 export function parseConfig(args: string[]): Options {
   let maximum = defaults.maximumEntries
   let runs = defaults.runs
@@ -72,8 +72,8 @@ async function main(): Promise<void> {
       [
         'Usage: npm run bench:lifecycle -- [options]',
         '--mode <name>         all, list, map, text, tuple or value (default: all)',
-        '--max-entries <10^n>  Largest live causal-entry checkpoint (default: 100000)',
-        '--runs <n>            Independent runs (default: 3)',
+        '--max-entries <10^n>  Largest compacted causal-entry checkpoint (default: 100000)',
+        '--runs <n>            Independent runs (default: 5)',
         '--warmup-cycles <n>   Untimed complete workload cycles (default: 64)',
         '--seed <text>         Reproducible workload seed',
         '--output <path>       JSON and Markdown; all-mode runs append the mode name',

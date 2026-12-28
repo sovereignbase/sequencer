@@ -5,6 +5,7 @@ import type { Random } from '../../.shared/support.ts'
 /** Map: fresh-key insertion, existing-key replacement/removal, unordered reads. */
 export const benchmark: Benchmark = {
   mode: 'map',
+  fixed: false,
   readAttachments: true,
   createModel,
   insert: (projection, at, value) => projection.insert({ at, value }),
@@ -23,13 +24,16 @@ function createModel(random: Random): Model {
     get count() {
       return keys.length
     },
+    get retainedCount() {
+      return keys.length
+    },
+    insertionValue(_at, serial) {
+      return serial
+    },
     target(method) {
       return method === 'insert' || !keys.length
         ? nextKey++
         : keys[random.integer(keys.length)]
-    },
-    insertable() {
-      return true
     },
     value(at) {
       return values.get(at!)

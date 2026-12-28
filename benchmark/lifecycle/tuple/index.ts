@@ -1,9 +1,10 @@
 import { orderedModel } from '../.shared/model.ts'
 import type { Benchmark } from '../.shared/types.ts'
 
-/** Fixed 100-index Tuple: insert into empty slots; replace occupied slots. */
+/** Fixed 100-index Tuple: candidate history grows while the index range stays fixed. */
 export const benchmark: Benchmark = {
   mode: 'tuple',
+  fixed: true,
   maxLength: 100,
   readAttachments: false,
   createModel: (random) => orderedModel('tuple', random, 100),

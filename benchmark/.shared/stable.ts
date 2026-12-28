@@ -658,18 +658,18 @@ function normalizedLifecycle(report: Report): LifecycleReport {
 export async function runStableMode(
   mode: Mode,
   sizes: number[],
-  suite: Config['suite'] = 'both'
+  suite: Config['suite'] = 'both',
+  args = process.argv.slice(2)
 ) {
   const config: Config = {
-      runs: 3,
-      sizes,
-      edits: 25000,
-      calls: 4096,
-      minimum: 100,
-      suite,
-      output: `benchmark/.results/${mode}${suite === 'both' ? '' : '-' + suite}.json`,
-    },
-    args = process.argv.slice(2)
+    runs: 3,
+    sizes,
+    edits: 25000,
+    calls: 4096,
+    minimum: 100,
+    suite,
+    output: `benchmark/.results/${mode}${suite === 'both' ? '' : '-' + suite}.json`,
+  }
   for (let at = 0; at < args.length; ++at) {
     if (args[at] === '--runs') config.runs = Number(args[++at])
     else if (args[at] === '--sizes')

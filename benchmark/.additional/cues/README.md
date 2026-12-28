@@ -1,9 +1,9 @@
 # Binary Cues
 
-`npm run bench:words` measures List, Text, Tuple, Dict and Value after 6,000
+`npm run bench:words` measures List, Text, Tuple, Map and Value after 6,000
 seeded edits. Append, prepend, mixed random edits and four concurrent authors
 exercise Cues compression with actual public-API Gossip and Sequences. Tuple
-and Dict reuse 100 indices/keys; Value reuses its single position.
+and Map reuse 100 indices/keys. Value reuses its single position.
 
 Snapshot and update sizes include MessagePack encoding. Footage is not
 compressed separately. Timings distinguish Sequence export, encode, decode,

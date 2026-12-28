@@ -1,6 +1,8 @@
 import { runThroughput } from './index.ts'
 import { writeThroughputReport } from './report.ts'
 import type { BenchmarkConfig } from '../../.shared/types.ts'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 /** Default scales and measurement bounds, shared by CLI parsing and usage text. */
 const defaults = {
   suites: ['throughput'] as const,
@@ -162,7 +164,12 @@ export function parseConfig(arguments_: Array<string>): BenchmarkConfig {
   }
 }
 
-const config = parseConfig(process.argv.slice(2))
-if (config.suite !== 'throughput')
-  throw new TypeError('Use benchmark/lifecycle/index.ts for lifecycle runs')
-await writeThroughputReport(await runThroughput(config))
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+  const config = parseConfig(process.argv.slice(2))
+  if (config.suite !== 'throughput')
+    throw new TypeError('Use benchmark/lifecycle/index.ts for lifecycle runs')
+  await writeThroughputReport(await runThroughput(config))
+}

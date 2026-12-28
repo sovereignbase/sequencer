@@ -1,0 +1,115 @@
+import type { Mode } from '../../../dist/index.js'
+import type { RuntimeMemoryResult } from '../../.shared/types.ts'
+import type { RunSource } from '../../.shared/readme.ts'
+import type { Projection } from '../../.shared/runtime.ts'
+import type { Random } from '../../.shared/support.ts'
+
+export const placements = [
+  'head',
+  'middle',
+  'random',
+  'sameIndex',
+  'tail',
+] as const
+export const methods = ['insert', 'remove', 'replace', 'frame'] as const
+export const hotpaths = [
+  'apply',
+  'apply.insert',
+  'apply.remove',
+  'apply.replace',
+  ...methods.flatMap((method) => [
+    method,
+    ...placements.map((placement) => `${method}.${placement}`),
+  ]),
+] as const
+
+export type Placement = (typeof placements)[number]
+export type Method = (typeof methods)[number]
+export type Timing = { count: number; totalNanoseconds: number }
+export type Hotpaths = Record<string, Timing | null>
+
+export type Owner = Projection<Mode, unknown, unknown>
+export type Model = {
+  indexed: boolean
+  readonly count: number
+  target(method: Method, placement: Placement): number | undefined
+  insertable(at: number | undefined): boolean
+  value(at: number | undefined): unknown
+  change(
+    method: Exclude<Method, 'frame'>,
+    at: number | undefined,
+    value: number
+  ): void
+  verify(owner: Owner, footage: unknown, attachments: unknown): void
+}
+
+/** Each mode declares its public calls and independent expected state. */
+export type Benchmark = {
+  mode: Mode
+  maxLength?: number
+  readAttachments: boolean
+  createModel(random: Random): Model
+  insert(owner: Owner, at: number | undefined, value: number): void
+  remove(owner: Owner, at: number | undefined): void
+  replace(owner: Owner, at: number | undefined, value: number): void
+  frame(owner: Owner, at: number | undefined): unknown
+}
+
+export type Config = {
+  mode: Mode
+  runs: number
+  checkpoints: number[]
+  warmupCycles: number
+  seed: string
+  output: string | null
+}
+
+export type Reading = {
+  causalEntries: number
+  visibleFrames: number
+  memory: RuntimeMemoryResult
+  footage: Timing
+  attachments: Timing | null
+}
+
+export type Checkpoint = {
+  run: number
+  targetEntries: number
+  intervalStartEntries: number
+  edits: number
+  hotpaths: Hotpaths
+  before: Reading & { sequence: Timing }
+  after: Reading & { project: Timing }
+  snapshot: {
+    causalEntries: number
+    cuesBytes: number
+    messagePackBytes: number
+    gzipBytes: number
+  }
+  gossip: {
+    messages: number
+    cuesBytes: number
+    messagePackBytes: number
+    gzipBytes: number
+  }
+}
+
+export type Report = RunSource & {
+  schemaVersion: 2
+  suite: 'lifecycle'
+  seed: string
+  warmupCycles: number
+  mode: Mode
+  scaleUnit: 'causal-entries'
+  runs: number
+  environment: string
+  settings: {
+    applicationValidation: false
+    attachments: false
+    batchFor: null
+    acknowledgedCompaction: true
+    checkpointRecreation: true
+    tupleCapacity: number | null
+  }
+  checkpoints: Checkpoint[]
+}

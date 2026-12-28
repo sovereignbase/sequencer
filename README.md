@@ -52,7 +52,6 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 ## Contents
 
-- [Identifiers](#identifiers)
 - [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)
 - [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)
 - [Text mode](#text-mode) · [Usage](#text-usage) · [Benchmarks](#text-benchmarks)
@@ -63,21 +62,6 @@ Provides a total order guarantee for distributed editing. It enables independent
 Size and memory usage are measured in bytes (B), and time in seconds (s).
 All values are automatically scaled using SI prefixes and displayed with up to
 three significant figures.
-
-## Identifiers
-
-Identifier generation, conversion and validation are available separately.
-`actorID` uses `ShortIdentifier`, an unsigned 32-bit identifier for the local Actor.
-
-```ts
-import {
-  generateIdentifier,
-  base64urlToShortIdentifier,
-} from '@sovereignbase/sequencer/identifier'
-
-const id = generateIdentifier()
-const actorID = base64urlToShortIdentifier(id)
-```
 
 ## Map mode
 

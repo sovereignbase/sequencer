@@ -9,6 +9,7 @@ type Library = {
   Projection: typeof PublicProjection
   measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
   measureAllocatedMemory: () => number
+  getCausalEntryAmount: () => number
 }
 
 const built = await build({
@@ -47,6 +48,7 @@ export let PeerProjection: typeof PublicProjection
 export let measureRuntimeMemory: (includeText?: boolean) => RuntimeMemoryResult
 /** Live allocation estimate used to distinguish small instances from the shared memory floor. */
 export let measureAllocatedMemory: () => number
+export let getCausalEntryAmount: () => number
 
 /** Starts an independent measurement without retaining earlier native high-water capacity. */
 export function resetRuntime(): void {
@@ -57,6 +59,7 @@ export function resetRuntime(): void {
   PeerProjection = peer.Projection
   measureRuntimeMemory = primary.measureRuntimeMemory
   measureAllocatedMemory = primary.measureAllocatedMemory
+  getCausalEntryAmount = primary.getCausalEntryAmount
 }
 resetRuntime()
 

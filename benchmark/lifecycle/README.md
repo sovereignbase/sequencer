@@ -1,171 +1,81 @@
-# Sequencer lifecycle benchmark
+# Lifecycle benchmarks
 
-This benchmark drives one measured Replica and one continuously synchronized
-peer through a complete dynamic lifecycle:
+`index.ts` owns configuration and runs List, Map, Text, Tuple and Value serially.
+Each mode's `index.ts` declares its public API calls and independent expected
+content. `.shared` contains timing, transport, checkpoint and report utilities.
 
-```text
-0 → 1,000 → 5,000 → 10,000 → 15,000 → 20,000 → 25,000 → 20,000 → 15,000 → 10,000 → 5,000 → 1,000 → 0
+```sh
+npm run bench:lifecycle
+npm run bench:lifecycle -- --mode list --max-entries 10000 --runs 3
 ```
 
-The maximum is configurable. Checkpoints use the scales configured in
-`../index.ts`, together with zero and the exact maximum. Strip lengths default to 1–100
-Frames, and all random choices are deterministic from the run seed.
-
-## Continuous workload
-
-Every scale-up step grows the visible Strip count by exactly one and every
-scale-down step shrinks it by exactly one. The timed operations are:
-
-```text
-apply.insert
-apply.remove
-apply.replace
-insert.head
-insert.middle
-insert.random
-insert.sameIndex
-insert.tail
-remove.head
-remove.middle
-remove.random
-remove.sameIndex
-remove.tail
-replace.head
-replace.middle
-replace.random
-replace.sameIndex
-replace.tail
-frame.head
-frame.middle
-frame.random
-frame.sameIndex
-frame.tail
-```
-
-The benchmark calls `Projection.insert`, `Projection.remove`, and
-`Projection.replace` directly. Their Gossip updates are immediately sent to the other
-peer with `apply`. Gossip event acknowledgements are immediately sent back with another `apply` call.
-
-Results use `method.case` names and alphabetical method/case order, matching
-throughput. Console and Markdown tables separate `method` and `case` columns.
-
-Each step reads and replaces at the head, middle, a random position, a repeated
-index and the tail. Local remove/insert pairs rotate through the same five
-placements in both phases. Middle follows the live midpoint; repeated indices
-are fixed at checkpoint recreation and clamped while shrinking.
-Frame reads retain a visible Frame index; whole-Strip edits retain a workload
-Strip index, which is converted to the current visible boundary before timing.
-
-Every step also applies fresh remote removal, insertion and replacement Gossip
-at random workload-group boundaries. The removal/insertion pair preserves the
-group count; replacement preserves the selected group's Frame count. Peer
-authoring and acknowledgement delivery are outside the timed apply call.
-The final scale-down step measures all three before removing the last group.
-
-This workload supersedes the earlier replacement-only remote workload. Its
-operation mix and resulting history differ, so optimization comparisons must use
-a new baseline measured with this same benchmark version.
+Defaults: three runs, checkpoints `1, 10, 100, 1000, 10000, 100000`, and 64
+untimed warmup cycles per run. `--help` lists the controls. Tuple capacity is 100;
+Value holds at most one value. The same causal-history checkpoints apply to both.
 
 ## Checkpoints
 
-At each checkpoint the benchmark validates the public Frame count and measures:
+The axis counts causal entries currently retained by the measured instance's
+runtime, including removal masks. It does not count API calls, visible Frames,
+fragments or compacted snapshot rows. Extensions can increase content without
+creating another causal entry.
 
-```text
-project(sequence)
-sequence
-footage
-```
+Both Actors are registered before editing. Gossip and acknowledgements are
+exchanged after each edit. Acknowledgements allow snapshot compaction; they do
+not remove the live instance's retained history.
 
-The measured Projection exports one compacted Sequence. Both peers are then
-destroyed and recreated from that same Sequence, with the original Actor IDs.
-The measured constructor creates the next active Projection. Both restored
-views are checked against the pre-checkpoint values before editing continues.
-Acknowledgements travel as part of the ordinary two-way gossip after every update.
+At each exact checkpoint:
 
-The report includes visible Strip and Frame counts, retained Sequence insertion
-count, serialized Sequence size, and one instance's estimated library memory.
-The measured Projection and its peer have separate WASM runtimes. Memory is
-sampled after checkpoint recreation, so discarded history does not contribute
-to the active Projection's retained allocation.
+1. Measure the live instance's memory, `footage()`, `attachments()` and `sequence()`.
+2. Destroy the old instance and its peer.
+3. Time the constructor hydrating that Sequence as `project`.
+4. Measure `footage()`, `attachments()` and memory on the recreated instance.
+5. Verify the content and recreate the peer outside the measured calls.
 
-Each complete run starts with fresh runtimes and its own warmup. The library
-estimate uses live native allocator bytes plus eight bytes per JavaScript
-array slot, including Footage arrays, counted once each. Referenced application
-data is excluded. Exercised runtime
-buffers are included; unused WASM capacity is excluded. The shared WASM instance
-remains in use across checkpoints, as it does in the library.
+The constructor is measured once, as part of this replacement. Before and after
+causal counts are recorded separately. Editing then continues toward the next
+checkpoint from the recreated instance's actual retained count.
 
-JS array headers, hidden backing capacity, application value objects, compiled
-code and JS engine bookkeeping are outside the estimate. Benchmark inputs and
-exported snapshots are counted only when retained by the measured runtime.
+## Operations
 
-The raw report also preserves a separate exported Sequence estimate:
+All modes report the same rows: `apply.insert`, `apply.remove`, `apply.replace`,
+and local `insert`, `remove`, `replace`, `frame`. Indexed modes also report head,
+middle, random, sameIndex and tail placements. Map and Value positional rows are
+`N/A`; Tuple and Value `attachments()` are `N/A`. A supported operation with no
+sample in a short interval is shown as `—`.
 
-```text
-Sequence Cues byte length
-+
-8 bytes × JavaScript Footage array slots
-```
+List and Text grow through single-Frame insertions. Tuple inserts target empty
+slots and replacements target occupied slots. Map inserts use fresh keys;
+replacements and removals select existing keys. Value inserts when empty and
+replaces or removes the current value. The workload and lookup choices are
+repeatable from `--seed`.
 
-Storage measurements include V8 serialization, JSON, MessagePack, and level-nine
-gzip of JSON and MessagePack. MessagePack preserves binary Cues; JSON serializes the actual typed-array representation.
-Encoding is kept outside timed API regions.
-Checkpoint logging never resets cumulative operation metrics.
+Each cycle performs two insertions per placement, one replacement and one read
+per placement, one local removal with a rotating placement, and remote insertion,
+replacement and removal at random positions. Inapplicable edits are skipped.
+A one-entry edit reaches an exact checkpoint when a replacement would cross it.
+Aggregate rows count those same measured calls, not additional probes.
 
-The final aggregate includes checkpoint `project`, `sequence`, and `footage`
-calls; `project` also includes initial creation. Throughput uses total calls
-divided by total measured time. Separate memory and disk aggregates combine
-nonempty checkpoints across runs; bytes per unit use total bytes divided by
-total Strips or Frames.
+## Reports
 
-## Timing and warmup
+Each mode writes JSON and Markdown to `benchmark/.results/<mode>-lifecycle.*`.
+`--output <path>` changes the destination; all-mode runs append the mode name.
+`--no-output` leaves reports untouched. These lifecycle runs do not edit the
+package README.
 
-Only the selected public API call is inside each timed region. Random
-generation, target selection, peer synchronization, serialization, metric
-calculation, and logging are excluded. Latency is calculated as total measured
-nanoseconds divided by call count.
+JSON retains raw call counts, nanoseconds and per-run observations for graphs.
+Tables use the arithmetic mean of per-run rates or times, with the same rows and
+checkpoint columns for every mode. Sizes, memory and time use decimal SI prefixes
+and up to three significant figures; rates use Hz.
 
-Warmup exercises only the continuous operation paths. It does not run hidden
-checkpoints, Sequences, restarts, serialization, or forced JS process garbage collection.
+Application validators, optional attachments and `batchFor` are disabled. Map
+keys remain part of its ordinary data model. Memory includes one owner, its WASM
+runtime and JS array slots. Referenced application payload contents are excluded;
+Text also includes its string code units. The peer has a separate runtime and is
+excluded.
 
-## Running
-
-```powershell
-npm run bench:lifecycle
-```
-
-A short development run:
-
-```powershell
-npm run bench -- --runs 1 --max-strips 100 --warmup-cycles 8 --no-output
-```
-
-Useful options are documented by:
-
-```powershell
-npm run bench -- --help
-```
-
-Memory usage and disk usage are reported in separate tables. Library memory
-describes the measured instance's isolated runtime; process RSS and heap in the
-raw report include the entire benchmark.
-Disk usage measures serialized Sequence bytes, excluding filesystem metadata.
-
-The default run count is three and the default maximum is 25,000 visible
-Strips. JSON and Markdown reports are written to
-`benchmark/.results/lifecycle.{json,md}` unless `--no-output` is supplied.
-
-Writing the lifecycle report updates the README's checkpoint throughput,
-encoded Sequence sizes, and memory tables. Those tables
-use growth and shrinkage checkpoints and arithmetic means of independent run observations.
-Shrinkage rates exclude growth-phase calls and timings.
-Checkpoint headers show Strip counts and the mean visible Frame count across runs.
-Bundle size is measured separately by `npm run bench:bundle`.
-Encoded sizes use KiB (1,024 bytes). Memory tables select B, KiB or MiB from their largest observation.
-The memory tables show only the
-isolated instance's library estimate. The full report retains individual runs
-and distinguishes runtime memory from the exported Sequence representation.
-`--no-output` leaves the README untouched.
-
-The npm entry point exposes JS process garbage collection for checkpoint memory readings.
-Memory observations and runtime initialization are outside API timings.
+Sequence and transmitted Gossip sizes include Cues, MessagePack, and MessagePack
+compressed with default gzip settings. Gossip includes edit messages and
+acknowledgements, excluding initial setup and peer recreation traffic. Selection,
+expected-state updates, peer authoring, synchronization, encoding, verification,
+and explicit JS process garbage collection stay outside API timing regions.

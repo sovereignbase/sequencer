@@ -97,7 +97,7 @@ describe('Runtime lifetime', () => {
   })
 
   it('releases attachment bindings through the existing owner collector', async () => {
-    const { runtime } =
+    const { getMemoryEstimate } =
         await import('../../../src/typescript/runtime/client.js'),
       collector = Collector.instance,
       projection = new Projection<'text', string, object>({
@@ -105,14 +105,14 @@ describe('Runtime lifetime', () => {
         actorID: 1,
         attachments: {},
       })
-    const before = runtime.memory().javascriptBytes
+    const before = getMemoryEstimate().javascriptBytes
     projection.insert({ value: 'a', at: 0, attachment: { owner: projection } })
-    const withContent = runtime.memory().javascriptBytes,
+    const withContent = getMemoryEstimate().javascriptBytes,
       handle = collector.owners.get(projection)!
     collector.owners.delete(projection)
     collector.cleanup(handle)
-    expect(runtime.memory().javascriptBytes).toBeLessThan(withContent)
-    expect(runtime.memory().javascriptBytes).toBeLessThanOrEqual(before)
+    expect(getMemoryEstimate().javascriptBytes).toBeLessThan(withContent)
+    expect(getMemoryEstimate().javascriptBytes).toBeLessThanOrEqual(before)
     expect(collector.owners.size).toBe(0)
   })
 })

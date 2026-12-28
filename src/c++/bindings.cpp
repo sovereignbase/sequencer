@@ -1130,6 +1130,14 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_length(std::uint32_t id) {
 EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_mode(std::uint32_t id) {
   return sequencer::projections[id]->mode;
 }
+/** Counts retained canonical Insertions across live Projections. */
+EMSCRIPTEN_KEEPALIVE std::uint32_t runtime_causal_entries() {
+  std::uint32_t count = 0;
+  for (const auto &projection : sequencer::projections)
+    if (projection)
+      count += projection->containment.size();
+  return count;
+}
 } // extern "C"
 namespace {
 /** Authors local positive Frames without general result descriptors.

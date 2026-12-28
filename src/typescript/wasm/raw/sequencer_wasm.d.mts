@@ -18,6 +18,7 @@ interface WasmModule {
   _runtime_dispatch(_0: number, _1: number, _2: number, _3: number, _4: number, _5: number, _6: number): number;
   _runtime_length(_0: number): number;
   _runtime_mode(_0: number): number;
+  _runtime_causal_entries(): number;
   _runtime_insert_binary(_0: number, _1: number, _2: number, _3: number, _4: number): number;
   _runtime_value(_0: number, _1: number): number;
   _runtime_values(_0: number, _1: number, _2: number): number;

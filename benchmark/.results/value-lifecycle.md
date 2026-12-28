@@ -1,59 +1,81 @@
-20 December 2026, 16:38 UTC · Local run
+# value lifecycle
 
-Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.
-Acknowledged compaction and checkpoint recreation: **enabled**. 3 runs; arithmetic means.
+28 December 2026, 14:51 UTC · Local run
 
-The axis counts edits. Tuple capacity and Value capacity stay fixed; history grows between checkpoint recreations. Frames mean Projection.length, including empty fixed Tuple indices.
+Scale: causal entries retained in the live instance before the sequence-project roundtrip.
+Application validation, optional attachments and batchFor: disabled. Registered Actors exchange acknowledgements.
+N/A: unsupported. —: no calls sampled. Times and rates are means of independent runs.
 
-#### Capacity: 1
+## Hot paths since the previous roundtrip
 
-**Editing history**
+| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| apply | — | — | 115 kHz | 208 kHz | 216 kHz | 274 kHz |
+| apply.insert | — | — | 123 kHz | 261 kHz | 231 kHz | 278 kHz |
+| apply.remove | — | — | 170 kHz | 243 kHz | 280 kHz | 341 kHz |
+| apply.replace | — | — | 95.9 kHz | 155 kHz | 171 kHz | 226 kHz |
+| insert | 20.4 kHz | — | 150 kHz | 170 kHz | 236 kHz | 302 kHz |
+| insert.head | N/A | N/A | N/A | N/A | N/A | N/A |
+| insert.middle | N/A | N/A | N/A | N/A | N/A | N/A |
+| insert.random | N/A | N/A | N/A | N/A | N/A | N/A |
+| insert.sameIndex | N/A | N/A | N/A | N/A | N/A | N/A |
+| insert.tail | N/A | N/A | N/A | N/A | N/A | N/A |
+| remove | — | 34.7 kHz | 103 kHz | 209 kHz | 196 kHz | 345 kHz |
+| remove.head | N/A | N/A | N/A | N/A | N/A | N/A |
+| remove.middle | N/A | N/A | N/A | N/A | N/A | N/A |
+| remove.random | N/A | N/A | N/A | N/A | N/A | N/A |
+| remove.sameIndex | N/A | N/A | N/A | N/A | N/A | N/A |
+| remove.tail | N/A | N/A | N/A | N/A | N/A | N/A |
+| replace | — | 93.1 kHz | 138 kHz | 158 kHz | 200 kHz | 332 kHz |
+| replace.head | N/A | N/A | N/A | N/A | N/A | N/A |
+| replace.middle | N/A | N/A | N/A | N/A | N/A | N/A |
+| replace.random | N/A | N/A | N/A | N/A | N/A | N/A |
+| replace.sameIndex | N/A | N/A | N/A | N/A | N/A | N/A |
+| replace.tail | N/A | N/A | N/A | N/A | N/A | N/A |
+| frame | 639 kHz | 613 kHz | 1.57 MHz | 2.13 MHz | 3.3 MHz | 5.68 MHz |
+| frame.head | N/A | N/A | N/A | N/A | N/A | N/A |
+| frame.middle | N/A | N/A | N/A | N/A | N/A | N/A |
+| frame.random | N/A | N/A | N/A | N/A | N/A | N/A |
+| frame.sameIndex | N/A | N/A | N/A | N/A | N/A | N/A |
+| frame.tail | N/A | N/A | N/A | N/A | N/A | N/A |
 
-#### Average throughput during editing to checkpoint (Hz)
+## Cold paths before compaction
 
-| Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply.insert | — | 154 kHz | 171 kHz | 192 kHz | 207 kHz | 223 kHz | 233 kHz |
-| apply.remove | — | 165 kHz | 178 kHz | 194 kHz | 212 kHz | 217 kHz | 227 kHz |
-| apply.replace | — | 109 kHz | 125 kHz | 140 kHz | 152 kHz | 160 kHz | 166 kHz |
-| frame | — | 1.2 MHz | 1.7 MHz | 1.74 MHz | 1.86 MHz | 2.09 MHz | 2.28 MHz |
-| insert | — | 130 kHz | 166 kHz | 158 kHz | 180 kHz | 200 kHz | 212 kHz |
-| remove | — | 124 kHz | 186 kHz | 167 kHz | 194 kHz | 213 kHz | 226 kHz |
-| replace | — | 160 kHz | 189 kHz | 200 kHz | 217 kHz | 228 kHz | 238 kHz |
+| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| footage | 761 µs | 1.83 µs | 2.2 µs | 3.3 µs | 42.3 µs | 184 µs |
+| attachments | N/A | N/A | N/A | N/A | N/A | N/A |
+| sequence | 135 µs | 10 µs | 21.4 µs | 76.9 µs | 537 µs | 8.82 ms |
 
-#### API throughput at checkpoint (Hz)
+## Cold paths after compaction
 
-| Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| project | 27.3 kHz | 40.3 kHz | 36.3 kHz | 32.7 kHz | 39 kHz | 38.6 kHz | 42.6 kHz |
-| sequence | 74.9 kHz | 11 kHz | 3.2 kHz | 2.26 kHz | 2.25 kHz | 2.83 kHz | 2.73 kHz |
-| footage | 291 kHz | 447 kHz | 357 kHz | 721 kHz | 698 kHz | 798 kHz | 719 kHz |
+| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| project | 130 µs | 63.5 µs | 61.6 µs | 296 µs | 191 µs | 322 µs |
+| footage | 14.7 µs | 1.57 µs | 2.5 µs | 3.47 µs | 8.63 µs | 21.5 µs |
+| attachments | N/A | N/A | N/A | N/A | N/A | N/A |
 
-#### Codec throughput at checkpoint (Hz)
+## Retained state and snapshot
 
-| Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence encode | 55.6 kHz | 119 kHz | 220 kHz | 8.36 kHz | 116 kHz | 203 kHz | 7.99 kHz |
-| Sequence decode | 104 kHz | 404 kHz | 402 kHz | 204 kHz | 271 kHz | 435 kHz | 188 kHz |
-| Sequence load | 16.2 kHz | 13.6 kHz | 11.1 kHz | 12 kHz | 11.2 kHz | 10 kHz | 13 kHz |
+| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Causal entries before | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| Causal entries after | 1 | 0 | 0 | 0 | 0 | 0 |
+| Frames before | 1 | 0 | 0 | 0 | 0 | 0 |
+| Frames after | 1 | 0 | 0 | 0 | 0 | 0 |
+| Library memory before | 808 B | 1.77 kB | 9.52 kB | 69.2 kB | 878 kB | 8.64 MB |
+| Library memory after | 912 B | 784 B | 912 B | 984 B | 976 B | 1 kB |
+| Sequence Cues | 14 B | 8 B | 8 B | 8 B | 8 B | 8 B |
+| Sequence MessagePack | 52 B | 46 B | 46 B | 46 B | 46 B | 46 B |
+| Sequence MessagePack + gzip | 72 B | 66 B | 66 B | 66 B | 66 B | 66 B |
 
-#### Gossip and Sequence size
+## Gossip since the previous roundtrip
 
-| Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sequence Cues | 14 B | 8 B | 16 B | 8 B | 16 B | 16 B | 8 B |
-| Sequence MessagePack | 41 B | 35 B | 45 B | 35 B | 45 B | 45 B | 35 B |
-| Sequence MessagePack + gzip | 61 B | 55 B | 65.7 B | 55 B | 66 B | 65.3 B | 55 B |
-| Mean Gossip Cues | — | 13.1 B | 13.3 B | 13.3 B | 13.3 B | 13.3 B | 13.3 B |
-| Mean Gossip MessagePack | — | 41.8 B | 42.1 B | 42.1 B | 42.1 B | 42.1 B | 42.1 B |
-| Mean Gossip MessagePack + gzip | — | 62 B | 62.3 B | 62.3 B | 62.4 B | 62.4 B | 62.4 B |
+| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Messages | 1 | 10 | 113 | 1125 | 11250 | 112500 |
+| Mean Cues / message | 6 B | 12 B | 12.1 B | 13.7 B | 14.1 B | 15.5 B |
+| Mean MessagePack / message | 47 B | 51.1 B | 51.3 B | 53.7 B | 54.2 B | 55.7 B |
+| Mean MessagePack + gzip / message | 67.7 B | 71.1 B | 71.2 B | 73.6 B | 74.2 B | 76.2 B |
 
-#### Estimated library memory
-
-| Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| One instance | 584 B | 424 B | 584 B | 424 B | 584 B | 584 B | 424 B |
-
-Measured on Node 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz.
-API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual messages and acknowledgements, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.
-[Full lifecycle results](benchmark/.results/value-lifecycle.md) · [Throughput results](benchmark/.results/value-throughput.md).
+Measured on Node.js 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. The constructor is timed only while replacing the previous instance with its compacted Sequence. Transport, benchmark verification, encoding and explicit JS process garbage collection are outside API timings. Memory covers one owner and its runtime, including array slots; referenced application payload contents are excluded, except text code units.

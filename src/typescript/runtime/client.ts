@@ -1516,11 +1516,22 @@ export function sequence<F, M extends Mode, A, K extends Autonymous>(
   return result
 }
 
-/** Memory diagnostics for retained native and JavaScript state. */
-export const runtime = { memory }
+/**
+ * ██████╗ ██╗ █████╗  ██████╗ ███╗   ██╗ ██████╗ ███████╗████████╗██╗ ██████╗███████╗
+ * ██╔══██╗██║██╔══██╗██╔════╝ ████╗  ██║██╔═══██╗██╔════╝╚══██╔══╝██║██╔════╝██╔════╝
+ * ██║  ██║██║███████║██║  ███╗██╔██╗ ██║██║   ██║███████╗   ██║   ██║██║     ███████╗
+ * ██║  ██║██║██╔══██║██║   ██║██║╚██╗██║██║   ██║╚════██║   ██║   ██║██║     ╚════██║
+ * ██████╔╝██║██║  ██║╚██████╔╝██║ ╚████║╚██████╔╝███████║   ██║   ██║╚██████╗███████║
+ * ╚═════╝ ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝   ╚═╝   ╚═╝ ╚═════╝╚══════╝
+ */
+
+/** Counts retained causal Insertions across live Projections. */
+export function getCausalEntryAmount(): number {
+  return module._runtime_causal_entries() >>> 0
+}
 
 /** Estimates retained array slots, optionally including text code units. */
-function memory(includeText = true): {
+export function getMemoryEstimate(includeText = true): {
   bytes: number
   wasmBytes: number
   javascriptBytes: number

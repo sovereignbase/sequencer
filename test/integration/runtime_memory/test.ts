@@ -1,8 +1,74 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Projection, type Mode } from '../../../src/typescript/class.js'
-import { runtime } from '../../../src/typescript/runtime/client.js'
+import {
+  getMemoryEstimate,
+  getCausalEntryAmount,
+} from '../../../src/typescript/runtime/client.js'
 import module from '../../../src/typescript/wasm/index.js'
 import { insertion } from '../../.shared/cues.ts'
+
+describe('Runtime causal entries', () => {
+  it.each(['list', 'text', 'tuple', 'map', 'value'] as const)(
+    'retains %s history until the sequence-project roundtrip',
+    (mode) => {
+      const before = getCausalEntryAmount()
+      const projection = new Projection({ mode, actorID: 1 })
+      let restored: Projection | undefined
+      try {
+        expect(getCausalEntryAmount()).toBe(before)
+        projection.insert({
+          value:
+            mode === 'text'
+              ? 'x'
+              : mode === 'list' || mode === 'tuple'
+                ? [1]
+                : 1,
+          at: mode === 'value' ? undefined : 0,
+        })
+        expect(getCausalEntryAmount()).toBe(before + 1)
+        projection.remove()
+        expect(getCausalEntryAmount()).toBe(before + 2)
+        const snapshot = projection.sequence()
+        expect(getCausalEntryAmount()).toBe(before + 2)
+        projection.destroy()
+        expect(getCausalEntryAmount()).toBe(before)
+        restored = new Projection({
+          mode,
+          actorID: 1,
+          trustedSequence: snapshot,
+        })
+        expect(getCausalEntryAmount()).toBe(before)
+      } finally {
+        projection.destroy()
+        restored?.destroy()
+      }
+      expect(getCausalEntryAmount()).toBe(before)
+    }
+  )
+
+  it.each(['list', 'text'] as const)(
+    'counts a %s extension as one causal entry across live instances',
+    (mode) => {
+      const before = getCausalEntryAmount()
+      const first = new Projection({ mode, actorID: 1 })
+      const second = new Projection({ mode, actorID: 2 })
+      try {
+        first.insert({ value: mode === 'text' ? 'x' : [1], at: 0 })
+        first.insert({ value: mode === 'text' ? 'y' : [2], at: 1 })
+        expect(first.length).toBe(2)
+        expect(getCausalEntryAmount()).toBe(before + 1)
+        second.insert({ value: mode === 'text' ? 'z' : [3], at: 0 })
+        expect(getCausalEntryAmount()).toBe(before + 2)
+        first.destroy()
+        expect(getCausalEntryAmount()).toBe(before + 1)
+      } finally {
+        first.destroy()
+        second.destroy()
+      }
+      expect(getCausalEntryAmount()).toBe(before)
+    }
+  )
+})
 
 describe('Runtime memory estimates', () => {
   it.each(['map', 'list', 'tuple', 'value'] as const)(
@@ -15,10 +81,10 @@ describe('Runtime memory estimates', () => {
           value: mode === 'list' || mode === 'tuple' ? [value] : value,
           at: mode === 'value' ? undefined : 0,
         })
-        const before = runtime.memory()
+        const before = getMemoryEstimate()
         value.payload = 'large'.repeat(100_000)
         value.array.push(...Array(1000).fill(0))
-        expect(runtime.memory()).toEqual(before)
+        expect(getMemoryEstimate()).toEqual(before)
         expect(projection.frame()).toBe(value)
         expect(before.wasmBytes).toBe(module._runtime_allocated())
         expect(before.bytes).toBe(before.wasmBytes + before.javascriptBytes)
@@ -37,29 +103,29 @@ describe('Runtime memory estimates', () => {
       source.insert({ value: values, at: 0 })
       const snapshot = source.sequence()
       source.destroy()
-      const before = runtime.memory().javascriptBytes
+      const before = getMemoryEstimate().javascriptBytes
       left = new Projection({
         mode: 'list',
         actorID: 2,
         trustedSequence: snapshot,
       })
-      const first = runtime.memory().javascriptBytes
+      const first = getMemoryEstimate().javascriptBytes
       right = new Projection({
         mode: 'list',
         actorID: 3,
         trustedSequence: snapshot,
       })
-      const second = runtime.memory().javascriptBytes
+      const second = getMemoryEstimate().javascriptBytes
       expect(first - before).toBeGreaterThanOrEqual(values.length * 8)
       expect(first - before).toBeLessThan(values.length * 8 + 128)
       expect(second - first).toBeLessThan(128)
       left.destroy()
-      expect(runtime.memory().javascriptBytes).toBeGreaterThanOrEqual(
+      expect(getMemoryEstimate().javascriptBytes).toBeGreaterThanOrEqual(
         values.length * 8
       )
       expect(right.footage()).toEqual(values)
       right.destroy()
-      expect(runtime.memory().javascriptBytes).toBeLessThan(
+      expect(getMemoryEstimate().javascriptBytes).toBeLessThan(
         second - values.length * 8
       )
     } finally {
@@ -77,23 +143,23 @@ describe('Runtime memory estimates', () => {
       source.insert({ value: text, at: 0 })
       const snapshot = source.sequence()
       source.destroy()
-      const before = runtime.memory(true).javascriptBytes
+      const before = getMemoryEstimate(true).javascriptBytes
       left = new Projection({
         mode: 'text',
         actorID: 2,
         trustedSequence: snapshot,
       })
-      const first = runtime.memory(true).javascriptBytes
+      const first = getMemoryEstimate(true).javascriptBytes
       right = new Projection({
         mode: 'text',
         actorID: 3,
         trustedSequence: snapshot,
       })
       expect(first - before).toBeGreaterThanOrEqual(text.length * 2)
-      expect(runtime.memory(true).javascriptBytes - first).toBeLessThan(128)
+      expect(getMemoryEstimate(true).javascriptBytes - first).toBeLessThan(128)
       expect(
-        runtime.memory(true).javascriptBytes -
-          runtime.memory(false).javascriptBytes
+        getMemoryEstimate(true).javascriptBytes -
+          getMemoryEstimate(false).javascriptBytes
       ).toBe(text.length * 2)
       expect(right.footage()).toBe(text)
     } finally {
@@ -108,9 +174,9 @@ describe('Runtime memory estimates', () => {
       values: unknown[] = []
     try {
       projection.insert({ value: values })
-      const before = runtime.memory()
+      const before = getMemoryEstimate()
       values.push(...Array(10_000).fill('application data'))
-      expect(runtime.memory()).toEqual(before)
+      expect(getMemoryEstimate()).toEqual(before)
       expect(projection.frame()).toBe(values)
     } finally {
       projection.destroy()
@@ -124,9 +190,9 @@ describe('Runtime memory estimates', () => {
         projection.id,
         [insertion([0, 0, 0, 100, 0, 4]), ['a']],
       ])
-      const before = runtime.memory().javascriptBytes
+      const before = getMemoryEstimate().javascriptBytes
       projection.remove({ start: 3, end: 4 })
-      expect(runtime.memory().javascriptBytes).toBeLessThanOrEqual(before)
+      expect(getMemoryEstimate().javascriptBytes).toBeLessThanOrEqual(before)
       expect(projection.footage()).toEqual(['a', undefined, undefined])
     } finally {
       projection.destroy()
@@ -168,7 +234,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         }),
         value = { application: 'x'.repeat(10000) }
       try {
-        const before = runtime.memory(true).bytes
+        const before = getMemoryEstimate(true).bytes
         projection.insert({
           value:
             mode === 'text'
@@ -179,17 +245,17 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
           at: mode === 'value' ? undefined : 0,
           attachment: mode === 'list' || mode === 'text' ? 'bold' : undefined,
         })
-        const during = runtime.memory(true)
+        const during = getMemoryEstimate(true)
         expect(during.bytes).toBeGreaterThan(before)
-        const afterInput = runtime.memory(false).javascriptBytes
+        const afterInput = getMemoryEstimate(false).javascriptBytes
         value.application += 'y'.repeat(10000)
-        expect(runtime.memory(false).javascriptBytes).toBe(afterInput)
+        expect(getMemoryEstimate(false).javascriptBytes).toBe(afterInput)
         vi.advanceTimersByTime(10)
-        expect(runtime.memory(true).javascriptBytes).toBeLessThan(
+        expect(getMemoryEstimate(true).javascriptBytes).toBeLessThan(
           during.javascriptBytes
         )
         projection.destroy()
-        expect(runtime.memory(true).bytes).toBeLessThan(during.bytes)
+        expect(getMemoryEstimate(true).bytes).toBeLessThan(during.bytes)
         expect(vi.getTimerCount()).toBe(0)
       } finally {
         projection.destroy()

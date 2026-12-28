@@ -1,22 +1,18 @@
-/** Runs every mode and focused suite serially, preserving each suite's own reports. */
+/** Runs the common lifecycle and focused suites serially. */
 import { spawnSync } from 'node:child_process'
 
 const suites = [
   ['benchmark/bundle/index.ts'],
-  ['benchmark/index.ts', '--mode', 'list', '--suite', 'lifecycle'],
-  ['benchmark/index.ts', '--mode', 'list', '--suite', 'throughput'],
-  ['benchmark/index.ts', '--mode', 'text', '--suite', 'lifecycle'],
-  ['benchmark/index.ts', '--mode', 'text', '--suite', 'throughput'],
-  ['benchmark/map/index.ts', '--suite', 'lifecycle'],
-  ['benchmark/map/index.ts', '--suite', 'throughput'],
-  ['benchmark/tuple/lifecycle.ts'],
-  ['benchmark/tuple/index.ts'],
-  ['benchmark/value/index.ts', '--suite', 'lifecycle'],
-  ['benchmark/value/index.ts', '--suite', 'throughput'],
-  ['benchmark/text/index.ts'],
-  ['benchmark/words/index.ts'],
-  ['benchmark/batch/index.ts'],
-  ['benchmark/attachments/index.ts'],
+  ['benchmark/lifecycle/index.ts'],
+  ['benchmark/.additional/throughput/cli.ts', '--mode', 'list'],
+  ['benchmark/.additional/throughput/cli.ts', '--mode', 'text'],
+  ['benchmark/.additional/throughput/stable.ts', 'map'],
+  ['benchmark/.additional/throughput/stable.ts', 'tuple'],
+  ['benchmark/.additional/throughput/stable.ts', 'value'],
+  ['benchmark/.additional/text/index.ts'],
+  ['benchmark/.additional/cues/index.ts'],
+  ['benchmark/.additional/batch/index.ts'],
+  ['benchmark/.additional/attachments/index.ts'],
 ]
 for (const args of suites) {
   const result = spawnSync(

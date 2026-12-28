@@ -20,7 +20,7 @@ import { unknownError } from '../errors/class.js'
  * P ≈ n(n - 1) / (2 × 2¹⁹²) ≈ 7.93 × 10⁻¹⁶
  *
  */
-export type Identifier = ReturnType<typeof bytesToBase64UrlString>
+export type Identifier = Base64URLString
 
 /**
  * Generates a cryptographically random identifier.

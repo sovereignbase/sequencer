@@ -18,6 +18,17 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
+    "./identifier": {
+      "import": {
+        "types": "./dist/identifier.d.ts",
+        "default": "./dist/identifier.js"
+      },
+      "require": {
+        "types": "./dist/identifier.d.cts",
+        "default": "./dist/identifier.cjs"
+      },
+      "default": "./dist/identifier.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

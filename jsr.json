@@ -2,12 +2,15 @@
   "$schema": "https://jsr.io/schema/config-file.v1.json",
   "name": "@sovereignbase/sequencer",
   "version": "1.4.1",
-  "exports": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./identifier": "./dist/identifier.js"
+  },
   "publish": {
     "include": [
       "package.json",
-      "dist/index.js",
-      "dist/index.d.ts",
+      "dist/**/*.js",
+      "dist/**/*.d.ts",
       "README.md",
       "LICENSE"
     ]

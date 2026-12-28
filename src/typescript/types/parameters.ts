@@ -1,6 +1,7 @@
 import type { Footage } from './data.js'
 import type { Projection } from '../class.js'
 import type { Autonymous } from '@sovereignbase/utils'
+import type { ShortIdentifier } from '../runtime/identifier.js'
 
 /** Validates incoming Footage at a stable key. */
 export type MapFootageValidator<K extends Autonymous, F> = (
@@ -86,7 +87,7 @@ export type Configuration<
       }
 
       /** Identifies the local actor. */
-      actorID: number
+      actorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
@@ -99,7 +100,7 @@ export type Configuration<
       mode: 'list'
 
       /** Identifies the local actor. */
-      actorID: number
+      actorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
@@ -124,7 +125,7 @@ export type Configuration<
       mode: 'text'
 
       /** Identifies the local actor. */
-      actorID: number
+      actorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
@@ -149,7 +150,7 @@ export type Configuration<
       mode: 'tuple'
 
       /** Identifies the local actor. */
-      actorID: number
+      actorID: ShortIdentifier
 
       /** Maximum tuple length. Omit to allow dynamic growth. */
       maxLength?: number
@@ -165,7 +166,7 @@ export type Configuration<
       mode: 'value'
 
       /** Identifies the local actor. */
-      actorID: number
+      actorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown

@@ -18,3 +18,6 @@ binding accounting and application payload exclusion.
 
 [Runtime errors](runtime_errors/README.md) verify call context, original causes
 and unchanged Sequencer errors.
+
+[Identifier exports](identifier/README.md) verify independent ESM/CommonJS imports,
+identifier conversion and shared error types.

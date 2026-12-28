@@ -21,7 +21,10 @@ const apache_2_banner = [
 
 export default defineConfig({
   // Emit equivalent ESM and CommonJS packages from the documented public API.
-  entry: { index: 'src/typescript/class.ts' },
+  entry: {
+    index: 'src/typescript/class.ts',
+    identifier: 'src/typescript/runtime/identifier.ts',
+  },
   format: ['esm', 'cjs'],
   outDir: 'dist',
   platform: 'neutral',
@@ -29,10 +32,11 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  banner: ({ format }) => ({
+  banner: ({ format, fileName }) => ({
     js:
-      (format === 'cjs' ? '' : '/* @ts-self-types="./index.d.ts" */\n') +
-      `${apache_2_banner}\n`,
+      (format !== 'cjs' && ['index.js', 'identifier.js'].includes(fileName)
+        ? `/* @ts-self-types="./${fileName.replace(/\.js$/, '.d.ts')}" */\n`
+        : '') + `${apache_2_banner}\n`,
   }),
   outExtensions({ format }) {
     return {

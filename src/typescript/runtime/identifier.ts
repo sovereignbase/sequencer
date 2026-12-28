@@ -20,7 +20,7 @@ import { unknownError } from '../errors/class.js'
  * P ≈ n(n - 1) / (2 × 2¹⁹²) ≈ 7.93 × 10⁻¹⁶
  *
  */
-export type Identifier = Base64URLString
+export type Identifier = ReturnType<typeof bytesToBase64UrlString>
 
 /**
  * Generates a cryptographically random identifier.
@@ -50,7 +50,7 @@ export type ShortIdentifier = number
  *
  * @param bytes At least four bytes are required. Additional bytes are ignored.
  * @returns An unsigned 32-bit identifier.
- * @throws {SequencedError} With code `UNKNOWN_ERROR` if reading fails.
+ * @throws {SequencerError} With code `UNKNOWN_ERROR` if reading fails.
  */
 export function toShortIdentifier(bytes: Uint8Array): ShortIdentifier {
   try {
@@ -78,7 +78,7 @@ export function isShortIdentifier(data: unknown): data is ShortIdentifier {
  *
  * @param base64url At least four decoded bytes are required. Additional bytes are ignored.
  * @returns An unsigned 32-bit identifier.
- * @throws {SequencedError} With code `UNKNOWN_ERROR` if decoding or reading fails.
+ * @throws {SequencerError} With code `UNKNOWN_ERROR` if decoding or reading fails.
  */
 export function base64urlToShortIdentifier(base64url: string): ShortIdentifier {
   try {

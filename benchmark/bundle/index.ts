@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { build } from 'tsdown'
+import config from '../../tsdown.config.ts'
 import { runSource, updateReadme, type RunSource } from '../.shared/readme.ts'
 import { writeReportFiles } from '../.shared/report.ts'
 import { render } from './report.ts'
@@ -14,7 +15,14 @@ export type Report = RunSource & {
 }
 
 const options = {
-  config: fileURLToPath(new URL('../../tsdown.config.ts', import.meta.url)),
+  ...config,
+  config: false as const,
+  // Measure the root consumer entry with its complete dependency graph.
+  entry: {
+    index: fileURLToPath(
+      new URL('../../src/typescript/class.ts', import.meta.url)
+    ),
+  },
   deps: { alwaysBundle: [/.*/] },
   write: false,
   clean: false,

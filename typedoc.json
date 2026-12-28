@@ -1,6 +1,9 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src/typescript/class.ts"],
+  "entryPoints": [
+    "src/typescript/class.ts",
+    "src/typescript/runtime/identifier.ts"
+  ],
   "projectDocuments": ["INTERNALS.md"],
   "alwaysCreateEntryPointModule": false,
   "favicon": "https://sovereignbase.dev/sovereignbase_logo.png",

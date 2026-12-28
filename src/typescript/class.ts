@@ -41,7 +41,9 @@ import { SequencerError, unknownError } from './errors/class.js'
 import {
   generateIdentifier,
   isIdentifier,
+  isShortIdentifier,
   type Identifier,
+  type ShortIdentifier,
 } from './runtime/identifier.js'
 import type { Autonymous } from '@sovereignbase/utils'
 
@@ -95,9 +97,7 @@ export class Projection<
       if (
         !config ||
         !['map', 'list', 'text', 'tuple', 'value'].includes(config.mode) ||
-        !Number.isInteger(config.actorID) ||
-        config.actorID < 0 ||
-        config.actorID > 0xffffffff
+        !isShortIdentifier(config.actorID)
       )
         throw new SequencerError(
           'INVALID_CONFIGURATION',
@@ -468,7 +468,7 @@ export class Projection<
   }
 
   /** Retires an Actor from future compaction requirements. */
-  public retire(actorID: number): void {
+  public retire(actorID: ShortIdentifier): void {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
       if (!Number.isInteger(actorID) || actorID < 0 || actorID > 0xffffffff)

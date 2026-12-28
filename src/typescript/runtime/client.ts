@@ -19,6 +19,7 @@ import type {
 } from '../types/runtime.js'
 import type { Footage, Gossip, Sequence } from '../types/data.js'
 import type { Configuration, Mode } from '../types/parameters.js'
+import type { ShortIdentifier } from './identifier.js'
 
 /** Footage bindings: undefined is released; null retains missing application content. */
 type AttachmentState = {
@@ -1198,7 +1199,7 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
 /** Allocates matching native history and JavaScript bindings. Trusted Footage is not revalidated. */
 export function project<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  actorID: number,
+  actorID: ShortIdentifier,
   snapshot?: unknown,
   attachments?: Exclude<
     Configuration<Mode, F, A, K>,
@@ -1474,7 +1475,7 @@ export function replace<F, M extends Mode, A, K extends Autonymous>(
 /** Retires an Actor from future compaction requirements. */
 export function retire<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  actorID: number
+  actorID: ShortIdentifier
 ): void {
   readResult(
     Operation.Retire,

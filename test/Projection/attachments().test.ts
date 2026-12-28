@@ -11,7 +11,7 @@ describe.each(['tuple', 'value'] as const)(
   'Projection.attachments() in %s mode',
   (mode) => {
     it('rejects every input because the mode has no attachments', () => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         fc.assert(
           fc.property(anyValue(), (params) => {
@@ -34,7 +34,7 @@ describe.each(['list', 'text'] as const)(
     it('returns the independently expected attachment ranges for random edits', () => {
       fc.assert(
         fc.property(segments(), (segments) => {
-          const projection = create(mode, false),
+          const projection = project(mode, false),
             expected: unknown[] = []
           let position = 0
           try {
@@ -70,8 +70,8 @@ describe.each(['list', 'text'] as const)(
     })
 
     it('inherits from the preceding Frame and from the first Frame at index zero', () => {
-      const projection = create(mode, true)
-      let restored: ReturnType<typeof create> | undefined
+      const projection = project(mode, true)
+      let restored: ReturnType<typeof project> | undefined
       try {
         projection.insert({
           value: mode === 'text' ? 'x' : ['x'],
@@ -120,7 +120,7 @@ describe.each(['list', 'text'] as const)(
             )
           ),
           (params) => {
-            const projection = create(mode, false)
+            const projection = project(mode, false)
             try {
               projection.insert({
                 value: mode === 'text' ? 'xxxx' : ['x', 'x', 'x', 'x'],
@@ -164,7 +164,7 @@ describe('Projection.attachments() in dict mode', () => {
           { maxLength: 20 }
         ),
         (entries) => {
-          const projection = create('map'),
+          const projection = project('map'),
             model = new Map(entries)
           try {
             for (const [key, value] of entries)
@@ -192,7 +192,7 @@ describe('Projection.attachments() in dict mode', () => {
 
 describe('Projection.attachments() validation', () => {
   it('rejects Dict positional range arguments', () => {
-    const projection = create('map')
+    const projection = project('map')
     try {
       expect(() =>
         projection.attachments({ inclusiveStart: 0 } as never)
@@ -208,7 +208,7 @@ describe('Projection.attachments() validation', () => {
   it.each(['tuple', 'map', 'value'] as const)(
     'rejects an explicit attachment on %s edits',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         expect(() =>
           projection.insert({
@@ -446,7 +446,7 @@ function anyValue(): fc.Arbitrary<unknown> {
     fc.constantFrom(undefined, null, Symbol(), () => {})
   )
 }
-function create(mode: Mode, inheritance?: boolean) {
+function project(mode: Mode, inheritance?: boolean) {
   if (mode === 'list' || mode === 'text')
     return new Projection<Mode, unknown, unknown>({
       mode,

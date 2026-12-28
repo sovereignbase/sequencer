@@ -67,7 +67,7 @@ type Config = {
 }
 let retained: unknown
 
-function create(
+function project(
   mode: Mode,
   size: number,
   actorID = 1,
@@ -135,9 +135,9 @@ function lifecycle(
   config: Config
 ): Point[] {
   resetRuntime()
-  let state = create(mode, size)
+  let state = project(mode, size)
   populate(state, size)
-  let peer = create(mode, size, 2, state.sequence(), true)
+  let peer = project(mode, size, 2, state.sequence(), true)
   watch(state)
   watch(peer)
   state.merge(peer.sequence())
@@ -161,13 +161,13 @@ function lifecycle(
       snapshot = measure(() => state.sequence())
     retained = footage.result
     const representation = observeSnapshot(snapshot.result, (decoded) =>
-      create(mode, size, 1, decoded)
+      project(mode, size, 1, decoded)
     )
     state.destroy()
     peer.destroy()
-    const recreated = measure(() => create(mode, size, 1, snapshot.result))
+    const recreated = measure(() => project(mode, size, 1, snapshot.result))
     state = recreated.result
-    peer = create(mode, size, 2, snapshot.result, true)
+    peer = project(mode, size, 2, snapshot.result, true)
     watch(state)
     watch(peer)
     assert.deepEqual(view(state), expected(mode, model, size))
@@ -186,7 +186,7 @@ function lifecycle(
       gossip: gossip.snapshot(),
       metrics: structuredClone(metrics),
       management: {
-        create: recreated.nanoseconds,
+        project: recreated.nanoseconds,
         sequence: snapshot.nanoseconds,
         footage: footage.nanoseconds,
       },
@@ -269,8 +269,8 @@ function mapLifecycle(run: number, config: Config): Point[] {
     points: Point[] = [],
     keys: number[] = [],
     model = new Map<number, number>()
-  let state = create('map', maximum),
-    peer = create('map', maximum, 2, state.sequence(), true),
+  let state = project('map', maximum),
+    peer = project('map', maximum, 2, state.sequence(), true),
     metrics: Record<string, Metric> = {},
     gossip = new GossipAccumulator(),
     edits = 0,
@@ -287,13 +287,13 @@ function mapLifecycle(run: number, config: Config): Point[] {
       snapshot = measure(() => state.sequence())
     retained = footage.result
     const representation = observeSnapshot(snapshot.result, (decoded) =>
-      create('map', maximum, 1, decoded)
+      project('map', maximum, 1, decoded)
     )
     state.destroy()
     peer.destroy()
-    const recreated = measure(() => create('map', maximum, 1, snapshot.result))
+    const recreated = measure(() => project('map', maximum, 1, snapshot.result))
     state = recreated.result
-    peer = create('map', maximum, 2, snapshot.result, true)
+    peer = project('map', maximum, 2, snapshot.result, true)
     watch(state)
     watch(peer)
     points.push({
@@ -308,7 +308,7 @@ function mapLifecycle(run: number, config: Config): Point[] {
       editsSinceRestart: edits - previousEdits,
       metrics: structuredClone(metrics),
       management: {
-        create: recreated.nanoseconds,
+        project: recreated.nanoseconds,
         sequence: snapshot.nanoseconds,
         footage: footage.nanoseconds,
       },
@@ -436,7 +436,7 @@ function mapLifecycle(run: number, config: Config): Point[] {
 }
 
 function fixture(mode: Mode, size: number) {
-  const source = create(mode, size, 1, undefined, true)
+  const source = project(mode, size, 1, undefined, true)
   try {
     populate(source, size)
     return source.sequence()
@@ -452,11 +452,11 @@ function burst(
   config: Config,
   snapshot: Sequence<number, Mode>
 ) {
-  const state = create(mode, size, 1, snapshot),
-    peer = create(mode, size, 2, snapshot, true)
+  const state = project(mode, size, 1, snapshot),
+    peer = project(mode, size, 2, snapshot, true)
   let count = config.calls
   if (
-    operation.startsWith('create.') ||
+    operation.startsWith('project.') ||
     operation === 'sequence' ||
     operation === 'footage' ||
     operation === 'merge.duplicate'
@@ -551,9 +551,9 @@ function burst(
           end: end(mode, at),
         })
       )
-    else if (operation === 'create.empty') created.push(create(mode, size))
-    else if (operation === 'create.sequence')
-      created.push(create(mode, size, 1, snapshot))
+    else if (operation === 'project.empty') created.push(project(mode, size))
+    else if (operation === 'project.sequence')
+      created.push(project(mode, size, 1, snapshot))
   }
   const milliseconds = Number(process.hrtime.bigint() - start) / 1e6
   assertAccepted(state)
@@ -573,8 +573,8 @@ function throughput(
 ): Sample[] {
   const positions = ['head', 'middle', 'random', 'sameIndex', 'tail'],
     operations = [
-      'create.empty',
-      'create.sequence',
+      'project.empty',
+      'project.sequence',
       'group',
       'apply.insert',
       'apply.remove',

@@ -66,7 +66,7 @@ type Runtime = {
 }
 let resultSink: unknown
 /** Creates a fresh runtime Projection; Actor reuse does not reuse authoring Session identities. */
-const createReplica = (
+const projectReplica = (
   actorId: number,
   data?: unknown,
   mode: 'list' | 'text' = 'list'
@@ -356,7 +356,7 @@ const observeReplica = (
     runtime.state.sequence()
   )
   const sequenceObservation = observeSnapshot(checkpointSequence, (decoded) =>
-    createReplica(runtime.actorId, decoded, runtime.state.mode)
+    projectReplica(runtime.actorId, decoded, runtime.state.mode)
   )
   const edits = Object.entries(runtime.metrics.snapshot())
     .filter(([name]) => !name.startsWith('frame.'))
@@ -367,8 +367,8 @@ const observeReplica = (
   runtime.sameFrameIndex = Math.floor(runtime.strips.frameCount / 2)
   runtime.state.destroy()
   runtime.peer.destroy()
-  const [createMetric, recreated] = managementMetric(() => {
-    const projection = createReplica(
+  const [projectMetric, recreated] = managementMetric(() => {
+    const projection = projectReplica(
       runtime.actorId,
       checkpointSequence,
       runtime.state.mode
@@ -412,7 +412,7 @@ const observeReplica = (
     editsSinceRestart,
     operations: runtime.metrics.snapshot(),
     management: {
-      create: createMetric,
+      project: projectMetric,
       sequence: sequenceResult,
       footage: valuesMetric,
     },
@@ -602,7 +602,7 @@ async function runOneLifecycle(
   reportProgress: boolean
 ): Promise<RunResult> {
   const [initializationA, stateA] = managementMetric(() => {
-    const projection = createReplica(1, undefined, config.mode)
+    const projection = projectReplica(1, undefined, config.mode)
     return projection
   })
   const workloadSeed = deriveSeed(runSeed, 'shared-replica-workload')
@@ -643,7 +643,7 @@ async function runOneLifecycle(
 /** Warms the package, Projection methods, JIT paths, arrays, and timer code. */
 export async function warmUp(config: BenchmarkConfig): Promise<void> {
   if (config.warmupCycles === 0) return
-  const state = createReplica(3, undefined, config.mode)
+  const state = projectReplica(3, undefined, config.mode)
   const runtime = makeRuntime(
     'A',
     state,
@@ -721,7 +721,7 @@ export function aggregateRuns(
                           operationName as ManagementName
                         ].totalNanoseconds
                       )
-                  if (operationName === 'create' && scope !== 'scaleDown')
+                  if (operationName === 'project' && scope !== 'scaleDown')
                     metric.add(run.initialization[replicaName].totalNanoseconds)
                   return { run: run.run, metric: metric.snapshot() }
                 })

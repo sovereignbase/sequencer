@@ -41,8 +41,8 @@
 
 | Indices / keys | Operation | ops/s |
 | ---: | --- | ---: |
-| 1 | create.empty | 125,596 |
-| 1 | create.sequence | 173,749 |
+| 1 | project.empty | 125,596 |
+| 1 | project.sequence | 173,749 |
 | 1 | group | 280,752 |
 | 1 | apply.remove | 183,989 |
 | 1 | apply.replace | 194,232 |

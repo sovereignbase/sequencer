@@ -8,7 +8,7 @@ const owned = [],
 let actor = 10000,
   operationIndex = -1,
   result
-function create(actorID, trustedSequence) {
+function project(actorID, trustedSequence) {
   const projection = new Projection({ mode, actorID, trustedSequence })
   owned.push(projection)
   projection.addEventListener('violation', () => {
@@ -26,12 +26,12 @@ function signature(projection) {
     : JSON.stringify([projection.length, projection.footage()])
 }
 function deliver(base, packets, restartAt) {
-  let projection = create(actor++, base)
+  let projection = project(actor++, base)
   for (const [index, packet] of packets.entries()) {
     projection.apply(packet)
     projection.apply(packet)
     if (index + 1 === restartAt) {
-      const restored = create(actor++, projection.sequence())
+      const restored = project(actor++, projection.sequence())
       projection.destroy()
       projection = restored
       for (let replay = 0; replay <= index; ++replay)
@@ -48,7 +48,7 @@ try {
       array[0] = scenario.native_seed
       return array
     }
-    base = create(1)
+    base = project(1)
   } finally {
     crypto.getRandomValues = getRandomValues
   }
@@ -68,7 +68,7 @@ try {
   }
   const seed = base.sequence(),
     replicas = Array.from({ length: scenario.replica_count }, (_, index) =>
-      create(100 + index, seed)
+      project(100 + index, seed)
     )
   for (const replica of replicas) base.merge(replica.sequence())
   const retained = base.sequence()

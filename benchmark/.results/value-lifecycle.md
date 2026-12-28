@@ -25,7 +25,7 @@ The axis counts edits. Tuple capacity and Value capacity stay fixed; history gro
 
 | Method / measurement | 0 edits<br>1 Frames<br>1 retained Insertions<br>0 edits since recreation | 1,000 edits<br>0 Frames<br>0 retained Insertions<br>1,000 edits since recreation | 5,000 edits<br>1 Frames<br>1 retained Insertions<br>4,000 edits since recreation | 10,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation | 15,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 20,000 edits<br>1 Frames<br>1 retained Insertions<br>5,000 edits since recreation | 25,000 edits<br>0 Frames<br>0 retained Insertions<br>5,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| create | 27.3 kHz | 40.3 kHz | 36.3 kHz | 32.7 kHz | 39 kHz | 38.6 kHz | 42.6 kHz |
+| project | 27.3 kHz | 40.3 kHz | 36.3 kHz | 32.7 kHz | 39 kHz | 38.6 kHz | 42.6 kHz |
 | sequence | 74.9 kHz | 11 kHz | 3.2 kHz | 2.26 kHz | 2.25 kHz | 2.83 kHz | 2.73 kHz |
 | footage | 291 kHz | 447 kHz | 357 kHz | 721 kHz | 698 kHz | 798 kHz | 719 kHz |
 

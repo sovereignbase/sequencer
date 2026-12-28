@@ -24,7 +24,7 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 | Method / measurement | 0 entries<br>0 Frames<br>0 retained Insertions<br>0 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>7,000 edits since recreation | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>28,000 edits since recreation | 6,000 entries<br>6,000 Frames<br>6,000 retained Insertions<br>7,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: |
-| create | 32.2 kHz | 2.89 kHz | 629 Hz | 646 Hz |
+| project | 32.2 kHz | 2.89 kHz | 629 Hz | 646 Hz |
 | sequence | 119 kHz | 1.32 kHz | 292 Hz | 741 Hz |
 | footage | 403 kHz | 6.38 kHz | 1.62 kHz | 3.6 kHz |
 
@@ -72,7 +72,7 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 | Method / measurement | 5,000 entries<br>5,000 Frames<br>5,000 retained Insertions<br>7,000 edits since recreation | 1,000 entries<br>1,000 Frames<br>1,000 retained Insertions<br>28,000 edits since recreation | 0 entries<br>0 Frames<br>0 retained Insertions<br>6,994 edits since recreation |
 | --- | ---: | ---: | ---: |
-| create | 734 Hz | 3.14 kHz | 41.3 kHz |
+| project | 734 Hz | 3.14 kHz | 41.3 kHz |
 | sequence | 772 Hz | 415 Hz | 1.97 kHz |
 | footage | 4.67 kHz | 8.88 kHz | 245 kHz |
 

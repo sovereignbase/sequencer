@@ -565,7 +565,7 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
         }
       throw new SequencerError(
         'NATIVE_OPERATION_FAILED',
-        operation === Operation.Create
+        operation === Operation.Project
           ? 'Projection initialization failed.'
           : `Projection.${name.toLowerCase()}() failed in the native runtime.`
       )
@@ -1196,7 +1196,7 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
   return result
 }
 /** Allocates matching native history and JavaScript bindings. Trusted Footage is not revalidated. */
-export function create<F, M extends Mode, A, K extends Autonymous>(
+export function project<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
   actorID: number,
   snapshot?: unknown,
@@ -1226,7 +1226,7 @@ export function create<F, M extends Mode, A, K extends Autonymous>(
         keyIndex(table, key)
     const capacity = mode === 4 ? 1 : (projection.maxLength ?? 0xffffffff)
     if (sequence === undefined)
-      module._runtime_create(id, actorID, mode, capacity)
+      module._runtime_project(id, actorID, mode, capacity)
     else {
       const state = attachmentState(table),
         cues = sequence[1] as Uint8Array,
@@ -1244,7 +1244,7 @@ export function create<F, M extends Mode, A, K extends Autonymous>(
       heap[base + 2] = cues.length
       module.HEAPU8.set(cues, (base + 3) * 4)
       const result = module._runtime_dispatch(
-        Operation.Create | (state ? 64 : 0),
+        Operation.Project | (state ? 64 : 0),
         id,
         actorID,
         1,
@@ -1272,7 +1272,7 @@ export function create<F, M extends Mode, A, K extends Autonymous>(
         table.length = (roots & 0x80000000 ? 1 : total) + 1
         table.fill(sequence[2] as Bindings[number], 1)
       }
-      readResult(Operation.Create, projection, result)
+      readResult(Operation.Project, projection, result)
     }
     finalizer.register(projection, id, projection)
     return id

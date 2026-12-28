@@ -37,7 +37,7 @@
       "run": 1,
       "workload": "append",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 4,
       "milliseconds": 23.26260000000002
     },
@@ -93,7 +93,7 @@
       "run": 1,
       "workload": "append",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 1626,
       "milliseconds": 20.006899999994403
     },
@@ -149,7 +149,7 @@
       "run": 1,
       "workload": "append",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 2527,
       "milliseconds": 20.006099999990965
     },
@@ -205,7 +205,7 @@
       "run": 1,
       "workload": "append",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 11,
       "milliseconds": 20.136300000000574
     },
@@ -261,7 +261,7 @@
       "run": 1,
       "workload": "append",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 8,
       "milliseconds": 20.347800000000916
     },
@@ -317,7 +317,7 @@
       "run": 1,
       "workload": "prepend",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 9,
       "milliseconds": 20.837400000000343
     },
@@ -373,7 +373,7 @@
       "run": 1,
       "workload": "prepend",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 33,
       "milliseconds": 20.15059999999903
     },
@@ -429,7 +429,7 @@
       "run": 1,
       "workload": "prepend",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 33,
       "milliseconds": 20.124700000000303
     },
@@ -485,7 +485,7 @@
       "run": 1,
       "workload": "prepend",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 34,
       "milliseconds": 20.534199999997327
     },
@@ -541,7 +541,7 @@
       "run": 1,
       "workload": "prepend",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 8,
       "milliseconds": 22.376800000000003
     },
@@ -597,7 +597,7 @@
       "run": 1,
       "workload": "random",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 20.7545999999993
     },
@@ -653,7 +653,7 @@
       "run": 1,
       "workload": "random",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 11,
       "milliseconds": 20.32510000000002
     },
@@ -709,7 +709,7 @@
       "run": 1,
       "workload": "random",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 13,
       "milliseconds": 20.257800000001225
     },
@@ -765,7 +765,7 @@
       "run": 1,
       "workload": "random",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.59310000000005
     },
@@ -821,7 +821,7 @@
       "run": 1,
       "workload": "random",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.09900000000016
     },
@@ -877,7 +877,7 @@
       "run": 1,
       "workload": "concurrent",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 21.338299999999435
     },
@@ -933,7 +933,7 @@
       "run": 1,
       "workload": "concurrent",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 11,
       "milliseconds": 21.094800000004398
     },
@@ -989,7 +989,7 @@
       "run": 1,
       "workload": "concurrent",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 13,
       "milliseconds": 21.290600000007544
     },
@@ -1045,7 +1045,7 @@
       "run": 1,
       "workload": "concurrent",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 15,
       "milliseconds": 20.583599999999933
     },
@@ -1101,7 +1101,7 @@
       "run": 1,
       "workload": "concurrent",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 6,
       "milliseconds": 21.923900000001595
     },
@@ -1157,7 +1157,7 @@
       "run": 2,
       "workload": "append",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 6,
       "milliseconds": 20.030400000001464
     },
@@ -1213,7 +1213,7 @@
       "run": 2,
       "workload": "append",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 26,
       "milliseconds": 20.530800000002273
     },
@@ -1269,7 +1269,7 @@
       "run": 2,
       "workload": "append",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 1814,
       "milliseconds": 20.00460000001476
     },
@@ -1325,7 +1325,7 @@
       "run": 2,
       "workload": "append",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 1002,
       "milliseconds": 20.03940000000148
     },
@@ -1381,7 +1381,7 @@
       "run": 2,
       "workload": "append",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 5,
       "milliseconds": 22.501099999999497
     },
@@ -1437,7 +1437,7 @@
       "run": 2,
       "workload": "prepend",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 7,
       "milliseconds": 22.679400000004534
     },
@@ -1493,7 +1493,7 @@
       "run": 2,
       "workload": "prepend",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 26,
       "milliseconds": 20.331600000003164
     },
@@ -1549,7 +1549,7 @@
       "run": 2,
       "workload": "prepend",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 28,
       "milliseconds": 20.12760000000344
     },
@@ -1605,7 +1605,7 @@
       "run": 2,
       "workload": "prepend",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 32,
       "milliseconds": 20.4666999999954
     },
@@ -1661,7 +1661,7 @@
       "run": 2,
       "workload": "prepend",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 5,
       "milliseconds": 21.811600000000908
     },
@@ -1717,7 +1717,7 @@
       "run": 2,
       "workload": "random",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 11,
       "milliseconds": 20.313600000004953
     },
@@ -1773,7 +1773,7 @@
       "run": 2,
       "workload": "random",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.652000000001863
     },
@@ -1829,7 +1829,7 @@
       "run": 2,
       "workload": "random",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 13,
       "milliseconds": 21.01130000000194
     },
@@ -1885,7 +1885,7 @@
       "run": 2,
       "workload": "random",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.298099999999977
     },
@@ -1941,7 +1941,7 @@
       "run": 2,
       "workload": "random",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 9,
       "milliseconds": 20.61779999999635
     },
@@ -1997,7 +1997,7 @@
       "run": 2,
       "workload": "concurrent",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 9,
       "milliseconds": 20.764900000001944
     },
@@ -2053,7 +2053,7 @@
       "run": 2,
       "workload": "concurrent",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 19,
       "milliseconds": 20.197200000005978
     },
@@ -2109,7 +2109,7 @@
       "run": 2,
       "workload": "concurrent",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 20.286499999994703
     },
@@ -2165,7 +2165,7 @@
       "run": 2,
       "workload": "concurrent",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 20.060599999997066
     },
@@ -2221,7 +2221,7 @@
       "run": 2,
       "workload": "concurrent",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 21.40169999999489
     },
@@ -2277,7 +2277,7 @@
       "run": 3,
       "workload": "append",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 7,
       "milliseconds": 20.46509999999762
     },
@@ -2333,7 +2333,7 @@
       "run": 3,
       "workload": "append",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 2111,
       "milliseconds": 20.00129999998535
     },
@@ -2389,7 +2389,7 @@
       "run": 3,
       "workload": "append",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 2338,
       "milliseconds": 20.002099999954225
     },
@@ -2445,7 +2445,7 @@
       "run": 3,
       "workload": "append",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 22,
       "milliseconds": 20.545200000004115
     },
@@ -2501,7 +2501,7 @@
       "run": 3,
       "workload": "append",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 8,
       "milliseconds": 20.27350000000297
     },
@@ -2557,7 +2557,7 @@
       "run": 3,
       "workload": "prepend",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 7,
       "milliseconds": 20.379199999995762
     },
@@ -2613,7 +2613,7 @@
       "run": 3,
       "workload": "prepend",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 33,
       "milliseconds": 20.01700000001074
     },
@@ -2669,7 +2669,7 @@
       "run": 3,
       "workload": "prepend",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 31,
       "milliseconds": 20.178700000011304
     },
@@ -2725,7 +2725,7 @@
       "run": 3,
       "workload": "prepend",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 31,
       "milliseconds": 20.225500000004104
     },
@@ -2781,7 +2781,7 @@
       "run": 3,
       "workload": "prepend",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 6,
       "milliseconds": 20.392400000000634
     },
@@ -2837,7 +2837,7 @@
       "run": 3,
       "workload": "random",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 21.32980000000316
     },
@@ -2893,7 +2893,7 @@
       "run": 3,
       "workload": "random",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.382999999994354
     },
@@ -2949,7 +2949,7 @@
       "run": 3,
       "workload": "random",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 13,
       "milliseconds": 20.382900000000518
     },
@@ -3005,7 +3005,7 @@
       "run": 3,
       "workload": "random",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 11,
       "milliseconds": 21.85819999999876
     },
@@ -3061,7 +3061,7 @@
       "run": 3,
       "workload": "random",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 20.793000000001484
     },
@@ -3117,7 +3117,7 @@
       "run": 3,
       "workload": "concurrent",
       "mode": "map",
-      "operation": "create",
+      "operation": "project",
       "calls": 10,
       "milliseconds": 20.113200000003417
     },
@@ -3173,7 +3173,7 @@
       "run": 3,
       "workload": "concurrent",
       "mode": "list",
-      "operation": "create",
+      "operation": "project",
       "calls": 12,
       "milliseconds": 21.059000000008382
     },
@@ -3229,7 +3229,7 @@
       "run": 3,
       "workload": "concurrent",
       "mode": "text",
-      "operation": "create",
+      "operation": "project",
       "calls": 13,
       "milliseconds": 20.567199999997683
     },
@@ -3285,7 +3285,7 @@
       "run": 3,
       "workload": "concurrent",
       "mode": "tuple",
-      "operation": "create",
+      "operation": "project",
       "calls": 18,
       "milliseconds": 20.23990000000049
     },
@@ -3341,7 +3341,7 @@
       "run": 3,
       "workload": "concurrent",
       "mode": "value",
-      "operation": "create",
+      "operation": "project",
       "calls": 8,
       "milliseconds": 20.714000000007218
     },

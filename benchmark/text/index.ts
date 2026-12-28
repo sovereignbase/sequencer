@@ -51,7 +51,7 @@ const operations = [
   'apply',
   'concurrent.apply',
   'merge',
-  'create',
+  'project',
   'frame.random',
   'footage.range',
   'footage',
@@ -103,7 +103,7 @@ function prepare(
       'apply',
       'concurrent.apply',
       'merge',
-      'create',
+      'project',
     ].includes(operation)
   )
     state.insert({ value: input, at: 0 })
@@ -156,7 +156,7 @@ function prepare(
           return
         case 'merge':
           return state.merge(snapshot)
-        case 'create':
+        case 'project':
           return (created = new Projection<Representation, string>({
             mode,
             actorID: 3,

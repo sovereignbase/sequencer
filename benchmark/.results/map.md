@@ -91,8 +91,8 @@
 
 | Indices / keys | Operation | ops/s |
 | ---: | --- | ---: |
-| 8 | create.empty | 99,688 |
-| 8 | create.sequence | 109,351 |
+| 8 | project.empty | 99,688 |
+| 8 | project.sequence | 109,351 |
 | 8 | group | 227,724 |
 | 8 | apply.remove | 234,804 |
 | 8 | apply.replace | 203,934 |
@@ -115,8 +115,8 @@
 | 8 | remove.index | 138,308 |
 | 8 | remove.all | 50,778 |
 | 8 | attachments | 1,477,940 |
-| 1000 | create.empty | 145,178 |
-| 1000 | create.sequence | 4,498 |
+| 1000 | project.empty | 145,178 |
+| 1000 | project.sequence | 4,498 |
 | 1000 | group | 231,140 |
 | 1000 | apply.remove | 370,484 |
 | 1000 | apply.replace | 266,029 |
@@ -139,8 +139,8 @@
 | 1000 | remove.index | 520,152 |
 | 1000 | remove.all | 960 |
 | 1000 | attachments | 41,745 |
-| 6000 | create.empty | 65,856 |
-| 6000 | create.sequence | 642 |
+| 6000 | project.empty | 65,856 |
+| 6000 | project.sequence | 642 |
 | 6000 | group | 237,496 |
 | 6000 | apply.remove | 462,065 |
 | 6000 | apply.replace | 215,129 |

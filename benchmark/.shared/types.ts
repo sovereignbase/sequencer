@@ -30,7 +30,7 @@ export const operation_names = [
 ] as const
 
 /** Checkpoint-only management calls, measured independently from continuous edits. */
-export const management_names = ['create', 'sequence', 'footage'] as const
+export const management_names = ['project', 'sequence', 'footage'] as const
 /** Stable presentation order for both continuous and checkpoint metric families. */
 export const aggregate_names = [...operation_names, ...management_names].sort()
 

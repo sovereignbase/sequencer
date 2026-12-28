@@ -15,7 +15,7 @@ describe.each(['tuple', 'value', 'map'] as const)(
           version(mode, session, String(index))
         )
         for (const order of permutations()) {
-          const p = create(mode)
+          const p = project(mode)
           for (const at of order) p.apply([p.id, operations[at]])
           expect(current(p)).toBe('2')
           expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(3)
@@ -28,7 +28,7 @@ describe.each(['tuple', 'value', 'map'] as const)(
     })
 
     it('breaks same-Session ties by logical start and promotes the surviving candidate', () => {
-      const p = create(mode),
+      const p = project(mode),
         changes: unknown[] = []
       p.addEventListener('change', (event) => changes.push(event.detail))
       p.apply([p.id, version(mode, 100, 'new', 2)])
@@ -41,8 +41,8 @@ describe.each(['tuple', 'value', 'map'] as const)(
     })
 
     it('removes every observed candidate while preserving an unseen concurrent candidate', () => {
-      const a = create(mode),
-        b = create(mode, a.sequence()),
+      const a = project(mode),
+        b = project(mode, a.sequence()),
         packets: unknown[] = []
       for (const p of [a, b])
         p.apply([
@@ -65,9 +65,9 @@ describe.each(['tuple', 'value', 'map'] as const)(
 
     it('resolves a removal delivered before its target, including after hydration', () => {
       for (const restart of [false, true]) {
-        let p = create(mode)
+        let p = project(mode)
         p.apply([p.id, mask(mode, 100, 200)])
-        if (restart) p = create(mode, p.sequence())
+        if (restart) p = project(mode, p.sequence())
         p.apply([p.id, version(mode, 100, 'removed')])
         expect(current(p)).toBeUndefined()
         p.apply([p.id, version(mode, 50, 'concurrent')])
@@ -76,11 +76,11 @@ describe.each(['tuple', 'value', 'map'] as const)(
     })
 
     it('retains losing candidates through snapshots and idempotent merges', () => {
-      const p = create(mode)
+      const p = project(mode)
       for (let session = 1; session <= 100; ++session)
         p.apply([p.id, version(mode, session, String(session))])
       const snapshot = p.sequence(),
-        restored = create(mode, snapshot),
+        restored = project(mode, snapshot),
         changes: unknown[] = []
       expect(sequenceMetadata(snapshot[1]).insertions).toHaveLength(100)
       expect(current(restored)).toBe('100')
@@ -99,7 +99,7 @@ describe.each(['tuple', 'value', 'map'] as const)(
         mask(mode, 200, 300),
       ]
       for (const order of permutations()) {
-        const p = create(mode),
+        const p = project(mode),
           violations: unknown[] = []
         p.addEventListener('violation', (event) =>
           violations.push(event.detail)
@@ -116,7 +116,7 @@ describe('Tuple indices', () => {
   it.each([4, undefined])(
     'promotes surviving candidates with capacity %s',
     (maxLength) => {
-      const p = create('tuple', undefined, maxLength)
+      const p = project('tuple', undefined, maxLength)
       for (const session of [400, 100, 300, 200])
         p.apply([p.id, version('tuple', session, String(session))])
       for (const [target, expected] of [
@@ -132,8 +132,8 @@ describe('Tuple indices', () => {
   )
 
   it('replays replacements and range removals without shifting indices', () => {
-    const a = create('tuple'),
-      b = create('tuple', a.sequence()),
+    const a = project('tuple'),
+      b = project('tuple', a.sequence()),
       packets: unknown[] = []
     a.addEventListener('gossip', (event) => packets.push(event.detail))
     a.insert({ value: ['a', 'b', 'c'], at: 1 })
@@ -147,8 +147,8 @@ describe('Tuple indices', () => {
   })
 
   it('compacts acknowledged masks and deleted versions while preserving stable indices', () => {
-    const a = create('tuple'),
-      b = create('tuple', a.sequence()),
+    const a = project('tuple'),
+      b = project('tuple', a.sequence()),
       packets: unknown[] = [],
       replies: unknown[] = []
     a.addEventListener('gossip', (event) => packets.push(event.detail))
@@ -168,14 +168,14 @@ describe('Tuple indices', () => {
       ])
       expect(snapshot[2]).toEqual(['a', 'c'])
       expect(metadata.frontiers).toEqual([[1], [2]])
-      const restored = create('tuple', snapshot)
+      const restored = project('tuple', snapshot)
       expect(restored.length).toBe(4)
       expect(restored.footage()).toEqual([undefined, 'a', undefined, 'c'])
     }
   })
 
   it('retains removals until the missing Actor retires', () => {
-    const p = create('tuple')
+    const p = project('tuple')
     p.apply([p.id, version('tuple', 100, 'a')])
     p.remove({ start: 2, end: 3 })
     expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(2)
@@ -190,7 +190,7 @@ afterEach(() => {
   for (const p of instances.splice(0)) p.destroy()
 })
 
-function create(
+function project(
   mode: 'tuple' | 'value' | 'map',
   trustedSequence?: unknown,
   maxLength?: number

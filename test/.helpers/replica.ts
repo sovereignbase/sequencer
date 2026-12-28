@@ -10,7 +10,7 @@ export type Replica<T> = Projection<'list', T>
 let actor = 10000
 
 /** Authors a shared origin through the public API. */
-export function create_seed<T>(values: T[]): Replica<T> {
+export function project_seed<T>(values: T[]): Replica<T> {
   const projection = new Projection<'list', T>({
     mode: 'list',
     actorID: actor++,

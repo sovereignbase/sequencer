@@ -3,6 +3,7 @@ import {
   bytesToBase64UrlString,
 } from '@sovereignbase/bytecodec/base64'
 import { generateBytes } from '@sovereignbase/bytecodec/util'
+import { unknownError } from '../errors/class.js'
 
 /**
  * 192-bit cryptographically random identifier.
@@ -38,5 +39,51 @@ export function isIdentifier(data: unknown): data is Identifier {
     return buffer.byteLength === 24 && bytesToBase64UrlString(buffer) === data
   } catch {
     return false
+  }
+}
+
+/** An unsigned 32-bit identifier. */
+export type ShortIdentifier = number
+
+/**
+ * Reads a short identifier from the first four bytes in little-endian order.
+ *
+ * @param bytes At least four bytes are required. Additional bytes are ignored.
+ * @returns An unsigned 32-bit identifier.
+ * @throws {SequencedError} With code `UNKNOWN_ERROR` if reading fails.
+ */
+export function toShortIdentifier(bytes: Uint8Array): ShortIdentifier {
+  try {
+    return new DataView(
+      bytes.buffer,
+      bytes.byteOffset,
+      bytes.byteLength
+    ).getUint32(0, true)
+  } catch (cause) {
+    throw unknownError(cause, 'toShortIdentifier()')
+  }
+}
+
+/** Checks whether the value is an unsigned 32-bit integer. */
+export function isShortIdentifier(data: unknown): data is ShortIdentifier {
+  return (
+    Number.isInteger(data) &&
+    (data as number) >= 0 &&
+    (data as number) <= 0xffffffff
+  )
+}
+
+/**
+ * Reads a short identifier from the first four decoded bytes in little-endian order.
+ *
+ * @param base64url At least four decoded bytes are required. Additional bytes are ignored.
+ * @returns An unsigned 32-bit identifier.
+ * @throws {SequencedError} With code `UNKNOWN_ERROR` if decoding or reading fails.
+ */
+export function base64urlToShortIdentifier(base64url: string): ShortIdentifier {
+  try {
+    return toShortIdentifier(bytesFromBase64UrlString(base64url))
+  } catch (cause) {
+    throw unknownError(cause, 'base64urlToShortIdentifier()')
   }
 }

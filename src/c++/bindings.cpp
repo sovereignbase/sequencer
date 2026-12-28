@@ -781,7 +781,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
  * @param capacity Fixed register count, or UINT32_MAX for dynamic growth.
  */
 EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void
-runtime_create(std::uint32_t id, std::uint32_t actor, std::uint32_t mode, std::uint32_t capacity) {
+runtime_project(std::uint32_t id, std::uint32_t actor, std::uint32_t mode, std::uint32_t capacity) {
   using namespace sequencer;
   if (projections.size() <= id)
     projections.resize(std::size_t(id) + 1);
@@ -978,7 +978,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       if (tuple_enabled && (header & 64))
         tuple_capacity = reader.uint();
     }
-    runtime_create(id, arg0, configured_mode, tuple_capacity);
+    runtime_project(id, arg0, configured_mode, tuple_capacity);
   }
   if (id >= projections.size() || !projections[id]) {
     out.header = {7, 0, 0, 1, 0, 0, 0};

@@ -24,8 +24,8 @@ type Operation =
   | 'remove'
   | 'apply'
   | 'sequence'
-  | 'create'
-  | 'create.empty'
+  | 'project'
+  | 'project.empty'
   | 'attachments'
   | 'frame.attached'
   | 'footage.attached'
@@ -141,14 +141,14 @@ function measure(
       case 'sequence':
         observed = p.sequence()
         break
-      case 'create':
+      case 'project':
         observed = new Projection<'text', string, number>({
           mode: 'text',
           actorID: 3,
           trustedSequence: snapshot,
         })
         break
-      case 'create.empty':
+      case 'project.empty':
         observed = new Projection<'text', string, number>({
           mode: 'text',
           actorID: 3,
@@ -175,7 +175,7 @@ function measure(
       assert.equal(p.length, size + 1)
     if (operation === 'remove') assert.equal(p.length, size - 1)
     if (operation === 'replace') assert.equal(p.frame({ at: size >>> 1 }), 'z')
-    if (operation === 'create' || operation === 'create.empty')
+    if (operation === 'project' || operation === 'project.empty')
       (observed as InstanceType<typeof Projection>).destroy()
     if (!readonly) p.destroy()
   } while (milliseconds < minimum && calls < 8192)
@@ -257,8 +257,8 @@ for (let run = 1; run <= runs; ++run)
         'remove',
         'apply',
         'sequence',
-        'create',
-        'create.empty',
+        'project',
+        'project.empty',
         'attachments',
         'frame.attached',
         'footage.attached',

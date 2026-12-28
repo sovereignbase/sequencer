@@ -7,7 +7,7 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
   it('rejects arbitrary malformed inputs without throwing and reports the original input', () => {
     fc.assert(
       fc.property(rawInput(), (input) => {
-        const p = create(mode),
+        const p = project(mode),
           violations: unknown[] = []
         p.addEventListener('violation', (event) =>
           violations.push(event.detail)
@@ -28,8 +28,8 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
   it('replays valid random edits in reverse order and ignores duplicate delivery', () => {
     fc.assert(
       fc.property(edits(mode), (edits) => {
-        const sender = create(mode)
-        const receiver = create(mode, sender.sequence())
+        const sender = project(mode)
+        const receiver = project(mode, sender.sequence())
         const gossip: unknown[] = [],
           violations: unknown[] = []
         sender.addEventListener('gossip', (event) => gossip.push(event.detail))
@@ -70,8 +70,8 @@ describe.each(modes())('Projection.apply() in %s mode', (mode) => {
       fc.property(
         mode === 'text' ? fc.string({ minLength: 1 }) : fc.jsonValue(),
         (value) => {
-          const sender = create(mode),
-            receiver = create(mode, sender.sequence()),
+          const sender = project(mode),
+            receiver = project(mode, sender.sequence()),
             packets: (readonly unknown[])[] = []
           sender.addEventListener('gossip', (event) =>
             packets.push(event.detail)
@@ -109,7 +109,7 @@ describe.each(validatedModes())(
   'Projection.apply() application validation in %s mode',
   (mode) => {
     it('checks each supplied value once and rejects the whole packed batch on failure', () => {
-      const sender = create(mode),
+      const sender = project(mode),
         packets: unknown[] = []
       let calls = 0
       function scalar(value: unknown): value is unknown {
@@ -321,7 +321,7 @@ describe('Projection.apply() rejected native targets', () => {
   })
 
   it('drops hostile envelope getters and continues after an unreadable entry', () => {
-    const projection = create('list'),
+    const projection = project('list'),
       violations: unknown[] = [],
       cause = new TypeError('Unreadable')
     projection.addEventListener('violation', ({ detail }) =>
@@ -360,7 +360,7 @@ function modes() {
 function validatedModes() {
   return ['map', 'list', 'tuple', 'value'] as const
 }
-function create(mode: Mode, trustedSequence?: unknown) {
+function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
     actorID: trustedSequence ? 2 : 1,
@@ -395,7 +395,7 @@ function edits(mode: Mode) {
 function input(mode: Mode, value: unknown): unknown {
   return mode === 'list' || mode === 'tuple' ? [value] : value
 }
-function view(p: ReturnType<typeof create>): unknown {
+function view(p: ReturnType<typeof project>): unknown {
   return p.mode === 'map'
     ? new Map(
         p.footage({ withAttachments: true }) as [string | number, unknown][]

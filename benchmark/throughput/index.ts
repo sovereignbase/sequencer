@@ -29,8 +29,8 @@ export const throughputCases = [
   'apply.insert',
   'apply.remove',
   'apply.replace',
-  'create.empty',
-  'create.sequence',
+  'project.empty',
+  'project.sequence',
   'insert.head',
   'insert.middle',
   'insert.random',
@@ -325,7 +325,7 @@ function prepare(
         return state.length
       case 'sequence':
         return state.sequence()
-      case 'create.sequence': {
+      case 'project.sequence': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
           actorID: 1,
@@ -333,7 +333,7 @@ function prepare(
         })
         return created
       }
-      case 'create.empty': {
+      case 'project.empty': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
           actorID: 1,

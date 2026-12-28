@@ -94,7 +94,7 @@ function replay(mode: Mode, history: History) {
     outgoing = new Map<Peer, unknown[]>(),
     consumers = new Map<Peer, unknown>()
   let context = 'initial state'
-  function create(actorID: number, trustedSequence?: unknown) {
+  function project(actorID: number, trustedSequence?: unknown) {
     const projection = new Projection<Mode, unknown, unknown>({
       mode,
       actorID,
@@ -152,10 +152,10 @@ function replay(mode: Mode, history: History) {
 
   try {
     // Actor 0 remains registered and offline, so delayed edits retain their anchors.
-    const origin = create(0),
+    const origin = project(0),
       seed = origin.sequence(),
       peers = Array.from({ length: history.peers }, (_, index) =>
-        create(index + 1, seed)
+        project(index + 1, seed)
       ),
       membership = peers.map((peer) => peer.sequence())
     for (const peer of peers)
@@ -186,7 +186,7 @@ function replay(mode: Mode, history: History) {
       }
       if (step % 11 === 10) {
         const checkpoint = peer.sequence(),
-          restored = create(author + 1, structuredClone(checkpoint))
+          restored = project(author + 1, structuredClone(checkpoint))
         observations.push({
           context: `${context}: restart`,
           actual: view(restored),
@@ -197,7 +197,7 @@ function replay(mode: Mode, history: History) {
       }
     }
     const snapshots = peers.map((peer) => structuredClone(peer.sequence())),
-      baseline = create(900, initial)
+      baseline = project(900, initial)
     for (const packet of packets) baseline.apply(packet)
     const expected = view(baseline),
       shuffled = packets
@@ -208,7 +208,7 @@ function replay(mode: Mode, history: History) {
         }))
         .sort((a, b) => a.key - b.key || a.index - b.index)
         .map(({ packet }) => packet)
-    const targets = [...peers, create(901, initial), create(902, initial)]
+    const targets = [...peers, project(901, initial), project(902, initial)]
     for (const [index, target] of targets.entries()) {
       context = `final delivery ${index}`
       const order = index % 2 ? shuffled : packets.slice().reverse()
@@ -221,7 +221,7 @@ function replay(mode: Mode, history: History) {
         actual: view(target),
         expected,
       })
-      const restored = create(1000 + index, structuredClone(target.sequence()))
+      const restored = project(1000 + index, structuredClone(target.sequence()))
       observations.push({
         context: `${context}: hydration`,
         actual: view(restored),

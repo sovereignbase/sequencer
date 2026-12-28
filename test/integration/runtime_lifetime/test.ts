@@ -26,9 +26,11 @@ describe('Runtime lifetime', () => {
   it('cleans up failed native construction before reusing the handle', () => {
     const owners = Collector.instance.owners.size,
       cause = new WebAssembly.RuntimeError('unreachable'),
-      fault = vi.spyOn(module, '_runtime_create').mockImplementationOnce(() => {
-        throw cause
-      })
+      fault = vi
+        .spyOn(module, '_runtime_project')
+        .mockImplementationOnce(() => {
+          throw cause
+        })
     try {
       expect(
         () => new Projection({ mode: 'tuple', actorID: 1, maxLength: 2 })

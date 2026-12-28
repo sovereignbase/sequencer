@@ -7,7 +7,7 @@
       "run": 1,
       "size": 2,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 6656,
       "milliseconds": 50.96229999999997
     },
@@ -15,7 +15,7 @@
       "run": 1,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 6656,
       "milliseconds": 50.02480000000003
     },
@@ -23,7 +23,7 @@
       "run": 1,
       "size": 2,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 6656,
       "milliseconds": 54.52360000000033
     },
@@ -31,7 +31,7 @@
       "run": 1,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 6144,
       "milliseconds": 50.7192
     },
@@ -183,7 +183,7 @@
       "run": 1,
       "size": 4,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 50.433100000000195
     },
@@ -191,7 +191,7 @@
       "run": 1,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 7680,
       "milliseconds": 51.44310000000223
     },
@@ -199,7 +199,7 @@
       "run": 1,
       "size": 4,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8192,
       "milliseconds": 50.50470000000132
     },
@@ -207,7 +207,7 @@
       "run": 1,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8192,
       "milliseconds": 50.589200000000346
     },
@@ -359,7 +359,7 @@
       "run": 1,
       "size": 8,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.49720000000252
     },
@@ -367,7 +367,7 @@
       "run": 1,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8192,
       "milliseconds": 52.17489999999725
     },
@@ -375,7 +375,7 @@
       "run": 1,
       "size": 8,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7680,
       "milliseconds": 52.380199999995966
     },
@@ -383,7 +383,7 @@
       "run": 1,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8192,
       "milliseconds": 51.81199999999444
     },
@@ -535,7 +535,7 @@
       "run": 1,
       "size": 100,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 50.579099999999016
     },
@@ -543,7 +543,7 @@
       "run": 1,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8192,
       "milliseconds": 50.086700000001656
     },
@@ -551,7 +551,7 @@
       "run": 1,
       "size": 100,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 2560,
       "milliseconds": 51.54119999999966
     },
@@ -559,7 +559,7 @@
       "run": 1,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 3072,
       "milliseconds": 53.34660000000076
     },
@@ -711,7 +711,7 @@
       "run": 2,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.26849999999649
     },
@@ -719,7 +719,7 @@
       "run": 2,
       "size": 2,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9728,
       "milliseconds": 50.986900000003516
     },
@@ -727,7 +727,7 @@
       "run": 2,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 9728,
       "milliseconds": 50.6646000000037
     },
@@ -735,7 +735,7 @@
       "run": 2,
       "size": 2,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 9216,
       "milliseconds": 50.20970000000307
     },
@@ -887,7 +887,7 @@
       "run": 2,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.30330000000322
     },
@@ -895,7 +895,7 @@
       "run": 2,
       "size": 4,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9728,
       "milliseconds": 52.46180000000459
     },
@@ -903,7 +903,7 @@
       "run": 2,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8192,
       "milliseconds": 51.85939999999755
     },
@@ -911,7 +911,7 @@
       "run": 2,
       "size": 4,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8704,
       "milliseconds": 51.561100000002625
     },
@@ -1063,7 +1063,7 @@
       "run": 2,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9216,
       "milliseconds": 51.794400000006135
     },
@@ -1071,7 +1071,7 @@
       "run": 2,
       "size": 8,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9728,
       "milliseconds": 52.782600000002276
     },
@@ -1079,7 +1079,7 @@
       "run": 2,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7680,
       "milliseconds": 52.23839999999109
     },
@@ -1087,7 +1087,7 @@
       "run": 2,
       "size": 8,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7168,
       "milliseconds": 50.970200000007026
     },
@@ -1239,7 +1239,7 @@
       "run": 2,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.20629999999437
     },
@@ -1247,7 +1247,7 @@
       "run": 2,
       "size": 100,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9728,
       "milliseconds": 51.02929999999469
     },
@@ -1255,7 +1255,7 @@
       "run": 2,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 3072,
       "milliseconds": 51.98700000000099
     },
@@ -1263,7 +1263,7 @@
       "run": 2,
       "size": 100,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 2560,
       "milliseconds": 51.59070000000429
     },
@@ -1415,7 +1415,7 @@
       "run": 3,
       "size": 2,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.34679999999935
     },
@@ -1423,7 +1423,7 @@
       "run": 3,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9728,
       "milliseconds": 51.597700000005716
     },
@@ -1431,7 +1431,7 @@
       "run": 3,
       "size": 2,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 9728,
       "milliseconds": 51.045600000004924
     },
@@ -1439,7 +1439,7 @@
       "run": 3,
       "size": 2,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 9728,
       "milliseconds": 52.4078000000045
     },
@@ -1591,7 +1591,7 @@
       "run": 3,
       "size": 4,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 51.26010000001406
     },
@@ -1599,7 +1599,7 @@
       "run": 3,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9216,
       "milliseconds": 51.64469999998255
     },
@@ -1607,7 +1607,7 @@
       "run": 3,
       "size": 4,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 9216,
       "milliseconds": 51.964499999980035
     },
@@ -1615,7 +1615,7 @@
       "run": 3,
       "size": 4,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7680,
       "milliseconds": 50.2016999999978
     },
@@ -1767,7 +1767,7 @@
       "run": 3,
       "size": 8,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 6656,
       "milliseconds": 50.935599999997066
     },
@@ -1775,7 +1775,7 @@
       "run": 3,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 7680,
       "milliseconds": 52.634799999977986
     },
@@ -1783,7 +1783,7 @@
       "run": 3,
       "size": 8,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7680,
       "milliseconds": 53.46520000000601
     },
@@ -1791,7 +1791,7 @@
       "run": 3,
       "size": 8,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 7680,
       "milliseconds": 54.25409999997646
     },
@@ -1943,7 +1943,7 @@
       "run": 3,
       "size": 100,
       "mode": "list",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8704,
       "milliseconds": 52.49590000000899
     },
@@ -1951,7 +1951,7 @@
       "run": 3,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 9216,
       "milliseconds": 52.11950000001525
     },
@@ -1959,7 +1959,7 @@
       "run": 3,
       "size": 100,
       "mode": "list",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 2560,
       "milliseconds": 51.63780000000406
     },
@@ -1967,7 +1967,7 @@
       "run": 3,
       "size": 100,
       "mode": "tuple",
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 3072,
       "milliseconds": 51.93420000000333
     },

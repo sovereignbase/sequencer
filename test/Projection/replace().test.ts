@@ -15,7 +15,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
         fc.nat(12),
         fc.nat(12),
         (initial, inserted, a, b) => {
-          const projection = create(mode),
+          const projection = project(mode),
             start = Math.min(a, b, initial.length),
             end = Math.min(Math.max(a, b), initial.length)
           try {
@@ -71,7 +71,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
 
   it('validates application data before removing any existing content', () => {
     if (mode === 'text') {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         projection.insert({ value: 'original', at: 0 })
         expect(() => projection.replace({ value: null })).toThrow(
@@ -117,7 +117,7 @@ describe('Projection.replace() unsupported ranges', () => {
   it.each(['map', 'value'] as const)(
     'rejects an end position in %s mode',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         projection.insert({
           value: 'before',
@@ -140,7 +140,7 @@ describe('Projection.replace() unsupported ranges', () => {
   )
 
   it('rejects a Value start position', () => {
-    const projection = create('value')
+    const projection = project('value')
     try {
       expect(() =>
         projection.replace({ value: 'after', start: 0 as never })
@@ -195,6 +195,6 @@ function values() {
 function text(values: readonly number[]) {
   return values.map((value) => String.fromCharCode(65 + value)).join('')
 }
-function create(mode: Mode) {
+function project(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
 }

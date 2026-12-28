@@ -47,7 +47,10 @@ export function runHistory(config: History) {
     (_, i) => `base:${i}`
   )
 
-  function create(actorID: number, trustedSequence?: Sequence<string, 'list'>) {
+  function project(
+    actorID: number,
+    trustedSequence?: Sequence<string, 'list'>
+  ) {
     const projection = new Projection<'list', string>({
       mode: 'list',
       actorID,
@@ -113,7 +116,7 @@ export function runHistory(config: History) {
     const before = projection.footage(),
       snapshot = structuredClone(projection.sequence())
     inspect(projection, before)
-    inspect(create(700, snapshot), before)
+    inspect(project(700, snapshot), before)
   }
   function order<T extends { id: number }>(entries: T[], receiver: number) {
     if (config.order === 'reverse') return entries.slice().reverse()
@@ -131,14 +134,14 @@ export function runHistory(config: History) {
   }
 
   try {
-    const origin = create(1)
+    const origin = project(1)
     if (initial.length) origin.insert({ value: initial.slice(), at: 0 })
     const seed = structuredClone(origin.sequence())
     const peers = Array.from({ length: config.peers }, (_, index) =>
-      create(index + 1, seed)
+      project(index + 1, seed)
     )
     const membership = peers.map((peer) => peer.sequence())
-    if (!config.compact) membership.push(create(999, seed).sequence())
+    if (!config.compact) membership.push(project(999, seed).sequence())
     for (const peer of peers) {
       for (const member of membership) peer.merge(member)
       outgoing.get(peer)!.length = 0
@@ -217,7 +220,7 @@ export function runHistory(config: History) {
           replayStart = packets.length
         }
         for (const receiver of receivers) {
-          const restored = create(receiver + 1, checkpoint)
+          const restored = project(receiver + 1, checkpoint)
           inspect(restored, models[receiver])
           peers[receiver].destroy()
           peers[receiver] = restored
@@ -228,7 +231,7 @@ export function runHistory(config: History) {
       id,
       state: structuredClone(peer.sequence()),
     }))
-    const baseline = create(900, structuredClone(replayCheckpoint))
+    const baseline = project(900, structuredClone(replayCheckpoint))
     for (const packet of packets.slice(replayStart))
       baseline.apply(structuredClone(packet.delta))
     context = 'chronological replay'
@@ -237,7 +240,7 @@ export function runHistory(config: History) {
       for (let receiver = 0; receiver <= peers.length; ++receiver) {
         const peer =
           receiver === peers.length
-            ? create(800, structuredClone(snapshot))
+            ? project(800, structuredClone(snapshot))
             : peers[receiver]
         const entries: {
           id: number

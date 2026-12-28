@@ -56,20 +56,20 @@ Averages are weighted by call count across runs, using total burst time / total 
 | apply | replace | 15000 | 14400 | 47903 | 20.875 |
 | apply | replace | 20000 | 17792 | 58901 | 16.978 |
 | apply | replace | 25000 | 8640 | 24109 | 41.478 |
-| create | empty | 100 | 12928 | 42959 | 23.278 |
-| create | empty | 1000 | 17536 | 58017 | 17.236 |
-| create | empty | 5000 | 13888 | 45945 | 21.765 |
-| create | empty | 10000 | 12736 | 42383 | 23.594 |
-| create | empty | 15000 | 14848 | 49072 | 20.378 |
-| create | empty | 20000 | 13760 | 45435 | 22.009 |
-| create | empty | 25000 | 10688 | 34498 | 28.987 |
-| create | sequence | 100 | 13248 | 43429 | 23.026 |
-| create | sequence | 1000 | 16512 | 54397 | 18.383 |
-| create | sequence | 5000 | 14016 | 46034 | 21.723 |
-| create | sequence | 10000 | 15808 | 52449 | 19.066 |
-| create | sequence | 15000 | 14464 | 48092 | 20.793 |
-| create | sequence | 20000 | 13952 | 45724 | 21.870 |
-| create | sequence | 25000 | 15744 | 52134 | 19.181 |
+| project | empty | 100 | 12928 | 42959 | 23.278 |
+| project | empty | 1000 | 17536 | 58017 | 17.236 |
+| project | empty | 5000 | 13888 | 45945 | 21.765 |
+| project | empty | 10000 | 12736 | 42383 | 23.594 |
+| project | empty | 15000 | 14848 | 49072 | 20.378 |
+| project | empty | 20000 | 13760 | 45435 | 22.009 |
+| project | empty | 25000 | 10688 | 34498 | 28.987 |
+| project | sequence | 100 | 13248 | 43429 | 23.026 |
+| project | sequence | 1000 | 16512 | 54397 | 18.383 |
+| project | sequence | 5000 | 14016 | 46034 | 21.723 |
+| project | sequence | 10000 | 15808 | 52449 | 19.066 |
+| project | sequence | 15000 | 14464 | 48092 | 20.793 |
+| project | sequence | 20000 | 13952 | 45724 | 21.870 |
+| project | sequence | 25000 | 15744 | 52134 | 19.181 |
 | insert | head | 100 | 30000 | 140249 | 7.130 |
 | insert | head | 1000 | 30000 | 121575 | 8.225 |
 | insert | head | 5000 | 30000 | 122700 | 8.150 |
@@ -418,48 +418,48 @@ Averages are weighted by call count across runs, using total burst time / total 
 | apply | replace | 1 | 25000 | 4160 | 101.086 | 41153 | 24.300 | 1 | 2 | 1262078 | 1262078 |
 | apply | replace | 2 | 25000 | 4416 | 100.779 | 43819 | 22.821 | 1 | 2 | 1259806 | 1259806 |
 | apply | replace | 3 | 25000 | 64 | 156.507 | 409 | 2445.422 | 1 | 2 | 1267710 | 1267710 |
-| create | empty | 1 | 100 | 3968 | 100.230 | 39589 | 25.260 | 1 | 1 | 5177 | 5177 |
-| create | empty | 2 | 100 | 4160 | 100.663 | 41326 | 24.198 | 1 | 1 | 4787 | 4787 |
-| create | empty | 3 | 100 | 4800 | 100.042 | 47980 | 20.842 | 1 | 1 | 4913 | 4913 |
-| create | empty | 1 | 1000 | 6592 | 101.519 | 64934 | 15.400 | 1 | 1 | 51236 | 51236 |
-| create | empty | 2 | 1000 | 5888 | 100.537 | 58566 | 17.075 | 1 | 1 | 51346 | 51346 |
-| create | empty | 3 | 1000 | 5056 | 100.199 | 50459 | 19.818 | 1 | 1 | 51423 | 51423 |
-| create | empty | 1 | 5000 | 4672 | 100.491 | 46492 | 21.509 | 1 | 1 | 254482 | 254482 |
-| create | empty | 2 | 5000 | 4160 | 101.609 | 40941 | 24.425 | 1 | 1 | 253176 | 253176 |
-| create | empty | 3 | 5000 | 5056 | 100.173 | 50472 | 19.813 | 1 | 1 | 253328 | 253328 |
-| create | empty | 1 | 10000 | 4160 | 100.160 | 41534 | 24.077 | 1 | 1 | 509737 | 509737 |
-| create | empty | 2 | 10000 | 4736 | 100.065 | 47329 | 21.129 | 1 | 1 | 503095 | 503095 |
-| create | empty | 3 | 10000 | 3840 | 100.274 | 38295 | 26.113 | 1 | 1 | 503962 | 503962 |
-| create | empty | 1 | 15000 | 4032 | 100.497 | 40121 | 24.925 | 1 | 1 | 757887 | 757887 |
-| create | empty | 2 | 15000 | 4352 | 100.603 | 43259 | 23.117 | 1 | 1 | 758360 | 758360 |
-| create | empty | 3 | 15000 | 6464 | 101.477 | 63699 | 15.699 | 1 | 1 | 757510 | 757510 |
-| create | empty | 1 | 20000 | 3648 | 101.798 | 35836 | 27.905 | 1 | 1 | 1011718 | 1011718 |
-| create | empty | 2 | 20000 | 3776 | 100.856 | 37440 | 26.710 | 1 | 1 | 1012764 | 1012764 |
-| create | empty | 3 | 20000 | 6336 | 100.195 | 63237 | 15.814 | 1 | 1 | 1011776 | 1011776 |
-| create | empty | 1 | 25000 | 4736 | 100.912 | 46932 | 21.307 | 1 | 1 | 1262078 | 1262078 |
-| create | empty | 2 | 25000 | 1600 | 108.497 | 14747 | 67.811 | 1 | 1 | 1259806 | 1259806 |
-| create | empty | 3 | 25000 | 4352 | 100.403 | 43345 | 23.071 | 1 | 1 | 1267710 | 1267710 |
-| create | sequence | 1 | 100 | 3968 | 100.074 | 39651 | 25.220 | 1 | 1 | 5177 | 5177 |
-| create | sequence | 2 | 100 | 3968 | 104.418 | 38001 | 26.315 | 1 | 1 | 4787 | 4787 |
-| create | sequence | 3 | 100 | 5312 | 100.561 | 52824 | 18.931 | 1 | 1 | 4913 | 4913 |
-| create | sequence | 1 | 1000 | 5824 | 100.724 | 57821 | 17.295 | 1 | 1 | 51236 | 51236 |
-| create | sequence | 2 | 1000 | 5312 | 101.443 | 52365 | 19.097 | 1 | 1 | 51346 | 51346 |
-| create | sequence | 3 | 1000 | 5376 | 101.378 | 53029 | 18.857 | 1 | 1 | 51423 | 51423 |
-| create | sequence | 1 | 5000 | 3392 | 101.989 | 33259 | 30.067 | 1 | 1 | 254482 | 254482 |
-| create | sequence | 2 | 5000 | 5056 | 100.004 | 50558 | 19.779 | 1 | 1 | 253176 | 253176 |
-| create | sequence | 3 | 5000 | 5568 | 102.478 | 54334 | 18.405 | 1 | 1 | 253328 | 253328 |
-| create | sequence | 1 | 10000 | 6400 | 100.383 | 63756 | 15.685 | 1 | 1 | 509737 | 509737 |
-| create | sequence | 2 | 10000 | 6080 | 100.131 | 60720 | 16.469 | 1 | 1 | 503095 | 503095 |
-| create | sequence | 3 | 10000 | 3328 | 100.881 | 32989 | 30.313 | 1 | 1 | 503962 | 503962 |
-| create | sequence | 1 | 15000 | 4928 | 100.149 | 49207 | 20.322 | 1 | 1 | 757887 | 757887 |
-| create | sequence | 2 | 15000 | 4544 | 100.008 | 45436 | 22.009 | 1 | 1 | 758360 | 758360 |
-| create | sequence | 3 | 15000 | 4992 | 100.598 | 49623 | 20.152 | 1 | 1 | 757510 | 757510 |
-| create | sequence | 1 | 20000 | 4928 | 100.827 | 48876 | 20.460 | 1 | 1 | 1011718 | 1011718 |
-| create | sequence | 2 | 20000 | 4928 | 103.318 | 47697 | 20.966 | 1 | 1 | 1012764 | 1012764 |
-| create | sequence | 3 | 20000 | 4096 | 100.988 | 40559 | 24.655 | 1 | 1 | 1011776 | 1011776 |
-| create | sequence | 1 | 25000 | 5504 | 101.182 | 54397 | 18.383 | 1 | 1 | 1262078 | 1262078 |
-| create | sequence | 2 | 25000 | 6848 | 100.763 | 67962 | 14.714 | 1 | 1 | 1259806 | 1259806 |
-| create | sequence | 3 | 25000 | 3392 | 100.046 | 33905 | 29.495 | 1 | 1 | 1267710 | 1267710 |
+| project | empty | 1 | 100 | 3968 | 100.230 | 39589 | 25.260 | 1 | 1 | 5177 | 5177 |
+| project | empty | 2 | 100 | 4160 | 100.663 | 41326 | 24.198 | 1 | 1 | 4787 | 4787 |
+| project | empty | 3 | 100 | 4800 | 100.042 | 47980 | 20.842 | 1 | 1 | 4913 | 4913 |
+| project | empty | 1 | 1000 | 6592 | 101.519 | 64934 | 15.400 | 1 | 1 | 51236 | 51236 |
+| project | empty | 2 | 1000 | 5888 | 100.537 | 58566 | 17.075 | 1 | 1 | 51346 | 51346 |
+| project | empty | 3 | 1000 | 5056 | 100.199 | 50459 | 19.818 | 1 | 1 | 51423 | 51423 |
+| project | empty | 1 | 5000 | 4672 | 100.491 | 46492 | 21.509 | 1 | 1 | 254482 | 254482 |
+| project | empty | 2 | 5000 | 4160 | 101.609 | 40941 | 24.425 | 1 | 1 | 253176 | 253176 |
+| project | empty | 3 | 5000 | 5056 | 100.173 | 50472 | 19.813 | 1 | 1 | 253328 | 253328 |
+| project | empty | 1 | 10000 | 4160 | 100.160 | 41534 | 24.077 | 1 | 1 | 509737 | 509737 |
+| project | empty | 2 | 10000 | 4736 | 100.065 | 47329 | 21.129 | 1 | 1 | 503095 | 503095 |
+| project | empty | 3 | 10000 | 3840 | 100.274 | 38295 | 26.113 | 1 | 1 | 503962 | 503962 |
+| project | empty | 1 | 15000 | 4032 | 100.497 | 40121 | 24.925 | 1 | 1 | 757887 | 757887 |
+| project | empty | 2 | 15000 | 4352 | 100.603 | 43259 | 23.117 | 1 | 1 | 758360 | 758360 |
+| project | empty | 3 | 15000 | 6464 | 101.477 | 63699 | 15.699 | 1 | 1 | 757510 | 757510 |
+| project | empty | 1 | 20000 | 3648 | 101.798 | 35836 | 27.905 | 1 | 1 | 1011718 | 1011718 |
+| project | empty | 2 | 20000 | 3776 | 100.856 | 37440 | 26.710 | 1 | 1 | 1012764 | 1012764 |
+| project | empty | 3 | 20000 | 6336 | 100.195 | 63237 | 15.814 | 1 | 1 | 1011776 | 1011776 |
+| project | empty | 1 | 25000 | 4736 | 100.912 | 46932 | 21.307 | 1 | 1 | 1262078 | 1262078 |
+| project | empty | 2 | 25000 | 1600 | 108.497 | 14747 | 67.811 | 1 | 1 | 1259806 | 1259806 |
+| project | empty | 3 | 25000 | 4352 | 100.403 | 43345 | 23.071 | 1 | 1 | 1267710 | 1267710 |
+| project | sequence | 1 | 100 | 3968 | 100.074 | 39651 | 25.220 | 1 | 1 | 5177 | 5177 |
+| project | sequence | 2 | 100 | 3968 | 104.418 | 38001 | 26.315 | 1 | 1 | 4787 | 4787 |
+| project | sequence | 3 | 100 | 5312 | 100.561 | 52824 | 18.931 | 1 | 1 | 4913 | 4913 |
+| project | sequence | 1 | 1000 | 5824 | 100.724 | 57821 | 17.295 | 1 | 1 | 51236 | 51236 |
+| project | sequence | 2 | 1000 | 5312 | 101.443 | 52365 | 19.097 | 1 | 1 | 51346 | 51346 |
+| project | sequence | 3 | 1000 | 5376 | 101.378 | 53029 | 18.857 | 1 | 1 | 51423 | 51423 |
+| project | sequence | 1 | 5000 | 3392 | 101.989 | 33259 | 30.067 | 1 | 1 | 254482 | 254482 |
+| project | sequence | 2 | 5000 | 5056 | 100.004 | 50558 | 19.779 | 1 | 1 | 253176 | 253176 |
+| project | sequence | 3 | 5000 | 5568 | 102.478 | 54334 | 18.405 | 1 | 1 | 253328 | 253328 |
+| project | sequence | 1 | 10000 | 6400 | 100.383 | 63756 | 15.685 | 1 | 1 | 509737 | 509737 |
+| project | sequence | 2 | 10000 | 6080 | 100.131 | 60720 | 16.469 | 1 | 1 | 503095 | 503095 |
+| project | sequence | 3 | 10000 | 3328 | 100.881 | 32989 | 30.313 | 1 | 1 | 503962 | 503962 |
+| project | sequence | 1 | 15000 | 4928 | 100.149 | 49207 | 20.322 | 1 | 1 | 757887 | 757887 |
+| project | sequence | 2 | 15000 | 4544 | 100.008 | 45436 | 22.009 | 1 | 1 | 758360 | 758360 |
+| project | sequence | 3 | 15000 | 4992 | 100.598 | 49623 | 20.152 | 1 | 1 | 757510 | 757510 |
+| project | sequence | 1 | 20000 | 4928 | 100.827 | 48876 | 20.460 | 1 | 1 | 1011718 | 1011718 |
+| project | sequence | 2 | 20000 | 4928 | 103.318 | 47697 | 20.966 | 1 | 1 | 1012764 | 1012764 |
+| project | sequence | 3 | 20000 | 4096 | 100.988 | 40559 | 24.655 | 1 | 1 | 1011776 | 1011776 |
+| project | sequence | 1 | 25000 | 5504 | 101.182 | 54397 | 18.383 | 1 | 1 | 1262078 | 1262078 |
+| project | sequence | 2 | 25000 | 6848 | 100.763 | 67962 | 14.714 | 1 | 1 | 1259806 | 1259806 |
+| project | sequence | 3 | 25000 | 3392 | 100.046 | 33905 | 29.495 | 1 | 1 | 1267710 | 1267710 |
 | footage | — | 1 | 100 | 10000 | 91.515 | 109271 | 9.152 | 1 | 1 | 5177 | 5177 |
 | footage | — | 2 | 100 | 9472 | 100.020 | 94701 | 10.560 | 1 | 1 | 4787 | 4787 |
 | footage | — | 3 | 100 | 10000 | 99.213 | 100793 | 9.921 | 1 | 1 | 4913 | 4913 |
@@ -1244,48 +1244,48 @@ Each case uses a fresh isolated runtime for one measured instance. Its sender, i
 | apply | replace | 1 | 25000 | 9.63 | 10.89 | 1.26 | 9.63 |
 | apply | replace | 2 | 25000 | 9.61 | 10.87 | 1.26 | 9.61 |
 | apply | replace | 3 | 25000 | 9.67 | 9.69 | 0.02 | 9.67 |
-| create | empty | 1 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | empty | 2 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | empty | 3 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | empty | 1 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | empty | 2 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | empty | 3 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | empty | 1 | 5000 | 1.94 | 1.94 | 0.00 | 1.94 |
-| create | empty | 2 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
-| create | empty | 3 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
-| create | empty | 1 | 10000 | 3.89 | 3.89 | 0.00 | 3.89 |
-| create | empty | 2 | 10000 | 3.84 | 3.84 | 0.00 | 3.84 |
-| create | empty | 3 | 10000 | 3.85 | 3.85 | 0.00 | 3.84 |
-| create | empty | 1 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
-| create | empty | 2 | 15000 | 5.79 | 5.79 | 0.00 | 5.79 |
-| create | empty | 3 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
-| create | empty | 1 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
-| create | empty | 2 | 20000 | 7.73 | 7.73 | 0.00 | 7.73 |
-| create | empty | 3 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
-| create | empty | 1 | 25000 | 9.63 | 9.63 | 0.00 | 9.63 |
-| create | empty | 2 | 25000 | 9.61 | 9.61 | 0.00 | 9.61 |
-| create | empty | 3 | 25000 | 9.67 | 9.67 | 0.00 | 9.67 |
-| create | sequence | 1 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | sequence | 2 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | sequence | 3 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
-| create | sequence | 1 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | sequence | 2 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | sequence | 3 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
-| create | sequence | 1 | 5000 | 1.94 | 1.94 | 0.00 | 1.94 |
-| create | sequence | 2 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
-| create | sequence | 3 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
-| create | sequence | 1 | 10000 | 3.89 | 3.89 | 0.00 | 3.89 |
-| create | sequence | 2 | 10000 | 3.84 | 3.84 | 0.00 | 3.84 |
-| create | sequence | 3 | 10000 | 3.85 | 3.85 | 0.00 | 3.84 |
-| create | sequence | 1 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
-| create | sequence | 2 | 15000 | 5.79 | 5.79 | 0.00 | 5.79 |
-| create | sequence | 3 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
-| create | sequence | 1 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
-| create | sequence | 2 | 20000 | 7.73 | 7.73 | 0.00 | 7.73 |
-| create | sequence | 3 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
-| create | sequence | 1 | 25000 | 9.63 | 9.63 | 0.00 | 9.63 |
-| create | sequence | 2 | 25000 | 9.61 | 9.61 | 0.00 | 9.61 |
-| create | sequence | 3 | 25000 | 9.67 | 9.67 | 0.00 | 9.67 |
+| project | empty | 1 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | empty | 2 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | empty | 3 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | empty | 1 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | empty | 2 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | empty | 3 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | empty | 1 | 5000 | 1.94 | 1.94 | 0.00 | 1.94 |
+| project | empty | 2 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
+| project | empty | 3 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
+| project | empty | 1 | 10000 | 3.89 | 3.89 | 0.00 | 3.89 |
+| project | empty | 2 | 10000 | 3.84 | 3.84 | 0.00 | 3.84 |
+| project | empty | 3 | 10000 | 3.85 | 3.85 | 0.00 | 3.84 |
+| project | empty | 1 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
+| project | empty | 2 | 15000 | 5.79 | 5.79 | 0.00 | 5.79 |
+| project | empty | 3 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
+| project | empty | 1 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
+| project | empty | 2 | 20000 | 7.73 | 7.73 | 0.00 | 7.73 |
+| project | empty | 3 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
+| project | empty | 1 | 25000 | 9.63 | 9.63 | 0.00 | 9.63 |
+| project | empty | 2 | 25000 | 9.61 | 9.61 | 0.00 | 9.61 |
+| project | empty | 3 | 25000 | 9.67 | 9.67 | 0.00 | 9.67 |
+| project | sequence | 1 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | sequence | 2 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | sequence | 3 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
+| project | sequence | 1 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | sequence | 2 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | sequence | 3 | 1000 | 0.39 | 0.39 | 0.00 | 0.39 |
+| project | sequence | 1 | 5000 | 1.94 | 1.94 | 0.00 | 1.94 |
+| project | sequence | 2 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
+| project | sequence | 3 | 5000 | 1.93 | 1.93 | 0.00 | 1.93 |
+| project | sequence | 1 | 10000 | 3.89 | 3.89 | 0.00 | 3.89 |
+| project | sequence | 2 | 10000 | 3.84 | 3.84 | 0.00 | 3.84 |
+| project | sequence | 3 | 10000 | 3.85 | 3.85 | 0.00 | 3.84 |
+| project | sequence | 1 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
+| project | sequence | 2 | 15000 | 5.79 | 5.79 | 0.00 | 5.79 |
+| project | sequence | 3 | 15000 | 5.78 | 5.78 | 0.00 | 5.78 |
+| project | sequence | 1 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
+| project | sequence | 2 | 20000 | 7.73 | 7.73 | 0.00 | 7.73 |
+| project | sequence | 3 | 20000 | 7.72 | 7.72 | 0.00 | 7.72 |
+| project | sequence | 1 | 25000 | 9.63 | 9.63 | 0.00 | 9.63 |
+| project | sequence | 2 | 25000 | 9.61 | 9.61 | 0.00 | 9.61 |
+| project | sequence | 3 | 25000 | 9.67 | 9.67 | 0.00 | 9.67 |
 | footage | — | 1 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
 | footage | — | 2 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
 | footage | — | 3 | 100 | 0.04 | 0.04 | 0.00 | 0.04 |
@@ -2070,48 +2070,48 @@ Disk bytes are the size of `node:v8.serialize(sequence)`, excluding filesystem m
 | apply | replace | 1 | 25000 | 2 | 9884057 | 9884071 | 4942035.500 | 7.832 |
 | apply | replace | 2 | 25000 | 2 | 9863860 | 9863874 | 4931937.000 | 7.830 |
 | apply | replace | 3 | 25000 | 2 | 9932958 | 9932970 | 4966485.000 | 7.835 |
-| create | empty | 1 | 100 | 1 | 27949 | 27949 | 27949.000 | 5.399 |
-| create | empty | 2 | 100 | 1 | 25716 | 25716 | 25716.000 | 5.372 |
-| create | empty | 3 | 100 | 1 | 26599 | 26599 | 26599.000 | 5.414 |
-| create | empty | 1 | 1000 | 1 | 347266 | 347266 | 347266.000 | 6.778 |
-| create | empty | 2 | 1000 | 1 | 347978 | 347978 | 347978.000 | 6.777 |
-| create | empty | 3 | 1000 | 1 | 348807 | 348807 | 348807.000 | 6.783 |
-| create | empty | 1 | 5000 | 1 | 1770114 | 1770114 | 1770114.000 | 6.956 |
-| create | empty | 2 | 5000 | 1 | 1760891 | 1760891 | 1760891.000 | 6.955 |
-| create | empty | 3 | 5000 | 1 | 1761936 | 1761936 | 1761936.000 | 6.955 |
-| create | empty | 1 | 10000 | 1 | 3648334 | 3648334 | 3648334.000 | 7.157 |
-| create | empty | 2 | 10000 | 1 | 3602322 | 3602322 | 3602322.000 | 7.160 |
-| create | empty | 3 | 10000 | 1 | 3606605 | 3606605 | 3606605.000 | 7.157 |
-| create | empty | 1 | 15000 | 1 | 5636032 | 5636032 | 5636032.000 | 7.437 |
-| create | empty | 2 | 15000 | 1 | 5642120 | 5642120 | 5642120.000 | 7.440 |
-| create | empty | 3 | 15000 | 1 | 5635339 | 5635339 | 5635339.000 | 7.439 |
-| create | empty | 1 | 20000 | 1 | 7669495 | 7669495 | 7669495.000 | 7.581 |
-| create | empty | 2 | 20000 | 1 | 7676768 | 7676768 | 7676768.000 | 7.580 |
-| create | empty | 3 | 20000 | 1 | 7668540 | 7668540 | 7668540.000 | 7.579 |
-| create | empty | 1 | 25000 | 1 | 9884057 | 9884057 | 9884057.000 | 7.832 |
-| create | empty | 2 | 25000 | 1 | 9863860 | 9863860 | 9863860.000 | 7.830 |
-| create | empty | 3 | 25000 | 1 | 9932958 | 9932958 | 9932958.000 | 7.835 |
-| create | sequence | 1 | 100 | 1 | 27949 | 27949 | 27949.000 | 5.399 |
-| create | sequence | 2 | 100 | 1 | 25716 | 25716 | 25716.000 | 5.372 |
-| create | sequence | 3 | 100 | 1 | 26599 | 26599 | 26599.000 | 5.414 |
-| create | sequence | 1 | 1000 | 1 | 347266 | 347266 | 347266.000 | 6.778 |
-| create | sequence | 2 | 1000 | 1 | 347978 | 347978 | 347978.000 | 6.777 |
-| create | sequence | 3 | 1000 | 1 | 348807 | 348807 | 348807.000 | 6.783 |
-| create | sequence | 1 | 5000 | 1 | 1770114 | 1770114 | 1770114.000 | 6.956 |
-| create | sequence | 2 | 5000 | 1 | 1760891 | 1760891 | 1760891.000 | 6.955 |
-| create | sequence | 3 | 5000 | 1 | 1761936 | 1761936 | 1761936.000 | 6.955 |
-| create | sequence | 1 | 10000 | 1 | 3648334 | 3648334 | 3648334.000 | 7.157 |
-| create | sequence | 2 | 10000 | 1 | 3602322 | 3602322 | 3602322.000 | 7.160 |
-| create | sequence | 3 | 10000 | 1 | 3606605 | 3606605 | 3606605.000 | 7.157 |
-| create | sequence | 1 | 15000 | 1 | 5636032 | 5636032 | 5636032.000 | 7.437 |
-| create | sequence | 2 | 15000 | 1 | 5642120 | 5642120 | 5642120.000 | 7.440 |
-| create | sequence | 3 | 15000 | 1 | 5635339 | 5635339 | 5635339.000 | 7.439 |
-| create | sequence | 1 | 20000 | 1 | 7669495 | 7669495 | 7669495.000 | 7.581 |
-| create | sequence | 2 | 20000 | 1 | 7676768 | 7676768 | 7676768.000 | 7.580 |
-| create | sequence | 3 | 20000 | 1 | 7668540 | 7668540 | 7668540.000 | 7.579 |
-| create | sequence | 1 | 25000 | 1 | 9884057 | 9884057 | 9884057.000 | 7.832 |
-| create | sequence | 2 | 25000 | 1 | 9863860 | 9863860 | 9863860.000 | 7.830 |
-| create | sequence | 3 | 25000 | 1 | 9932958 | 9932958 | 9932958.000 | 7.835 |
+| project | empty | 1 | 100 | 1 | 27949 | 27949 | 27949.000 | 5.399 |
+| project | empty | 2 | 100 | 1 | 25716 | 25716 | 25716.000 | 5.372 |
+| project | empty | 3 | 100 | 1 | 26599 | 26599 | 26599.000 | 5.414 |
+| project | empty | 1 | 1000 | 1 | 347266 | 347266 | 347266.000 | 6.778 |
+| project | empty | 2 | 1000 | 1 | 347978 | 347978 | 347978.000 | 6.777 |
+| project | empty | 3 | 1000 | 1 | 348807 | 348807 | 348807.000 | 6.783 |
+| project | empty | 1 | 5000 | 1 | 1770114 | 1770114 | 1770114.000 | 6.956 |
+| project | empty | 2 | 5000 | 1 | 1760891 | 1760891 | 1760891.000 | 6.955 |
+| project | empty | 3 | 5000 | 1 | 1761936 | 1761936 | 1761936.000 | 6.955 |
+| project | empty | 1 | 10000 | 1 | 3648334 | 3648334 | 3648334.000 | 7.157 |
+| project | empty | 2 | 10000 | 1 | 3602322 | 3602322 | 3602322.000 | 7.160 |
+| project | empty | 3 | 10000 | 1 | 3606605 | 3606605 | 3606605.000 | 7.157 |
+| project | empty | 1 | 15000 | 1 | 5636032 | 5636032 | 5636032.000 | 7.437 |
+| project | empty | 2 | 15000 | 1 | 5642120 | 5642120 | 5642120.000 | 7.440 |
+| project | empty | 3 | 15000 | 1 | 5635339 | 5635339 | 5635339.000 | 7.439 |
+| project | empty | 1 | 20000 | 1 | 7669495 | 7669495 | 7669495.000 | 7.581 |
+| project | empty | 2 | 20000 | 1 | 7676768 | 7676768 | 7676768.000 | 7.580 |
+| project | empty | 3 | 20000 | 1 | 7668540 | 7668540 | 7668540.000 | 7.579 |
+| project | empty | 1 | 25000 | 1 | 9884057 | 9884057 | 9884057.000 | 7.832 |
+| project | empty | 2 | 25000 | 1 | 9863860 | 9863860 | 9863860.000 | 7.830 |
+| project | empty | 3 | 25000 | 1 | 9932958 | 9932958 | 9932958.000 | 7.835 |
+| project | sequence | 1 | 100 | 1 | 27949 | 27949 | 27949.000 | 5.399 |
+| project | sequence | 2 | 100 | 1 | 25716 | 25716 | 25716.000 | 5.372 |
+| project | sequence | 3 | 100 | 1 | 26599 | 26599 | 26599.000 | 5.414 |
+| project | sequence | 1 | 1000 | 1 | 347266 | 347266 | 347266.000 | 6.778 |
+| project | sequence | 2 | 1000 | 1 | 347978 | 347978 | 347978.000 | 6.777 |
+| project | sequence | 3 | 1000 | 1 | 348807 | 348807 | 348807.000 | 6.783 |
+| project | sequence | 1 | 5000 | 1 | 1770114 | 1770114 | 1770114.000 | 6.956 |
+| project | sequence | 2 | 5000 | 1 | 1760891 | 1760891 | 1760891.000 | 6.955 |
+| project | sequence | 3 | 5000 | 1 | 1761936 | 1761936 | 1761936.000 | 6.955 |
+| project | sequence | 1 | 10000 | 1 | 3648334 | 3648334 | 3648334.000 | 7.157 |
+| project | sequence | 2 | 10000 | 1 | 3602322 | 3602322 | 3602322.000 | 7.160 |
+| project | sequence | 3 | 10000 | 1 | 3606605 | 3606605 | 3606605.000 | 7.157 |
+| project | sequence | 1 | 15000 | 1 | 5636032 | 5636032 | 5636032.000 | 7.437 |
+| project | sequence | 2 | 15000 | 1 | 5642120 | 5642120 | 5642120.000 | 7.440 |
+| project | sequence | 3 | 15000 | 1 | 5635339 | 5635339 | 5635339.000 | 7.439 |
+| project | sequence | 1 | 20000 | 1 | 7669495 | 7669495 | 7669495.000 | 7.581 |
+| project | sequence | 2 | 20000 | 1 | 7676768 | 7676768 | 7676768.000 | 7.580 |
+| project | sequence | 3 | 20000 | 1 | 7668540 | 7668540 | 7668540.000 | 7.579 |
+| project | sequence | 1 | 25000 | 1 | 9884057 | 9884057 | 9884057.000 | 7.832 |
+| project | sequence | 2 | 25000 | 1 | 9863860 | 9863860 | 9863860.000 | 7.830 |
+| project | sequence | 3 | 25000 | 1 | 9932958 | 9932958 | 9932958.000 | 7.835 |
 | footage | — | 1 | 100 | 1 | 27949 | 27949 | 27949.000 | 5.399 |
 | footage | — | 2 | 100 | 1 | 25716 | 25716 | 25716.000 | 5.372 |
 | footage | — | 3 | 100 | 1 | 26599 | 26599 | 26599.000 | 5.414 |
@@ -2772,6 +2772,6 @@ Disk bytes are the size of `node:v8.serialize(sequence)`, excluding filesystem m
 - insert, remove, replace, frame and bounded footage each cover head, tail, middle, sameIndex and deterministic random positions. middle tracks the current midpoint; sameIndex keeps the initial midpoint fixed.
 - apply.insert, apply.remove and apply.replace receive fresh causally ordered tail operations generated by a sender outside timing. apply.duplicate, apply.duplicateRemove and apply.duplicateReplace repeatedly receive an already materialized insertion, removal or replacement, respectively.
 - merge.insert receives fresh one-operation root Sequences; merge.duplicate repeatedly receives an already merged Sequence. Both inputs are generated through public operations outside timing.
-- create.sequence hydrates the complete initial Sequence; create.empty constructs an empty Projection. Their temporary results are discarded before memory observation; before/after sizes describe the retained source fixture.
+- project.sequence hydrates the complete initial Sequence; project.empty constructs an empty Projection. Their temporary results are discarded before memory observation; before/after sizes describe the retained source fixture.
 - retire removes distinct active Actors established before timing. length reads the maintained count. footage and sequence process the entire document; footage.head/tail/middle/sameIndex/random each read min(maximum Strip length, initial Frame count) Frames.
 - Live memory uses one instance's native allocations and JS array slots, including Footage arrays, excluding referenced application data and unused WASM capacity. Raw observations also retain the exported representation estimate and shared process totals. Visible Strip counts after a burst count positive insertions in the exported Sequence.

@@ -9,9 +9,9 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
       fc.property(
         fc.array(fc.integer(), { minLength: 1, maxLength: 10 }),
         (values) => {
-          const projection = create(mode),
+          const projection = project(mode),
             events: unknown[] = []
-          let restored: ReturnType<typeof create> | undefined
+          let restored: ReturnType<typeof project> | undefined
           projection.addEventListener('sequence', (event) =>
             events.push(event.detail)
           )
@@ -23,7 +23,7 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
             expect(events[0]).toBe(snapshot)
             projection.remove()
             expect(snapshot).toEqual(copy)
-            restored = create(mode, snapshot)
+            restored = project(mode, snapshot)
             expect(restored.footage()).toEqual(view)
           } finally {
             restored?.destroy()
@@ -36,8 +36,8 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
   })
 
   it('retains unacknowledged masks and discards all masks after every active Actor acknowledges', () => {
-    const author = create(mode),
-      peer = create(mode, author.sequence())
+    const author = project(mode),
+      peer = project(mode, author.sequence())
     const edits: unknown[] = [],
       replies: unknown[] = []
     author.merge(peer.sequence())
@@ -62,7 +62,7 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
         mode === 'text' ? '' : mode === 'value' ? undefined : []
       )
       if (mode === 'map') expect(compacted[3]).toEqual([])
-      const restored = create(mode, compacted)
+      const restored = project(mode, compacted)
       try {
         expect(restored.footage()).toEqual(author.footage())
       } finally {
@@ -100,14 +100,14 @@ describe('Projection.sequence() scalar Footage', () => {
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function create(mode: Mode, trustedSequence?: unknown) {
+function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
     actorID: trustedSequence ? 2 : 1,
     trustedSequence,
   })
 }
-function populate(p: ReturnType<typeof create>, values: number[]) {
+function populate(p: ReturnType<typeof project>, values: number[]) {
   if (p.mode === 'map')
     for (const [key, value] of values.entries()) p.insert({ value, at: key })
   else

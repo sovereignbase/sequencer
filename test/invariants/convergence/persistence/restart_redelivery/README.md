@@ -34,7 +34,7 @@ shuffled Gossip
 ↓
 some mutations integrated
 ↓
-create(sequence(receiver))
+project(sequence(receiver))
 ↓
 remaining mutations integrated
 ```
@@ -72,7 +72,7 @@ ordered Projection
   ==
 restarted Projection
   ==
-create(sequence(restarted)) Projection
+project(sequence(restarted)) Projection
 ```
 
-Restarting from retained Sequence state, redelivering stale Gossip, and create-time compaction must all preserve the exact same visible document.
+Restarting from retained Sequence state, redelivering stale Gossip, and projection-time compaction must all preserve the exact same visible document.

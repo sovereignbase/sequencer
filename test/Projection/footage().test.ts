@@ -6,8 +6,8 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
   it('returns the visible Footage after insertion and trusted hydration', () => {
     fc.assert(
       fc.property(contents(mode), (value) => {
-        const projection = create(mode)
-        let restored: ReturnType<typeof create> | undefined
+        const projection = project(mode)
+        let restored: ReturnType<typeof project> | undefined
         try {
           projection.insert({
             value,
@@ -32,7 +32,7 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
   it('returns the new value after replacement and an empty view after removal', () => {
     fc.assert(
       fc.property(contents(mode), contents(mode), (first, second) => {
-        const projection = create(mode)
+        const projection = project(mode)
         try {
           projection.insert({
             value: first,
@@ -95,7 +95,7 @@ describe('Projection.footage() mode restrictions', () => {
   it.each(['tuple', 'value'] as const)(
     'rejects an attachment flag in %s mode',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         expect(() =>
           projection.footage({ withAttachments: true as never })
@@ -107,7 +107,7 @@ describe('Projection.footage() mode restrictions', () => {
   )
 
   it.each(['map', 'value'] as const)('rejects ranges in %s mode', (mode) => {
-    const projection = create(mode)
+    const projection = project(mode)
     try {
       expect(() =>
         projection.footage({ inclusiveStart: 0 as never })
@@ -123,7 +123,7 @@ describe('Projection.footage() mode restrictions', () => {
   it.each(['list', 'text'] as const)(
     'returns unattached content as a single segment in %s mode',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       const value = mode === 'text' ? 'abc' : ['a', 'b', 'c']
       try {
         projection.insert({ value, at: 0 })
@@ -178,7 +178,7 @@ describe.each(['list', 'text', 'tuple'] as const)(
           fc.nat(),
           fc.nat(),
           (value, first, second) => {
-            const projection = create(mode)
+            const projection = project(mode)
             const input = value as string | unknown[]
             const start = first % (input.length + 1)
             const end = start + (second % (input.length - start + 1))
@@ -206,7 +206,7 @@ describe.each(['list', 'text', 'tuple'] as const)(
     })
 
     it('returns an empty result without reading Frames', () => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         projection.insert({ value: mode === 'text' ? 'ab' : ['a', 'b'], at: 0 })
         expect(
@@ -237,7 +237,7 @@ function contents(mode: Mode): fc.Arbitrary<unknown> {
       ? fc.array(fc.jsonValue(), { minLength: 1, maxLength: 8 })
       : fc.jsonValue()
 }
-function create(mode: Mode) {
+function project(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
 }
 function expected(mode: Mode, value: unknown): unknown {

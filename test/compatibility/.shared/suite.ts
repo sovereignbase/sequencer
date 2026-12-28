@@ -11,7 +11,7 @@ export function runSuite(
 ): Outcome[] {
   type Peer = Projection<Mode, unknown, unknown>
   const owned: Peer[] = []
-  function create(mode: Mode, actorID = 1, trustedSequence?: unknown) {
+  function project(mode: Mode, actorID = 1, trustedSequence?: unknown) {
     const projection = new Constructor<Mode, unknown, unknown>({
       mode,
       actorID,
@@ -25,7 +25,7 @@ export function runSuite(
       [
         `${mode}: editing and indexed reads`,
         () => {
-          const projection = create(mode)
+          const projection = project(mode)
           write(projection, 1)
           equal(projection.frame(), mode === 'text' ? '1' : 1)
           write(projection, 2)
@@ -38,9 +38,9 @@ export function runSuite(
       [
         `${mode}: reverse delivery, duplicate apply and snapshot hydration`,
         () => {
-          const source = create(mode),
+          const source = project(mode),
             snapshot = source.sequence(),
-            receiver = create(mode, 2, snapshot),
+            receiver = project(mode, 2, snapshot),
             packets: unknown[] = [],
             changes: unknown[] = [],
             violations: unknown[] = []
@@ -64,7 +64,7 @@ export function runSuite(
           same(changes, [])
           same(violations, [])
           const checkpoint = receiver.sequence(),
-            restored = create(mode, 3, checkpoint)
+            restored = project(mode, 3, checkpoint)
           same(view(restored), view(source))
           restored.merge(checkpoint)
           same(view(restored), view(source))
@@ -73,8 +73,8 @@ export function runSuite(
       [
         `${mode}: group changes are immediate and Gossip is packed once`,
         () => {
-          const source = create(mode),
-            receiver = create(mode, 2, source.sequence()),
+          const source = project(mode),
+            receiver = project(mode, 2, source.sequence()),
             packets: unknown[] = [],
             changes: unknown[] = []
           source.addEventListener('gossip', (event) =>
@@ -98,7 +98,7 @@ export function runSuite(
       [
         `${mode}: invalid remote data reports its original reference`,
         () => {
-          const projection = create(mode),
+          const projection = project(mode),
             input = { malformed: true },
             violations: unknown[] = []
           projection.addEventListener('violation', (event) =>
@@ -115,8 +115,8 @@ export function runSuite(
       [
         `${mode}: acknowledged removal, Actor retirement and checkpoint`,
         () => {
-          const source = create(mode),
-            receiver = create(mode, 2, source.sequence()),
+          const source = project(mode),
+            receiver = project(mode, 2, source.sequence()),
             packets: unknown[] = [],
             replies: unknown[] = []
           source.merge(receiver.sequence())
@@ -132,7 +132,7 @@ export function runSuite(
           for (const packet of packets.splice(0)) receiver.apply(packet)
           for (const reply of replies) source.apply(reply)
           source.retire(2)
-          const restored = create(mode, 3, source.sequence())
+          const restored = project(mode, 3, source.sequence())
           same(view(restored), view(source))
           equal(restored.frame(), undefined)
         },
@@ -140,7 +140,7 @@ export function runSuite(
       [
         `${mode}: event dispatch, listener removal and idempotent destruction`,
         () => {
-          const projection = create(mode),
+          const projection = project(mode),
             received: unknown[] = [],
             detail = { rejected: mode }
           const listener = (event: Event & { detail: unknown }) =>
@@ -186,7 +186,7 @@ export function runSuite(
         same(p.footage({ withAttachments: true }), [
           [mode === 'text' ? 'abc' : ['a', 'b', 'c'], 'bold'],
         ])
-        const restored = create(mode, 2, p.sequence())
+        const restored = project(mode, 2, p.sequence())
         same(restored.attachments(), p.attachments())
       },
     ])
@@ -194,11 +194,11 @@ export function runSuite(
     cases.push([
       `${mode}: scalar array identity`,
       () => {
-        const p = create(mode),
+        const p = project(mode),
           value = ['file-part-1', 'file-part-2']
         p.insert({ value, at: mode === 'map' ? 0 : undefined })
         equal(p.frame(), value)
-        const restored = create(mode, 2, p.sequence())
+        const restored = project(mode, 2, p.sequence())
         equal(restored.frame(), value)
         equal(restored.length, 1)
       },
@@ -206,7 +206,7 @@ export function runSuite(
   cases.push([
     'unexpected platform errors retain their cause and public call',
     () => {
-      const p = create('list'),
+      const p = project('list'),
         cause = new Error('application getter'),
         input = new Proxy([], {
           get(target, key, receiver) {
@@ -233,9 +233,9 @@ export function runSuite(
     'large UTF-16 text snapshots retain NUL and surrogate code units',
     () => {
       const text = 'a\0😀\ud800'.repeat(20_000),
-        p = create('text')
+        p = project('text')
       p.insert({ value: text, at: 0 })
-      const restored = create('text', 2, p.sequence())
+      const restored = project('text', 2, p.sequence())
       equal(restored.footage(), text)
       equal(restored.length, text.length)
       equal(restored.frame({ at: text.length - 1 }), text[text.length - 1])
@@ -244,10 +244,10 @@ export function runSuite(
   cases.push([
     'large list snapshots and indexed traversal',
     () => {
-      const p = create('list'),
+      const p = project('list'),
         expected = Array.from({ length: 17_000 }, (_, at) => at)
       p.insert({ value: expected, at: 0 })
-      const restored = create('list', 2, p.sequence())
+      const restored = project('list', 2, p.sequence())
       same(restored.footage(), expected)
       for (let at = 0; at < expected.length; at += 37)
         equal(restored.frame({ at }), at)

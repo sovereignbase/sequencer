@@ -28,7 +28,7 @@ import {
   remove,
   replace,
   retire,
-  create,
+  project,
   destroy,
   insert,
   length,
@@ -167,7 +167,7 @@ export class Projection<
         Array.isArray(trustedSequence) && isIdentifier(trustedSequence[0])
           ? trustedSequence[0]
           : generateIdentifier()
-      this.wasmRef = create(
+      this.wasmRef = project(
         this,
         actorID,
         trustedSequence,

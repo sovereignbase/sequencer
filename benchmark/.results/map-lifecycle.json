@@ -24,7 +24,7 @@
       "editsSinceRestart": 0,
       "editing": {},
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 87600
         },
@@ -120,7 +120,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 982100
         },
@@ -216,7 +216,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1784600
         },
@@ -312,7 +312,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1841200
         },
@@ -408,7 +408,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1668600
         },
@@ -504,7 +504,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 369200
         },
@@ -600,7 +600,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 24800
         },
@@ -663,7 +663,7 @@
       "editsSinceRestart": 0,
       "editing": {},
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 25500
         },
@@ -759,7 +759,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 270400
         },
@@ -855,7 +855,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1466200
         },
@@ -951,7 +951,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1564900
         },
@@ -1047,7 +1047,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1421200
         },
@@ -1143,7 +1143,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 287600
         },
@@ -1239,7 +1239,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 22100
         },
@@ -1302,7 +1302,7 @@
       "editsSinceRestart": 0,
       "editing": {},
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 21700
         },
@@ -1398,7 +1398,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 252900
         },
@@ -1494,7 +1494,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1551700
         },
@@ -1590,7 +1590,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1324300
         },
@@ -1686,7 +1686,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 1113100
         },
@@ -1782,7 +1782,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 310200
         },
@@ -1878,7 +1878,7 @@
         }
       },
       "management": {
-        "create": {
+        "project": {
           "count": 1,
           "totalNanoseconds": 26000
         },

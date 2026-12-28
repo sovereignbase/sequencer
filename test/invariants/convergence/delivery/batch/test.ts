@@ -11,7 +11,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         outgoing = new Map<Peer, unknown[]>(),
         violations: unknown[] = [],
         packets: unknown[] = []
-      function create(actorID: number, trustedSequence?: unknown) {
+      function project(actorID: number, trustedSequence?: unknown) {
         const projection = new Projection<Mode, string>({
           mode,
           actorID,
@@ -29,7 +29,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         return projection
       }
       try {
-        const first = create(1)
+        const first = project(1)
         first.apply([
           first.id,
           acknowledgement([1]),
@@ -49,8 +49,8 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
             at: mode === 'value' ? undefined : 0,
           })
         const initial = first.sequence()
-        create(2, initial)
-        create(3, initial)
+        project(2, initial)
+        project(3, initial)
         for (const queue of outgoing.values()) queue.length = 0
         let seed = 0x13579bdf
         const random = () => {

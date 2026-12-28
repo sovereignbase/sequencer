@@ -6,7 +6,7 @@ describe.each(modes())('Projection events in %s mode', (mode) => {
   it('dispatches change synchronously after the edit becomes readable', () => {
     fc.assert(
       fc.property(fc.integer(), (value) => {
-        const projection = create(mode),
+        const projection = project(mode),
           observations: unknown[] = []
         projection.addEventListener('change', (event) =>
           observations.push([event.type, event.detail, projection.frame()])
@@ -27,7 +27,7 @@ describe.each(modes())('Projection events in %s mode', (mode) => {
   })
 
   it('removes callback and object listeners using their original identity', () => {
-    const projection = create(mode),
+    const projection = project(mode),
       callback = vi.fn(),
       listener = { handleEvent: vi.fn() }
     try {
@@ -47,7 +47,7 @@ describe.each(modes())('Projection events in %s mode', (mode) => {
   })
 
   it('supports once, AbortSignal, and null listeners', () => {
-    const projection = create(mode),
+    const projection = project(mode),
       once = vi.fn(),
       aborted = vi.fn(),
       controller = new AbortController()
@@ -69,7 +69,7 @@ describe.each(modes())('Projection events in %s mode', (mode) => {
   })
 
   it('preserves the original detail when dispatching an explicit event', () => {
-    const projection = create(mode),
+    const projection = project(mode),
       payload = { source: 'application' },
       received: unknown[] = []
     projection.addEventListener('violation', (event) =>
@@ -91,7 +91,7 @@ describe('Projection event platform failures', () => {
     'removeEventListener',
     'dispatchEvent',
   ] as const)('identifies %s and preserves its original cause', (method) => {
-    const projection = create('text'),
+    const projection = project('text'),
       target = new EventTarget(),
       cause = new DOMException('Unavailable', 'InvalidStateError'),
       callback = () => {}
@@ -124,10 +124,10 @@ describe('Projection event platform failures', () => {
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function create(mode: Mode) {
+function project(mode: Mode) {
   return new Projection<Mode, number, unknown>({ mode, actorID: 1 })
 }
-function write(projection: ReturnType<typeof create>, value: number) {
+function write(projection: ReturnType<typeof project>, value: number) {
   projection.replace({
     value:
       projection.mode === 'text'

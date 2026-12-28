@@ -10,7 +10,7 @@ interface WasmModule {
   _runtime_prepare(_0: number, _1: number, _2: number, _3: number, _4: number): number;
   _runtime_drop(_0: number): void;
   _runtime_continue(_0: number, _1: number, _2: number, _3: number): number;
-  _runtime_create(_0: number, _1: number, _2: number, _3: number): void;
+  _runtime_project(_0: number, _1: number, _2: number, _3: number): void;
   _runtime_batch_begin(_0: number, _1: number): number;
   _runtime_batch_append(_0: number, _1: number, _2: number, _3: number): void;
   _runtime_batch_edit(_0: number, _1: number, _2: number, _3: number, _4: number, _5: number, _6: number, _7: number): number;

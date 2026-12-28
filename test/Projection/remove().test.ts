@@ -17,7 +17,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
         fc.nat(12),
         fc.nat(12),
         (values, a, b) => {
-          const projection = create(mode),
+          const projection = project(mode),
             start = Math.min(a, b, values.length),
             end = Math.min(Math.max(a, b), values.length)
           try {
@@ -60,7 +60,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
   })
 
   it('clears the whole Projection when no selector is supplied', () => {
-    const projection = create(mode)
+    const projection = project(mode)
     try {
       populate(projection, [1, 2, 3])
       projection.remove()
@@ -79,7 +79,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
   })
 
   it('rejects invalid selectors before changing content', () => {
-    const projection = create(mode)
+    const projection = project(mode)
     try {
       populate(projection, [1, 2, 3])
       const before = projection.footage()
@@ -120,7 +120,7 @@ describe.each(modes())('Projection.remove() in %s mode', (mode) => {
 
 describe('Projection.remove() Dict range restrictions', () => {
   it('rejects a range end instead of treating a dictionary key as a position', () => {
-    const projection = create('map')
+    const projection = project('map')
     try {
       projection.insert({ value: 'x', at: 'key' })
       expect(() =>
@@ -136,13 +136,13 @@ describe('Projection.remove() Dict range restrictions', () => {
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function create(mode: Mode) {
+function project(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
 }
 function text(values: readonly number[]) {
   return values.map((value) => String.fromCharCode(65 + value)).join('')
 }
-function populate(p: ReturnType<typeof create>, values: number[]) {
+function populate(p: ReturnType<typeof project>, values: number[]) {
   if (p.mode === 'map')
     for (const [key, value] of values.entries()) p.insert({ value, at: key })
   else

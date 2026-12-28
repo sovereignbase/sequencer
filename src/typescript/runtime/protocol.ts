@@ -1,7 +1,7 @@
 /** Operation identifiers; preparation and direct exports bypass general dispatch. */
 export const Operation = {
   /** Allocate native history and hydrate optional retained state. */
-  Create: 0,
+  Project: 0,
   /** Integrate independent validated Gossip entries. */
   Apply: 1,
   /** Consume tuple insertion descriptors returned by the dedicated native export. */

@@ -13,7 +13,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 100 | disabled | apply | 163 kHz |
 | 100 | disabled | sequence | 398 kHz |
 | 100 | disabled | create | 124 kHz |
-| 100 | disabled | create.empty | 105 kHz |
+| 100 | disabled | project.empty | 105 kHz |
 | 100 | disabled | attachments | 3.03 MHz |
 | 100 | disabled | frame.attached | 2.58 MHz |
 | 100 | disabled | footage.attached | 2.85 MHz |
@@ -23,7 +23,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 100 | enabled | apply | 142 kHz |
 | 100 | enabled | sequence | 631 kHz |
 | 100 | enabled | create | 99.6 kHz |
-| 100 | enabled | create.empty | 86.2 kHz |
+| 100 | enabled | project.empty | 86.2 kHz |
 | 100 | enabled | attachments | 2.18 MHz |
 | 100 | enabled | frame.attached | 1.26 MHz |
 | 100 | enabled | footage.attached | 1.18 MHz |
@@ -33,7 +33,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 100 | single.range | apply | 122 kHz |
 | 100 | single.range | sequence | 398 kHz |
 | 100 | single.range | create | 99.2 kHz |
-| 100 | single.range | create.empty | 78.4 kHz |
+| 100 | single.range | project.empty | 78.4 kHz |
 | 100 | single.range | attachments | 2.29 MHz |
 | 100 | single.range | frame.attached | 1.93 MHz |
 | 100 | single.range | footage.attached | 1.52 MHz |
@@ -43,7 +43,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 100 | ranges | apply | 154 kHz |
 | 100 | ranges | sequence | 319 kHz |
 | 100 | ranges | create | 79.6 kHz |
-| 100 | ranges | create.empty | 69.4 kHz |
+| 100 | ranges | project.empty | 69.4 kHz |
 | 100 | ranges | attachments | 1.92 MHz |
 | 100 | ranges | frame.attached | 1.76 MHz |
 | 100 | ranges | footage.attached | 1.02 MHz |
@@ -53,7 +53,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 6000 | disabled | apply | 140 kHz |
 | 6000 | disabled | sequence | 681 kHz |
 | 6000 | disabled | create | 114 kHz |
-| 6000 | disabled | create.empty | 84.5 kHz |
+| 6000 | disabled | project.empty | 84.5 kHz |
 | 6000 | disabled | attachments | 2.38 MHz |
 | 6000 | disabled | frame.attached | 1.65 MHz |
 | 6000 | disabled | footage.attached | 1.64 MHz |
@@ -63,7 +63,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 6000 | enabled | apply | 123 kHz |
 | 6000 | enabled | sequence | 544 kHz |
 | 6000 | enabled | create | 93 kHz |
-| 6000 | enabled | create.empty | 80.3 kHz |
+| 6000 | enabled | project.empty | 80.3 kHz |
 | 6000 | enabled | attachments | 2.12 MHz |
 | 6000 | enabled | frame.attached | 2.26 MHz |
 | 6000 | enabled | footage.attached | 1.57 MHz |
@@ -73,7 +73,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 6000 | single.range | apply | 148 kHz |
 | 6000 | single.range | sequence | 438 kHz |
 | 6000 | single.range | create | 102 kHz |
-| 6000 | single.range | create.empty | 80.6 kHz |
+| 6000 | single.range | project.empty | 80.6 kHz |
 | 6000 | single.range | attachments | 2.48 MHz |
 | 6000 | single.range | frame.attached | 2.12 MHz |
 | 6000 | single.range | footage.attached | 2.13 MHz |
@@ -83,7 +83,7 @@ Text mode. Application validation: **disabled**. batchFor: **disabled**. Attachm
 | 6000 | ranges | apply | 133 kHz |
 | 6000 | ranges | sequence | 38.7 kHz |
 | 6000 | ranges | create | 34.8 kHz |
-| 6000 | ranges | create.empty | 87.1 kHz |
+| 6000 | ranges | project.empty | 87.1 kHz |
 | 6000 | ranges | attachments | 219 kHz |
 | 6000 | ranges | frame.attached | 2.17 MHz |
 | 6000 | ranges | footage.attached | 108 kHz |

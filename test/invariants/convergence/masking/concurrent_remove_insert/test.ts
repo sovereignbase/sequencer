@@ -7,14 +7,14 @@ import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
 /** A removal owns original Frames rather than concurrent Footage beside its target. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
-import { create_seed, deliver } from '../../../../.helpers/replica.ts'
+import { project_seed, deliver } from '../../../../.helpers/replica.ts'
 describe('concurrent remove and insert', () => {
   /**
    * Verifies that a remove only removes the Insertion it was authored against and
    * does not consume a concurrent Insertion anchored beside that content.
    */
   it('keeps the concurrent insertion outside the origin remove', () => {
-    const base = create_seed(['a', 'b', 'c'])
+    const base = project_seed(['a', 'b', 'c'])
     const retained = base.sequence()
     // Fork two replicas from the same acknowledged Sequence so the removal and
     // insertion are authored concurrently.

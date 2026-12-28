@@ -10,8 +10,8 @@ Application validation: **disabled**. Attachments: **disabled**. batchFor: **dis
 | apply.insert | 531 kHz | 697 kHz | 753 kHz | 605 kHz |
 | apply.remove | 228 kHz | 372 kHz | 326 kHz | 434 kHz |
 | apply.replace | 200 kHz | 229 kHz | 206 kHz | 238 kHz |
-| create.empty | 79.7 kHz | 149 kHz | 143 kHz | 164 kHz |
-| create.sequence | 100 kHz | 138 kHz | 136 kHz | 51.9 kHz |
+| project.empty | 79.7 kHz | 149 kHz | 143 kHz | 164 kHz |
+| project.sequence | 100 kHz | 138 kHz | 136 kHz | 51.9 kHz |
 | footage | 3.04 MHz | 1.98 MHz | 2.15 MHz | 427 kHz |
 | frame.head | 6.51 MHz | 3.55 MHz | 5.32 MHz | 5.64 MHz |
 | frame.middle | 6.67 MHz | 4.16 MHz | 5.47 MHz | 6.02 MHz |

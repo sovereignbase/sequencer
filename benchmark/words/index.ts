@@ -20,7 +20,7 @@ const operations = [
   'sequence',
   'encode',
   'decode',
-  'create',
+  'project',
   'load',
   'apply',
   'receive',
@@ -52,7 +52,7 @@ export type Report = RunSource & {
 }
 type Peer = Projection<Mode, string>
 let observed: unknown
-function create(mode: Mode, actorID: number, trustedSequence?: unknown): Peer {
+function project(mode: Mode, actorID: number, trustedSequence?: unknown): Peer {
   const projection = new Projection<Mode, string>({
     mode,
     actorID,
@@ -64,7 +64,7 @@ function create(mode: Mode, actorID: number, trustedSequence?: unknown): Peer {
 }
 /** Fixed edit choices; concurrent authors retain independent views and active memberships. */
 function fixture(workload: Workload, edits: number, mode: Mode) {
-  const state = create(mode, 9)
+  const state = project(mode, 9)
   state.apply([
     state.id,
     ...[1, 2, 3, 4, 9].map((actor) => Uint8Array.of(actor)),
@@ -80,7 +80,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
     initial = state.sequence(),
     authors =
       workload === 'concurrent'
-        ? [1, 2, 3, 4].map((actor) => create(mode, actor, initial))
+        ? [1, 2, 3, 4].map((actor) => project(mode, actor, initial))
         : [state],
     updates: unknown[] = []
   let seed = 0x13579bdf
@@ -153,7 +153,7 @@ function measure(
   do {
     const receiver =
       operation === 'apply' || operation === 'receive'
-        ? create(mode, 9, work.base)
+        ? project(mode, 9, work.base)
         : undefined
     let created: Peer | undefined
     const start = performance.now()
@@ -167,7 +167,7 @@ function measure(
       case 'decode':
         observed = decode(encoded)
         break
-      case 'create':
+      case 'project':
         observed = created = new Projection<Mode, string>({
           mode,
           actorID: 9,

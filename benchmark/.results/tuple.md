@@ -8,8 +8,8 @@ Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both co
 
 | Indices | Method / case | List | Static tuple | Tuple / List |
 | ---: | --- | ---: | ---: | ---: |
-| 2 | create.empty | 163,638 | 163,787 | 1.00× |
-| 2 | create.sequence | 165,400 | 166,256 | 1.01× |
+| 2 | project.empty | 163,638 | 163,787 | 1.00× |
+| 2 | project.sequence | 165,400 | 166,256 | 1.01× |
 | 2 | group.insert | 711,566 | 623,993 | 0.88× |
 | 2 | replace.random | 391,280 | 363,526 | 0.93× |
 | 2 | apply.replace | 229,884 | 243,618 | 1.06× |
@@ -19,8 +19,8 @@ Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both co
 | 2 | frame.random | 16,041,979 | 18,166,001 | 1.13× |
 | 2 | footage | 4,900,426 | 4,830,052 | 0.99× |
 | 2 | sequence | 1,554,381 | 1,469,235 | 0.95× |
-| 4 | create.empty | 175,939 | 165,800 | 0.94× |
-| 4 | create.sequence | 169,455 | 157,627 | 0.93× |
+| 4 | project.empty | 175,939 | 165,800 | 0.94× |
+| 4 | project.sequence | 169,455 | 157,627 | 0.93× |
 | 4 | group.insert | 844,556 | 563,771 | 0.67× |
 | 4 | replace.random | 477,403 | 498,234 | 1.04× |
 | 4 | apply.replace | 240,636 | 264,232 | 1.10× |
@@ -30,8 +30,8 @@ Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both co
 | 4 | frame.random | 11,393,900 | 14,343,286 | 1.26× |
 | 4 | footage | 3,517,619 | 3,987,788 | 1.13× |
 | 4 | sequence | 1,359,046 | 1,092,641 | 0.80× |
-| 8 | create.empty | 161,332 | 160,285 | 0.99× |
-| 8 | create.sequence | 143,632 | 148,895 | 1.04× |
+| 8 | project.empty | 161,332 | 160,285 | 0.99× |
+| 8 | project.sequence | 143,632 | 148,895 | 1.04× |
 | 8 | group.insert | 902,484 | 546,003 | 0.61× |
 | 8 | replace.random | 475,026 | 512,194 | 1.08× |
 | 8 | apply.replace | 238,676 | 282,153 | 1.18× |
@@ -41,8 +41,8 @@ Arithmetic means of 3 runs. A List versus a static tuple with maxLength. Both co
 | 8 | frame.random | 10,115,150 | 18,618,979 | 1.84× |
 | 8 | footage | 3,061,250 | 3,057,099 | 1.00× |
 | 8 | sequence | 1,156,934 | 976,705 | 0.84× |
-| 100 | create.empty | 176,175 | 170,120 | 0.97× |
-| 100 | create.sequence | 49,622 | 58,610 | 1.18× |
+| 100 | project.empty | 176,175 | 170,120 | 0.97× |
+| 100 | project.sequence | 49,622 | 58,610 | 1.18× |
 | 100 | group.insert | 808,589 | 98,623 | 0.12× |
 | 100 | replace.random | 435,630 | 472,477 | 1.08× |
 | 100 | apply.replace | 238,228 | 284,366 | 1.19× |

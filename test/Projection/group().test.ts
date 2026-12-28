@@ -11,9 +11,9 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
   it('replicates removal-only Gossip after MessagePack encoding', () => {
     fc.assert(
       fc.property(fc.integer(), (value) => {
-        const sender = create(mode)
+        const sender = project(mode)
         write(sender, value)
-        const receiver = create(mode, sender.sequence()),
+        const receiver = project(mode, sender.sequence()),
           gossip: unknown[] = [],
           violations: unknown[] = []
         sender.addEventListener('gossip', (event) => gossip.push(event.detail))
@@ -45,8 +45,8 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
       fc.property(
         fc.array(fc.integer(), { minLength: 2, maxLength: 12 }),
         (values) => {
-          const sender = create(mode),
-            receiver = create(mode, sender.sequence())
+          const sender = project(mode),
+            receiver = project(mode, sender.sequence())
           const gossip: unknown[] = []
           sender.addEventListener('gossip', (event) =>
             gossip.push(event.detail)
@@ -81,8 +81,8 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
   })
 
   it('keeps completed edits and emits their Gossip when the callback throws', () => {
-    const sender = create(mode),
-      receiver = create(mode, sender.sequence())
+    const sender = project(mode),
+      receiver = project(mode, sender.sequence())
     const gossip: unknown[] = [],
       cause = new Error('callback')
     sender.addEventListener('gossip', (event) => gossip.push(event.detail))
@@ -104,8 +104,8 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
 
   it('starts batchFor at the first edit, keeps change synchronous and includes group edits', () => {
     vi.useFakeTimers()
-    const sender = create(mode, undefined, 10),
-      receiver = create(mode, sender.sequence())
+    const sender = project(mode, undefined, 10),
+      receiver = project(mode, sender.sequence())
     const gossip: unknown[] = [],
       changes: unknown[] = []
     sender.addEventListener('gossip', (event) => gossip.push(event.detail))
@@ -140,8 +140,8 @@ describe.each(modes())('Projection.group() in %s mode', (mode) => {
 
   it('flushes pending Gossip synchronously before destruction', () => {
     vi.useFakeTimers()
-    const sender = create(mode, undefined, 10),
-      receiver = create(mode, sender.sequence())
+    const sender = project(mode, undefined, 10),
+      receiver = project(mode, sender.sequence())
     const gossip: unknown[] = []
     sender.addEventListener('gossip', (event) => {
       gossip.push(event.detail)
@@ -271,7 +271,7 @@ describe.each(['list', 'text'] as const)(
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function create(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
+function project(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
   return new Projection<Mode, unknown, unknown>({
     mode,
     actorID: trustedSequence ? 2 : 1,
@@ -279,7 +279,7 @@ function create(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
     batchFor,
   })
 }
-function write(p: ReturnType<typeof create>, value: number): void {
+function write(p: ReturnType<typeof project>, value: number): void {
   p.insert({
     value:
       p.mode === 'text'

@@ -4,7 +4,7 @@ import { Projection, type Mode } from '../../src/typescript/class.js'
 
 describe('Projection.merge() before any incoming preparation', () => {
   it('rejects malformed state without requiring an earlier native input', () => {
-    const projection = create('list'),
+    const projection = project('list'),
       violations: unknown[] = []
     projection.addEventListener('violation', ({ detail }) =>
       violations.push(detail)
@@ -25,8 +25,8 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
       fc.property(
         fc.array(fc.jsonValue(), { minLength: 1, maxLength: 10 }),
         (values) => {
-          const source = create(mode),
-            target = create(mode, source.sequence()),
+          const source = project(mode),
+            target = project(mode, source.sequence()),
             violations: unknown[] = []
           target.addEventListener('violation', (event) =>
             violations.push(event.detail)
@@ -71,7 +71,7 @@ describe.each(modes())('Projection.merge() in %s mode', (mode) => {
               value[0].length !== 32
           ),
         (invalid) => {
-          const projection = create(mode),
+          const projection = project(mode),
             violations: unknown[] = []
           projection.addEventListener('violation', (event) =>
             violations.push(event.detail)
@@ -179,7 +179,7 @@ describe('Projection.merge() validator lifetime', () => {
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function create(mode: Mode, trustedSequence?: unknown) {
+function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
     actorID: trustedSequence ? 2 : 1,
@@ -193,7 +193,7 @@ function input(mode: Mode, value: unknown): unknown {
       ? [value]
       : value
 }
-function view(p: ReturnType<typeof create>): unknown {
+function view(p: ReturnType<typeof project>): unknown {
   return p.mode === 'map'
     ? new Map(
         p.footage({ withAttachments: true }) as [string | number, unknown][]

@@ -32,7 +32,7 @@ it('reports a failed native snapshot through the public sequence call', () => {
 const operations = [
   [
     'constructor',
-    '_runtime_create',
+    '_runtime_project',
     () => new Projection<'list', string>({ mode: 'list', actorID: 2 }),
   ],
   [

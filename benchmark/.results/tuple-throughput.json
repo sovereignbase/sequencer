@@ -17,7 +17,7 @@
       "run": 1,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8192,
       "totalNanoseconds": 173398500
     },
@@ -25,7 +25,7 @@
       "run": 1,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 8192,
       "totalNanoseconds": 125221200
     },
@@ -209,7 +209,7 @@
       "run": 1,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 12288,
       "totalNanoseconds": 101274600
     },
@@ -217,7 +217,7 @@
       "run": 1,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 12288,
       "totalNanoseconds": 109073999.99999999
     },
@@ -401,7 +401,7 @@
       "run": 1,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16384,
       "totalNanoseconds": 105004600
     },
@@ -409,7 +409,7 @@
       "run": 1,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 113751700
     },
@@ -593,7 +593,7 @@
       "run": 1,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16023,
       "totalNanoseconds": 100456500
     },
@@ -601,7 +601,7 @@
       "run": 1,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 5886,
       "totalNanoseconds": 102744099.99999999
     },
@@ -785,7 +785,7 @@
       "run": 2,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 8192,
       "totalNanoseconds": 133408999.99999999
     },
@@ -793,7 +793,7 @@
       "run": 2,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 12288,
       "totalNanoseconds": 139871200
     },
@@ -977,7 +977,7 @@
       "run": 2,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16384,
       "totalNanoseconds": 109853500
     },
@@ -985,7 +985,7 @@
       "run": 2,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 115021600
     },
@@ -1169,7 +1169,7 @@
       "run": 2,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16384,
       "totalNanoseconds": 119454000.00000001
     },
@@ -1177,7 +1177,7 @@
       "run": 2,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 118498500
     },
@@ -1361,7 +1361,7 @@
       "run": 2,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 17331,
       "totalNanoseconds": 101533399.99999999
     },
@@ -1369,7 +1369,7 @@
       "run": 2,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 5232,
       "totalNanoseconds": 102193900.00000001
     },
@@ -1553,7 +1553,7 @@
       "run": 3,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16384,
       "totalNanoseconds": 104301200
     },
@@ -1561,7 +1561,7 @@
       "run": 3,
       "scale": 2,
       "frameCount": 2,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 103360600
     },
@@ -1745,7 +1745,7 @@
       "run": 3,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 20480,
       "totalNanoseconds": 118752500
     },
@@ -1753,7 +1753,7 @@
       "run": 3,
       "scale": 4,
       "frameCount": 4,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 102334200.00000001
     },
@@ -1937,7 +1937,7 @@
       "run": 3,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16384,
       "totalNanoseconds": 119198200
     },
@@ -1945,7 +1945,7 @@
       "run": 3,
       "scale": 8,
       "frameCount": 8,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 16384,
       "totalNanoseconds": 129724400
     },
@@ -2129,7 +2129,7 @@
       "run": 3,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 16350,
       "totalNanoseconds": 101848799.99999997
     },
@@ -2137,7 +2137,7 @@
       "run": 3,
       "scale": 100,
       "frameCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 4905,
       "totalNanoseconds": 104049499.99999999
     },

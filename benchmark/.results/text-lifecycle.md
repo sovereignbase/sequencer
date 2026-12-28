@@ -39,7 +39,7 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 | Method / measurement | 1,000 Strips<br>50,014 Frames<br>1,000 retained Insertions<br>11,000 edits since recreation | 5,000 Strips<br>250,713 Frames<br>5,000 retained Insertions<br>44,000 edits since recreation | 10,000 Strips<br>504,975 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>756,985 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 20,000 Strips<br>1,010,696 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 25,000 Strips<br>1,263,188 Frames<br>25,000 retained Insertions<br>55,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| create | 4.67 kHz | 1.19 kHz | 529 Hz | 419 Hz | 324 Hz | 247 Hz |
+| project | 4.67 kHz | 1.19 kHz | 529 Hz | 419 Hz | 324 Hz | 247 Hz |
 | sequence | 991 Hz | 213 Hz | 111 Hz | 109 Hz | 87.6 Hz | 76.3 Hz |
 | footage | 4.56 kHz | 663 Hz | 401 Hz | 412 Hz | 312 Hz | 285 Hz |
 
@@ -102,7 +102,7 @@ The axis counts visible workload Strips or Map entries. Headers also show visibl
 
 | Method / measurement | 20,000 Strips<br>1,014,997 Frames<br>20,000 retained Insertions<br>55,000 edits since recreation | 15,000 Strips<br>761,998 Frames<br>15,000 retained Insertions<br>55,000 edits since recreation | 10,000 Strips<br>506,840 Frames<br>10,000 retained Insertions<br>55,000 edits since recreation | 5,000 Strips<br>253,899 Frames<br>5,000 retained Insertions<br>55,000 edits since recreation | 1,000 Strips<br>49,873 Frames<br>1,000 retained Insertions<br>44,000 edits since recreation | 0 Strips<br>0 Frames<br>0 retained Insertions<br>11,000 edits since recreation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| create | 227 Hz | 392 Hz | 536 Hz | 1.13 kHz | 4.51 kHz | 13.9 kHz |
+| project | 227 Hz | 392 Hz | 536 Hz | 1.13 kHz | 4.51 kHz | 13.9 kHz |
 | sequence | 68 Hz | 103 Hz | 109 Hz | 130 Hz | 222 Hz | 8.51 kHz |
 | footage | 260 Hz | 365 Hz | 456 Hz | 773 Hz | 1.77 kHz | 56.1 kHz |
 

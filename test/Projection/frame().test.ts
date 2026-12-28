@@ -9,7 +9,7 @@ import {
 
 describe.each(modes())('Projection.frame() in %s mode', (mode) => {
   it('reads index zero when parameters are omitted', () => {
-    const projection = create(mode)
+    const projection = project(mode)
     try {
       projection.insert({
         value:
@@ -30,7 +30,7 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
   it('accepts valid random positions and rejects invalid positions', () => {
     fc.assert(
       fc.property(anyValue(), (at) => {
-        const projection = create(mode)
+        const projection = project(mode)
         try {
           projection.insert({
             value:
@@ -62,7 +62,7 @@ describe.each(modes())('Projection.frame() in %s mode', (mode) => {
   })
 
   it('returns an attachment only when requested and supported', () => {
-    const projection = create(mode, true)
+    const projection = project(mode, true)
     try {
       projection.insert({
         value:
@@ -93,7 +93,7 @@ describe('Projection.frame() attachment flags', () => {
   it.each(['list', 'text', 'map'] as const)(
     'rejects non-boolean flags in %s mode',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         fc.assert(
           fc.property(
@@ -116,7 +116,7 @@ describe('Projection.frame() attachment flags', () => {
 
 describe('Projection.frame() absent Dict entries', () => {
   it('returns the requested key with an absent value only when attachments are requested', () => {
-    const projection = create('map')
+    const projection = project('map')
     try {
       expect(projection.frame({ at: 'missing', withAttachment: true })).toEqual(
         ['missing', undefined]
@@ -179,7 +179,7 @@ function anyValue(): fc.Arbitrary<unknown> {
     fc.constantFrom(undefined, null, Symbol(), () => {})
   )
 }
-function create(mode: Mode, attachments = false) {
+function project(mode: Mode, attachments = false) {
   return new Projection<Mode, unknown, unknown>({
     mode,
     actorID: 1,

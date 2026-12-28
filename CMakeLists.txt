@@ -14,7 +14,7 @@ set(SEQUENCER_SOURCES
   src/c++/components/Traversal/class.cpp
   src/c++/components/Tuple/class.cpp
   src/c++/algorithms/apply.cpp
-  src/c++/algorithms/create.cpp
+  src/c++/algorithms/project.cpp
   src/c++/algorithms/insert.cpp
   src/c++/algorithms/merge.cpp
   src/c++/algorithms/remove.cpp

@@ -71,7 +71,7 @@ a new baseline measured with this same benchmark version.
 At each checkpoint the benchmark validates the public Frame count and measures:
 
 ```text
-create(sequence)
+project(sequence)
 sequence
 footage
 ```
@@ -112,8 +112,8 @@ gzip of JSON and MessagePack. MessagePack preserves binary Cues; JSON serializes
 Encoding is kept outside timed API regions.
 Checkpoint logging never resets cumulative operation metrics.
 
-The final aggregate includes checkpoint `create`, `sequence`, and `footage`
-calls; `create` also includes initial creation. Throughput uses total calls
+The final aggregate includes checkpoint `project`, `sequence`, and `footage`
+calls; `project` also includes initial creation. Throughput uses total calls
 divided by total measured time. Separate memory and disk aggregates combine
 nonempty checkpoints across runs; bytes per unit use total bytes divided by
 total Strips or Frames.

@@ -17,7 +17,7 @@ describe('restart and redelivery', () => {
    * Verifies that convergence survives hostile delivery order, reconstruction from
    * a retained Sequence, and later redelivery of already integrated Gossip.
    */
-  it('converges through hostile delivery, create, and stale redelivery', () => {
+  it('converges through hostile delivery, project, and stale redelivery', () => {
     // Begin from an empty retained Sequence.
     const retained: Sequence<string, 'list'> = emptySequence
     // Five independent actors each create one concurrent root insertion.
@@ -56,20 +56,20 @@ describe('restart and redelivery', () => {
      */
     for (const mutation of mutations) restarted.apply(mutation)
     // Recreate one actor directly from the final retained Sequence.
-    const compacted_on_create = new Projection<'list', string>({
+    const compacted_on_project = new Projection<'list', string>({
       mode: 'list',
       actorID: 43,
       trustedSequence: restarted.sequence(),
     })
-    // Arrival order, restart, redelivery, and create-time normalization must all
+    // Arrival order, restart, redelivery, and projection-time normalization must all
     // preserve the exact same visible Projection.
     expect(restarted.footage()).toEqual(ordered.footage())
-    expect(compacted_on_create.footage()).toEqual(ordered.footage())
+    expect(compacted_on_project.footage()).toEqual(ordered.footage())
     expect(new Set(ordered.footage())).toEqual(
       new Set([41, 42, 43, 44, 45].map((actor) => `actor-${actor}`))
     )
     ordered.destroy()
     restarted.destroy()
-    compacted_on_create.destroy()
+    compacted_on_project.destroy()
   })
 })

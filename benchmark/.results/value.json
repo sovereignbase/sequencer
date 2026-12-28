@@ -10,7 +10,7 @@
       "edits": 0,
       "metrics": {},
       "management": {
-        "create": 183500,
+        "project": 183500,
         "sequence": 41300,
         "footage": 14300
       },
@@ -54,7 +54,7 @@
         }
       },
       "management": {
-        "create": 188700,
+        "project": 188700,
         "sequence": 32500,
         "footage": 900
       },
@@ -98,7 +98,7 @@
         }
       },
       "management": {
-        "create": 249700,
+        "project": 249700,
         "sequence": 175000,
         "footage": 4700
       },
@@ -142,7 +142,7 @@
         }
       },
       "management": {
-        "create": 193300,
+        "project": 193300,
         "sequence": 1022500,
         "footage": 1300
       },
@@ -157,7 +157,7 @@
       "edits": 0,
       "metrics": {},
       "management": {
-        "create": 90500,
+        "project": 90500,
         "sequence": 6200,
         "footage": 14500
       },
@@ -201,7 +201,7 @@
         }
       },
       "management": {
-        "create": 69900,
+        "project": 69900,
         "sequence": 14900,
         "footage": 1100
       },
@@ -245,7 +245,7 @@
         }
       },
       "management": {
-        "create": 85700,
+        "project": 85700,
         "sequence": 73800,
         "footage": 1200
       },
@@ -289,7 +289,7 @@
         }
       },
       "management": {
-        "create": 85400,
+        "project": 85400,
         "sequence": 758700,
         "footage": 1600
       },
@@ -304,7 +304,7 @@
       "edits": 0,
       "metrics": {},
       "management": {
-        "create": 58700,
+        "project": 58700,
         "sequence": 2300,
         "footage": 1800
       },
@@ -348,7 +348,7 @@
         }
       },
       "management": {
-        "create": 69800,
+        "project": 69800,
         "sequence": 11900,
         "footage": 1900
       },
@@ -392,7 +392,7 @@
         }
       },
       "management": {
-        "create": 87900,
+        "project": 87900,
         "sequence": 62200,
         "footage": 4400
       },
@@ -436,7 +436,7 @@
         }
       },
       "management": {
-        "create": 136100,
+        "project": 136100,
         "sequence": 668400,
         "footage": 7000
       },
@@ -450,14 +450,14 @@
     {
       "run": 1,
       "size": 1,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 4096,
       "milliseconds": 38.0118
     },
     {
       "run": 1,
       "size": 1,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 4096,
       "milliseconds": 30.0051
     },
@@ -604,14 +604,14 @@
     {
       "run": 2,
       "size": 1,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 4096,
       "milliseconds": 32.6126
     },
     {
       "run": 2,
       "size": 1,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 4096,
       "milliseconds": 21.4761
     },
@@ -758,14 +758,14 @@
     {
       "run": 3,
       "size": 1,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "calls": 4096,
       "milliseconds": 22.5016
     },
     {
       "run": 3,
       "size": 1,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "calls": 4096,
       "milliseconds": 23.5743
     },

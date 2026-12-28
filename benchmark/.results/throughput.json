@@ -10494,7 +10494,7 @@
     {
       "run": 0,
       "initialStripCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 3968,
         "totalNanoseconds": 100229800,
@@ -10577,7 +10577,7 @@
     {
       "run": 1,
       "initialStripCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4160,
         "totalNanoseconds": 100663100,
@@ -10660,7 +10660,7 @@
     {
       "run": 2,
       "initialStripCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4800,
         "totalNanoseconds": 100041800,
@@ -10743,7 +10743,7 @@
     {
       "run": 0,
       "initialStripCount": 1000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 6592,
         "totalNanoseconds": 101519200,
@@ -10826,7 +10826,7 @@
     {
       "run": 1,
       "initialStripCount": 1000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 5888,
         "totalNanoseconds": 100536600,
@@ -10909,7 +10909,7 @@
     {
       "run": 2,
       "initialStripCount": 1000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 5056,
         "totalNanoseconds": 100199200,
@@ -10992,7 +10992,7 @@
     {
       "run": 0,
       "initialStripCount": 5000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4672,
         "totalNanoseconds": 100491300,
@@ -11075,7 +11075,7 @@
     {
       "run": 1,
       "initialStripCount": 5000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4160,
         "totalNanoseconds": 101609400,
@@ -11158,7 +11158,7 @@
     {
       "run": 2,
       "initialStripCount": 5000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 5056,
         "totalNanoseconds": 100173400,
@@ -11241,7 +11241,7 @@
     {
       "run": 0,
       "initialStripCount": 10000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4160,
         "totalNanoseconds": 100159800,
@@ -11324,7 +11324,7 @@
     {
       "run": 1,
       "initialStripCount": 10000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4736,
         "totalNanoseconds": 100065000,
@@ -11407,7 +11407,7 @@
     {
       "run": 2,
       "initialStripCount": 10000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 3840,
         "totalNanoseconds": 100273900,
@@ -11490,7 +11490,7 @@
     {
       "run": 0,
       "initialStripCount": 15000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4032,
         "totalNanoseconds": 100496700,
@@ -11573,7 +11573,7 @@
     {
       "run": 1,
       "initialStripCount": 15000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4352,
         "totalNanoseconds": 100603100,
@@ -11656,7 +11656,7 @@
     {
       "run": 2,
       "initialStripCount": 15000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 6464,
         "totalNanoseconds": 101477300,
@@ -11739,7 +11739,7 @@
     {
       "run": 0,
       "initialStripCount": 20000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 3648,
         "totalNanoseconds": 101798400,
@@ -11822,7 +11822,7 @@
     {
       "run": 1,
       "initialStripCount": 20000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 3776,
         "totalNanoseconds": 100855700,
@@ -11905,7 +11905,7 @@
     {
       "run": 2,
       "initialStripCount": 20000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 6336,
         "totalNanoseconds": 100194800,
@@ -11988,7 +11988,7 @@
     {
       "run": 0,
       "initialStripCount": 25000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4736,
         "totalNanoseconds": 100911600,
@@ -12071,7 +12071,7 @@
     {
       "run": 1,
       "initialStripCount": 25000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 1600,
         "totalNanoseconds": 108497000,
@@ -12154,7 +12154,7 @@
     {
       "run": 2,
       "initialStripCount": 25000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 4352,
         "totalNanoseconds": 100403000,
@@ -12237,7 +12237,7 @@
     {
       "run": 0,
       "initialStripCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 3968,
         "totalNanoseconds": 100073600,
@@ -12320,7 +12320,7 @@
     {
       "run": 1,
       "initialStripCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 3968,
         "totalNanoseconds": 104417700,
@@ -12403,7 +12403,7 @@
     {
       "run": 2,
       "initialStripCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5312,
         "totalNanoseconds": 100561300,
@@ -12486,7 +12486,7 @@
     {
       "run": 0,
       "initialStripCount": 1000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5824,
         "totalNanoseconds": 100724300,
@@ -12569,7 +12569,7 @@
     {
       "run": 1,
       "initialStripCount": 1000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5312,
         "totalNanoseconds": 101442600,
@@ -12652,7 +12652,7 @@
     {
       "run": 2,
       "initialStripCount": 1000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5376,
         "totalNanoseconds": 101377900,
@@ -12735,7 +12735,7 @@
     {
       "run": 0,
       "initialStripCount": 5000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 3392,
         "totalNanoseconds": 101988800,
@@ -12818,7 +12818,7 @@
     {
       "run": 1,
       "initialStripCount": 5000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5056,
         "totalNanoseconds": 100004500,
@@ -12901,7 +12901,7 @@
     {
       "run": 2,
       "initialStripCount": 5000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5568,
         "totalNanoseconds": 102477500,
@@ -12984,7 +12984,7 @@
     {
       "run": 0,
       "initialStripCount": 10000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 6400,
         "totalNanoseconds": 100382900,
@@ -13067,7 +13067,7 @@
     {
       "run": 1,
       "initialStripCount": 10000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 6080,
         "totalNanoseconds": 100131200,
@@ -13150,7 +13150,7 @@
     {
       "run": 2,
       "initialStripCount": 10000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 3328,
         "totalNanoseconds": 100880800,
@@ -13233,7 +13233,7 @@
     {
       "run": 0,
       "initialStripCount": 15000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4928,
         "totalNanoseconds": 100148700,
@@ -13316,7 +13316,7 @@
     {
       "run": 1,
       "initialStripCount": 15000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4544,
         "totalNanoseconds": 100008100,
@@ -13399,7 +13399,7 @@
     {
       "run": 2,
       "initialStripCount": 15000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4992,
         "totalNanoseconds": 100598300,
@@ -13482,7 +13482,7 @@
     {
       "run": 0,
       "initialStripCount": 20000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4928,
         "totalNanoseconds": 100826600,
@@ -13565,7 +13565,7 @@
     {
       "run": 1,
       "initialStripCount": 20000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4928,
         "totalNanoseconds": 103318000,
@@ -13648,7 +13648,7 @@
     {
       "run": 2,
       "initialStripCount": 20000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 4096,
         "totalNanoseconds": 100988200,
@@ -13731,7 +13731,7 @@
     {
       "run": 0,
       "initialStripCount": 25000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 5504,
         "totalNanoseconds": 101181800,
@@ -13814,7 +13814,7 @@
     {
       "run": 1,
       "initialStripCount": 25000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 6848,
         "totalNanoseconds": 100762800,
@@ -13897,7 +13897,7 @@
     {
       "run": 2,
       "initialStripCount": 25000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 3392,
         "totalNanoseconds": 100045500,
@@ -68518,7 +68518,7 @@
     },
     {
       "initialStripCount": 100,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 12928,
         "totalNanoseconds": 300934700,
@@ -68530,7 +68530,7 @@
     },
     {
       "initialStripCount": 1000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 17536,
         "totalNanoseconds": 302255000,
@@ -68542,7 +68542,7 @@
     },
     {
       "initialStripCount": 5000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 13888,
         "totalNanoseconds": 302274100,
@@ -68554,7 +68554,7 @@
     },
     {
       "initialStripCount": 10000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 12736,
         "totalNanoseconds": 300498700,
@@ -68566,7 +68566,7 @@
     },
     {
       "initialStripCount": 15000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 14848,
         "totalNanoseconds": 302577100,
@@ -68578,7 +68578,7 @@
     },
     {
       "initialStripCount": 20000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 13760,
         "totalNanoseconds": 302848900,
@@ -68590,7 +68590,7 @@
     },
     {
       "initialStripCount": 25000,
-      "operation": "create.empty",
+      "operation": "project.empty",
       "metric": {
         "count": 10688,
         "totalNanoseconds": 309811600,
@@ -68602,7 +68602,7 @@
     },
     {
       "initialStripCount": 100,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 13248,
         "totalNanoseconds": 305052600,
@@ -68614,7 +68614,7 @@
     },
     {
       "initialStripCount": 1000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 16512,
         "totalNanoseconds": 303544800,
@@ -68626,7 +68626,7 @@
     },
     {
       "initialStripCount": 5000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 14016,
         "totalNanoseconds": 304470800,
@@ -68638,7 +68638,7 @@
     },
     {
       "initialStripCount": 10000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 15808,
         "totalNanoseconds": 301394900,
@@ -68650,7 +68650,7 @@
     },
     {
       "initialStripCount": 15000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 14464,
         "totalNanoseconds": 300755100,
@@ -68662,7 +68662,7 @@
     },
     {
       "initialStripCount": 20000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 13952,
         "totalNanoseconds": 305132800,
@@ -68674,7 +68674,7 @@
     },
     {
       "initialStripCount": 25000,
-      "operation": "create.sequence",
+      "operation": "project.sequence",
       "metric": {
         "count": 15744,
         "totalNanoseconds": 301990100,

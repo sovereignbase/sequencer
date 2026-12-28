@@ -10,7 +10,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
   it('accepts exactly the generated Footage shapes supported by the mode', () => {
     fc.assert(
       fc.property(anyValue(), (value) => {
-        const projection = create(mode)
+        const projection = project(mode)
         try {
           const edit = () =>
             projection.insert({
@@ -42,7 +42,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
 
   it('preserves application objects by reference', () => {
     if (mode === 'text') {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         projection.insert({ value: '😀\0', at: 0 })
         expect(projection.footage()).toBe('😀\0')
@@ -51,7 +51,7 @@ describe.each(modes())('Projection.insert() in %s mode', (mode) => {
       }
       return
     }
-    const projection = create(mode),
+    const projection = project(mode),
       value = {
         file: ['a', 'b'],
         toString() {
@@ -99,7 +99,7 @@ describe('Projection.insert() invalid positions', () => {
   it.each(['list', 'text', 'tuple'] as const)(
     'rejects invalid insertion boundaries in %s mode',
     (mode) => {
-      const projection = create(mode)
+      const projection = project(mode)
       try {
         fc.assert(
           fc.property(
@@ -150,7 +150,7 @@ describe('Projection.insert() invalid positions', () => {
   })
 
   it('rejects an insertion position in Value mode', () => {
-    const projection = create('value')
+    const projection = project('value')
     try {
       expect(() =>
         projection.insert({ value: 'x', at: 0 as never })
@@ -208,6 +208,6 @@ function anyValue(): fc.Arbitrary<unknown> {
     fc.constantFrom(undefined, null, Symbol(), () => {})
   )
 }
-function create(mode: Mode) {
+function project(mode: Mode) {
   return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
 }

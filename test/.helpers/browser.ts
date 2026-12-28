@@ -13,7 +13,7 @@ declare global {
     Projection: typeof Projection
     sequencerTransport: { encode: typeof encode; decode: typeof decode }
     peer: fixture.TestPeer
-    sequencerFixture: Pick<typeof fixture, 'seed' | 'create' | 'edit' | 'view'>
+    sequencerFixture: Pick<typeof fixture, 'seed' | 'project' | 'edit' | 'view'>
   }
 }
 /** Browser-scoped test origins permit BroadcastChannel peers to share one origin. */
@@ -106,7 +106,7 @@ export async function loadProjection(page: Page, source: string) {
       }
       window.sequencerFixture = {
         seed: library.seed,
-        create: library.create,
+        project: library.project,
         edit: library.edit,
         view: library.view,
       }
@@ -149,7 +149,7 @@ export async function preparePeers(
     pages.map((page, editor) =>
       page.evaluate(
         ({ mode, actorID, seed }) => {
-          window.peer = window.sequencerFixture.create(
+          window.peer = window.sequencerFixture.project(
             mode,
             actorID,
             window.sequencerTransport.decode(Uint8Array.from(seed))

@@ -74,11 +74,11 @@ const timing = (nanoseconds: number): Timing => ({
 /** Codec probes and temporary loaded owners are outside editing API timings. */
 export function observeSnapshot(
   snapshot: readonly unknown[],
-  create: (decoded: unknown) => { destroy(): void }
+  project: (decoded: unknown) => { destroy(): void }
 ): SnapshotObservation {
   const encoded = measure(() => encode(snapshot)),
     decoded = measure(() => decode(encoded.result)),
-    loaded = measure(() => create(decode(encoded.result)))
+    loaded = measure(() => project(decode(encoded.result)))
   loaded.result.destroy()
   return {
     cuesBytes: (snapshot[1] as Uint8Array).byteLength,
@@ -207,7 +207,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
       )
       table(
         'API throughput at checkpoint (Hz)',
-        ['create', 'sequence', 'footage'].map((name) => [
+        ['project', 'sequence', 'footage'].map((name) => [
           name,
           (point) => rate(point.management[name]),
           formatRate,

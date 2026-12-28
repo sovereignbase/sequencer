@@ -42,7 +42,7 @@ export function seed(mode: Mode, empty = false) {
   }
 }
 /** Registers every editing Actor before any delayed removal can compact. */
-export function create(
+export function project(
   mode: Mode,
   actorID: number,
   trustedSequence: unknown

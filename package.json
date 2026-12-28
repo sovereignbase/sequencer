@@ -86,7 +86,8 @@
     "bench:list": "npm run bench -- --mode list",
     "bench:list:lifecycle": "npm run bench:list --",
     "bench:tuple:throughput": "npm run build:ts && node --expose-gc benchmark/.additional/throughput/stable.ts tuple",
-    "bench:large-text": "npm run build:ts && node --expose-gc benchmark/.additional/text/index.ts"
+    "bench:large-text": "npm run build:ts && node --expose-gc benchmark/.additional/text/index.ts",
+    "bench:summary": "node benchmark/summary/index.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

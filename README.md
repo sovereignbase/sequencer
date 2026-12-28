@@ -52,22 +52,13 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 <!-- BEGIN GENERATED:benchmark:summary -->
 
-### No ever growing history
+### No ever growing history 🍃
 
-| Runtime             |                                               benchmarks passed |
-| :------------------ | --------------------------------------------------------------: |
-| Node.js (ESM & CJS) |                                                           38/38 |
-| Deno (ESM & CJS)    |                                                           38/38 |
-| Bun (ESM & CJS)     |                                                           38/38 |
-| Edge Runtime        |                                                           38/38 |
-| workerd             |                                                           38/38 |
-| Chromium            |                                                           38/38 |
-| Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
-| WebKit              |                                                           38/38 |
+![Lifecycle summary](benchmark/.results/summary.svg)
 
-20 December 2026, 20:24 UTC · Local run · $`npm run benchmark:summary`
+28 December 2026, 15:56 UTC · Local run · $`npm run bench:summary`
 <br>
-<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
+<sub>Arithmetic means of all available mode/run samples at each checkpoint, from saved lifecycle results. Added memory usage estimates native allocations and runtime arrays, excluding application payloads; added size is binary Cues metadata. N/A samples are excluded.</sub>
 
 <!-- END GENERATED:benchmark:summary -->
 

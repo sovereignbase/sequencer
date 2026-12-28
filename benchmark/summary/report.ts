@@ -1,0 +1,222 @@
+import type { Report as LifecycleReport } from '../lifecycle/.shared/types.ts'
+import { formatBytes, formatSeconds } from '../.shared/units.ts'
+
+export type Point = {
+  phase: 'up' | 'down'
+  causalEntries: number
+  modes: string[]
+  samples: number
+  projectSeconds: number
+  sequenceSeconds: number
+  addedMemoryBytes: number
+  addedSizeBytes: number
+}
+
+/** Averages available mode/run samples without replacing N/A with zero. */
+export function aggregate(reports: LifecycleReport[]) {
+  const groups = new Map<string, Point>()
+  for (const report of reports) {
+    if (
+      report.schemaVersion !== 3 ||
+      report.scaleUnit !== 'compacted-causal-entries'
+    )
+      throw new Error(`Unsupported lifecycle format: ${report.mode}`)
+    const seen = new Set<string>()
+    for (const point of report.checkpoints) {
+      const key = `${point.phase}:${point.targetEntries}`
+      const sample = `${point.run}:${key}`
+      if (seen.has(sample))
+        throw new Error(`Duplicate lifecycle sample: ${report.mode}/${sample}`)
+      seen.add(sample)
+      if ('unavailable' in point) continue
+      if (
+        point.after.causalEntries !== point.targetEntries ||
+        point.snapshot.causalEntries !== point.targetEntries
+      )
+        throw new Error(
+          `Checkpoint does not match compacted history: ${report.mode}/${sample}`
+        )
+      const memory = point.after.memory
+      // These compact Text snapshots retain one flat UTF-16 Footage string.
+      // Keep native allocations and JS slots, excluding its two-byte code units.
+      const textBytes =
+        memory.measurement === 'wasm-live-allocation-plus-js-slots-and-text'
+          ? point.after.visibleFrames * 2
+          : 0
+      if (textBytes > memory.javascriptBytes)
+        throw new Error('Text Footage exceeds its recorded JS estimate')
+      const values = {
+        projectSeconds:
+          point.after.project.totalNanoseconds /
+          point.after.project.count /
+          1e9,
+        sequenceSeconds:
+          point.before.sequence.totalNanoseconds /
+          point.before.sequence.count /
+          1e9,
+        addedMemoryBytes: memory.bytes - textBytes,
+        addedSizeBytes: point.snapshot.cuesBytes,
+      }
+      if (
+        Object.values(values).some(
+          (value) => !Number.isFinite(value) || value <= 0
+        )
+      )
+        throw new Error(`Invalid logarithmic sample: ${report.mode}/${sample}`)
+      let group = groups.get(key)
+      if (!group) {
+        group = {
+          phase: point.phase,
+          causalEntries: point.targetEntries,
+          modes: [],
+          samples: 0,
+          projectSeconds: 0,
+          sequenceSeconds: 0,
+          addedMemoryBytes: 0,
+          addedSizeBytes: 0,
+        }
+        groups.set(key, group)
+      }
+      if (!group.modes.includes(report.mode)) group.modes.push(report.mode)
+      ++group.samples
+      for (const field of Object.keys(values) as (keyof typeof values)[])
+        group[field] += values[field]
+    }
+  }
+  const points = [...groups.values()].sort((a, b) =>
+    a.phase === b.phase
+      ? a.phase === 'up'
+        ? a.causalEntries - b.causalEntries
+        : b.causalEntries - a.causalEntries
+      : a.phase === 'up'
+        ? -1
+        : 1
+  )
+  if (!points.length) throw new Error('No lifecycle measurements to summarize')
+  for (const point of points) {
+    point.projectSeconds /= point.samples
+    point.sequenceSeconds /= point.samples
+    point.addedMemoryBytes /= point.samples
+    point.addedSizeBytes /= point.samples
+  }
+  return {
+    schemaVersion: 1,
+    suite: 'summary',
+    scaleUnit: 'compacted-causal-entries',
+    sources: reports.map(({ mode, generatedAt, run, runs }) => ({
+      mode,
+      generatedAt,
+      run,
+      runs,
+    })),
+    points,
+  }
+}
+
+/** Four metric curves use logarithmic time and byte axes, with no normalization. */
+export function render(points: Point[]): string {
+  const width = 960,
+    height = 530
+  const left = 92,
+    right = 868,
+    top = 60,
+    bottom = 390
+  const peak = Math.max(
+    ...points.map((point) => Math.log10(point.causalEntries))
+  )
+  const spansBothPhases = points.some((point) => point.phase === 'down')
+  const extent = Math.max(peak * (spansBothPhases ? 2 : 1), 1)
+  const x = (point: Point) =>
+    left +
+    ((point.phase === 'down'
+      ? 2 * peak - Math.log10(point.causalEntries)
+      : Math.log10(point.causalEntries)) /
+      extent) *
+      (right - left)
+  const bounds = (values: number[]) => {
+    const low = Math.floor(Math.log10(Math.min(...values)))
+    const high = Math.ceil(Math.log10(Math.max(...values)))
+    return [low, Math.max(low + 1, high)] as const
+  }
+  const time = bounds(
+    points.flatMap((point) => [point.projectSeconds, point.sequenceSeconds])
+  )
+  const bytes = bounds(
+    points.flatMap((point) => [point.addedMemoryBytes, point.addedSizeBytes])
+  )
+  const y = (value: number, [low, high]: readonly number[]) =>
+    bottom - ((Math.log10(value) - low) / (high - low)) * (bottom - top)
+  const power = (exponent: number) =>
+    `10<tspan dy="-5" font-size="10">${exponent}</tspan>`
+  const number = (value: number) => value.toFixed(2)
+  const escape = (text: string) =>
+    text
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('"', '&quot;')
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Lifecycle times and added memory and size">`,
+    '<desc>Arithmetic means across available modes and runs. Both vertical axes and the rising and falling causal-entry axis use base-ten logarithms. Left: seconds. Right: bytes.</desc>',
+    '<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#d7d7d7;font-size:13px}.axis{stroke:#888}.grid{stroke:#555;stroke-dasharray:4 5;opacity:.45}</style>',
+    `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="18" fill="#1b1b1b" stroke="#414141"/>`,
+    '<text x="480" y="30" text-anchor="middle">↓ Lower is better ↓</text>',
+  ]
+  for (let exponent = time[0]; exponent <= time[1]; ++exponent) {
+    const at = y(10 ** exponent, time)
+    parts.push(
+      `<path class="grid" d="M${left},${number(at)}H${right}"/>`,
+      `<text x="${left - 15}" y="${number(at + 4)}" text-anchor="end">${power(exponent)}</text>`
+    )
+  }
+  for (let exponent = bytes[0]; exponent <= bytes[1]; ++exponent) {
+    const at = y(10 ** exponent, bytes)
+    parts.push(
+      `<text x="${right + 15}" y="${number(at + 4)}">${power(exponent)}</text>`
+    )
+  }
+  for (const point of points) {
+    const at = x(point)
+    parts.push(
+      `<path class="grid" d="M${number(at)},${top}V${bottom}"/>`,
+      `<text x="${number(at)}" y="${bottom + 25}" text-anchor="middle">${power(Math.log10(point.causalEntries))}</text>`
+    )
+  }
+  parts.push(
+    `<path class="axis" fill="none" d="M${left},${top}V${bottom}H${right}V${top}"/>`,
+    `<text transform="translate(24 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>`,
+    `<text transform="translate(940 ${(top + bottom) / 2}) rotate(90)" text-anchor="middle" style="font-size:16px">Added bytes (B)</text>`,
+    `<text x="480" y="452" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>`
+  )
+  const series = [
+    ['Project time (s)', 'projectSeconds', '#3985ff', time, formatSeconds],
+    ['Sequence time (s)', 'sequenceSeconds', '#f59e0b', time, formatSeconds],
+    ['Added memory usage (B)', 'addedMemoryBytes', '#13ac68', bytes, formatBytes],
+    ['Added size (B)', 'addedSizeBytes', '#a855f7', bytes, formatBytes],
+  ] as const
+  const legend = [150, 340, 580, 800]
+  for (const [
+    index,
+    [label, field, color, range, format],
+  ] of series.entries()) {
+    const path = points
+      .map(
+        (point, index) =>
+          `${index ? 'L' : 'M'}${number(x(point))},${number(y(point[field], range))}`
+      )
+      .join(' ')
+    parts.push(
+      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`
+    )
+    for (const point of points) {
+      const title = `${label}: ${format(point[field])}; ${point.phase}, ${point.causalEntries} causal entries; ${point.samples} samples from ${point.modes.join(', ')}`
+      parts.push(
+        `<circle cx="${number(x(point))}" cy="${number(y(point[field], range))}" r="3.5" fill="${color}"><title>${escape(title)}</title></circle>`
+      )
+    }
+    parts.push(
+      `<circle cx="${legend[index] - 12}" cy="494" r="5" fill="${color}"/><text x="${legend[index]}" y="499">${label}</text>`
+    )
+  }
+  parts.push('</svg>', '')
+  return parts.join('\n')
+}

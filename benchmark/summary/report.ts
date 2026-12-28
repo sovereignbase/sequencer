@@ -1,5 +1,6 @@
 import type { Report as LifecycleReport } from '../lifecycle/.shared/types.ts'
 import { formatBytes, formatSeconds } from '../.shared/units.ts'
+import { parseEditing } from '../lifecycle/.shared/editing.ts'
 
 export type Point = {
   phase: 'up' | 'down'
@@ -12,8 +13,157 @@ export type Point = {
   addedSizeBytes: number
 }
 
+export type EditingPoint = {
+  phase: 'up' | 'down'
+  causalEntries: number
+  editSeconds: number | null
+  readSeconds: number | null
+  gossipBytes: number | null
+  editCalls: number
+  readCalls: number
+  gossipMessages: number
+}
+
+/** Fixed-width log-space groups keep visual detail consistent across decades. */
+export function averageEditing(points: EditingPoint[], perDecade = 10) {
+  const groups = new Map<
+    string,
+    {
+      phase: 'up' | 'down'
+      firstRetained: number
+      lastRetained: number
+      totals: number[]
+    }
+  >()
+  for (const point of points) {
+    const bucket = Math.round(Math.log10(point.causalEntries) * perDecade)
+    const key = `${point.phase}:${bucket}`
+    let group = groups.get(key)
+    if (!group) {
+      group = {
+        phase: point.phase,
+        firstRetained: point.causalEntries,
+        lastRetained: point.causalEntries,
+        totals: [0, 0, 0, 0, 0, 0],
+      }
+      groups.set(key, group)
+    }
+    group.firstRetained = Math.min(group.firstRetained, point.causalEntries)
+    group.lastRetained = Math.max(group.lastRetained, point.causalEntries)
+    const values = [
+      (point.editSeconds ?? 0) * point.editCalls,
+      point.editCalls,
+      (point.readSeconds ?? 0) * point.readCalls,
+      point.readCalls,
+      (point.gossipBytes ?? 0) * point.gossipMessages,
+      point.gossipMessages,
+    ]
+    for (let i = 0; i < 6; ++i) group.totals[i] += values[i]
+  }
+  return [...groups.values()]
+    .map(
+      ({
+        phase,
+        firstRetained,
+        lastRetained,
+        totals: [edit, edits, read, reads, gossip, messages],
+      }) => ({
+        phase,
+        firstRetained,
+        lastRetained,
+        causalEntries: Math.sqrt(firstRetained * lastRetained),
+        editSeconds: edits ? edit / edits : null,
+        readSeconds: reads ? read / reads : null,
+        gossipBytes: messages ? gossip / messages : null,
+        editCalls: edits,
+        readCalls: reads,
+        gossipMessages: messages,
+      })
+    )
+    .sort((a, b) =>
+      a.phase === b.phase
+        ? (a.causalEntries - b.causalEntries) * (a.phase === 'up' ? 1 : -1)
+        : a.phase === 'up'
+          ? -1
+          : 1
+    )
+}
+
+/** Local edits and reads are call-weighted; Gossip uses Cues bytes per delivered message. */
+function editingSummary(
+  reports: LifecycleReport[],
+  traces?: string[]
+): EditingPoint[] {
+  const groups = new Map<
+    string,
+    { phase: 'up' | 'down'; causalEntries: number; totals: number[] }
+  >()
+  const add = (
+    phase: 'up' | 'down',
+    retained: number,
+    values: readonly number[]
+  ) => {
+    const key = `${phase}:${retained}`
+    let group = groups.get(key)
+    if (!group) {
+      group = { phase, causalEntries: retained, totals: [0, 0, 0, 0, 0, 0] }
+      groups.set(key, group)
+    }
+    for (let i = 0; i < 6; ++i) group.totals[i] += values[i]
+  }
+  for (const [index, report] of reports.entries()) {
+    if (traces) {
+      for (const [phase, retained, ...totals] of parseEditing(
+        traces[index],
+        report.generatedAt
+      ))
+        add(phase, retained, totals)
+    } else {
+      for (const point of report.checkpoints) {
+        if ('unavailable' in point) continue
+        const edits = ['insert', 'remove', 'replace'].map(
+          (name) => point.hotpaths[name]!
+        )
+        const read = point.hotpaths.frame!
+        add(point.phase, point.targetEntries, [
+          edits.reduce((sum, metric) => sum + metric.totalNanoseconds, 0),
+          edits.reduce((sum, metric) => sum + metric.count, 0),
+          read.totalNanoseconds,
+          read.count,
+          point.gossip.cuesBytes,
+          point.gossip.messages,
+        ])
+      }
+    }
+  }
+  return [...groups.values()]
+    .map(
+      ({
+        phase,
+        causalEntries,
+        totals: [edit, edits, read, reads, bytes, messages],
+      }) => ({
+        phase,
+        causalEntries,
+        editSeconds: edits ? edit / edits / 1e9 : null,
+        readSeconds: reads ? read / reads / 1e9 : null,
+        gossipBytes: messages ? bytes / messages : null,
+        editCalls: edits,
+        readCalls: reads,
+        gossipMessages: messages,
+      })
+    )
+    .sort((a, b) =>
+      a.phase === b.phase
+        ? (a.causalEntries - b.causalEntries) * (a.phase === 'up' ? 1 : -1)
+        : a.phase === 'up'
+          ? -1
+          : 1
+    )
+}
+
 /** Averages available mode/run samples without replacing N/A with zero. */
-export function aggregate(reports: LifecycleReport[]) {
+export function aggregate(reports: LifecycleReport[], traces?: string[]) {
   const groups = new Map<string, Point>()
   for (const report of reports) {
     if (
@@ -99,6 +249,7 @@ export function aggregate(reports: LifecycleReport[]) {
     point.addedMemoryBytes /= point.samples
     point.addedSizeBytes /= point.samples
   }
+  const editing = editingSummary(reports, traces)
   return {
     schemaVersion: 1,
     suite: 'summary',
@@ -110,39 +261,65 @@ export function aggregate(reports: LifecycleReport[]) {
       runs,
     })),
     points,
+    editing,
+    editingAverages: traces ? averageEditing(editing) : editing,
+    editingBinsPerDecade: traces ? 10 : null,
+    editingGranularity: traces ? 'causal-entry' : 'checkpoint-interval',
   }
 }
 
-/** Four metric curves use logarithmic time and byte axes, with no normalization. */
-export function render(points: Point[]): string {
-  const width = 960,
-    height = 530
+/** Checkpoint curves and editing dots share logarithmic time and byte axes. */
+export function render(
+  points: Point[],
+  editing: EditingPoint[] = [],
+  exact = false
+): string {
+  const padding = 8
+  const width = 960 + padding * 2,
+    height = 570 + padding
   const left = 92,
     right = 868,
     top = 60,
     bottom = 390
-  const peak = Math.max(
-    ...points.map((point) => Math.log10(point.causalEntries))
-  )
+  let peak = Math.max(...points.map((point) => Math.log10(point.causalEntries)))
+  for (const point of editing)
+    peak = Math.max(peak, Math.log10(point.causalEntries))
   const spansBothPhases = points.some((point) => point.phase === 'down')
   const extent = Math.max(peak * (spansBothPhases ? 2 : 1), 1)
-  const x = (point: Point) =>
+  const x = (point: Pick<Point, 'phase' | 'causalEntries'>) =>
     left +
     ((point.phase === 'down'
       ? 2 * peak - Math.log10(point.causalEntries)
       : Math.log10(point.causalEntries)) /
       extent) *
       (right - left)
-  const bounds = (values: number[]) => {
-    const low = Math.floor(Math.log10(Math.min(...values)))
-    const high = Math.ceil(Math.log10(Math.max(...values)))
+  const bounds = (values: (number | null)[]) => {
+    let minimum = Infinity,
+      maximum = 0
+    for (const value of values)
+      if (value !== null && value > 0) {
+        minimum = Math.min(minimum, value)
+        maximum = Math.max(maximum, value)
+      }
+    const low = Math.floor(Math.log10(minimum))
+    const high = Math.ceil(Math.log10(maximum))
     return [low, Math.max(low + 1, high)] as const
   }
   const time = bounds(
-    points.flatMap((point) => [point.projectSeconds, point.sequenceSeconds])
+    (
+      points.flatMap((point) => [
+        point.projectSeconds,
+        point.sequenceSeconds,
+      ]) as (number | null)[]
+    ).concat(editing.flatMap((point) => [point.editSeconds, point.readSeconds]))
   )
   const bytes = bounds(
-    points.flatMap((point) => [point.addedMemoryBytes, point.addedSizeBytes])
+    (
+      points.flatMap((point) => [
+        point.addedMemoryBytes,
+        point.addedSizeBytes,
+      ]) as (number | null)[]
+    ).concat(editing.map((point) => point.gossipBytes))
   )
   const y = (value: number, [low, high]: readonly number[]) =>
     bottom - ((Math.log10(value) - low) / (high - low)) * (bottom - top)
@@ -159,6 +336,7 @@ export function render(points: Point[]): string {
     '<desc>Arithmetic means across available modes and runs. Both vertical axes and the rising and falling causal-entry axis use base-ten logarithms. Left: seconds. Right: bytes.</desc>',
     '<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#d7d7d7;font-size:13px}.axis{stroke:#888}.grid{stroke:#555;stroke-dasharray:4 5;opacity:.45}</style>',
     `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="18" fill="#1b1b1b" stroke="#414141"/>`,
+    `<g transform="translate(${padding} ${padding})">`,
     '<text x="480" y="30" text-anchor="middle">↓ Lower is better ↓</text>',
   ]
   for (let exponent = time[0]; exponent <= time[1]; ++exponent) {
@@ -184,14 +362,14 @@ export function render(points: Point[]): string {
   parts.push(
     `<path class="axis" fill="none" d="M${left},${top}V${bottom}H${right}V${top}"/>`,
     `<text transform="translate(24 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>`,
-    `<text transform="translate(940 ${(top + bottom) / 2}) rotate(90)" text-anchor="middle" style="font-size:16px">Added bytes (B)</text>`,
+    `<text transform="translate(940 ${(top + bottom) / 2}) rotate(90)" text-anchor="middle" style="font-size:16px">Overhead (B)</text>`,
     `<text x="480" y="452" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>`
   )
   const series = [
     ['Project time (s)', 'projectSeconds', '#3985ff', time, formatSeconds],
     ['Sequence time (s)', 'sequenceSeconds', '#f59e0b', time, formatSeconds],
-    ['Added memory usage (B)', 'addedMemoryBytes', '#13ac68', bytes, formatBytes],
-    ['Added size (B)', 'addedSizeBytes', '#a855f7', bytes, formatBytes],
+    ['Memory overhead (B)', 'addedMemoryBytes', '#13ac68', bytes, formatBytes],
+    ['Storage overhead (B)', 'addedSizeBytes', '#a855f7', bytes, formatBytes],
   ] as const
   const legend = [150, 340, 580, 800]
   for (const [
@@ -208,7 +386,7 @@ export function render(points: Point[]): string {
       `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`
     )
     for (const point of points) {
-      const title = `${label}: ${format(point[field])}; ${point.phase}, ${point.causalEntries} causal entries; ${point.samples} samples from ${point.modes.join(', ')}`
+      const title = `${label}: ${format(point[field])} · ${point.phase}, ${point.causalEntries} causal entries · ${point.samples} samples from ${point.modes.join(', ')}`
       parts.push(
         `<circle cx="${number(x(point))}" cy="${number(y(point[field], range))}" r="3.5" fill="${color}"><title>${escape(title)}</title></circle>`
       )
@@ -217,6 +395,28 @@ export function render(points: Point[]): string {
       `<circle cx="${legend[index] - 12}" cy="494" r="5" fill="${color}"/><text x="${legend[index]}" y="499">${label}</text>`
     )
   }
-  parts.push('</svg>', '')
+  const editingSeries = [
+    ['Gossip overhead (B)', 'gossipBytes', '#ec4899', bytes, formatBytes],
+    ['Edit time (s)', 'editSeconds', '#22d3ee', time, formatSeconds],
+    ['Read time (s)', 'readSeconds', '#fde047', time, formatSeconds],
+  ] as const
+  const editingLegend = [180, 480, 740]
+  for (const [index, [label, field, color, range]] of editingSeries.entries()) {
+    const path = editing
+      .filter((point) => point[field] !== null && point[field]! > 0)
+      .map(
+        (point, index) =>
+          `${index ? 'L' : 'M'}${number(x(point))},${number(y(point[field]!, range))}`
+      )
+      .join(' ')
+    const detail = exact
+      ? 'Weighted averages between powers of ten'
+      : 'Checkpoint-interval means'
+    parts.push(
+      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>${label}: ${detail}</title></path>`,
+      `<circle cx="${editingLegend[index] - 12}" cy="536" r="5" fill="${color}"/><text x="${editingLegend[index]}" y="541">${label}</text>`
+    )
+  }
+  parts.push('</g>', '</svg>', '')
   return parts.join('\n')
 }

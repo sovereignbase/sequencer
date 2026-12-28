@@ -70,6 +70,10 @@ reads, sequencing and hydration, including those paths before the first measured
 checkpoint. A new measured owner then starts in the same warmed runtime.
 
 Each mode writes JSON and Markdown to `benchmark/.results/<mode>-lifecycle.*`.
+The paired `.editing.csv` records call counts, summed edit/read times and Gossip
+Cues bytes by phase and retained-entry count after each call, pooled across runs.
+Warmup is excluded; file I/O runs after measurement. Summary uses these exact
+samples once all mode reports provide them; older results retain interval means.
 `--output <path>` changes the destination; all-mode runs append the mode name.
 `--no-output` leaves reports untouched. These lifecycle runs do not edit the
 package README. `--help` lists the controls.

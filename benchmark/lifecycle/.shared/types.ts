@@ -119,6 +119,7 @@ export type Report = RunSource & {
   scaleUnit: 'compacted-causal-entries'
   runs: number
   environment: string
+  editing?: { format: 'csv'; file: string }
   settings: {
     applicationValidation: false
     attachments: false

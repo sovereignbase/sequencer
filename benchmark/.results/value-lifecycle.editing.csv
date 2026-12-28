@@ -1,0 +1,4 @@
+# 2026-12-28T16:32:55.204Z
+phase,retained,editNanoseconds,editCalls,readNanoseconds,readCalls,gossipCuesBytes,gossipMessages
+up,1,180500,5,33100,5,30,5
+down,1,0,0,17600,5,0,0

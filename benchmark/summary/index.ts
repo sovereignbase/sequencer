@@ -17,16 +17,23 @@ const reports = await Promise.all(
     return report
   })
 )
-const summary = { ...runSource(), ...aggregate(reports) }
-const svg = render(summary.points)
+const traces = reports.every((report) => report.editing)
+  ? await Promise.all(
+      reports.map((report) =>
+        readFile(new URL(report.editing!.file, results), 'utf8')
+      )
+    )
+  : undefined
+const summary = { ...runSource(), ...aggregate(reports, traces) }
+const svg = render(summary.points, summary.editingAverages, !!traces)
 const markdown = [
-  '### No ever growing history 🍃',
+  '### No ever-growing history 🍃',
   '',
   '![Lifecycle summary](benchmark/.results/summary.svg)',
   '',
   sourceLine(summary, 'npm run bench:summary'),
   '<br>',
-  '<sub>Arithmetic means of all available mode/run samples at each checkpoint, from saved lifecycle results. Added memory usage estimates native allocations and runtime arrays, excluding application payloads; added size is binary Cues metadata. N/A samples are excluded.</sub>',
+  `<sub>Averages across all modes and runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value.</sub>`,
   '',
 ].join('\n')
 
@@ -37,4 +44,6 @@ await writeReportFiles(
 )
 await writeFile(new URL('summary.svg', results), svg)
 await updateReadme('benchmark:summary', markdown)
-console.log(`Summary written from ${reports.length} saved lifecycle reports.`)
+console.log(
+  `Summary written from ${reports.length} saved lifecycle reports (${summary.editingGranularity}).`
+)

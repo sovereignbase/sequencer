@@ -13,6 +13,7 @@ import { sequenceCounts } from '../../.shared/sequence.ts'
 import { runSource } from '../../.shared/readme.ts'
 import { writeReport } from './report.ts'
 import { observeGossip, measureSequence } from './space.ts'
+import { EditingTrace } from './editing.ts'
 import {
   hotpaths,
   placements,
@@ -57,7 +58,12 @@ function add(metrics: Hotpaths, name: string, nanoseconds: number): void {
 }
 
 /** Selection, expected-state bookkeeping and transport are outside API timings. */
-function workload(benchmark: Benchmark, config: Config, seed: string) {
+function workload(
+  benchmark: Benchmark,
+  config: Config,
+  seed: string,
+  trace?: EditingTrace
+) {
   const model = benchmark.createModel(new Random(seedFromString(seed)))
   const configuration = (actorID: number, trustedSequence?: unknown) => ({
     mode: config.mode,
@@ -106,11 +112,12 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
   ]
   let direction: 'up' | 'down' = 'up'
 
-  function read(placement: Placement): void {
+  function read(placement: Placement, phase = direction): void {
     if (model.indexed && !model.count) return
     const at = model.target('frame', placement)
     const result = measure(() => benchmark.frame(state, at))
     add(metrics, 'frame', result.nanoseconds)
+    trace?.read(phase, model.retainedCount, result.nanoseconds)
     if (model.indexed) add(metrics, `frame.${placement}`, result.nanoseconds)
     assert.equal(result.result, model.value(at))
   }
@@ -128,6 +135,9 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     const at = model.target(method, placement, direction)
     const present = model.value(at) !== undefined
     if (method !== 'insert' && !present) return
+    const previousBytes = gossip.cuesBytes
+    const previousMessages = gossip.messages
+    let localNanoseconds: number | undefined
     const serialValue = ++serial
     const next =
       method === 'insert' ? model.insertionValue(at, serialValue) : serialValue
@@ -147,6 +157,7 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     } else {
       const result = measure(operation)
       add(metrics, method, result.nanoseconds)
+      localNanoseconds = result.nanoseconds
       if (model.indexed)
         add(metrics, `${method}.${placement}`, result.nanoseconds)
     }
@@ -154,6 +165,15 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
     model.change(method, at, next, extended)
     ++edits
     synchronize(state, peer, observe)
+    const retained = model.retainedCount
+    if (localNanoseconds !== undefined)
+      trace?.edit(direction, retained, localNanoseconds)
+    trace?.gossip(
+      direction,
+      retained,
+      gossip.cuesBytes - previousBytes,
+      gossip.messages - previousMessages
+    )
   }
 
   function inspect(footage: unknown, attachments: unknown): void {
@@ -175,7 +195,7 @@ function workload(benchmark: Benchmark, config: Config, seed: string) {
   ): Checkpoint {
     assert.equal(model.retainedCount, targetEntries)
     for (const placement of model.indexed ? placements : (['random'] as const))
-      read(placement)
+      read(placement, phase)
     const beforeEntries = getCausalEntryAmount()
     const beforeFrames = state.length
     const beforeMemory = measureRuntimeMemory(config.mode === 'text')
@@ -277,6 +297,7 @@ export async function runLifecycle(
 ): Promise<void> {
   assert.equal(benchmark.mode, config.mode)
   const checkpoints: Report['checkpoints'] = []
+  const trace = new EditingTrace()
   for (let run = 1; run <= config.runs; ++run) {
     resetRuntime()
     globalThis.gc?.()
@@ -291,7 +312,12 @@ export async function runLifecycle(
     } finally {
       warmup.close()
     }
-    const current = workload(benchmark, config, `${config.seed}/run/${run}`)
+    const current = workload(
+      benchmark,
+      config,
+      `${config.seed}/run/${run}`,
+      trace
+    )
     try {
       const stages = [
         ...config.checkpoints.map((target) => ({
@@ -366,6 +392,7 @@ export async function runLifecycle(
       },
       checkpoints,
     },
-    config.output
+    config.output,
+    trace
   )
 }

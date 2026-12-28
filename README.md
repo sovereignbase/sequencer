@@ -12,7 +12,7 @@
 
 Provides a total order guarantee for distributed editing. It enables independently operating agents to concurrently edit a shared data structure and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
 
-## Features
+## Key features
 
 <!-- BEGIN GENERATED:benchmark:bundle -->
 
@@ -52,26 +52,26 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 <!-- BEGIN GENERATED:benchmark:summary -->
 
-### No ever growing history 🍃
+### No ever-growing history 🍃
 
 ![Lifecycle summary](benchmark/.results/summary.svg)
 
-28 December 2026, 15:56 UTC · Local run · $`npm run bench:summary`
+28 December 2026, 16:59 UTC · Local run · $`npm run bench:summary`
 <br>
-<sub>Arithmetic means of all available mode/run samples at each checkpoint, from saved lifecycle results. Added memory usage estimates native allocations and runtime arrays, excluding application payloads; added size is binary Cues metadata. N/A samples are excluded.</sub>
+<sub>Averages across all modes and runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time is how long one read takes.</sub>
 
 <!-- END GENERATED:benchmark:summary -->
 
-## Contents
+## Table of Contents
 
 - [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)
 - [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)
 - [Text mode](#text-mode) · [Usage](#text-usage) · [Benchmarks](#text-benchmarks)
 - [Tuple mode](#tuple-mode) · [Usage](#tuple-usage) · [Benchmarks](#tuple-benchmarks)
 - [Value mode](#value-mode) · [Usage](#value-usage) · [Benchmarks](#value-benchmarks)
-- [Errors](#errors) · [Tests](#tests) · [Credits](#credits) · [License](#license)
+- [Errors](#errors) · [Tests](#tests) · [Alternatives](#alternatives) · [License](#license)
 
-Size and memory usage are measured in bytes (B), and time in seconds (s).
+Size and memory usage are measured in bytes (B), and throughput in (Hz).
 All values are automatically scaled using SI prefixes and displayed with up to
 three significant figures.
 
@@ -1512,15 +1512,14 @@ See the [test suites](test/README.md) and
 - [Peer-to-peer fanout](test/integration/fanout_peer_to_peer/README.md): independently editing browser peers synchronize through BroadcastChannel.
 - [WebSocket fanout](test/integration/fanout_websocket/README.md): three browser peers converge through a stateless binary Gossip relay.
 
-## Credits
+## Alternatives
 
-This could not have been made without years of work from many great engineers of many great projects, to mention a few:
+Check out these alternative CRDT libraries:
 
-- [AUTOMERGE](https://github.com/automerge)
-
-- [YJS](https://github.com/yjs)
-
-- [DIAMOND TYPES](https://github.com/josephg/diamond-types)
+- [Automerge](https://github.com/automerge/automerge)
+- [Yjs](https://github.com/yjs/yjs)
+- [Diamond Types](https://github.com/josephg/diamond-types)
+- [Loro](https://github.com/loro-dev/loro)
 
 ## License
 

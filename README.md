@@ -858,7 +858,7 @@ a binary-aware serializer or structured clone.
 | Code                           | Meaning                                            |
 | ------------------------------ | -------------------------------------------------- |
 | `CALLER_ERROR`                 | A local argument or constructor option is invalid. |
-| `UNKNOWN_ERROR`                | An unexpected error, retains the original error.    |
+| `UNKNOWN_ERROR`                | An unexpected error, retains the original error.   |
 | `PROJECTION_DESTROYED`         | An operation requires a live Projection.           |
 | `NATIVE_OPERATION_FAILED`      | The native runtime reported a failure.             |
 | `FOOTAGE_VALIDATION_FAILED`    | A local application value was rejected.            |

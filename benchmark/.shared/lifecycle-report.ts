@@ -266,7 +266,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
   lines.push(
     `Measured on ${report.environment}.`,
     'API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual messages and acknowledgements, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.',
-    `[Full lifecycle results](${reportLink(path)}) · [Throughput results](benchmark/.results/${report.mode}-throughput.md).`,
+    `[Full lifecycle results](${reportLink(path)}) · [Throughput results](benchmark/.results/additional/${report.mode}/throughput.md).`,
     ''
   )
   return lines.join('\n')

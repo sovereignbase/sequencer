@@ -129,53 +129,53 @@ a binary-aware serializer or structured clone.
 
 #### Scale up (Hz) <a href="#table-of-contents"><img align="right" src="./assets/back-to-contents.svg" alt="↑ Back to contents"></a>
 
-| Method                          |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
-| :------------------------------ | -------: | -------: | -------: | -------: | -------: |
-| apply.average                   | 85.8 kHz |  113 kHz | 97.8 kHz |  112 kHz |  125 kHz |
-| apply.concurrent                | 89.9 kHz |  115 kHz |  106 kHz |  122 kHz |  141 kHz |
-| apply.insert                    |  105 kHz |  139 kHz |  114 kHz |  136 kHz |  151 kHz |
-| apply.insert.concurrent         | 99.6 kHz |  138 kHz |  121 kHz |  145 kHz |  173 kHz |
-| apply.remove                    |  113 kHz |  126 kHz |  105 kHz |  117 kHz |  121 kHz |
-| apply.remove.concurrent         |  128 kHz |  128 kHz |  124 kHz |  142 kHz |  153 kHz |
-| apply.replace                   | 68.1 kHz | 82.6 kHz | 69.7 kHz | 76.2 kHz | 84.3 kHz |
-| apply.replace.concurrent        | 78.4 kHz | 92.1 kHz | 88.7 kHz | 94.9 kHz |  111 kHz |
-| attachments (after compaction)  |  425 kHz |  128 kHz | 22.6 kHz | 3.82 kHz |   210 Hz |
-| attachments (before compaction) |  333 kHz |  111 kHz | 16.3 kHz | 1.63 kHz |   136 Hz |
-| constructor                     | 11.1 kHz | 7.21 kHz | 1.24 kHz |   180 Hz |  13.7 Hz |
-| footage (after compaction)      |  330 kHz |  127 kHz | 22.1 kHz | 3.52 kHz |   201 Hz |
-| footage (before compaction)     |  214 kHz | 69.7 kHz | 9.45 kHz | 1.11 kHz |   110 Hz |
-| frame                           |  372 kHz |  486 kHz |  327 kHz |  320 kHz |  402 kHz |
-| insert                          | 97.9 kHz |  112 kHz |  114 kHz |  132 kHz |  152 kHz |
-| merge                           |   30 kHz | 10.8 kHz | 1.09 kHz |   161 Hz |  10.8 Hz |
-| remove                          |  105 kHz |  114 kHz |  103 kHz |  111 kHz |  128 kHz |
-| replace                         |   82 kHz |  105 kHz | 90.4 kHz |  101 kHz |  117 kHz |
-| sequence                        | 41.2 kHz |  9.2 kHz |   816 Hz |  95.7 Hz |  9.47 Hz |
+| Method                          |      10¹ |      10² |      10³ |      10⁴ |     10⁵ |
+| :------------------------------ | -------: | -------: | -------: | -------: | ------: |
+| apply.average                   |  162 kHz |  197 kHz |  194 kHz |  219 kHz | 192 kHz |
+| apply.concurrent                |  188 kHz |  215 kHz |  214 kHz |  248 kHz | 223 kHz |
+| apply.insert                    |  161 kHz |  223 kHz |  246 kHz |  264 kHz | 231 kHz |
+| apply.insert.concurrent         |  223 kHz |  260 kHz |  248 kHz |  305 kHz | 269 kHz |
+| apply.remove                    |  176 kHz |  221 kHz |  201 kHz |  218 kHz | 181 kHz |
+| apply.remove.concurrent         |  206 kHz |  233 kHz |  248 kHz |  283 kHz | 249 kHz |
+| apply.replace                   |  119 kHz |  134 kHz |  130 kHz |  144 kHz | 126 kHz |
+| apply.replace.concurrent        |  154 kHz |  174 kHz |  173 kHz |  190 kHz | 175 kHz |
+| attachments (after compaction)  |  782 kHz |  250 kHz | 54.1 kHz | 5.79 kHz |  333 Hz |
+| attachments (before compaction) |  532 kHz |  199 kHz | 35.8 kHz | 2.86 kHz |  179 Hz |
+| constructor                     | 18.2 kHz | 10.8 kHz | 2.84 kHz |   294 Hz | 22.8 Hz |
+| footage (after compaction)      |  559 kHz |  214 kHz | 45.4 kHz | 5.27 kHz |  313 Hz |
+| footage (before compaction)     |  327 kHz |  120 kHz | 16.9 kHz | 1.57 kHz |  150 Hz |
+| frame                           |  774 kHz |  644 kHz |  640 kHz |  593 kHz | 538 kHz |
+| insert                          |  172 kHz |  226 kHz |  227 kHz |  247 kHz | 224 kHz |
+| merge                           | 58.9 kHz | 18.6 kHz |  2.3 kHz |   274 Hz | 17.8 Hz |
+| remove                          |  210 kHz |  198 kHz |  192 kHz |  211 kHz | 188 kHz |
+| replace                         |  175 kHz |  189 kHz |  190 kHz |  204 kHz | 168 kHz |
+| sequence                        | 67.7 kHz | 15.2 kHz | 1.83 kHz |   183 Hz | 12.2 Hz |
 
 #### Scale down (Hz) <a href="#table-of-contents"><img align="right" src="./assets/back-to-contents.svg" alt="↑ Back to contents"></a>
 
 | Method                          |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
-| apply.average                   |  117 kHz |  108 kHz |  127 kHz |  106 kHz |  121 kHz |
-| apply.concurrent                |  134 kHz |  120 kHz |  144 kHz |  114 kHz |  138 kHz |
-| apply.insert                    |  129 kHz |  120 kHz |  139 kHz |  123 kHz |  129 kHz |
-| apply.insert.concurrent         |  155 kHz |  139 kHz |  172 kHz |  133 kHz |  152 kHz |
-| apply.remove                    |  118 kHz |  110 kHz |  136 kHz |  123 kHz |  142 kHz |
-| apply.remove.concurrent         |  151 kHz |  134 kHz |  158 kHz |  131 kHz |  171 kHz |
-| apply.replace                   | 80.7 kHz | 75.5 kHz | 84.5 kHz | 73.2 kHz | 81.1 kHz |
-| apply.replace.concurrent        |  107 kHz | 97.5 kHz |  116 kHz | 91.1 kHz |  109 kHz |
-| attachments (after compaction)  | 3.16 kHz | 38.6 kHz |   92 kHz |  185 kHz |  375 kHz |
-| attachments (before compaction) |   607 Hz | 9.32 kHz | 61.4 kHz |  223 kHz |  306 kHz |
-| constructor                     |   179 Hz | 2.22 kHz | 3.98 kHz | 11.2 kHz | 13.2 kHz |
-| footage (after compaction)      | 3.01 kHz | 33.7 kHz | 52.6 kHz |  219 kHz |  298 kHz |
-| footage (before compaction)     |   468 Hz | 6.99 kHz | 40.2 kHz |  135 kHz |  190 kHz |
-| frame                           |  387 kHz |  414 kHz |  539 kHz |  615 kHz |  715 kHz |
-| insert                          |  130 kHz |  119 kHz |  134 kHz |  109 kHz |  102 kHz |
-| merge                           |   141 Hz | 1.27 kHz | 8.18 kHz | 30.3 kHz |   61 kHz |
-| remove                          |  131 kHz |  123 kHz |  144 kHz |  130 kHz |  137 kHz |
-| replace                         |  111 kHz |  105 kHz |  121 kHz | 99.7 kHz |  103 kHz |
-| sequence                        |    10 Hz |   151 Hz | 1.13 kHz | 5.77 kHz | 12.7 kHz |
+| apply.average                   |  189 kHz |  245 kHz |  255 kHz |  285 kHz |  250 kHz |
+| apply.concurrent                |  223 kHz |  279 kHz |  287 kHz |  322 kHz |  282 kHz |
+| apply.insert                    |  213 kHz |  284 kHz |  293 kHz |  287 kHz |  248 kHz |
+| apply.insert.concurrent         |  283 kHz |  342 kHz |  349 kHz |  398 kHz |  336 kHz |
+| apply.remove                    |  179 kHz |  243 kHz |  257 kHz |  318 kHz |  285 kHz |
+| apply.remove.concurrent         |  245 kHz |  323 kHz |  323 kHz |  350 kHz |  323 kHz |
+| apply.replace                   |  127 kHz |  164 kHz |  173 kHz |  196 kHz |  176 kHz |
+| apply.replace.concurrent        |  171 kHz |  211 kHz |  223 kHz |  256 kHz |  225 kHz |
+| attachments (after compaction)  | 6.03 kHz | 67.2 kHz |  248 kHz |  589 kHz |  761 kHz |
+| attachments (before compaction) | 1.39 kHz | 16.4 kHz |  132 kHz |  442 kHz |  579 kHz |
+| constructor                     |   393 Hz |  3.8 kHz | 7.53 kHz | 18.8 kHz | 24.5 kHz |
+| footage (after compaction)      |  5.6 kHz | 58.5 kHz |  185 kHz |  480 kHz |  615 kHz |
+| footage (before compaction)     | 1.02 kHz | 10.9 kHz | 76.9 kHz |  251 kHz |  348 kHz |
+| frame                           |  534 kHz |  837 kHz |  913 kHz | 1.87 MHz | 1.54 MHz |
+| insert                          |  203 kHz |  278 kHz |  275 kHz |  339 kHz |  280 kHz |
+| merge                           |   253 Hz | 2.66 kHz |   16 kHz | 69.1 kHz |  124 kHz |
+| remove                          |  201 kHz |  280 kHz |  246 kHz |  373 kHz |  303 kHz |
+| replace                         |  169 kHz |  238 kHz |  243 kHz |  303 kHz |  211 kHz |
+| sequence                        |  17.6 Hz |   277 Hz | 2.39 kHz | 13.7 kHz | 25.1 kHz |
 
-29 December 2026, 16:46 UTC · Local run · $`npm run bench:map:lifecycle`
+29 December 2026, 19:36 UTC · Local run · $`npm run bench:map:lifecycle`
 <br>
 <sub>Mean Hz across 5 runs. Checkpoints count causal entries after compaction. Application validation, optional attachments and batching disabled. Merge imports the compacted snapshot into an empty Projection.</sub>
 

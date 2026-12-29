@@ -429,8 +429,8 @@ text.destroy()
 restored.destroy()
 ```
 
-Text Footage is checked as a string; it does not take an application Footage
-predicate. Optional attachments use `attachments.validator(attachment, projection)`.
+Text Footage must be a string. Optional `isValidFootage(value, projection)`
+validates the complete string. Optional attachments use `attachments.validator(attachment, projection)`.
 Each Insertion can carry one attachment, which follows its text through splitting,
 deletion and compaction. With `attachments: { inheritance: true }`, an omitted
 attachment inherits from the preceding character, or the first character at index 0.

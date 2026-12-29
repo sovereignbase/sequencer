@@ -237,18 +237,28 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
         return false
       if (mode === 3 && snapshot && source.length !== positive) return false
     } else if (validator && source !== undefined) {
-      for (let at = 0; at < source.length; ++at) {
-        const value = source[at]
+      if (mode === 1) {
         if (
-          value !== undefined &&
-          !(validator as (value: unknown, owner: unknown) => boolean)(
-            value,
+          !(validator as (value: string, owner: unknown) => boolean)(
+            source,
             projection
-          )
+          ) ||
+          module.HEAPU32[view] !== generation
         )
           return false
-        if (module.HEAPU32[view] !== generation) return false
-      }
+      } else
+        for (let at = 0; at < source.length; ++at) {
+          const value = source[at]
+          if (
+            value !== undefined &&
+            !(validator as (value: unknown, owner: unknown) => boolean)(
+              value,
+              projection
+            )
+          )
+            return false
+          if (module.HEAPU32[view] !== generation) return false
+        }
     }
     if (mode < 2 && keyValidator && attachment !== undefined) {
       if (pooled) {

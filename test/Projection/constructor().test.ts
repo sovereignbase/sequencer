@@ -47,7 +47,7 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
         mode,
         authorID: 2,
         trustedSequence: source.sequence(),
-        ...(mode === 'text' ? {} : { isValidFootage: reject as never }),
+        isValidFootage: reject,
       })
       expect(restored.id).toBe(source.id)
       expect(restored.footage()).toEqual(source.footage())
@@ -120,15 +120,18 @@ describe('Projection.constructor() invalid options', () => {
     }
   )
 
-  it('rejects a custom Text Footage validator', () => {
-    expect(
-      () =>
-        new Projection({
-          mode: 'text',
-          authorID: 1,
-          isValidFootage: (() => true) as never,
-        })
-    ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+  it('accepts a custom Text Footage validator', () => {
+    const projection = new Projection({
+      mode: 'text',
+      authorID: 1,
+      isValidFootage: (value) => /^[a-z]*$/.test(value),
+    })
+    try {
+      projection.insert({ value: 'abc', at: 0 })
+      expect(projection.footage()).toBe('abc')
+    } finally {
+      projection.destroy()
+    }
   })
 
   it.each(['tuple', 'value'] as const)(

@@ -1096,6 +1096,146 @@ describe('Omitted incoming Footage ownership', () => {
   })
 })
 
+describe('Text application validation', () => {
+  it('passes each complete local string once and rejects before mutation', () => {
+    const validate = vi.fn((text: string) => /^[a-z😀]*$/u.test(text))
+    const projection = track(
+      new Projection({ mode: 'text', authorID: 1, isValidFootage: validate })
+    )
+    projection.insert({ value: 'abc😀', at: 0 })
+    expect(validate).toHaveBeenCalledExactlyOnceWith('abc😀', projection)
+    validate.mockClear()
+    projection.replace({ value: 'def' })
+    expect(validate).toHaveBeenCalledExactlyOnceWith('def', projection)
+    validate.mockClear()
+    expect(() =>
+      projection.insert({ value: ['a'] as never, at: 0 })
+    ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
+    expect(validate).not.toHaveBeenCalled()
+    expect(() => projection.replace({ value: 'ABC' })).toThrowError(
+      expect.objectContaining({ code: 'FOOTAGE_VALIDATION_FAILED' })
+    )
+    expect(validate).toHaveBeenCalledExactlyOnceWith('ABC', projection)
+    expect(projection.footage()).toBe('def')
+  })
+
+  it.each(['apply', 'merge'] as const)(
+    'validates a complete remote string once through %s',
+    (method) => {
+      const source = track(new Projection({ mode: 'text', authorID: 1 }))
+      const validate = vi.fn((text: string) => /^[a-z😀]*$/u.test(text))
+      const target = track(
+        new Projection({
+          mode: 'text',
+          authorID: 2,
+          trustedSequence: source.sequence(),
+          isValidFootage: validate,
+        })
+      )
+      const packets: unknown[] = []
+      source.addEventListener('gossip', ({ detail }) => packets.push(detail))
+      source.insert({ value: 'abc😀', at: 0 })
+      const data = method === 'apply' ? packets.at(-1) : source.sequence()
+      target[method](data)
+      expect(validate).toHaveBeenCalledExactlyOnceWith('abc😀', target)
+      expect(target.footage()).toBe('abc😀')
+      validate.mockClear()
+      source.insert({ value: 'ABC', at: source.length })
+      const rejected = method === 'apply' ? packets.at(-1) : source.sequence()
+      const violations: unknown[] = []
+      target.addEventListener('violation', ({ detail }) =>
+        violations.push(detail)
+      )
+      expect(target[method](rejected)).toBeUndefined()
+      expect(validate).toHaveBeenCalledExactlyOnceWith(
+        method === 'apply' ? 'ABC' : 'abc😀ABC',
+        target
+      )
+      expect(violations).toEqual([rejected])
+      expect(violations[0]).toBe(rejected)
+      expect(target.footage()).toBe('abc😀')
+    }
+  )
+
+  it('rejects a packed batch as a whole when its Text Footage fails validation', () => {
+    const source = track(new Projection({ mode: 'text', authorID: 1 }))
+    const validate = vi.fn((text: string) => /^[a-z]*$/.test(text))
+    const target = track(
+      new Projection({
+        mode: 'text',
+        authorID: 2,
+        trustedSequence: source.sequence(),
+        isValidFootage: validate,
+      })
+    )
+    let packet: unknown
+    source.addEventListener('gossip', ({ detail }) => {
+      packet = detail
+    })
+    source.group((editor) => {
+      editor.insert({ value: 'abc', at: 0 })
+      editor.insert({ value: 'XYZ', at: 3 })
+    })
+    const violations: unknown[] = []
+    target.addEventListener('violation', ({ detail }) =>
+      violations.push(detail)
+    )
+    target.apply(packet)
+    expect(validate).toHaveBeenCalledExactlyOnceWith('abcXYZ', target)
+    expect(target.footage()).toBe('')
+    expect(violations[0]).toBe(packet)
+  })
+
+  it('skips missing remote Text Footage', () => {
+    const validate = vi.fn(() => false)
+    const projection = track(
+      new Projection({ mode: 'text', authorID: 1, isValidFootage: validate })
+    )
+    expect(isInsertion([root(1, 2)], projection)).toBe(true)
+    expect(validate).not.toHaveBeenCalled()
+  })
+
+  it('accepts and rejects generated strings according to the application alphabet', async () => {
+    await fc.assert(
+      fc.property(
+        fc.oneof(
+          fc
+            .array(fc.constantFrom('a', 'b', 'c', '😀'), {
+              minLength: 1,
+              maxLength: 12,
+            })
+            .map((parts) => parts.join('')),
+          fc.string({ minLength: 1, maxLength: 24 })
+        ),
+        (text) => {
+          const valid = /^[abc😀]*$/u.test(text)
+          const projection = new Projection({
+            mode: 'text',
+            authorID: 1,
+            isValidFootage: (value) => /^[abc😀]*$/u.test(value),
+          })
+          try {
+            if (valid) {
+              projection.insert({ value: text, at: 0 })
+              expect(projection.footage()).toBe(text)
+            } else {
+              expect(() =>
+                projection.insert({ value: text, at: 0 })
+              ).toThrowError(
+                expect.objectContaining({ code: 'FOOTAGE_VALIDATION_FAILED' })
+              )
+              expect(projection.footage()).toBe('')
+            }
+          } finally {
+            projection.destroy()
+          }
+        }
+      ),
+      random
+    )
+  })
+})
+
 describe('Canonical identifiers', () => {
   it('accepts fresh 24-byte encodings and rejects strings outside the canonical grammar', () => {
     fc.assert(

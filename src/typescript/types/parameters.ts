@@ -33,11 +33,18 @@ export type ValueFootageValidator<F> = (
 ) => footage is F
 //
 
+/** Validates incoming Text Footage after its string type has been checked. */
+export type TextFootageValidator<F, A> = (
+  footage: string,
+  projection: Projection<'text', F, A>
+) => boolean
+//
+
 export type FootageValidator<M extends Mode, F, A, K extends Autonymous> = {
   map: MapFootageValidator<K, F>
   list: ListFootageValidator<F, A>
   tuple: TupleFootageValidator<F>
-  text: never
+  text: TextFootageValidator<F, A>
   value: ValueFootageValidator<F>
 }[M]
 

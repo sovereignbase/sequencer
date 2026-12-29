@@ -120,11 +120,6 @@ export class Projection<
           'CALLER_ERROR',
           'isValidFootage must be a function.'
         )
-      if (mode === 'text' && config.isValidFootage !== undefined)
-        throw new SequencerError(
-          'CALLER_ERROR',
-          'Text Footage is validated as a string.'
-        )
       this.mode = mode
       this.batchFor = batchFor
       this.isValidFootage = config.isValidFootage
@@ -622,6 +617,14 @@ export class Projection<
           'CALLER_ERROR',
           'Text Footage must be a string.'
         )
+      if (
+        isValidFootage &&
+        !(isValidFootage as (value: string, owner: unknown) => boolean)(
+          value,
+          this
+        )
+      )
+        throw new SequencerError('FOOTAGE_VALIDATION_FAILED')
     } else if (mode === 'map' || mode === 'value') {
       if (
         value !== undefined &&

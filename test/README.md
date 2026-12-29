@@ -13,6 +13,9 @@ Choose a suite by the behavior being changed. Convergence cases are grouped by t
 
 ## Full verification
 
+`index.ts` is the test entry point and owns the generated README test text.
+`compatibility/index.ts` owns the runtime table's text and display names.
+
 `npm test` runs every suite in both production and combined ASan/LSan/UBSan builds.
 Each build compiles the package, typechecks, applies the same 100% coverage
 thresholds and runs all runtime compatibility checks even if Vitest fails.

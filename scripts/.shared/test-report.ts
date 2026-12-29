@@ -1,3 +1,12 @@
+import {
+  readme as testReadme,
+  coverageReadme,
+  type Coverage,
+} from '../../test/index.ts'
+import {
+  readme as compatibilityReadme,
+  runtimes,
+} from '../../test/compatibility/index.ts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,25 +48,6 @@ interface VitestReport extends Partial<RunSource> {
   numPendingTests: number
   numTodoTests: number
 }
-
-/** Coverage metrics in the order used by the README. */
-const metrics = ['statements', 'branches', 'functions', 'lines'] as const
-type Coverage = Record<(typeof metrics)[number], { pct: number }>
-
-/** Human-readable runtime names corresponding to the compatibility tests. */
-const runtimes = [
-  ['node.esm', 'Node.js (ESM)'],
-  ['node.cjs', 'Node.js (CommonJS)'],
-  ['deno.esm', 'Deno (ESM)'],
-  ['deno.cjs', 'Deno (CommonJS)'],
-  ['bun.esm', 'Bun (ESM)'],
-  ['bun.cjs', 'Bun (CommonJS)'],
-  ['edge', 'Edge Runtime'],
-  ['workerd', 'workerd'],
-  ['chromium', 'Chromium'],
-  ['firefox', 'Firefox'],
-  ['webkit', 'WebKit'],
-] as const
 
 /** Stable report locations shared by npm entry points and the Node reporter. */
 const reportRoot = new URL(`../../${reportDirectory}/`, import.meta.url)
@@ -137,40 +127,19 @@ export async function update_reports(): Promise<void> {
     failed: vitest?.numFailedTests ?? 0,
     skipped: (vitest?.numPendingTests ?? 0) + (vitest?.numTodoTests ?? 0),
   }
-  const compatibility_counts = compatibility ?? {
-    passed: 0,
-    failed: 0,
-    skipped: 0,
-  }
-  const thresholds = vitest_config.test?.coverage?.thresholds
-  const configured = metrics.map((metric) => thresholds?.[metric] ?? 0)
-  const uniform = configured.every((value) => value === configured[0])
-  const threshold_label = uniform
-    ? `The configured ${configured[0]}% coverage threshold`
-    : 'The configured coverage thresholds'
-  const met =
-    coverage &&
-    metrics.every((metric, index) => coverage[metric].pct >= configured[index])
-  const coverage_text = coverage
-    ? `${threshold_label} ${met ? (uniform ? 'is met' : 'are met') : uniform ? 'remains unmet' : 'remain unmet'} (${metrics.map((metric) => `${coverage[metric].pct}% ${metric}`).join(', ')}).`
-    : 'Coverage was not collected in the latest Vitest run.'
+  const coverage_text = coverageReadme(
+    coverage,
+    vitest_config.test?.coverage?.thresholds
+  )
 
-  const behavior = [
-    '### Behaviour guaranteed by excessive tests',
-    '',
-    `The latest verification passed ${vitest_counts.passed} Vitest tests${count_suffix(vitest_counts)} and ${compatibility_counts.passed} compatibility checks${count_suffix(compatibility_counts)}.`,
+  const behavior = testReadme(
+    vitest_counts.passed,
+    count_suffix(vitest_counts),
     coverage_text,
-    'See the [test suites](test/README.md) and',
-    '[automated test report](https://sovereignbase.dev/sequencer/tests/).',
-    '',
-    ...(vitest?.generatedAt ? [sourceLine(vitest, 'npm run test')] : []),
-  ].join('\n')
-  const runtime_text = [
-    '### Works in all runtimes that support WASM and JavaScript 🔀',
-    '',
-    '| Runtime | Tests passed |',
-    '| :--- | ---: |',
-    ...runtimes.flatMap(([name, label]) => {
+    vitest?.generatedAt ? sourceLine(vitest, 'npm run test') : undefined
+  )
+  const runtime_text = compatibilityReadme(
+    runtimes.flatMap(([name, label]) => {
       if (name.endsWith('.cjs')) return []
       const names = name.endsWith('.esm')
         ? [name, name.replace('.esm', '.cjs')]
@@ -194,13 +163,10 @@ export async function update_reports(): Promise<void> {
               .join('<br>')
       return [`| ${label.replace('(ESM)', '(ESM & CJS)')} | ${counts} |`]
     }),
-    '',
-    ...(compatibility?.generatedAt
-      ? [sourceLine(compatibility, 'npm run test:compatibility')]
-      : []),
-    '<br>',
-    '<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>',
-  ].join('\n')
+    compatibility?.generatedAt
+      ? sourceLine(compatibility, 'npm run test:compatibility')
+      : undefined
+  )
   const options = {
     ...(await resolveConfig(paths.readme)),
     parser: 'markdown',

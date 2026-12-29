@@ -24,7 +24,7 @@ the commit-msg hook enforces Conventional Commits through commitlint.
 
 `npm test` uses [the two build runners](../test/.runWith/README.md) to verify
 production and combined ASan/LSan/UBSan builds. Each uses
-[run-tests.ts](run-tests.ts) to run Vitest and compatibility
+[test/index.ts](../test/index.ts) to run Vitest and compatibility
 verification before updating the README's generated test and runtime blocks.
 `docs/tests/index.html` redirects directly to the Vitest report in
 `docs/tests/vitest`.

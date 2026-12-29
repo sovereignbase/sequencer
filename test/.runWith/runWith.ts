@@ -77,7 +77,7 @@ export async function runWith(
     '--project',
     'test/tsconfig.json',
   ])
-  const tests = run(process.execPath, ['scripts/run-tests.ts'])
+  const tests = run(process.execPath, ['test/index.ts', 'all'])
   return types || tests
 }
 

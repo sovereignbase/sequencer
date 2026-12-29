@@ -137,27 +137,27 @@ a binary-aware serializer or structured clone.
   </tr>
 </table>
 
-| Method                          |      10¹ |      10² |      10³ |      10⁴ |     10⁵ |
-| :------------------------------ | -------: | -------: | -------: | -------: | ------: |
-| apply.average                   |  171 kHz |  149 kHz |  145 kHz |  186 kHz | 195 kHz |
-| apply.concurrent                |  178 kHz |  159 kHz |  166 kHz |  213 kHz | 225 kHz |
-| apply.insert                    |  198 kHz |  174 kHz |  166 kHz |  227 kHz | 240 kHz |
-| apply.insert.concurrent         |  210 kHz |  184 kHz |  207 kHz |  265 kHz | 275 kHz |
-| apply.remove                    |  207 kHz |  157 kHz |  152 kHz |  190 kHz | 185 kHz |
-| apply.remove.concurrent         |  210 kHz |  190 kHz |  177 kHz |  225 kHz | 247 kHz |
-| apply.replace                   |  123 kHz |  110 kHz | 97.8 kHz |  122 kHz | 129 kHz |
-| apply.replace.concurrent        |  149 kHz |  125 kHz |  133 kHz |  175 kHz | 178 kHz |
-| attachments (after compaction)  |  779 kHz |  218 kHz | 44.6 kHz | 3.92 kHz |  266 Hz |
-| attachments (before compaction) |  588 kHz |  166 kHz | 31.8 kHz | 2.35 kHz |  156 Hz |
-| constructor                     | 17.1 kHz | 10.1 kHz | 2.31 kHz |   246 Hz | 20.6 Hz |
-| footage (after compaction)      |  566 kHz |  176 kHz | 38.8 kHz | 3.78 kHz |  299 Hz |
-| footage (before compaction)     |  349 kHz |  102 kHz | 16.7 kHz | 1.51 kHz |  148 Hz |
-| frame                           |  720 kHz |  604 kHz |  384 kHz |  472 kHz | 517 kHz |
-| insert                          |  156 kHz |  162 kHz |  164 kHz |  228 kHz | 230 kHz |
-| merge                           | 64.9 kHz | 16.7 kHz | 1.78 kHz |   228 Hz | 15.1 Hz |
-| remove                          |  186 kHz |  150 kHz |  132 kHz |  181 kHz | 186 kHz |
-| replace                         |  145 kHz |  135 kHz |  134 kHz |  171 kHz | 172 kHz |
-| sequence                        | 63.5 kHz | 13.2 kHz | 1.65 kHz |   129 Hz | 10.9 Hz |
+| Method                          |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
+| :------------------------------ | -------: | -------: | -------: | -------: | -------: |
+| apply.average                   | 85.8 kHz |  113 kHz | 97.8 kHz |  112 kHz |  125 kHz |
+| apply.concurrent                | 89.9 kHz |  115 kHz |  106 kHz |  122 kHz |  141 kHz |
+| apply.insert                    |  105 kHz |  139 kHz |  114 kHz |  136 kHz |  151 kHz |
+| apply.insert.concurrent         | 99.6 kHz |  138 kHz |  121 kHz |  145 kHz |  173 kHz |
+| apply.remove                    |  113 kHz |  126 kHz |  105 kHz |  117 kHz |  121 kHz |
+| apply.remove.concurrent         |  128 kHz |  128 kHz |  124 kHz |  142 kHz |  153 kHz |
+| apply.replace                   | 68.1 kHz | 82.6 kHz | 69.7 kHz | 76.2 kHz | 84.3 kHz |
+| apply.replace.concurrent        | 78.4 kHz | 92.1 kHz | 88.7 kHz | 94.9 kHz |  111 kHz |
+| attachments (after compaction)  |  425 kHz |  128 kHz | 22.6 kHz | 3.82 kHz |   210 Hz |
+| attachments (before compaction) |  333 kHz |  111 kHz | 16.3 kHz | 1.63 kHz |   136 Hz |
+| constructor                     | 11.1 kHz | 7.21 kHz | 1.24 kHz |   180 Hz |  13.7 Hz |
+| footage (after compaction)      |  330 kHz |  127 kHz | 22.1 kHz | 3.52 kHz |   201 Hz |
+| footage (before compaction)     |  214 kHz | 69.7 kHz | 9.45 kHz | 1.11 kHz |   110 Hz |
+| frame                           |  372 kHz |  486 kHz |  327 kHz |  320 kHz |  402 kHz |
+| insert                          | 97.9 kHz |  112 kHz |  114 kHz |  132 kHz |  152 kHz |
+| merge                           |   30 kHz | 10.8 kHz | 1.09 kHz |   161 Hz |  10.8 Hz |
+| remove                          |  105 kHz |  114 kHz |  103 kHz |  111 kHz |  128 kHz |
+| replace                         |   82 kHz |  105 kHz | 90.4 kHz |  101 kHz |  117 kHz |
+| sequence                        | 41.2 kHz |  9.2 kHz |   816 Hz |  95.7 Hz |  9.47 Hz |
 
 <table>
   <tr>
@@ -168,27 +168,27 @@ a binary-aware serializer or structured clone.
 
 | Method                          |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
-| apply.average                   |  192 kHz |  202 kHz |  217 kHz |  255 kHz |  236 kHz |
-| apply.concurrent                |  225 kHz |  233 kHz |  249 kHz |  284 kHz |  251 kHz |
-| apply.insert                    |  221 kHz |  237 kHz |  242 kHz |  270 kHz |  279 kHz |
-| apply.insert.concurrent         |  270 kHz |  281 kHz |  308 kHz |  335 kHz |  309 kHz |
-| apply.remove                    |  180 kHz |  195 kHz |  222 kHz |  277 kHz |  271 kHz |
-| apply.remove.concurrent         |  250 kHz |  254 kHz |  258 kHz |  325 kHz |  277 kHz |
-| apply.replace                   |  128 kHz |  134 kHz |  150 kHz |  178 kHz |  166 kHz |
-| apply.replace.concurrent        |  178 kHz |  186 kHz |  207 kHz |  224 kHz |  197 kHz |
-| attachments (after compaction)  | 3.61 kHz | 54.5 kHz |  256 kHz |  638 kHz |  694 kHz |
-| attachments (before compaction) |   705 Hz | 11.8 kHz | 96.4 kHz |  398 kHz |  506 kHz |
-| constructor                     |   205 Hz | 3.11 kHz | 9.32 kHz |   19 kHz | 15.5 kHz |
-| footage (after compaction)      | 3.34 kHz | 51.7 kHz |  192 kHz |  415 kHz |  498 kHz |
-| footage (before compaction)     |   568 Hz | 8.41 kHz | 62.3 kHz |  220 kHz |  273 kHz |
-| frame                           |  510 kHz |  594 kHz |  825 kHz | 1.15 MHz |  952 kHz |
-| insert                          |  198 kHz |  202 kHz |  232 kHz |  266 kHz |  201 kHz |
-| merge                           |   177 Hz | 1.96 kHz | 13.8 kHz | 61.5 kHz | 90.1 kHz |
-| remove                          |  190 kHz |  202 kHz |  230 kHz |  271 kHz |  245 kHz |
-| replace                         |  165 kHz |  177 kHz |  208 kHz |  254 kHz |  185 kHz |
-| sequence                        |  4.62 Hz |  91.4 Hz |   882 Hz | 7.07 kHz |   14 kHz |
+| apply.average                   |  117 kHz |  108 kHz |  127 kHz |  106 kHz |  121 kHz |
+| apply.concurrent                |  134 kHz |  120 kHz |  144 kHz |  114 kHz |  138 kHz |
+| apply.insert                    |  129 kHz |  120 kHz |  139 kHz |  123 kHz |  129 kHz |
+| apply.insert.concurrent         |  155 kHz |  139 kHz |  172 kHz |  133 kHz |  152 kHz |
+| apply.remove                    |  118 kHz |  110 kHz |  136 kHz |  123 kHz |  142 kHz |
+| apply.remove.concurrent         |  151 kHz |  134 kHz |  158 kHz |  131 kHz |  171 kHz |
+| apply.replace                   | 80.7 kHz | 75.5 kHz | 84.5 kHz | 73.2 kHz | 81.1 kHz |
+| apply.replace.concurrent        |  107 kHz | 97.5 kHz |  116 kHz | 91.1 kHz |  109 kHz |
+| attachments (after compaction)  | 3.16 kHz | 38.6 kHz |   92 kHz |  185 kHz |  375 kHz |
+| attachments (before compaction) |   607 Hz | 9.32 kHz | 61.4 kHz |  223 kHz |  306 kHz |
+| constructor                     |   179 Hz | 2.22 kHz | 3.98 kHz | 11.2 kHz | 13.2 kHz |
+| footage (after compaction)      | 3.01 kHz | 33.7 kHz | 52.6 kHz |  219 kHz |  298 kHz |
+| footage (before compaction)     |   468 Hz | 6.99 kHz | 40.2 kHz |  135 kHz |  190 kHz |
+| frame                           |  387 kHz |  414 kHz |  539 kHz |  615 kHz |  715 kHz |
+| insert                          |  130 kHz |  119 kHz |  134 kHz |  109 kHz |  102 kHz |
+| merge                           |   141 Hz | 1.27 kHz | 8.18 kHz | 30.3 kHz |   61 kHz |
+| remove                          |  131 kHz |  123 kHz |  144 kHz |  130 kHz |  137 kHz |
+| replace                         |  111 kHz |  105 kHz |  121 kHz | 99.7 kHz |  103 kHz |
+| sequence                        |    10 Hz |   151 Hz | 1.13 kHz | 5.77 kHz | 12.7 kHz |
 
-28 December 2026, 22:35 UTC · Local run · $`npm run bench:map:lifecycle`
+29 December 2026, 16:46 UTC · Local run · $`npm run bench:map:lifecycle`
 <br>
 <sub>Mean Hz across 5 runs. Checkpoints count causal entries after compaction. Application validation, optional attachments and batching disabled. Merge imports the compacted snapshot into an empty Projection.</sub>
 
@@ -831,7 +831,7 @@ a binary-aware serializer or structured clone.
 
 ### Behaviour guaranteed by excessive tests
 
-The latest verification passed 615 Vitest tests and 380 compatibility checks (1 failed).
+The latest verification passed 615 Vitest tests.
 The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).

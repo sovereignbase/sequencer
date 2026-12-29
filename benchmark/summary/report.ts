@@ -432,7 +432,7 @@ export function render(
       )
     }
     parts.push(
-      `<path d="M${legend[index] - 30},574h24" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}"/><text x="${legend[index]}" y="579">${label}</text>`
+      `<path d="M${legend[index] - 30},574h24" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}"/><circle cx="${legend[index] - 6}" cy="574" r="3.5" fill="${color}"/><text x="${legend[index]}" y="579">${label}</text>`
     )
   }
   const editingSeries = [

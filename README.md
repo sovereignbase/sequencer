@@ -25,7 +25,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 20 December 2026, 20:19 UTC · Local run · $`npm run bench:bundle`
 <br>
-<sub>Bundled and minified using tsdown. All measurements include WASM and external dependencies.</sub>
+<sub>Bundled and minified using [tsdown](https://github.com/rolldown/tsdown). All measurements include WASM and external dependencies.</sub>
 
 <!-- END GENERATED:benchmark:bundle -->
 
@@ -58,7 +58,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 29 December 2026, 13:15 UTC · Local run · $`npm run bench:summary`
 <br>
-<sub>Averages across list, map, text, tuple, value and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value. Apply time averages all sequential and concurrent cases, weighted by call count.</sub>
+<sub>Averages across list, map, text, tuple, value and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures resolution of one frame. Apply time averages all sequential and concurrent cases, weighted by call count.</sub>
 
 <!-- END GENERATED:benchmark:summary -->
 
@@ -77,14 +77,16 @@ three significant figures.
 
 ## Map mode
 
-An unordered map. Writing a key replaces its observed value; concurrent
-writes use the same deterministic ordering as Tuple values. Numeric and string
-keys are distinct.
-<br/><a href="#table-of-contents">↑ Back to contents</a>
+An unordered map of key–value pairs, where each value is resolved by an [Observed-Remove Register with Deterministic Resolution](./model/ORDR.md)
 
 <a id="map-usage"></a>
 
-### Usage
+<table>
+  <tr>
+    <td width="100%"><h3>Usage</h3></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 ```ts
 import { Projection } from '@sovereignbase/sequencer'
@@ -122,15 +124,18 @@ Actors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
-<a id="map-benchmarks"></a><p align="right">
-<a href="#table-of-contents">↑ Back to contents</a>
-</p>
+<a id="map-benchmarks"></a>
 
 ### Benchmarks
 
 <!-- BEGIN GENERATED:benchmark:lifecycle:map -->
 
-#### Scale up (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale up (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                          |      10¹ |      10² |      10³ |      10⁴ |     10⁵ |
 | :------------------------------ | -------: | -------: | -------: | -------: | ------: |
@@ -154,7 +159,12 @@ a binary-aware serializer or structured clone.
 | replace                         |  145 kHz |  135 kHz |  134 kHz |  171 kHz | 172 kHz |
 | sequence                        | 63.5 kHz | 13.2 kHz | 1.65 kHz |   129 Hz | 10.9 Hz |
 
-#### Scale down (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale down (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                          |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
@@ -193,7 +203,12 @@ all ranges are half-open. <br/><a href="#table-of-contents">↑ Back to contents
 
 <a id="list-usage"></a>
 
-### Usage
+<table>
+  <tr>
+    <td width="100%"><h3>Usage</h3></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 ```ts
 const list = new Projection<'list', string>({ mode: 'list', actorID: 1 })
@@ -232,9 +247,7 @@ Actors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
-<a id="list-benchmarks"></a><p align="right">
-<a href="#table-of-contents">↑ Back to contents</a>
-</p>
+<a id="list-benchmarks"></a>
 
 ### Benchmarks
 
@@ -244,91 +257,131 @@ a binary-aware serializer or structured clone.
 
 | Method                          |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
-| apply.average                   |  131 kHz | 81.6 kHz | 81.3 kHz | 58.9 kHz | 26.6 kHz |
-| apply.concurrent                |  153 kHz | 85.5 kHz | 81.9 kHz | 62.3 kHz | 23.3 kHz |
-| apply.insert                    |  123 kHz |  144 kHz |  144 kHz |  176 kHz |  124 kHz |
-| apply.insert.concurrent         |  226 kHz | 99.6 kHz | 93.2 kHz | 90.7 kHz | 36.1 kHz |
-| apply.remove                    |  188 kHz | 87.1 kHz |  125 kHz |  152 kHz |  110 kHz |
-| apply.remove.concurrent         |  178 kHz |  103 kHz |  139 kHz |  193 kHz |  107 kHz |
-| apply.replace                   | 87.2 kHz | 53.6 kHz | 72.2 kHz | 92.7 kHz | 70.1 kHz |
-| apply.replace.concurrent        |  111 kHz | 70.4 kHz | 62.8 kHz | 42.2 kHz |   16 kHz |
-| attachments (after compaction)  |  935 kHz |  679 kHz |  515 kHz |  284 kHz |  135 kHz |
-| attachments (before compaction) |  535 kHz |  461 kHz |  284 kHz |  184 kHz | 96.6 kHz |
-| constructor                     | 18.9 kHz |  8.4 kHz | 3.27 kHz |   418 Hz |  30.6 Hz |
-| footage (after compaction)      |  300 kHz | 96.3 kHz | 15.7 kHz |  2.8 kHz |   253 Hz |
-| footage (before compaction)     |  173 kHz | 57.9 kHz | 6.71 kHz |   651 Hz |  41.4 Hz |
-| frame                           |  906 kHz |  420 kHz |  350 kHz |  661 kHz |  524 kHz |
-| frame.head                      |  636 kHz |  418 kHz |  292 kHz |  702 kHz |  566 kHz |
-| frame.middle                    |  887 kHz |  472 kHz |  363 kHz |  939 kHz |  873 kHz |
-| frame.random                    | 1.07 MHz |  386 kHz |  286 kHz |  333 kHz |  225 kHz |
-| frame.sameIndex                 | 1.09 MHz |  425 kHz |  472 kHz |  989 kHz |  877 kHz |
-| frame.tail                      | 1.31 MHz |  497 kHz |  448 kHz | 1.01 MHz | 1.13 MHz |
-| insert                          |  195 kHz |  108 kHz |  165 kHz |  206 kHz |  160 kHz |
-| insert.head                     |  140 kHz |  108 kHz |  162 kHz |  226 kHz |  161 kHz |
-| insert.middle                   |  279 kHz |  107 kHz |  150 kHz |  235 kHz |  148 kHz |
-| insert.random                   |  222 kHz |  122 kHz |  145 kHz |  147 kHz |  127 kHz |
-| insert.sameIndex                |  280 kHz |  118 kHz |  192 kHz |  224 kHz |  162 kHz |
-| insert.tail                     |  267 kHz |  117 kHz |  194 kHz |  304 kHz |  235 kHz |
-| merge                           | 44.2 kHz | 8.28 kHz | 1.08 kHz |   151 Hz |    12 Hz |
-| remove                          |  131 kHz | 83.6 kHz |  118 kHz |  176 kHz |  118 kHz |
-| remove.head                     |  130 kHz |  104 kHz | 99.9 kHz |  171 kHz | 99.6 kHz |
-| remove.middle                   |  138 kHz | 67.8 kHz |  136 kHz |  198 kHz |  156 kHz |
-| remove.random                   |  161 kHz | 93.4 kHz |  125 kHz |  160 kHz |  111 kHz |
-| remove.sameIndex                |  195 kHz | 91.2 kHz |  146 kHz |  210 kHz |  155 kHz |
-| remove.tail                     |  166 kHz | 78.7 kHz |  134 kHz |  163 kHz |  115 kHz |
-| replace                         | 95.5 kHz | 62.9 kHz | 88.6 kHz |  121 kHz | 76.3 kHz |
-| replace.head                    | 87.3 kHz | 69.7 kHz | 82.7 kHz |  114 kHz | 58.7 kHz |
-| replace.middle                  |  124 kHz | 57.2 kHz | 89.6 kHz |  146 kHz | 88.4 kHz |
-| replace.random                  |  109 kHz | 65.9 kHz | 88.4 kHz | 98.6 kHz | 71.6 kHz |
-| replace.sameIndex               |  120 kHz | 71.2 kHz | 97.4 kHz |  139 kHz | 99.9 kHz |
-| replace.tail                    |  125 kHz | 62.9 kHz | 96.4 kHz |  157 kHz |  111 kHz |
-| sequence                        | 45.6 kHz | 11.6 kHz | 1.45 kHz |   149 Hz |  8.36 Hz |
+| apply.average                   |  219 kHz |  195 kHz |  131 kHz | 47.2 kHz | 35.2 kHz |
+| apply.concurrent                |  227 kHz |  194 kHz |  114 kHz | 36.2 kHz | 28.1 kHz |
+| apply.insert                    |  274 kHz |  259 kHz |  226 kHz |  256 kHz |  177 kHz |
+| apply.insert.concurrent         |  301 kHz |  230 kHz |  197 kHz | 98.2 kHz | 25.8 kHz |
+| apply.insert.concurrent.head    |  327 kHz |  209 kHz |  199 kHz | 97.8 kHz | 60.3 kHz |
+| apply.insert.concurrent.middle  |  282 kHz |  244 kHz |  190 kHz | 96.8 kHz | 35.5 kHz |
+| apply.insert.concurrent.random  |  340 kHz |  241 kHz |  215 kHz |  103 kHz | 13.2 kHz |
+| apply.insert.concurrent.tail    |  286 kHz |  249 kHz |  226 kHz |  230 kHz |  171 kHz |
+| apply.insert.head               |  208 kHz |  249 kHz |  216 kHz |  262 kHz |  187 kHz |
+| apply.insert.middle             |  250 kHz |  311 kHz |  233 kHz |  270 kHz |  177 kHz |
+| apply.insert.random             |  357 kHz |  296 kHz |  206 kHz |  219 kHz |  162 kHz |
+| apply.insert.tail               |  334 kHz |  217 kHz |  259 kHz |  287 kHz |  187 kHz |
+| apply.remove                    |  250 kHz |  234 kHz |  177 kHz |  212 kHz |  151 kHz |
+| apply.remove.concurrent         |  268 kHz |  232 kHz |  191 kHz |  218 kHz |  135 kHz |
+| apply.remove.concurrent.head    |  263 kHz |  184 kHz |  184 kHz |  235 kHz |  123 kHz |
+| apply.remove.concurrent.middle  |  269 kHz |  271 kHz |  212 kHz |  201 kHz |  141 kHz |
+| apply.remove.concurrent.random  |  282 kHz |  249 kHz |  180 kHz |  241 kHz |  142 kHz |
+| apply.remove.concurrent.tail    |  276 kHz |  262 kHz |  205 kHz |  246 kHz |  142 kHz |
+| apply.remove.head               |  225 kHz |  225 kHz |  170 kHz |  228 kHz |  154 kHz |
+| apply.remove.middle             |  258 kHz |  246 kHz |  193 kHz |  216 kHz |  155 kHz |
+| apply.remove.random             |  279 kHz |  256 kHz |  167 kHz |  187 kHz |  140 kHz |
+| apply.remove.tail               |  256 kHz |  224 kHz |  183 kHz |  241 kHz |  162 kHz |
+| apply.replace                   |  156 kHz |  140 kHz |  111 kHz |  133 kHz | 95.6 kHz |
+| apply.replace.concurrent        |  166 kHz |  149 kHz | 68.6 kHz | 23.8 kHz | 27.5 kHz |
+| apply.replace.concurrent.head   |  190 kHz |  140 kHz |  111 kHz | 46.8 kHz | 21.4 kHz |
+| apply.replace.concurrent.middle |  178 kHz |  175 kHz | 75.2 kHz | 75.4 kHz | 26.3 kHz |
+| apply.replace.concurrent.random |  188 kHz |  158 kHz |  100 kHz | 37.4 kHz | 28.1 kHz |
+| apply.replace.concurrent.tail   |  155 kHz |  145 kHz | 65.4 kHz | 96.8 kHz | 67.8 kHz |
+| apply.replace.head              |  121 kHz |  141 kHz |  107 kHz |  142 kHz | 91.3 kHz |
+| apply.replace.middle            |  169 kHz |  129 kHz |  119 kHz |  153 kHz |  101 kHz |
+| apply.replace.random            |  177 kHz |  159 kHz |  100 kHz |  115 kHz | 86.9 kHz |
+| apply.replace.tail              |  173 kHz |  149 kHz |  124 kHz |  144 kHz |  107 kHz |
+| attachments (after compaction)  | 1.05 MHz |  941 kHz |  591 kHz |  408 kHz |  149 kHz |
+| attachments (before compaction) |  550 kHz |  545 kHz |  334 kHz |  235 kHz |  132 kHz |
+| constructor                     | 17.2 kHz | 11.4 kHz | 3.56 kHz |   478 Hz |  27.4 Hz |
+| footage (after compaction)      |  376 kHz |  122 kHz |   15 kHz | 3.02 kHz |   217 Hz |
+| footage (before compaction)     |  166 kHz | 82.6 kHz | 6.76 kHz |   802 Hz |  40.2 Hz |
+| frame                           |  889 kHz |  629 kHz |  395 kHz |  607 kHz |  544 kHz |
+| frame.head                      |  515 kHz |  423 kHz |  307 kHz |  550 kHz |  545 kHz |
+| frame.middle                    |  973 kHz |  829 kHz |  533 kHz | 1.09 MHz |  931 kHz |
+| frame.random                    |  1.3 MHz |  598 kHz |  341 kHz |  354 kHz |  274 kHz |
+| frame.tail                      | 1.37 MHz |  944 kHz |  535 kHz | 1.15 MHz | 1.28 MHz |
+| insert                          |  259 kHz |  286 kHz |  175 kHz |  254 kHz |  170 kHz |
+| insert.head                     |  167 kHz |  266 kHz |  205 kHz |  280 kHz |  174 kHz |
+| insert.middle                   |  315 kHz |  279 kHz |  159 kHz |  252 kHz |  154 kHz |
+| insert.random                   |  375 kHz |  280 kHz |  181 kHz |  204 kHz |  141 kHz |
+| insert.tail                     |  299 kHz |  347 kHz |  237 kHz |  310 kHz |  245 kHz |
+| merge                           | 57.8 kHz | 12.4 kHz | 1.21 kHz |   188 Hz |  9.52 Hz |
+| remove                          |  262 kHz |  236 kHz |  161 kHz |  182 kHz |  112 kHz |
+| remove.head                     |  267 kHz |  229 kHz |  151 kHz |  194 kHz |  100 kHz |
+| remove.middle                   |  222 kHz |  267 kHz |  170 kHz |  194 kHz |  134 kHz |
+| remove.random                   |  281 kHz |  219 kHz |  160 kHz |  162 kHz |  112 kHz |
+| remove.tail                     |  277 kHz |  239 kHz |  171 kHz |  190 kHz |  108 kHz |
+| replace                         |  153 kHz |  176 kHz |  110 kHz |  137 kHz | 78.8 kHz |
+| replace.head                    | 99.2 kHz |  160 kHz |  105 kHz |  133 kHz | 63.8 kHz |
+| replace.middle                  |  166 kHz |  192 kHz |  121 kHz |  142 kHz | 76.6 kHz |
+| replace.random                  |  214 kHz |  183 kHz |  120 kHz |  120 kHz | 77.5 kHz |
+| replace.tail                    |  208 kHz |  178 kHz |  129 kHz |  161 kHz |  112 kHz |
+| sequence                        | 42.3 kHz | 14.6 kHz | 1.73 kHz |   166 Hz |  6.91 Hz |
 
 #### Scale down (Hz)
 
 | Method                          |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
-| apply.average                   | 38.1 kHz | 46.1 kHz | 40.7 kHz |  155 kHz |  204 kHz |
-| apply.concurrent                |   37 kHz | 49.7 kHz |   24 kHz |  151 kHz |  233 kHz |
-| apply.insert                    | 83.3 kHz |  114 kHz |  175 kHz |  211 kHz |  237 kHz |
-| apply.insert.concurrent         | 65.4 kHz | 73.5 kHz | 14.6 kHz |  158 kHz |  303 kHz |
-| apply.remove                    |   79 kHz |  115 kHz |  154 kHz |  214 kHz |  233 kHz |
-| apply.remove.concurrent         | 78.6 kHz |  146 kHz |  213 kHz |  241 kHz |  271 kHz |
-| apply.replace                   | 50.2 kHz | 73.3 kHz |   99 kHz |  122 kHz |  131 kHz |
-| apply.replace.concurrent        | 24.2 kHz | 33.3 kHz | 19.5 kHz |  113 kHz |  172 kHz |
-| attachments (after compaction)  |  193 kHz |  263 kHz |  554 kHz |  760 kHz |  666 kHz |
-| attachments (before compaction) |  114 kHz |  237 kHz |  348 kHz |  420 kHz |  451 kHz |
-| constructor                     |   104 Hz | 1.21 kHz | 7.29 kHz | 13.7 kHz | 17.6 kHz |
-| footage (after compaction)      | 2.42 kHz | 20.2 kHz |  137 kHz |  308 kHz |  417 kHz |
-| footage (before compaction)     |  31.1 Hz |   988 Hz | 19.3 kHz | 92.5 kHz |  175 kHz |
-| frame                           |  424 kHz |  610 kHz |  699 kHz |  953 kHz | 1.28 MHz |
-| frame.head                      |  481 kHz |  624 kHz |  800 kHz |  889 kHz |  894 kHz |
-| frame.middle                    |  724 kHz |  995 kHz | 1.03 MHz | 1.31 MHz | 1.71 MHz |
-| frame.random                    |  171 kHz |  266 kHz |  349 kHz |  597 kHz | 1.62 MHz |
-| frame.sameIndex                 |  753 kHz | 1.08 MHz | 1.16 MHz | 1.22 MHz | 1.88 MHz |
-| frame.tail                      |  917 kHz | 1.12 MHz | 1.06 MHz | 1.27 MHz | 1.58 MHz |
-| insert                          | 71.1 kHz |  120 kHz |  183 kHz |  186 kHz |  200 kHz |
-| insert.head                     | 99.2 kHz |  136 kHz |  198 kHz |  222 kHz |  208 kHz |
-| insert.middle                   | 76.5 kHz |  116 kHz |  171 kHz |  239 kHz |  191 kHz |
-| insert.random                   | 75.6 kHz |  120 kHz |  174 kHz |  194 kHz |  308 kHz |
-| insert.sameIndex                |  118 kHz |  143 kHz |  191 kHz |  206 kHz |  305 kHz |
-| insert.tail                     | 35.8 kHz |  112 kHz |  175 kHz |  209 kHz |  222 kHz |
-| merge                           |    53 Hz |   894 Hz |   13 kHz | 47.8 kHz |  111 kHz |
-| remove                          | 97.7 kHz |  138 kHz |  191 kHz |  208 kHz |  255 kHz |
-| remove.head                     | 83.8 kHz |  132 kHz |  185 kHz |  192 kHz |  233 kHz |
-| remove.middle                   |  103 kHz |  145 kHz |  202 kHz |  236 kHz |  285 kHz |
-| remove.random                   | 83.1 kHz |  119 kHz |  168 kHz |  224 kHz |  284 kHz |
-| remove.sameIndex                |  135 kHz |  164 kHz |  213 kHz |  207 kHz |  299 kHz |
-| remove.tail                     |  108 kHz |  149 kHz |  203 kHz |  237 kHz |  233 kHz |
-| replace                         | 52.4 kHz | 83.6 kHz |  127 kHz |  153 kHz |  148 kHz |
-| replace.head                    | 38.8 kHz | 71.5 kHz |  113 kHz |  134 kHz |  144 kHz |
-| replace.middle                  | 76.5 kHz |  106 kHz |  157 kHz |  192 kHz |  172 kHz |
-| replace.random                  | 54.2 kHz | 83.7 kHz |  114 kHz |  152 kHz |  156 kHz |
-| replace.sameIndex               | 70.1 kHz | 97.2 kHz |  147 kHz |  163 kHz |  167 kHz |
-| replace.tail                    | 59.2 kHz | 85.5 kHz |  135 kHz |  165 kHz |  155 kHz |
-| sequence                        |  2.94 Hz |  71.2 Hz | 1.48 kHz | 15.9 kHz | 89.4 kHz |
+| apply.average                   | 16.5 kHz | 97.2 kHz |  164 kHz |  194 kHz |  212 kHz |
+| apply.concurrent                | 10.6 kHz |  106 kHz |  156 kHz |  188 kHz |  217 kHz |
+| apply.insert                    | 96.5 kHz |  126 kHz |  212 kHz |  269 kHz |  265 kHz |
+| apply.insert.concurrent         | 69.7 kHz |  186 kHz |  161 kHz |  230 kHz |  303 kHz |
+| apply.insert.concurrent.head    | 88.8 kHz |  233 kHz |  179 kHz |  239 kHz |  346 kHz |
+| apply.insert.concurrent.middle  | 80.6 kHz |  207 kHz |  145 kHz |  204 kHz |  331 kHz |
+| apply.insert.concurrent.random  | 86.9 kHz |  187 kHz |  150 kHz |  229 kHz |  295 kHz |
+| apply.insert.concurrent.tail    |  113 kHz |  180 kHz |  270 kHz |  284 kHz |  312 kHz |
+| apply.insert.head               |  118 kHz |  186 kHz |  249 kHz |  265 kHz |  204 kHz |
+| apply.insert.middle             |  116 kHz |  206 kHz |  266 kHz |  284 kHz |  284 kHz |
+| apply.insert.random             |  107 kHz |  177 kHz |  195 kHz |  290 kHz |  256 kHz |
+| apply.insert.tail               |  107 kHz | 81.2 kHz |  171 kHz |  248 kHz |  385 kHz |
+| apply.remove                    |  132 kHz |  175 kHz |  233 kHz |  238 kHz |  272 kHz |
+| apply.remove.concurrent         |  114 kHz |  217 kHz |  274 kHz |  234 kHz |  252 kHz |
+| apply.remove.concurrent.head    |  122 kHz |  233 kHz |  296 kHz |  251 kHz |  250 kHz |
+| apply.remove.concurrent.middle  |  138 kHz |  235 kHz |  277 kHz |  254 kHz |  288 kHz |
+| apply.remove.concurrent.random  |  124 kHz |  199 kHz |  259 kHz |  294 kHz |  262 kHz |
+| apply.remove.concurrent.tail    | 88.6 kHz |  206 kHz |  268 kHz |  214 kHz |  264 kHz |
+| apply.remove.head               |  136 kHz |  202 kHz |  220 kHz |  221 kHz |  232 kHz |
+| apply.remove.middle             |  154 kHz |  191 kHz |  272 kHz |  253 kHz |  312 kHz |
+| apply.remove.random             |  108 kHz |  161 kHz |  212 kHz |  247 kHz |  313 kHz |
+| apply.remove.tail               |  140 kHz |  179 kHz |  242 kHz |  239 kHz |  285 kHz |
+| apply.replace                   | 74.2 kHz |  111 kHz |  146 kHz |  144 kHz |  145 kHz |
+| apply.replace.concurrent        | 10.8 kHz | 80.1 kHz |  123 kHz |  140 kHz |  162 kHz |
+| apply.replace.concurrent.head   | 36.2 kHz |  128 kHz |  127 kHz |  130 kHz |  189 kHz |
+| apply.replace.concurrent.middle | 39.3 kHz |   90 kHz |  139 kHz |  131 kHz |  193 kHz |
+| apply.replace.concurrent.random | 13.1 kHz | 79.7 kHz |  121 kHz |  171 kHz |  116 kHz |
+| apply.replace.concurrent.tail   | 21.7 kHz | 83.9 kHz |  130 kHz |  156 kHz |  198 kHz |
+| apply.replace.head              | 74.2 kHz |  116 kHz |  149 kHz |  138 kHz | 94.9 kHz |
+| apply.replace.middle            |   80 kHz |  129 kHz |  153 kHz |  148 kHz |  174 kHz |
+| apply.replace.random            | 67.2 kHz | 94.3 kHz |  136 kHz |  155 kHz |  185 kHz |
+| apply.replace.tail              | 77.2 kHz |  111 kHz |  150 kHz |  140 kHz |  182 kHz |
+| attachments (after compaction)  |  227 kHz |  651 kHz |  719 kHz |  778 kHz |  721 kHz |
+| attachments (before compaction) |  162 kHz |  242 kHz |  331 kHz |  391 kHz |  238 kHz |
+| constructor                     |   120 Hz | 3.37 kHz | 9.71 kHz | 10.3 kHz |   12 kHz |
+| footage (after compaction)      | 2.75 kHz | 34.2 kHz |  149 kHz |  327 kHz |  320 kHz |
+| footage (before compaction)     |  40.8 Hz |   765 Hz | 10.4 kHz | 68.6 kHz |  116 kHz |
+| frame                           |  515 kHz |  716 kHz |  976 kHz | 1.15 MHz | 1.37 MHz |
+| frame.head                      |  657 kHz |  912 kHz |  1.1 MHz | 1.03 MHz |  685 kHz |
+| frame.middle                    |  997 kHz | 1.38 MHz | 1.62 MHz | 1.56 MHz |  2.1 MHz |
+| frame.random                    |  226 kHz |  323 kHz |  496 kHz |  788 kHz | 2.16 MHz |
+| frame.tail                      | 1.25 MHz | 1.57 MHz | 1.89 MHz | 1.77 MHz | 2.78 MHz |
+| insert                          | 46.9 kHz | 49.3 kHz |  219 kHz |  244 kHz |  212 kHz |
+| insert.head                     |  132 kHz |  210 kHz |  294 kHz |  247 kHz |  166 kHz |
+| insert.middle                   |  108 kHz |  189 kHz |  233 kHz |  237 kHz |  210 kHz |
+| insert.random                   | 95.1 kHz |  141 kHz |  219 kHz |  234 kHz |  288 kHz |
+| insert.tail                     | 40.8 kHz | 32.8 kHz |  227 kHz |  269 kHz |  264 kHz |
+| merge                           |    63 Hz |  1.5 kHz | 7.84 kHz | 49.7 kHz |   87 kHz |
+| remove                          |  121 kHz |  197 kHz |  259 kHz |  270 kHz |  248 kHz |
+| remove.head                     |  112 kHz |  216 kHz |  270 kHz |  247 kHz |  245 kHz |
+| remove.middle                   |  142 kHz |  220 kHz |  262 kHz |  279 kHz |  279 kHz |
+| remove.random                   |  106 kHz |  164 kHz |  229 kHz |  282 kHz |  206 kHz |
+| remove.tail                     |  133 kHz |  206 kHz |  284 kHz |  287 kHz |  301 kHz |
+| replace                         | 64.4 kHz |  125 kHz |  176 kHz |  179 kHz |  144 kHz |
+| replace.head                    | 55.5 kHz |  128 kHz |  177 kHz |  157 kHz |  122 kHz |
+| replace.middle                  | 81.7 kHz |  146 kHz |  201 kHz |  195 kHz |  183 kHz |
+| replace.random                  | 64.8 kHz |  105 kHz |  152 kHz |  182 kHz |  163 kHz |
+| replace.tail                    | 61.1 kHz |  127 kHz |  182 kHz |  191 kHz |  149 kHz |
+| sequence                        |  2.79 Hz |  63.4 Hz |   881 Hz | 11.7 kHz | 64.7 kHz |
 
-28 December 2026, 22:24 UTC · Local run · $`npm run bench:list:lifecycle`
+29 December 2026, 16:35 UTC · Local run · $`npm run bench:list:lifecycle`
 <br>
 <sub>Mean Hz across 5 runs. Checkpoints count causal entries after compaction. Application validation, optional attachments and batching disabled. Merge imports the compacted snapshot into an empty Projection.</sub>
 
@@ -343,7 +396,12 @@ Text stays in strings. Indices and lengths count UTF-16 code units.
 
 <a id="text-usage"></a>
 
-### Usage
+<table>
+  <tr>
+    <td width="100%"><h3>Usage</h3></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 ```ts
 const text = new Projection({ mode: 'text', actorID: 1 })
@@ -402,15 +460,18 @@ Actors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
-<a id="text-benchmarks"></a> <p align="right">
-<a href="#table-of-contents">↑ Back to contents</a>
-</p>
+<a id="text-benchmarks"></a>
 
 ### Benchmarks
 
 <!-- BEGIN GENERATED:benchmark:lifecycle:text -->
 
-#### Scale up (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale up (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                          |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
@@ -454,7 +515,12 @@ a binary-aware serializer or structured clone.
 | replace.tail                    |  107 kHz | 94.4 kHz |  110 kHz |  161 kHz |  116 kHz |
 | sequence                        | 52.4 kHz | 14.3 kHz | 1.38 kHz |   208 Hz |  11.8 Hz |
 
-#### Scale down (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale down (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                          |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :------------------------------ | -------: | -------: | -------: | -------: | -------: |
@@ -514,7 +580,12 @@ Omit `maxLength` to allow the index extent to grow.
 
 <a id="tuple-usage"></a>
 
-### Usage
+<table>
+  <tr>
+    <td width="100%"><h3>Usage</h3></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 ```ts
 const tuple = new Projection<'tuple', string>({
@@ -548,15 +619,18 @@ Actors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
-<a id="tuple-benchmarks"></a><p align="right">
-<a href="#table-of-contents">↑ Back to contents</a>
-</p>
+<a id="tuple-benchmarks"></a>
 
 ### Benchmarks
 
 <!-- BEGIN GENERATED:benchmark:lifecycle:tuple -->
 
-#### Scale up (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale up (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                      |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
 | :-------------------------- | -------: | -------: | -------: | -------: | -------: |
@@ -598,7 +672,12 @@ a binary-aware serializer or structured clone.
 | replace.tail                |  148 kHz |  147 kHz |  136 kHz | 98.8 kHz | 31.8 kHz |
 | sequence                    |   65 kHz | 29.3 kHz | 6.13 kHz |   626 Hz |  73.6 Hz |
 
-#### Scale down (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale down (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                      |      10⁴ |      10³ |      10² |      10¹ |      10⁰ |
 | :-------------------------- | -------: | -------: | -------: | -------: | -------: |
@@ -657,7 +736,12 @@ conflict and causality rules as Tuple.
 
 <a id="value-usage"></a>
 
-### Usage
+<table>
+  <tr>
+    <td width="100%"><h3>Usage</h3></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 ```ts
 const value = new Projection<'value', number[]>({ mode: 'value', actorID: 1 })
@@ -689,15 +773,18 @@ Actors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
-<a id="value-benchmarks"></a><p align="right">
-<a href="#table-of-contents">↑ Back to contents</a>
-</p>
+<a id="value-benchmarks"></a>
 
 ### Benchmarks
 
 <!-- BEGIN GENERATED:benchmark:lifecycle:value -->
 
-#### Scale up (Hz)
+<table>
+  <tr>
+    <td width="100%"><h4>Scale up (Hz)</h4></td>
+    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>
+  </tr>
+</table>
 
 | Method                      |      10¹ |      10² |      10³ |      10⁴ |      10⁵ |
 | :-------------------------- | -------: | -------: | -------: | -------: | -------: |

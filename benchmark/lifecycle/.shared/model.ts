@@ -47,7 +47,6 @@ export function orderedModel(
         if (placement === 'tail') return occupied.at(-1)!
         if (placement === 'middle')
           return occupied[Math.floor(occupied.length / 2)]
-        if (placement === 'sameIndex') return Math.min(7, capacity - 1)
         return occupied[random.integer(occupied.length)]
       }
       const extent =
@@ -55,7 +54,6 @@ export function orderedModel(
       if (!extent || placement === 'head') return 0
       if (placement === 'tail') return extent - 1
       if (placement === 'middle') return Math.floor(extent / 2)
-      if (placement === 'sameIndex') return Math.min(7, extent - 1)
       return random.integer(extent)
     },
     value(at) {

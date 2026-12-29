@@ -4,13 +4,7 @@ import type { RunSource } from '../../.shared/readme.ts'
 import type { Projection } from '../../.shared/runtime.ts'
 import type { Random } from '../../.shared/support.ts'
 
-export const placements = [
-  'head',
-  'middle',
-  'random',
-  'sameIndex',
-  'tail',
-] as const
+export const placements = ['head', 'middle', 'tail', 'random'] as const
 export const methods = ['insert', 'remove', 'replace', 'frame'] as const
 export const hotpaths = [
   'apply.average',
@@ -18,6 +12,10 @@ export const hotpaths = [
   ...(['insert', 'remove', 'replace'] as const).flatMap((method) => [
     `apply.${method}`,
     `apply.${method}.concurrent`,
+    ...placements.flatMap((placement) => [
+      `apply.${method}.${placement}`,
+      `apply.${method}.concurrent.${placement}`,
+    ]),
   ]),
   ...methods.flatMap((method) => [
     method,

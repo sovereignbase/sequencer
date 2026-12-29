@@ -47,7 +47,7 @@ function counters(indexed: boolean): Hotpaths {
   return Object.fromEntries(
     hotpaths.map((name) => [
       name,
-      !indexed && name.includes('.') && !name.startsWith('apply.')
+      !indexed && placements.some((placement) => name.endsWith(`.${placement}`))
         ? null
         : { count: 0, totalNanoseconds: 0 },
     ])
@@ -95,16 +95,24 @@ function workload(
   const locations: readonly Placement[] = model.indexed
     ? placements
     : ['random']
-  const concurrent: Step[] = (['insert', 'replace', 'remove'] as const).map(
-    (method) => ({ method, placement: 'head', remote: 'concurrent' })
+  const concurrent: Step[] = locations.flatMap((placement) =>
+    (['insert', 'replace', 'remove'] as const).map((method) => ({
+      method,
+      placement,
+      remote: 'concurrent' as const,
+    }))
   )
   const buildCycle = (methods: readonly Method[]): Step[] => [
     ...locations.flatMap((placement) =>
       methods.map((method) => ({ method, placement }))
     ),
-    { method: 'insert', placement: 'random', remote: 'sequential' },
-    { method: 'replace', placement: 'random', remote: 'sequential' },
-    { method: 'remove', placement: 'random', remote: 'sequential' },
+    ...locations.flatMap((placement) =>
+      (['insert', 'replace', 'remove'] as const).map((method) => ({
+        method,
+        placement,
+        remote: 'sequential' as const,
+      }))
+    ),
     ...concurrent,
   ]
   const up: Step[] =
@@ -122,13 +130,22 @@ function workload(
           { method: 'frame', placement: 'random' },
         ]
       : buildCycle(['insert', 'insert', 'insert', 'replace', 'frame', 'remove'])
-  const down = buildCycle(['insert', 'replace', 'frame', 'remove', 'remove'])
+  const down = buildCycle([
+    'insert',
+    'replace',
+    'frame',
+    'remove',
+    'remove',
+    'remove',
+    'remove',
+  ])
   let direction: 'up' | 'down' = 'up'
 
   function receive(
     method: Exclude<Method, 'frame'>,
     packets: unknown[],
-    concurrent: boolean
+    concurrent: boolean,
+    placement: Placement
   ): Timing {
     assert(packets.length > 0, 'Remote edit did not produce Gossip')
     const applied = { count: 0, totalNanoseconds: 0 }
@@ -143,6 +160,12 @@ function workload(
         result.nanoseconds
       )
       if (concurrent) add(metrics, 'apply.concurrent', result.nanoseconds)
+      if (model.indexed)
+        add(
+          metrics,
+          `apply.${method}${concurrent ? '.concurrent' : ''}.${placement}`,
+          result.nanoseconds
+        )
       observe(packet)
     }
     return applied
@@ -164,12 +187,7 @@ function workload(
       read(placement)
       return
     }
-    const at =
-      remote === 'concurrent' &&
-      config.mode !== 'map' &&
-      config.mode !== 'value'
-        ? 0
-        : model.target(method, placement, direction)
+    const at = model.target(method, placement, direction)
     const present = model.value(at) !== undefined
     if (
       !present &&
@@ -188,7 +206,12 @@ function workload(
     const operation = () => benchmark[method](author, at, next)
     if (remote === 'sequential') {
       operation()
-      applied = receive(method, watch(peer).outgoing.splice(0), false)
+      applied = receive(
+        method,
+        watch(peer).outgoing.splice(0),
+        false,
+        placement
+      )
     } else {
       const result = measure(() => benchmark[method](state, at, next))
       add(metrics, method, result.nanoseconds)
@@ -205,7 +228,7 @@ function workload(
       // Both edits precede delivery. Equal payloads keep the expected content
       // independent of the Session winner at the shared position.
       operation()
-      applied = receive(method, watch(peer).outgoing.splice(0), true)
+      applied = receive(method, watch(peer).outgoing.splice(0), true, placement)
       if (method !== 'remove') model.change('insert', at, next, false, true)
       ++edits
     }

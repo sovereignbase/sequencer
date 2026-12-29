@@ -40,18 +40,20 @@ interval. The summary includes Value's initial one-entry baseline, while its
 larger uncompacted history checkpoints use a different scale and are excluded.
 
 Each indexed cycle samples insert, replace, remove and frame at head, middle,
-random, sameIndex and tail. Scale up uses three insertions and one removal per
-placement. Scale down uses one insertion and two removals. Each also samples one
+tail and random. Scale up uses three insertions and one removal per
+placement. Scale down uses one insertion and four removals. Each also samples one
 replacement and one read. Map uses existing keys for replacement and removal
 and fresh keys for ordinary insertion. Tuple removals select occupied indices
 for random positions and during scale down.
 
 Every cycle includes sequential and concurrent apply for insert, replace and
-remove. In a concurrent case both Actors edit the same head position, tuple
-index or map key before either receives the other's Gossip. Equal payloads make
+remove at each supported position. In a concurrent case both Actors edit the
+same position, tuple index or map key before either receives the other's Gossip. Equal payloads make
 the expected result independent of the Session winner. Both replicas are checked
 against the content model. `apply.average` pools all incoming edit calls,
 `apply.concurrent` pools concurrent calls, and the method rows separate the two.
+Indexed modes also report each position, for example `apply.insert.head` and
+`apply.insert.concurrent.head`. Map and Value have no positional rows.
 
 A checkpoint never interrupts a cycle. After the cycle that crosses the target,
 real insertions or removals correct the compacted count to the exact target.

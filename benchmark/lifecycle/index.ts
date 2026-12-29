@@ -42,8 +42,8 @@ export function parseConfig(args: string[]): Options {
   }
   if (selected !== 'all' && !modes.includes(selected as (typeof modes)[number]))
     throw new TypeError('--mode must be all, list, map, text, tuple or value')
-  if (!Number.isSafeInteger(maximum) || maximum < 1)
-    throw new RangeError('--max-entries must be a positive power of ten')
+  if (!Number.isSafeInteger(maximum) || maximum < 10)
+    throw new RangeError('--max-entries must be a power of ten, at least 10')
   const checkpoints: number[] = []
   for (let entries = 1; entries <= maximum; entries *= 10)
     checkpoints.push(entries)

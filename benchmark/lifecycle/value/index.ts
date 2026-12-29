@@ -5,17 +5,17 @@ import type { Benchmark } from '../.shared/types.ts'
 export const benchmark: Benchmark = {
   mode: 'value',
   fixed: true,
-  maxCompactedEntries: 1,
   readAttachments: false,
   createModel() {
     let value: number | undefined
+    let versions = 0
     return {
       indexed: false,
       get count() {
         return value === undefined ? 0 : 1
       },
       get retainedCount() {
-        return value === undefined ? 0 : 1
+        return versions
       },
       insertionValue(_at, serial) {
         return serial
@@ -26,8 +26,9 @@ export const benchmark: Benchmark = {
       value() {
         return value
       },
-      change(method, _at, next) {
+      change(method, _at, next, _extended, concurrent = false) {
         value = method === 'remove' ? undefined : next
+        versions = method === 'remove' ? 0 : concurrent ? versions + 1 : 1
       },
       verify(_projection, footage) {
         assert.equal(footage, value)

@@ -2,7 +2,7 @@ import { formatBytes, formatRate, formatSeconds } from '../../.shared/units.ts'
 import { sourceLine } from '../../.shared/readme.ts'
 import { hotpaths, type Checkpoint, type Report, type Timing } from './types.ts'
 
-/** Every mode exposes the same rows; null denotes an unsupported operation. */
+/** Reports sampled operations and checkpoint state without substituting missing data. */
 export function render(report: Report): string {
   const mean = (values: number[]) =>
     values.reduce((sum, value) => sum + value, 0) / values.length
@@ -13,9 +13,11 @@ export function render(report: Report): string {
     '',
     sourceLine(report),
     '',
-    'Scale: causal entries retained after the sequence-project roundtrip, in both directions. The pre-compaction history is recorded separately.',
+    report.scaleUnit === 'live-causal-entries'
+      ? 'Scale: Value history before compaction. Each interval starts with one compacted entry and completes a full measurement cycle reaching the history target. Actual counts are recorded below. There is no scale down.'
+      : 'Scale: causal entries retained after the sequence-project roundtrip, in both directions. The pre-compaction history is recorded separately.',
     'Application validation, optional attachments and batchFor: disabled. Registered Actors exchange acknowledgements.',
-    'N/A: unsupported. —: no calls sampled. Times and rates are means of independent runs.',
+    'Times and rates are means of independent runs.',
     '',
   ]
   type Row = [
@@ -24,10 +26,20 @@ export function render(report: Report): string {
     (value: number | null) => string,
   ]
   for (const phase of ['up', 'down'] as const) {
-    const points = report.checkpoints.filter((point) => point.phase === phase)
+    const points = report.checkpoints.filter(
+      (point) =>
+        point.phase === phase && (phase === 'down' || point.targetEntries > 1)
+    )
     if (!points.length) continue
     lines.push(phase === 'up' ? '## Scale up' : '## Scale down', '')
-    const targets = [...new Set(points.map((point) => point.targetEntries))]
+    const targets = [
+      ...new Set(
+        points
+          .filter((point) => !('unavailable' in point))
+          .map((point) => point.targetEntries)
+      ),
+    ]
+    if (!targets.length) continue
     const columns = targets.map((target) =>
       points.filter((point) => point.targetEntries === target)
     )
@@ -44,13 +56,14 @@ export function render(report: Report): string {
           const values = points.map((point) =>
             'unavailable' in point ? undefined : select(point)
           )
-          if (values.every((value) => value === undefined)) return 'N/A'
+          if (values.every((value) => value === undefined)) return ''
           const present = values.filter(
             (value): value is number => typeof value === 'number'
           )
-          return format(present.length ? mean(present) : null)
+          return present.length ? format(mean(present)) : ''
         })
-        lines.push(`| ${name} | ${cells.join(' | ')} |`)
+        if (cells.some(Boolean))
+          lines.push(`| ${name} | ${cells.join(' | ')} |`)
       }
       lines.push('')
     }
@@ -60,7 +73,7 @@ export function render(report: Report): string {
         name,
         (point) => {
           const value = point.hotpaths[name]
-          return value === null
+          return value == null
             ? undefined
             : value.count && value.totalNanoseconds
               ? (value.count * 1e9) / value.totalNanoseconds
@@ -71,14 +84,16 @@ export function render(report: Report): string {
     )
     table(
       'Mean measured calls per run',
-      ['apply', 'insert', 'remove', 'replace', 'frame'].map((name): Row => [
-        name,
-        (point) => point.hotpaths[name]?.count,
-        (value) =>
-          value === null
-            ? '�'
-            : value.toLocaleString('en-GB', { maximumFractionDigits: 1 }),
-      ])
+      ['apply.average', 'insert', 'remove', 'replace', 'frame'].map(
+        (name): Row => [
+          name,
+          (point) => point.hotpaths[name]?.count,
+          (value) =>
+            value === null
+              ? '�'
+              : value.toLocaleString('en-GB', { maximumFractionDigits: 1 }),
+        ]
+      )
     )
     table(
       'Cold paths before compaction',
@@ -93,14 +108,16 @@ export function render(report: Report): string {
     )
     table(
       'Cold paths after compaction',
-      (['project', 'footage', 'attachments'] as const).map((name): Row => [
-        name,
-        (point) => {
-          const value = point.after[name]
-          return value === null ? undefined : seconds(value)
-        },
-        formatSeconds,
-      ])
+      (['project', 'merge', 'footage', 'attachments'] as const).map(
+        (name): Row => [
+          name,
+          (point) => {
+            const value = point.after[name]
+            return value == null ? undefined : seconds(value)
+          },
+          formatSeconds,
+        ]
+      )
     )
     const number = (value: number | null) =>
       value === null ? '—' : String(value)
@@ -149,11 +166,6 @@ export function render(report: Report): string {
       ),
     ])
   }
-  if (report.mode === 'value')
-    lines.push(
-      'With causally synchronized Value writes, compaction retains at most one entry; larger compacted checkpoints are N/A.',
-      ''
-    )
   lines.push(
     `Measured on ${report.environment}. The constructor is timed only while replacing the previous instance with its compacted Sequence. Transport, benchmark verification, encoding and explicit JS process garbage collection are outside API timings. Memory covers one owner and its runtime, including array slots; referenced application payload contents are excluded, except text code units.`,
     ''
@@ -161,7 +173,7 @@ export function render(report: Report): string {
   return lines.join('\n')
 }
 
-/** Publishes lifecycle rates using the same rows and checkpoint columns in every mode. */
+/** Publishes measured lifecycle rates with power-of-ten checkpoint columns. */
 export function renderRates(report: Report): string {
   type Select = (point: Checkpoint) => Timing | null | undefined
   const rows: [string, Select][] = [
@@ -171,29 +183,30 @@ export function renderRates(report: Report): string {
     ]),
     ['constructor', (point) => point.after.project],
     ['sequence', (point) => point.before.sequence],
+    ['merge', (point) => point.after.merge],
     ['footage (before compaction)', (point) => point.before.footage],
     ['footage (after compaction)', (point) => point.after.footage],
     ['attachments (before compaction)', (point) => point.before.attachments],
     ['attachments (after compaction)', (point) => point.after.attachments],
-    ...[
-      'addEventListener',
-      'destroy',
-      'dispatchEvent',
-      'group',
-      'length',
-      'merge',
-      'removeEventListener',
-      'retire',
-    ].map((name): [string, Select] => [name, () => undefined]),
   ]
   rows.sort(([a], [b]) => a.localeCompare(b))
   const power = (value: number) =>
     `10${String(Math.log10(value)).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)])}`
   const lines: string[] = []
   for (const phase of ['up', 'down'] as const) {
-    const points = report.checkpoints.filter((point) => point.phase === phase)
+    const points = report.checkpoints.filter(
+      (point) =>
+        point.phase === phase && (phase === 'down' || point.targetEntries > 1)
+    )
     if (!points.length) continue
-    const targets = [...new Set(points.map((point) => point.targetEntries))]
+    const targets = [
+      ...new Set(
+        points
+          .filter((point) => !('unavailable' in point))
+          .map((point) => point.targetEntries)
+      ),
+    ]
+    if (!targets.length) continue
     lines.push(
       phase === 'up' ? '#### Scale up (Hz)' : '#### Scale down (Hz)',
       '',
@@ -206,28 +219,27 @@ export function renderRates(report: Report): string {
           (point): point is Checkpoint =>
             point.targetEntries === target && !('unavailable' in point)
         )
-        if (!available.length) return 'N/A'
+        if (!available.length) return ''
         const measurements = available.map(select)
-        if (measurements.every((value) => value === null)) return 'N/A'
         const rates = measurements.flatMap((value) =>
           value?.count && value.totalNanoseconds > 0
             ? [(value.count * 1e9) / value.totalNanoseconds]
             : []
         )
-        return formatRate(
-          rates.length
-            ? rates.reduce((sum, value) => sum + value, 0) / rates.length
-            : null
-        )
+        return rates.length
+          ? formatRate(
+              rates.reduce((sum, value) => sum + value, 0) / rates.length
+            )
+          : ''
       })
-      lines.push(`| ${name} | ${cells.join(' | ')} |`)
+      if (cells.some(Boolean)) lines.push(`| ${name} | ${cells.join(' | ')} |`)
     }
     lines.push('')
   }
   lines.push(
     sourceLine(report, `npm run bench:${report.mode}:lifecycle`),
     '<br>',
-    `<sub>Mean Hz across ${report.runs} runs. Checkpoints count causal entries after compaction. Application validation, optional attachments and batching disabled. N/A: unsupported operation or checkpoint. —: not measured.</sub>`,
+    `<sub>Mean Hz across ${report.runs} runs. ${report.scaleUnit === 'live-causal-entries' ? 'Value checkpoints count history before compaction, starting from one entry each time. Complete cycles may cross the target. Compaction returns to one entry. No scale down.' : 'Checkpoints count causal entries after compaction.'} Application validation, optional attachments and batching disabled. Merge imports the compacted snapshot into an empty Projection.</sub>`,
     '',
     `[Full lifecycle results](benchmark/.results/${report.mode}-lifecycle.md).`,
     ''

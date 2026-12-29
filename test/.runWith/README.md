@@ -22,9 +22,9 @@ leak diagnostics before the main sanitizer suite. Production checks that these
 test exports and hooks are absent.
 
 Production reports remain in `docs/tests`; sanitizer reports are in
-`docs/tests/sanitizers`. `docs/tests/builds.json` records both run statuses, and the
-HTML overview links to the sanitizer report. README statistics and Codecov use
-production coverage. Publication requires both builds to pass.
+`docs/tests/sanitizers`. Each directory contains its generated Vitest report.
+`docs/tests/builds.json` records both run statuses. README statistics and Codecov
+use production coverage. Publication requires both builds to pass.
 
 Build copies remain under `temp/verification-*` for diagnosis. Sanitizer modules
 are never installed into the working tree's production module or `dist`.

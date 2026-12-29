@@ -1,94 +1,99 @@
 # list lifecycle
 
-28 December 2026, 16:20 UTC · Local run
+28 December 2026, 22:24 UTC · Local run
 
 Scale: causal entries retained after the sequence-project roundtrip, in both directions. The pre-compaction history is recorded separately.
 Application validation, optional attachments and batchFor: disabled. Registered Actors exchange acknowledgements.
-N/A: unsupported. —: no calls sampled. Times and rates are means of independent runs.
+Times and rates are means of independent runs.
 
 ## Scale up
 
 ### Hot paths since the previous roundtrip
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply | — | 150 kHz | 201 kHz | 189 kHz | 193 kHz | 150 kHz |
-| apply.insert | — | 189 kHz | 262 kHz | 249 kHz | 243 kHz | 184 kHz |
-| apply.remove | — | 209 kHz | 250 kHz | 223 kHz | 223 kHz | 172 kHz |
-| apply.replace | — | 114 kHz | 141 kHz | 136 kHz | 145 kHz | 115 kHz |
-| insert | 111 kHz | 246 kHz | 275 kHz | 331 kHz | 360 kHz | 308 kHz |
-| insert.head | 111 kHz | 182 kHz | 250 kHz | 301 kHz | 356 kHz | 312 kHz |
-| insert.middle | — | 243 kHz | 341 kHz | 359 kHz | 373 kHz | 328 kHz |
-| insert.random | — | 271 kHz | 294 kHz | 308 kHz | 279 kHz | 220 kHz |
-| insert.sameIndex | — | 282 kHz | 305 kHz | 355 kHz | 407 kHz | 320 kHz |
-| insert.tail | — | 384 kHz | 264 kHz | 383 kHz | 451 kHz | 437 kHz |
-| remove | — | 185 kHz | 207 kHz | 189 kHz | 248 kHz | 228 kHz |
-| remove.head | — | 185 kHz | 222 kHz | 204 kHz | 253 kHz | 258 kHz |
-| remove.middle | — | — | 222 kHz | 207 kHz | 268 kHz | 246 kHz |
-| remove.random | — | — | 225 kHz | 194 kHz | 217 kHz | 176 kHz |
-| remove.sameIndex | — | — | 190 kHz | 193 kHz | 274 kHz | 256 kHz |
-| remove.tail | — | — | 223 kHz | 161 kHz | 239 kHz | 231 kHz |
-| replace | — | 132 kHz | 150 kHz | 159 kHz | 200 kHz | 171 kHz |
-| replace.head | — | 96.8 kHz | 144 kHz | 127 kHz | 191 kHz | 154 kHz |
-| replace.middle | — | 133 kHz | 167 kHz | 157 kHz | 198 kHz | 167 kHz |
-| replace.random | — | 151 kHz | 152 kHz | 159 kHz | 173 kHz | 142 kHz |
-| replace.sameIndex | — | 144 kHz | 158 kHz | 184 kHz | 226 kHz | 204 kHz |
-| replace.tail | — | 177 kHz | 180 kHz | 195 kHz | 235 kHz | 209 kHz |
-| frame | 1.82 MHz | 1.4 MHz | 1.55 MHz | 1.22 MHz | 1.39 MHz | 1.09 MHz |
-| frame.head | 587 kHz | 591 kHz | 770 kHz | 744 kHz | 1.28 MHz | 1.3 MHz |
-| frame.middle | 4.08 MHz | 1.53 MHz | 1.62 MHz | 1.38 MHz | 1.58 MHz | 1.29 MHz |
-| frame.random | 4.11 MHz | 2.49 MHz | 1.84 MHz | 1.01 MHz | 687 kHz | 441 kHz |
-| frame.sameIndex | 4.47 MHz | 2.66 MHz | 2.33 MHz | 1.77 MHz | 2.16 MHz | 1.76 MHz |
-| frame.tail | 4.53 MHz | 2.9 MHz | 3.24 MHz | 2.8 MHz | 4.2 MHz | 5.09 MHz |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| apply.average | 131 kHz | 81.6 kHz | 81.3 kHz | 58.9 kHz | 26.6 kHz |
+| apply.concurrent | 153 kHz | 85.5 kHz | 81.9 kHz | 62.3 kHz | 23.3 kHz |
+| apply.insert | 123 kHz | 144 kHz | 144 kHz | 176 kHz | 124 kHz |
+| apply.insert.concurrent | 226 kHz | 99.6 kHz | 93.2 kHz | 90.7 kHz | 36.1 kHz |
+| apply.remove | 188 kHz | 87.1 kHz | 125 kHz | 152 kHz | 110 kHz |
+| apply.remove.concurrent | 178 kHz | 103 kHz | 139 kHz | 193 kHz | 107 kHz |
+| apply.replace | 87.2 kHz | 53.6 kHz | 72.2 kHz | 92.7 kHz | 70.1 kHz |
+| apply.replace.concurrent | 111 kHz | 70.4 kHz | 62.8 kHz | 42.2 kHz | 16 kHz |
+| insert | 195 kHz | 108 kHz | 165 kHz | 206 kHz | 160 kHz |
+| insert.head | 140 kHz | 108 kHz | 162 kHz | 226 kHz | 161 kHz |
+| insert.middle | 279 kHz | 107 kHz | 150 kHz | 235 kHz | 148 kHz |
+| insert.random | 222 kHz | 122 kHz | 145 kHz | 147 kHz | 127 kHz |
+| insert.sameIndex | 280 kHz | 118 kHz | 192 kHz | 224 kHz | 162 kHz |
+| insert.tail | 267 kHz | 117 kHz | 194 kHz | 304 kHz | 235 kHz |
+| remove | 131 kHz | 83.6 kHz | 118 kHz | 176 kHz | 118 kHz |
+| remove.head | 130 kHz | 104 kHz | 99.9 kHz | 171 kHz | 99.6 kHz |
+| remove.middle | 138 kHz | 67.8 kHz | 136 kHz | 198 kHz | 156 kHz |
+| remove.random | 161 kHz | 93.4 kHz | 125 kHz | 160 kHz | 111 kHz |
+| remove.sameIndex | 195 kHz | 91.2 kHz | 146 kHz | 210 kHz | 155 kHz |
+| remove.tail | 166 kHz | 78.7 kHz | 134 kHz | 163 kHz | 115 kHz |
+| replace | 95.5 kHz | 62.9 kHz | 88.6 kHz | 121 kHz | 76.3 kHz |
+| replace.head | 87.3 kHz | 69.7 kHz | 82.7 kHz | 114 kHz | 58.7 kHz |
+| replace.middle | 124 kHz | 57.2 kHz | 89.6 kHz | 146 kHz | 88.4 kHz |
+| replace.random | 109 kHz | 65.9 kHz | 88.4 kHz | 98.6 kHz | 71.6 kHz |
+| replace.sameIndex | 120 kHz | 71.2 kHz | 97.4 kHz | 139 kHz | 99.9 kHz |
+| replace.tail | 125 kHz | 62.9 kHz | 96.4 kHz | 157 kHz | 111 kHz |
+| frame | 906 kHz | 420 kHz | 350 kHz | 661 kHz | 524 kHz |
+| frame.head | 636 kHz | 418 kHz | 292 kHz | 702 kHz | 566 kHz |
+| frame.middle | 887 kHz | 472 kHz | 363 kHz | 939 kHz | 873 kHz |
+| frame.random | 1.07 MHz | 386 kHz | 286 kHz | 333 kHz | 225 kHz |
+| frame.sameIndex | 1.09 MHz | 425 kHz | 472 kHz | 989 kHz | 877 kHz |
+| frame.tail | 1.31 MHz | 497 kHz | 448 kHz | 1.01 MHz | 1.13 MHz |
 
 ### Mean measured calls per run
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| apply | 0 | 3 | 29.4 | 300.6 | 3,013.2 | 30,137.4 |
-| insert | 1 | 12 | 99.6 | 1,002.6 | 10,045.6 | 100,460.2 |
-| remove | 0 | 1 | 9.8 | 100.2 | 1,004.4 | 10,045.8 |
-| replace | 0 | 5 | 50 | 500 | 5,022 | 50,229.8 |
-| frame | 5 | 10 | 54 | 506 | 5,027 | 50,234 |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| apply.average | 6 | 49.2 | 484.8 | 4,903.2 | 48,394.8 |
+| insert | 16 | 131.2 | 1,293 | 13,075.2 | 129,052.8 |
+| remove | 8 | 51.2 | 488 | 4,910.6 | 48,399.2 |
+| replace | 6 | 49.2 | 484.8 | 4,903.2 | 48,394.8 |
+| frame | 10 | 46 | 409 | 4,091 | 40,334 |
 
 ### Cold paths before compaction
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| footage | 19.1 µs | 4.8 µs | 11.9 µs | 124 µs | 1.28 ms | 14 ms |
-| attachments | 1.98 µs | 1.36 µs | 1.52 µs | 2.74 µs | 3.8 µs | 6.34 µs |
-| sequence | 14.5 µs | 17.3 µs | 52.6 µs | 401 µs | 5.31 ms | 88.7 ms |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| footage | 17.8 µs | 20.5 µs | 154 µs | 1.71 ms | 26.9 ms |
+| attachments | 2.62 µs | 2.52 µs | 4.34 µs | 6.1 µs | 12.4 µs |
+| sequence | 37.5 µs | 96.7 µs | 713 µs | 7.3 ms | 125 ms |
 
 ### Cold paths after compaction
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| project | 46.2 µs | 50.8 µs | 81.1 µs | 284 µs | 1.88 ms | 23.9 ms |
-| footage | 3.68 µs | 2.84 µs | 6.92 µs | 46.9 µs | 297 µs | 3.34 ms |
-| attachments | 1.3 µs | 820 ns | 960 ns | 1.26 µs | 3.06 µs | 4.9 µs |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| project | 85.8 µs | 158 µs | 325 µs | 2.54 ms | 34.7 ms |
+| merge | 263 µs | 125 µs | 1.07 ms | 7.08 ms | 87.9 ms |
+| footage | 27.4 µs | 11.6 µs | 73.1 µs | 360 µs | 4.17 ms |
+| attachments | 3.84 µs | 1.78 µs | 2.38 µs | 3.7 µs | 10.1 µs |
 
 ### Retained state and snapshot
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Causal entries before | 1 | 22.4 | 242.6 | 2452.6 | 24604.2 | 246078.6 |
-| Causal entries after | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| Frames before | 1 | 12 | 101.8 | 1004.2 | 10045.4 | 100459.8 |
-| Frames after | 1 | 12 | 101.8 | 1004.2 | 10045.4 | 100459.8 |
-| Library memory before | 15.9 kB | 19 kB | 50.2 kB | 316 kB | 3.25 MB | 31.2 MB |
-| Library memory after | 15.9 kB | 18.1 kB | 37.2 kB | 206 kB | 2.14 MB | 22 MB |
-| Sequence Cues | 13 B | 43.2 B | 339 B | 3.57 kB | 38.8 kB | 428 kB |
-| Sequence MessagePack | 52 B | 93.2 B | 531 B | 6.55 kB | 69 kB | 890 kB |
-| Sequence MessagePack + gzip | 72 B | 114 B | 509 B | 4.75 kB | 50.3 kB | 565 kB |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Causal entries before | 41.6 | 331 | 3254.6 | 32877.8 | 324570.2 |
+| Causal entries after | 10 | 100 | 1000 | 10000 | 100000 |
+| Frames before | 11 | 107.4 | 1074 | 10873 | 107658.2 |
+| Frames after | 11 | 107.4 | 1074 | 10873 | 107658.2 |
+| Library memory before | 22.3 kB | 76.1 kB | 584 kB | 5.44 MB | 53.2 MB |
+| Library memory after | 18.6 kB | 37.7 kB | 212 kB | 2.17 MB | 22.1 MB |
+| Sequence Cues | 44.8 B | 356 B | 3.58 kB | 40.7 kB | 451 kB |
+| Sequence MessagePack | 93.8 B | 590 B | 6.79 kB | 73.4 kB | 958 kB |
+| Sequence MessagePack + gzip | 115 B | 549 B | 5.02 kB | 54.6 kB | 608 kB |
 
 ### Gossip since the previous roundtrip
 
-| Method / measurement | 1 | 10 | 100 | 1000 | 10000 | 100000 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Messages | 1 | 29 | 268.2 | 2704 | 27120.4 | 271240.4 |
-| Mean Cues / message | 5 B | 10.6 B | 11.9 B | 12.9 B | 13.5 B | 14.7 B |
-| Mean MessagePack / message | 45 B | 50.3 B | 51.8 B | 53.8 B | 54.4 B | 56.5 B |
-| Mean MessagePack + gzip / message | 65.4 B | 70.5 B | 71.8 B | 73.9 B | 74.5 B | 76.7 B |
+| Method / measurement | 10 | 100 | 1000 | 10000 | 100000 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Messages | 54 | 414 | 4046.6 | 40874.8 | 403298.8 |
+| Mean Cues / message | 10.8 B | 11.8 B | 12.6 B | 13.4 B | 14.4 B |
+| Mean MessagePack / message | 49.9 B | 51.4 B | 52.9 B | 53.6 B | 55.5 B |
+| Mean MessagePack + gzip / message | 70 B | 71.7 B | 73.3 B | 74.2 B | 76.2 B |
 
 ## Scale down
 
@@ -96,82 +101,87 @@ N/A: unsupported. —: no calls sampled. Times and rates are means of independen
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| apply | 140 kHz | 196 kHz | 255 kHz | 286 kHz | 298 kHz |
-| apply.insert | 174 kHz | 250 kHz | 338 kHz | 399 kHz | 415 kHz |
-| apply.remove | 160 kHz | 224 kHz | 294 kHz | 330 kHz | 329 kHz |
-| apply.replace | 107 kHz | 146 kHz | 185 kHz | 204 kHz | 217 kHz |
-| insert | 175 kHz | 262 kHz | 359 kHz | 438 kHz | 415 kHz |
-| insert.head | — | — | — | — | — |
-| insert.middle | — | — | — | — | — |
-| insert.random | 175 kHz | 262 kHz | 359 kHz | 438 kHz | 415 kHz |
-| insert.sameIndex | — | — | — | — | — |
-| insert.tail | — | — | — | — | — |
-| remove | 196 kHz | 271 kHz | 345 kHz | 426 kHz | 333 kHz |
-| remove.head | 203 kHz | 273 kHz | 317 kHz | 406 kHz | 366 kHz |
-| remove.middle | — | — | — | — | — |
-| remove.random | 174 kHz | 252 kHz | 349 kHz | 447 kHz | 445 kHz |
-| remove.sameIndex | — | — | — | — | — |
-| remove.tail | 215 kHz | 290 kHz | 376 kHz | 427 kHz | 330 kHz |
-| replace | 126 kHz | 176 kHz | 242 kHz | 276 kHz | 280 kHz |
-| replace.head | — | — | — | — | — |
-| replace.middle | — | — | — | — | — |
-| replace.random | 126 kHz | 176 kHz | 242 kHz | 276 kHz | 280 kHz |
-| replace.sameIndex | — | — | — | — | — |
-| replace.tail | — | — | — | — | — |
-| frame | 716 kHz | 1.13 MHz | 1.78 MHz | 3.07 MHz | 4.42 MHz |
-| frame.head | 1.01 MHz | 1.43 MHz | 1.75 MHz | 2.36 MHz | 2.57 MHz |
-| frame.middle | 674 kHz | 1.07 MHz | 1.59 MHz | 2.54 MHz | 3.82 MHz |
-| frame.random | 427 kHz | 738 kHz | 1.55 MHz | 3.16 MHz | 5.83 MHz |
-| frame.sameIndex | 643 kHz | 1.02 MHz | 1.72 MHz | 3.53 MHz | 6.27 MHz |
-| frame.tail | 1.71 MHz | 2.27 MHz | 2.73 MHz | 4.89 MHz | 7.18 MHz |
+| apply.average | 38.1 kHz | 46.1 kHz | 40.7 kHz | 155 kHz | 204 kHz |
+| apply.concurrent | 37 kHz | 49.7 kHz | 24 kHz | 151 kHz | 233 kHz |
+| apply.insert | 83.3 kHz | 114 kHz | 175 kHz | 211 kHz | 237 kHz |
+| apply.insert.concurrent | 65.4 kHz | 73.5 kHz | 14.6 kHz | 158 kHz | 303 kHz |
+| apply.remove | 79 kHz | 115 kHz | 154 kHz | 214 kHz | 233 kHz |
+| apply.remove.concurrent | 78.6 kHz | 146 kHz | 213 kHz | 241 kHz | 271 kHz |
+| apply.replace | 50.2 kHz | 73.3 kHz | 99 kHz | 122 kHz | 131 kHz |
+| apply.replace.concurrent | 24.2 kHz | 33.3 kHz | 19.5 kHz | 113 kHz | 172 kHz |
+| insert | 71.1 kHz | 120 kHz | 183 kHz | 186 kHz | 200 kHz |
+| insert.head | 99.2 kHz | 136 kHz | 198 kHz | 222 kHz | 208 kHz |
+| insert.middle | 76.5 kHz | 116 kHz | 171 kHz | 239 kHz | 191 kHz |
+| insert.random | 75.6 kHz | 120 kHz | 174 kHz | 194 kHz | 308 kHz |
+| insert.sameIndex | 118 kHz | 143 kHz | 191 kHz | 206 kHz | 305 kHz |
+| insert.tail | 35.8 kHz | 112 kHz | 175 kHz | 209 kHz | 222 kHz |
+| remove | 97.7 kHz | 138 kHz | 191 kHz | 208 kHz | 255 kHz |
+| remove.head | 83.8 kHz | 132 kHz | 185 kHz | 192 kHz | 233 kHz |
+| remove.middle | 103 kHz | 145 kHz | 202 kHz | 236 kHz | 285 kHz |
+| remove.random | 83.1 kHz | 119 kHz | 168 kHz | 224 kHz | 284 kHz |
+| remove.sameIndex | 135 kHz | 164 kHz | 213 kHz | 207 kHz | 299 kHz |
+| remove.tail | 108 kHz | 149 kHz | 203 kHz | 237 kHz | 233 kHz |
+| replace | 52.4 kHz | 83.6 kHz | 127 kHz | 153 kHz | 148 kHz |
+| replace.head | 38.8 kHz | 71.5 kHz | 113 kHz | 134 kHz | 144 kHz |
+| replace.middle | 76.5 kHz | 106 kHz | 157 kHz | 192 kHz | 172 kHz |
+| replace.random | 54.2 kHz | 83.7 kHz | 114 kHz | 152 kHz | 156 kHz |
+| replace.sameIndex | 70.1 kHz | 97.2 kHz | 147 kHz | 163 kHz | 167 kHz |
+| replace.tail | 59.2 kHz | 85.5 kHz | 135 kHz | 165 kHz | 155 kHz |
+| frame | 424 kHz | 610 kHz | 699 kHz | 953 kHz | 1.28 MHz |
+| frame.head | 481 kHz | 624 kHz | 800 kHz | 889 kHz | 894 kHz |
+| frame.middle | 724 kHz | 995 kHz | 1.03 MHz | 1.31 MHz | 1.71 MHz |
+| frame.random | 171 kHz | 266 kHz | 349 kHz | 597 kHz | 1.62 MHz |
+| frame.sameIndex | 753 kHz | 1.08 MHz | 1.16 MHz | 1.22 MHz | 1.88 MHz |
+| frame.tail | 917 kHz | 1.12 MHz | 1.06 MHz | 1.27 MHz | 1.58 MHz |
 
 ### Mean measured calls per run
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| apply | 135,686.4 | 13,500 | 1,350 | 135 | 12.6 |
-| insert | 45,228.8 | 4,500 | 450 | 45 | 4.2 |
-| remove | 135,688.6 | 13,500 | 1,350 | 135 | 13.2 |
-| replace | 45,228.8 | 4,500 | 450 | 45 | 4.2 |
-| frame | 226,149 | 22,505 | 2,255 | 230 | 26 |
+| apply.average | 195,313.2 | 18,000 | 1,800 | 180 | 18 |
+| insert | 195,313.2 | 18,000 | 1,800 | 180 | 18 |
+| remove | 358,075.2 | 33,000.6 | 3,300 | 330 | 33 |
+| replace | 195,313.2 | 18,000 | 1,800 | 180 | 18 |
+| frame | 162,766 | 15,005 | 1,505 | 155 | 20 |
 
 ### Cold paths before compaction
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| footage | 4.69 ms | 261 µs | 18.7 µs | 10.6 µs | 2.84 µs |
-| attachments | 4.84 µs | 2.5 µs | 2.16 µs | 2.06 µs | 1.14 µs |
-| sequence | 128 ms | 4.76 ms | 263 µs | 32.9 µs | 8.82 µs |
+| footage | 32.8 ms | 1.16 ms | 57.4 µs | 11.1 µs | 6.44 µs |
+| attachments | 10.1 µs | 5.06 µs | 3.12 µs | 2.42 µs | 2.3 µs |
+| sequence | 343 ms | 15.2 ms | 727 µs | 65.7 µs | 60.1 µs |
 
 ### Cold paths after compaction
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| project | 3.29 ms | 249 µs | 82 µs | 65.6 µs | 30 µs |
-| footage | 395 µs | 22.2 µs | 4.12 µs | 2.5 µs | 1.72 µs |
-| attachments | 3.44 µs | 1.3 µs | 800 ns | 860 ns | 760 ns |
+| project | 9.97 ms | 918 µs | 188 µs | 77.6 µs | 63.6 µs |
+| merge | 20.6 ms | 1.13 ms | 78.4 µs | 22.1 µs | 10.4 µs |
+| footage | 431 µs | 51.2 µs | 7.88 µs | 3.48 µs | 2.68 µs |
+| attachments | 5.58 µs | 4.04 µs | 1.86 µs | 1.42 µs | 3.68 µs |
 
 ### Retained state and snapshot
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Causal entries before | 552290.2 | 55000 | 5500 | 550 | 52.6 |
+| Causal entries before | 1304432.4 | 121000.6 | 12100 | 1210 | 121 |
 | Causal entries after | 10000 | 1000 | 100 | 10 | 1 |
-| Frames before | 10000 | 1000 | 100 | 10 | 1 |
-| Frames after | 10000 | 1000 | 100 | 10 | 1 |
-| Library memory before | 74.4 MB | 9.52 MB | 2.69 MB | 2.08 MB | 2.01 MB |
-| Library memory after | 3.84 MB | 2.19 MB | 2.02 MB | 2.01 MB | 2 MB |
-| Sequence Cues | 55.2 kB | 5.18 kB | 447 B | 52.8 B | 14 B |
-| Sequence MessagePack | 105 kB | 10.2 kB | 988 B | 141 B | 57 B |
-| Sequence MessagePack + gzip | 69.5 kB | 6.63 kB | 701 B | 143 B | 78 B |
+| Frames before | 10000.6 | 1000 | 100 | 10 | 1 |
+| Frames after | 10000.6 | 1000 | 100 | 10 | 1 |
+| Library memory before | 142 MB | 16.6 MB | 3.36 MB | 2.17 MB | 2.04 MB |
+| Library memory after | 3.86 MB | 2.21 MB | 2.05 MB | 2.03 MB | 2.03 MB |
+| Sequence Cues | 56.9 kB | 5.43 kB | 457 B | 48 B | 14.6 B |
+| Sequence MessagePack | 107 kB | 10.5 kB | 998 B | 136 B | 57.6 B |
+| Sequence MessagePack + gzip | 76.3 kB | 7.23 kB | 770 B | 139 B | 78.2 B |
 
 ### Gossip since the previous roundtrip
 
 | Method / measurement | 10000 | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Messages | 633207.6 | 63000 | 6300 | 630 | 60 |
-| Mean Cues / message | 15.1 B | 14.2 B | 13.4 B | 12.6 B | 11.7 B |
-| Mean MessagePack / message | 54.8 B | 54 B | 53.2 B | 52.3 B | 51.4 B |
-| Mean MessagePack + gzip / message | 75.6 B | 74.5 B | 73.7 B | 72.8 B | 71.8 B |
+| Messages | 1627612 | 150001.2 | 15000 | 1500 | 150 |
+| Mean Cues / message | 15.4 B | 15 B | 13.8 B | 13.3 B | 11.7 B |
+| Mean MessagePack / message | 55.4 B | 55 B | 53.8 B | 53.2 B | 51.7 B |
+| Mean MessagePack + gzip / message | 76 B | 75.6 B | 74.4 B | 73.7 B | 72 B |
 
 Measured on Node.js 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. The constructor is timed only while replacing the previous instance with its compacted Sequence. Transport, benchmark verification, encoding and explicit JS process garbage collection are outside API timings. Memory covers one owner and its runtime, including array slots; referenced application payload contents are excluded, except text code units.

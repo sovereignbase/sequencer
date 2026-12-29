@@ -9,11 +9,14 @@ npm run bench:lifecycle
 npm run bench:lifecycle -- --mode list --max-entries 10000 --runs 3
 ```
 
-Defaults: three runs, checkpoints `1, 10, 100, 1000, 10000, 100000` and back
-through `10000, 1000, 100, 10, 1`. The axis counts **causal entries remaining after
-compaction** in both phases. It does not count API calls, visible Frames or live
-uncompacted history. All five modes have the same columns; unreachable
-checkpoints and unsupported operations are `N/A`.
+Defaults: five runs. Scale up measures `10, 100, 1000, 10000, 100000` and scale
+down measures `10000, 1000, 100, 10, 1`. List, Map, Text and Tuple count **causal
+entries remaining after compaction** in both phases. Value counts history before
+compaction and has no scale down. Tables omit rows without measurements and leave
+individual unmeasured cells empty.
+
+Every mode also records an initial one-entry baseline for the summary's `10⁰`
+point. It is not an editing interval and is omitted from the mode tables.
 
 ## Editing
 
@@ -21,42 +24,56 @@ List and Text grow through single-Frame insertions. Extensions can increase
 content without creating another root. The expected content model tracks Frame
 ownership so an extension is not counted as another compacted entry.
 
-Map inserts use fresh keys; replacements and removals select existing keys.
+Map keys are unordered. Concurrent writes can retain multiple candidates for one
+key, while only one value is visible.
 Tuple has 100 stable indices. Repeated insertions retain candidates at those
 indices; their input reuses the current value so the expected Footage does not
 depend on which candidate wins. Replacement and removal clear observed
 candidates. Thus its history can grow while its index range stays fixed.
 
-Value writes replace the observed value. In this causally synchronized workload,
-compaction leaves at most one entry. Larger compacted checkpoints are `N/A`.
+Value writes replace the observed value. Each interval starts with one compacted
+entry and grows live history through local and remote insert, replace and remove
+calls. It completes a full measurement cycle reaching the history target with a
+value present. The actual count can exceed the target and is recorded separately.
+Sequencing and projection return the history to one entry before the next
+interval. The summary includes Value's initial one-entry baseline, while its
+larger uncompacted history checkpoints use a different scale and are excluded.
 
-Scale up uses two insertions per placement, one replacement and one read per
-placement, a local removal with a rotating placement, and remote insertion,
-replacement and removal. Indexed placements are head, middle, random, sameIndex
-and tail; unordered modes use their ordinary key or scalar operations.
+Each indexed cycle samples insert, replace, remove and frame at head, middle,
+random, sameIndex and tail. Scale up uses three insertions and one removal per
+placement. Scale down uses one insertion and two removals. Each also samples one
+replacement and one read. Map uses existing keys for replacement and removal
+and fresh keys for ordinary insertion. Tuple removals select occupied indices
+for random positions and during scale down.
 
-Scale down uses head, random and tail removals, random insertion and replacement,
-indexed reads, and remote removal, insertion and replacement. For Tuple removals,
-head and tail select the first and last occupied indices. The removal bias shrinks
-the surviving content while uncompacted history can grow substantially.
+Every cycle includes sequential and concurrent apply for insert, replace and
+remove. In a concurrent case both Actors edit the same head position, tuple
+index or map key before either receives the other's Gossip. Equal payloads make
+the expected result independent of the Session winner. Both replicas are checked
+against the content model. `apply.average` pools all incoming edit calls,
+`apply.concurrent` pools concurrent calls, and the method rows separate the two.
 
-Fixed-index writes can retain or clear many candidates at once. Each scale-up
-interval samples one ordinary cycle, then uses real insertions to reach its
-retained-entry target. If a scale-down removal crosses below the target, real
-insertions fill the gap. These calls are included in the operation counts and
-timings; no snapshots or timings are fabricated.
+A checkpoint never interrupts a cycle. After the cycle that crosses the target,
+real insertions or removals correct the compacted count to the exact target.
+Tuple runs one complete cycle before correcting its candidate count. Correction
+calls remain included in the timings and Gossip counts. Every supported hot-path
+row must contain a measurement, otherwise the benchmark fails.
 
 ## Checkpoints
 
 Both Actors are registered before editing. Gossip and acknowledgements are
-exchanged after every edit. At each exact retained-entry target:
+exchanged after every sequential edit or concurrent pair. At each checkpoint:
 
 1. Measure live memory, `footage()`, `attachments()` and `sequence()`.
 2. Destroy the old instance and its peer.
 3. Time the constructor hydrating that Sequence as `project`.
 4. Measure `footage()`, `attachments()` and memory on the recreated instance.
 5. Verify content and assert that snapshot and hydrated causal counts both equal
-   the target. Recreate the peer outside the measured calls.
+   the target, or one for Value. Recreate the peer outside the measured calls.
+
+`merge()` imports the compacted Sequence into an empty matching Projection in
+the peer runtime. Creating and destroying this receiver and verifying its content
+are outside the merge timing and the measured owner's memory estimate.
 
 The constructor is measured once, as part of this replacement. Before and after
 causal counts are recorded separately. The larger pre-compaction count on scale
@@ -71,7 +88,9 @@ checkpoint. A new measured owner then starts in the same warmed runtime.
 
 Each mode writes JSON and Markdown to `benchmark/.results/<mode>-lifecycle.*`.
 The paired `.editing.csv` records call counts, summed edit/read times and Gossip
-Cues bytes by phase and retained-entry count after each call, pooled across runs.
+Cues bytes by phase and causal-entry count after each call, pooled across runs.
+Value records live history, while other modes record entries retained after
+compaction.
 Warmup is excluded; file I/O runs after measurement. Summary uses these exact
 samples once all mode reports provide them; older results retain interval means.
 `--output <path>` changes the destination; all-mode runs append the mode name.
@@ -84,8 +103,8 @@ JSON retains phases, raw call counts, nanoseconds and per-run observations for
 graphs. Tables separate scale up and scale down and use the arithmetic mean of
 per-run rates or times. Call counts are shown because early intervals can contain
 only a few samples; their rates do not establish a size-dependent speedup.
-Supported operations with no samples are `�`. Aggregate rows count the same
-measured calls as their positional rows, not additional probes.
+Aggregate rows count the same measured calls as their positional rows, not
+additional probes.
 
 Application validators, optional attachments and `batchFor` are disabled. Map
 keys remain part of its ordinary data model. Memory includes one owner, its WASM

@@ -13,10 +13,12 @@ export const placements = [
 ] as const
 export const methods = ['insert', 'remove', 'replace', 'frame'] as const
 export const hotpaths = [
-  'apply',
-  'apply.insert',
-  'apply.remove',
-  'apply.replace',
+  'apply.average',
+  'apply.concurrent',
+  ...(['insert', 'remove', 'replace'] as const).flatMap((method) => [
+    `apply.${method}`,
+    `apply.${method}.concurrent`,
+  ]),
   ...methods.flatMap((method) => [
     method,
     ...placements.map((placement) => `${method}.${placement}`),
@@ -44,7 +46,8 @@ export type Model = {
     method: Exclude<Method, 'frame'>,
     at: number | undefined,
     value: number,
-    extended: boolean
+    extended: boolean,
+    concurrent?: boolean
   ): void
   verify(owner: Owner, footage: unknown, attachments: unknown): void
 }
@@ -54,7 +57,6 @@ export type Benchmark = {
   mode: Mode
   maxLength?: number
   fixed: boolean
-  maxCompactedEntries?: number
   readAttachments: boolean
   createModel(random: Random): Model
   insert(owner: Owner, at: number | undefined, value: number): void
@@ -82,13 +84,14 @@ export type Reading = {
 
 export type Checkpoint = {
   run: number
+  baseline?: true
   phase: 'up' | 'down'
   targetEntries: number
   intervalStartEntries: number
   edits: number
   hotpaths: Hotpaths
   before: Reading & { sequence: Timing }
-  after: Reading & { project: Timing }
+  after: Reading & { project: Timing; merge?: Timing }
   snapshot: {
     causalEntries: number
     cuesBytes: number
@@ -116,7 +119,7 @@ export type Report = RunSource & {
   seed: string
   warmupCycles: number
   mode: Mode
-  scaleUnit: 'compacted-causal-entries'
+  scaleUnit: 'compacted-causal-entries' | 'live-causal-entries'
   runs: number
   environment: string
   editing?: { format: 'csv'; file: string }

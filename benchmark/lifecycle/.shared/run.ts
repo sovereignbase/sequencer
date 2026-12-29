@@ -27,7 +27,11 @@ import {
   type Timing,
 } from './types.ts'
 
-type Step = { method: Method; placement: Placement; remote?: boolean }
+type Step = {
+  method: Method
+  placement: Placement
+  remote?: 'sequential' | 'concurrent'
+}
 const timing = (nanoseconds: number): Timing => ({
   count: 1,
   totalNanoseconds: nanoseconds,
@@ -74,7 +78,8 @@ function workload(
       : { maxLength: benchmark.maxLength }),
   })
   let state = new Projection(configuration(1))
-  let peer = new PeerProjection(configuration(2, state.sequence()))
+  const emptySequence = state.sequence()
+  let peer = new PeerProjection(configuration(2, emptySequence))
   watch(state)
   watch(peer)
   state.merge(peer.sequence())
@@ -84,57 +89,89 @@ function workload(
   const observe = (packet: unknown) => observeGossip(packet, gossip)
   let serial = 0
   let ordinal = 0
-  let cycle = 0
   let edits = 0
-  const up: Step[] = [
-    ...placements.flatMap((placement): Step[] => [
-      { method: 'insert', placement },
-      { method: 'insert', placement },
-    ]),
-    ...placements.map((placement): Step => ({ method: 'replace', placement })),
-    ...placements.map((placement): Step => ({ method: 'frame', placement })),
-    { method: 'remove', placement: 'head' },
-    { method: 'insert', placement: 'random', remote: true },
-    { method: 'replace', placement: 'random', remote: true },
-    { method: 'remove', placement: 'random', remote: true },
+  const entryCount = () =>
+    config.mode === 'value' ? getCausalEntryAmount() : model.retainedCount
+  const locations: readonly Placement[] = model.indexed
+    ? placements
+    : ['random']
+  const concurrent: Step[] = (['insert', 'replace', 'remove'] as const).map(
+    (method) => ({ method, placement: 'head', remote: 'concurrent' })
+  )
+  const buildCycle = (methods: readonly Method[]): Step[] => [
+    ...locations.flatMap((placement) =>
+      methods.map((method) => ({ method, placement }))
+    ),
+    { method: 'insert', placement: 'random', remote: 'sequential' },
+    { method: 'replace', placement: 'random', remote: 'sequential' },
+    { method: 'remove', placement: 'random', remote: 'sequential' },
+    ...concurrent,
   ]
-
-  const down: Step[] = [
-    { method: 'remove', placement: 'head' },
-    { method: 'remove', placement: 'random' },
-    { method: 'remove', placement: 'tail' },
-    { method: 'insert', placement: 'random' },
-    { method: 'replace', placement: 'random' },
-    ...placements.map((placement): Step => ({ method: 'frame', placement })),
-    { method: 'remove', placement: 'random', remote: true },
-    { method: 'insert', placement: 'random', remote: true },
-    { method: 'replace', placement: 'random', remote: true },
-  ]
+  const up: Step[] =
+    config.mode === 'value'
+      ? [
+          { method: 'insert', placement: 'random' },
+          { method: 'replace', placement: 'random' },
+          { method: 'remove', placement: 'random' },
+          { method: 'insert', placement: 'random' },
+          { method: 'replace', placement: 'random', remote: 'sequential' },
+          { method: 'remove', placement: 'random', remote: 'sequential' },
+          { method: 'insert', placement: 'random', remote: 'sequential' },
+          ...concurrent,
+          { method: 'insert', placement: 'random' },
+          { method: 'frame', placement: 'random' },
+        ]
+      : buildCycle(['insert', 'insert', 'insert', 'replace', 'frame', 'remove'])
+  const down = buildCycle(['insert', 'replace', 'frame', 'remove', 'remove'])
   let direction: 'up' | 'down' = 'up'
+
+  function receive(
+    method: Exclude<Method, 'frame'>,
+    packets: unknown[],
+    concurrent: boolean
+  ): void {
+    assert(packets.length > 0, 'Remote edit did not produce Gossip')
+    for (const packet of packets) {
+      const result = measure(() => state.apply(packet))
+      add(metrics, 'apply.average', result.nanoseconds)
+      add(
+        metrics,
+        `apply.${method}${concurrent ? '.concurrent' : ''}`,
+        result.nanoseconds
+      )
+      if (concurrent) add(metrics, 'apply.concurrent', result.nanoseconds)
+      observe(packet)
+    }
+  }
 
   function read(placement: Placement, phase = direction): void {
     if (model.indexed && !model.count) return
     const at = model.target('frame', placement)
     const result = measure(() => benchmark.frame(state, at))
     add(metrics, 'frame', result.nanoseconds)
-    trace?.read(phase, model.retainedCount, result.nanoseconds)
+    trace?.read(phase, entryCount(), result.nanoseconds)
     if (model.indexed) add(metrics, `frame.${placement}`, result.nanoseconds)
     assert.equal(result.result, model.value(at))
   }
 
   function edit(step: Step): void {
-    const { method, remote } = step
-    const placement =
-      direction === 'up' && !remote && method === 'remove'
-        ? placements[cycle % placements.length]
-        : step.placement
+    const { method, remote, placement } = step
     if (method === 'frame') {
       read(placement)
       return
     }
-    const at = model.target(method, placement, direction)
+    const at =
+      remote === 'concurrent' &&
+      config.mode !== 'map' &&
+      config.mode !== 'value'
+        ? 0
+        : model.target(method, placement, direction)
     const present = model.value(at) !== undefined
-    if (method !== 'insert' && !present) return
+    if (
+      !present &&
+      (method === 'remove' || (method === 'replace' && config.mode !== 'tuple'))
+    )
+      return
     const previousBytes = gossip.cuesBytes
     const previousMessages = gossip.messages
     let localNanoseconds: number | undefined
@@ -144,18 +181,11 @@ function workload(
     const before = getCausalEntryAmount()
     const author = remote ? peer : state
     const operation = () => benchmark[method](author, at, next)
-    if (remote) {
+    if (remote === 'sequential') {
       operation()
-      const packets = watch(peer).outgoing.splice(0)
-      assert(packets.length > 0, 'Remote edit did not produce Gossip')
-      for (const packet of packets) {
-        const result = measure(() => state.apply(packet))
-        add(metrics, 'apply', result.nanoseconds)
-        add(metrics, `apply.${method}`, result.nanoseconds)
-        observe(packet)
-      }
+      receive(method, watch(peer).outgoing.splice(0), false)
     } else {
-      const result = measure(operation)
+      const result = measure(() => benchmark[method](state, at, next))
       add(metrics, method, result.nanoseconds)
       localNanoseconds = result.nanoseconds
       if (model.indexed)
@@ -164,10 +194,18 @@ function workload(
     const extended = method === 'insert' && getCausalEntryAmount() === before
     model.change(method, at, next, extended)
     ++edits
-    synchronize(state, peer, observe)
-    const retained = model.retainedCount
     if (localNanoseconds !== undefined)
-      trace?.edit(direction, retained, localNanoseconds)
+      trace?.edit(direction, entryCount(), localNanoseconds)
+    if (remote === 'concurrent') {
+      // Both edits precede delivery. Equal payloads keep the expected content
+      // independent of the Session winner at the shared position.
+      operation()
+      receive(method, watch(peer).outgoing.splice(0), true)
+      if (method !== 'remove') model.change('insert', at, next, false, true)
+      ++edits
+    }
+    synchronize(state, peer, observe)
+    const retained = entryCount()
     trace?.gossip(
       direction,
       retained,
@@ -191,11 +229,20 @@ function workload(
     run: number,
     phase: 'up' | 'down',
     targetEntries: number,
-    intervalStartEntries: number
+    intervalStartEntries: number,
+    baseline = false
   ): Checkpoint {
-    assert.equal(model.retainedCount, targetEntries)
+    if (config.mode === 'value') assert(getCausalEntryAmount() >= targetEntries)
+    else assert.equal(model.retainedCount, targetEntries)
     for (const placement of model.indexed ? placements : (['random'] as const))
       read(placement, phase)
+    if (run > 0 && !baseline)
+      for (const [name, metric] of Object.entries(metrics))
+        if (metric)
+          assert(
+            metric.count > 0,
+            `Missing lifecycle measurement: ${config.mode}/${phase}/${targetEntries}/${name}`
+          )
     const beforeEntries = getCausalEntryAmount()
     const beforeFrames = state.length
     const beforeMemory = measureRuntimeMemory(config.mode === 'text')
@@ -220,7 +267,22 @@ function workload(
     const afterEntries = getCausalEntryAmount()
     const retained = sequenceCounts(sequence.result[1]).retainedInsertionCount
     assert.equal(afterEntries, retained)
-    assert.equal(afterEntries, targetEntries)
+    assert.equal(afterEntries, model.retainedCount)
+    // Merge imports the full compacted snapshot into an empty matching Projection.
+    const receiver = new PeerProjection(configuration(2, emptySequence))
+    let merged: ReturnType<typeof measure>
+    try {
+      watch(receiver)
+      merged = measure(() => receiver.merge(sequence.result))
+      model.verify(
+        receiver,
+        receiver.footage(),
+        benchmark.readAttachments ? receiver.attachments() : undefined
+      )
+      assertAccepted(receiver)
+    } finally {
+      receiver.destroy()
+    }
     peer = new PeerProjection(configuration(2, sequence.result))
     watch(state)
     watch(peer)
@@ -228,6 +290,7 @@ function workload(
     synchronize(state, peer)
     const point: Checkpoint = {
       run,
+      ...(baseline ? { baseline: true as const } : {}),
       phase,
       targetEntries,
       intervalStartEntries,
@@ -249,6 +312,7 @@ function workload(
         visibleFrames: afterFrames,
         memory: afterMemory,
         project: timing(projected.nanoseconds),
+        merge: timing(merged.nanoseconds),
         footage: timing(afterFootage.nanoseconds),
         attachments: afterAttachments
           ? timing(afterAttachments.nanoseconds)
@@ -262,6 +326,7 @@ function workload(
     metrics = counters(model.indexed)
     gossip = emptyGossip()
     edits = 0
+    ordinal = 0
     return point
   }
 
@@ -270,18 +335,29 @@ function workload(
     get retainedCount() {
       return model.retainedCount
     },
-    step(phase: 'up' | 'down' = 'up', filling = false) {
+    get causalEntries() {
+      return entryCount()
+    },
+    get cycleComplete() {
+      return (
+        ordinal > 0 &&
+        ordinal % (direction === 'up' ? up.length : down.length) === 0
+      )
+    },
+    step(phase: 'up' | 'down' = 'up', correction?: 'insert' | 'remove') {
       if (phase !== direction) {
         direction = phase
-        ordinal = cycle = 0
+        ordinal = 0
       }
       const steps = phase === 'up' ? up : down
       edit(
-        filling
-          ? { method: 'insert', placement: 'random' }
+        correction
+          ? {
+              method: correction,
+              placement: config.mode === 'tuple' ? 'random' : 'head',
+            }
           : steps[ordinal++ % steps.length]
       )
-      if (ordinal && ordinal % steps.length === 0) ++cycle
     },
     checkpoint,
     close() {
@@ -294,7 +370,7 @@ function workload(
 export async function runLifecycle(
   benchmark: Benchmark,
   config: Config
-): Promise<void> {
+): Promise<Report> {
   assert.equal(benchmark.mode, config.mode)
   const checkpoints: Report['checkpoints'] = []
   const trace = new EditingTrace()
@@ -307,7 +383,7 @@ export async function runLifecycle(
         for (let step = 0; step < warmup.stepsPerCycle; ++step) warmup.step()
         // Warm the same checkpoint reads and hydration path as the measured run.
         if (cycle % 8 === 0 || cycle + 1 === config.warmupCycles)
-          warmup.checkpoint(0, 'up', warmup.retainedCount, 0)
+          warmup.checkpoint(0, 'up', warmup.causalEntries, 0)
       }
     } finally {
       warmup.close()
@@ -319,80 +395,81 @@ export async function runLifecycle(
       trace
     )
     try {
+      current.step('up', 'insert')
+      checkpoints.push(current.checkpoint(run, 'up', 1, 0, true))
       const stages = [
-        ...config.checkpoints.map((target) => ({
-          phase: 'up' as const,
-          target,
-        })),
         ...config.checkpoints
-          .slice(0, -1)
-          .reverse()
-          .map((target) => ({ phase: 'down' as const, target })),
+          .filter((target) => target > 1)
+          .map((target) => ({
+            phase: 'up' as const,
+            target,
+          })),
+        ...(config.mode === 'value'
+          ? []
+          : config.checkpoints
+              .slice(0, -1)
+              .reverse()
+              .map((target) => ({ phase: 'down' as const, target }))),
       ]
       for (const { phase, target } of stages) {
-        if (target > (benchmark.maxCompactedEntries ?? Infinity)) {
-          checkpoints.push({
-            run,
-            phase,
-            targetEntries: target,
-            unavailable:
-              'A causally synchronized Value compacts to at most one entry.',
-          })
-          continue
-        }
         const start = getCausalEntryAmount()
         let attempts = 0
-        let stalled = 0
-        while (current.retainedCount !== target) {
-          const before = current.retainedCount
-          // A fixed register removal can clear many candidates at once. Refill
-          // the resulting gap through real insertions; no snapshot is fabricated.
-          const filling =
-            (phase === 'down' && before < target) ||
-            (benchmark.fixed &&
-              phase === 'up' &&
-              attempts >= current.stepsPerCycle)
-          current.step(phase, filling)
-          const after = current.retainedCount
-          stalled = after !== before ? 0 : stalled + 1
-          assert(
-            stalled < 1000,
-            'Workload stopped changing retained causal entries'
-          )
+        let reached = false
+        const advance = (correction?: 'insert' | 'remove') => {
           assert(
             ++attempts < Math.max(start, target, 1) * 100 + 10000,
-            'Lifecycle target was not reached'
+            `Lifecycle target was not reached: ${config.mode}/${phase}/${target}`
           )
+          current.step(phase, correction)
         }
-        checkpoints.push(current.checkpoint(run, phase, target, start))
+        // Sample every case before correcting the compacted count to the exact target.
+        do {
+          advance()
+          reached ||=
+            config.mode === 'value'
+              ? current.causalEntries >= target && current.retainedCount > 0
+              : benchmark.fixed ||
+                (phase === 'up'
+                  ? current.retainedCount >= target
+                  : current.retainedCount <= target)
+        } while (!current.cycleComplete || !reached)
+        if (config.mode !== 'value')
+          while (current.retainedCount !== target)
+            advance(current.retainedCount < target ? 'insert' : 'remove')
+        const point = current.checkpoint(run, phase, target, start)
+        checkpoints.push(point)
+        console.log(
+          `${config.mode}: run ${run}/${config.runs}, ${phase} ${target}, ${point.before.causalEntries} -> ${point.after.causalEntries} causal entries`
+        )
       }
     } finally {
       current.close()
     }
   }
   const environment = `Node.js ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`
-  await writeReport(
-    {
-      ...runSource(),
-      schemaVersion: 3,
-      suite: 'lifecycle',
-      seed: config.seed,
-      warmupCycles: config.warmupCycles,
-      mode: config.mode,
-      scaleUnit: 'compacted-causal-entries',
-      runs: config.runs,
-      environment,
-      settings: {
-        applicationValidation: false,
-        attachments: false,
-        batchFor: null,
-        acknowledgedCompaction: true,
-        checkpointRecreation: true,
-        tupleCapacity: benchmark.maxLength ?? null,
-      },
-      checkpoints,
+  const report: Report = {
+    ...runSource(),
+    schemaVersion: 3,
+    suite: 'lifecycle',
+    seed: config.seed,
+    warmupCycles: config.warmupCycles,
+    mode: config.mode,
+    scaleUnit:
+      config.mode === 'value'
+        ? 'live-causal-entries'
+        : 'compacted-causal-entries',
+    runs: config.runs,
+    environment,
+    settings: {
+      applicationValidation: false,
+      attachments: false,
+      batchFor: null,
+      acknowledgedCompaction: true,
+      checkpointRecreation: true,
+      tupleCapacity: benchmark.maxLength ?? null,
     },
-    config.output,
-    trace
-  )
+    checkpoints,
+  }
+  await writeReport(report, config.output, trace)
+  return report
 }

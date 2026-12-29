@@ -116,11 +116,16 @@ function editingSummary(
       for (const [phase, retained, ...totals] of parseEditing(
         traces[index],
         report.generatedAt
-      ))
+      )) {
+        if (report.scaleUnit === 'live-causal-entries' && retained !== 1)
+          continue
         add(phase, retained, totals)
+      }
     } else {
       for (const point of report.checkpoints) {
         if ('unavailable' in point) continue
+        if (report.scaleUnit === 'live-causal-entries' && !point.baseline)
+          continue
         const edits = ['insert', 'remove', 'replace'].map(
           (name) => point.hotpaths[name]!
         )
@@ -168,7 +173,10 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
   for (const report of reports) {
     if (
       report.schemaVersion !== 3 ||
-      report.scaleUnit !== 'compacted-causal-entries'
+      !(
+        report.scaleUnit === 'compacted-causal-entries' ||
+        (report.mode === 'value' && report.scaleUnit === 'live-causal-entries')
+      )
     )
       throw new Error(`Unsupported lifecycle format: ${report.mode}`)
     const seen = new Set<string>()
@@ -179,6 +187,9 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
         throw new Error(`Duplicate lifecycle sample: ${report.mode}/${sample}`)
       seen.add(sample)
       if ('unavailable' in point) continue
+      // Value's initial entry is comparable. Its growing uncompacted history is not.
+      if (report.scaleUnit === 'live-causal-entries' && !point.baseline)
+        continue
       if (
         point.after.causalEntries !== point.targetEntries ||
         point.snapshot.causalEntries !== point.targetEntries

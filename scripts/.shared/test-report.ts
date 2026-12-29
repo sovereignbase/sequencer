@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { format, resolveConfig } from 'prettier'
 import vitest_config from '../../vitest.config.ts'
-import { render_report } from './test-report-page.ts'
 import { sourceLine, type RunSource } from './run-source.ts'
 import { developmentBadges, replaceBadges } from './readme-badges.ts'
 import {
@@ -39,7 +38,6 @@ interface VitestReport extends Partial<RunSource> {
   numFailedTests: number
   numPendingTests: number
   numTodoTests: number
-  success?: boolean
 }
 
 /** Coverage metrics in the order used by the README. */
@@ -66,7 +64,6 @@ const reportRoot = new URL(`../../${reportDirectory}/`, import.meta.url)
 export const paths = {
   html: fileURLToPath(new URL('index.html', reportRoot)),
   vitestHtml: fileURLToPath(new URL('vitest/index.html', reportRoot)),
-  coverageHtml: fileURLToPath(new URL('coverage/index.html', reportRoot)),
   readme: fileURLToPath(new URL('../../README.md', import.meta.url)),
   vitest: fileURLToPath(new URL('vitest-results.json', reportRoot)),
   coverage: fileURLToPath(
@@ -105,39 +102,32 @@ function runtime_counts(result?: RuntimeResult): string {
   return `${result.passed}/${result.passed + result.failed + result.skipped}${count_suffix(result)}${result.reason ? ` — ${result.reason}` : ''}`
 }
 
-/**
- * Replaces one README section while preserving all surrounding content.
- * @param source Complete README text.
- * @param heading Existing level-three heading identifying the section.
- * @param body Current verification results.
- * @returns README text with only the selected section replaced.
- * @throws Error if the expected section is absent.
- */
-function replace_section(
-  source: string,
-  heading: string,
-  body: string
-): string {
+/** Replaces one generated block while preserving surrounding README content. */
+function replace_block(source: string, id: string, body: string): string {
+  const begin = `<!-- BEGIN GENERATED:${id} -->`
+  const end = `<!-- END GENERATED:${id} -->`
+  const start = source.indexOf(begin)
+  const stop = source.indexOf(end)
+  if (
+    start < 0 ||
+    stop < start ||
+    source.indexOf(begin, start + begin.length) >= 0 ||
+    source.indexOf(end, stop + end.length) >= 0
+  )
+    throw new Error(`Missing or duplicate README result block: ${id}`)
   const newline = source.includes('\r\n') ? '\r\n' : '\n'
-  const title = `### ${heading}${newline}`
-  const start = source.indexOf(title)
-  if (start < 0) throw new Error(`Missing README section: ${heading}`)
-  const body_start = start + title.length
-  const next = /\r?\n#{1,3} /.exec(source.slice(body_start))
-  const end = next
-    ? body_start + next.index + next[0].indexOf('#')
-    : source.length
   return (
-    source.slice(0, body_start) +
-    newline +
-    body.replaceAll('\n', newline) +
+    source.slice(0, start + begin.length) +
     newline +
     newline +
-    source.slice(end)
+    body.replaceAll('\n', newline).trimEnd() +
+    newline +
+    newline +
+    source.slice(stop)
   )
 }
 
-/** Refreshes the README and HTML overview from the same runner results. */
+/** Refreshes README statistics and the redirect to the generated Vitest report. */
 export async function update_reports(): Promise<void> {
   const vitest = read_report<VitestReport>(paths.vitest)
   const compatibility = read_report<CompatibilityReport>(paths.compatibility)
@@ -166,11 +156,14 @@ export async function update_reports(): Promise<void> {
     : 'Coverage was not collected in the latest Vitest run.'
 
   const behavior = [
-    ...(vitest?.generatedAt ? [sourceLine(vitest), ''] : []),
+    '### Behaviour guaranteed by excessive tests',
+    '',
     `The latest verification passed ${vitest_counts.passed} Vitest tests${count_suffix(vitest_counts)} and ${compatibility_counts.passed} compatibility checks${count_suffix(compatibility_counts)}.`,
     coverage_text,
     'See the [test suites](test/README.md) and',
     '[automated test report](https://sovereignbase.dev/sequencer/tests/).',
+    '',
+    ...(vitest?.generatedAt ? [sourceLine(vitest, 'npm run test')] : []),
   ].join('\n')
   const runtime_text = [
     '### Works in all runtimes that support WASM and JavaScript 🔀',
@@ -208,11 +201,14 @@ export async function update_reports(): Promise<void> {
     '<br>',
     '<sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>',
   ].join('\n')
-  const markdown = await format(runtime_text, {
+  const options = {
     ...(await resolveConfig(paths.readme)),
     parser: 'markdown',
-    endOfLine: 'lf',
-  })
+    endOfLine: 'lf' as const,
+  }
+  const [behavior_markdown, runtime_markdown] = await Promise.all(
+    [behavior, runtime_text].map((text) => format(text, options))
+  )
   const pkg = JSON.parse(
     readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
   )
@@ -225,85 +221,30 @@ export async function update_reports(): Promise<void> {
     }).trim() ||
     'master'
   const original = readFileSync(paths.readme, 'utf8')
-  const with_behavior = replaceBadges(
-    replace_section(
-      original,
-      'Behaviour guaranteed by excessive tests',
-      behavior
+  const updated = replaceBadges(
+    replace_block(
+      replace_block(original, 'test', behavior_markdown),
+      'test:compatibility',
+      runtime_markdown
     ),
     developmentBadges(pkg, branch)
   )
-  const begin = '<!-- BEGIN GENERATED:test:compatibility -->'
-  const end = '<!-- END GENERATED:test:compatibility -->'
-  const start = with_behavior.indexOf(begin)
-  const stop = with_behavior.indexOf(end)
-  if (
-    start < 0 ||
-    stop < start ||
-    with_behavior.indexOf(begin, start + begin.length) >= 0 ||
-    with_behavior.indexOf(end, stop + end.length) >= 0
-  )
-    throw new Error('Missing or duplicate README compatibility block')
-  const newline = original.includes('\r\n') ? '\r\n' : '\n'
-  const updated =
-    with_behavior.slice(0, start + begin.length) +
-    newline +
-    newline +
-    markdown.replaceAll('\n', newline) +
-    newline +
-    with_behavior.slice(stop)
   if (testBuild === 'production' && updated !== original)
     writeFileSync(paths.readme, updated)
 
-  const html = render_report({
-    build: testBuild,
-    builds: read_report<{ results: { build: string; status: number }[] }>(
-      fileURLToPath(new URL('../../docs/tests/builds.json', import.meta.url))
-    )?.results.map((result) => ({
-      name: result.build,
-      status: result.status ? 'failed' : 'passed',
-    })),
-    vitest: vitest
-      ? { ...vitest_counts, success: vitest.success !== false }
-      : undefined,
-    compatibility: compatibility ? compatibility_counts : undefined,
-    coverage: coverage
-      ? {
-          metrics: Object.fromEntries(
-            metrics.map((metric) => [metric, coverage[metric].pct])
-          ),
-          met: !!met,
-        }
-      : undefined,
-    runtimes: runtimes.map(([name, label]) => ({
-      name: label,
-      ...compatibility?.runtimes[name],
-      status: compatibility?.runtimes[name]?.status ?? 'skipped',
-    })),
-    links: [
-      ...(testBuild === 'production' &&
-      existsSync(new URL('sanitizers/index.html', reportRoot))
-        ? [{ label: 'Sanitizer verification', href: './sanitizers/index.html' }]
-        : []),
-      ...(vitest && existsSync(paths.vitestHtml)
-        ? [{ label: 'Vitest report', href: './vitest/index.html' }]
-        : []),
-      ...(coverage && existsSync(paths.coverageHtml)
-        ? [{ label: 'V8 coverage', href: './coverage/index.html' }]
-        : []),
-      ...(vitest
-        ? [{ label: 'Vitest results JSON', href: './vitest-results.json' }]
-        : []),
-      ...(compatibility
-        ? [
-            {
-              label: 'Compatibility results JSON',
-              href: './compatibility-results.json',
-            },
-          ]
-        : []),
-    ],
-  })
   mkdirSync(dirname(paths.html), { recursive: true })
-  writeFileSync(paths.html, html)
+  writeFileSync(
+    paths.html,
+    `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0; url=./vitest/#/" />
+    <title>Vitest report</title>
+    <script>location.replace('./vitest/#/')</script>
+  </head>
+  <body><a href="./vitest/#/">Vitest report</a></body>
+</html>
+`
+  )
 }

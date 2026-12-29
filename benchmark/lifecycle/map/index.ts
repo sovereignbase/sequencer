@@ -18,6 +18,8 @@ function createModel(random: Random): Model {
   const values = new Map<number, number>()
   const keys: number[] = []
   const positions = new Map<number, number>()
+  const versions = new Map<number, number>()
+  let retained = 0
   let nextKey = 0
   return {
     indexed: false,
@@ -25,7 +27,7 @@ function createModel(random: Random): Model {
       return keys.length
     },
     get retainedCount() {
-      return keys.length
+      return retained
     },
     insertionValue(_at, serial) {
       return serial
@@ -38,8 +40,11 @@ function createModel(random: Random): Model {
     value(at) {
       return values.get(at!)
     },
-    change(method, at, value) {
+    change(method, at, value, _extended, concurrent = false) {
+      const previous = versions.get(at!) ?? 0
       if (method === 'remove') {
+        retained -= previous
+        versions.delete(at!)
         const index = positions.get(at!)!
         const last = keys.pop()!
         if (index < keys.length) {
@@ -49,6 +54,9 @@ function createModel(random: Random): Model {
         positions.delete(at!)
         values.delete(at!)
       } else {
+        const next = concurrent ? previous + 1 : 1
+        retained += next - previous
+        versions.set(at!, next)
         if (!values.has(at!)) {
           positions.set(at!, keys.length)
           keys.push(at!)

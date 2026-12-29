@@ -34,13 +34,20 @@ export function orderedModel(
         : serial
     },
     target(method: Method, placement: Placement, phase) {
-      if (mode === 'tuple' && method === 'remove' && phase === 'down') {
+      if (
+        mode === 'tuple' &&
+        method === 'remove' &&
+        (phase === 'down' || placement === 'random')
+      ) {
         const occupied: number[] = []
         for (let at = 0; at < capacity; ++at)
           if (values[at] !== undefined) occupied.push(at)
         if (!occupied.length) return 0
         if (placement === 'head') return occupied[0]
         if (placement === 'tail') return occupied.at(-1)!
+        if (placement === 'middle')
+          return occupied[Math.floor(occupied.length / 2)]
+        if (placement === 'sameIndex') return Math.min(7, capacity - 1)
         return occupied[random.integer(occupied.length)]
       }
       const extent =

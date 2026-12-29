@@ -18,7 +18,7 @@ Each build compiles the package, typechecks, applies the same 100% coverage
 thresholds and runs all runtime compatibility checks even if Vitest fails.
 See [the two build runners](.runWith/README.md) for individual commands, fatal
 sanitizer checks and separate reports. README statistics and Codecov use production
-coverage; the [HTML overview](../docs/tests/index.html) shows both build statuses.
+coverage. The [Vitest report](../docs/tests/) opens the generated test results.
 
 ## Convergence contracts
 

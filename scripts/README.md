@@ -25,9 +25,9 @@ the commit-msg hook enforces Conventional Commits through commitlint.
 `npm test` uses [the two build runners](../test/.runWith/README.md) to verify
 production and combined ASan/LSan/UBSan builds. Each uses
 [run-tests.ts](run-tests.ts) to run Vitest and compatibility
-verification before updating the README's test and runtime sections and
-`docs/tests/index.html`. The HTML overview uses the same JSON results and links
-to the Vitest report in `docs/tests/vitest` and coverage in `docs/tests/coverage`.
+verification before updating the README's generated test and runtime blocks.
+`docs/tests/index.html` redirects directly to the Vitest report in
+`docs/tests/vitest`.
 Compatibility
 runs even when coverage thresholds fail. Individual test commands update their
 own results; a run without coverage removes the previous coverage summary.
@@ -36,9 +36,8 @@ test counts and each runtime's passed, failed, or skipped state. The README's
 `test:compatibility` block shows passed/total counts per runtime and the producing
 local or CI run.
 
-The overview template is [.shared/test-report.html](.shared/test-report.html).
-Missing suites appear as unexecuted; runs without coverage do not display old
-coverage values. Reports refresh even when verification fails.
+Runs without coverage do not display old coverage values. Reports refresh even
+when verification fails.
 
 CI runs `npm test` and `npm run bench:all`. Each run
 uploads the generated README, test reports and benchmark reports as an artifact,

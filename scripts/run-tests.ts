@@ -1,4 +1,4 @@
-/** Runs verification and refreshes README and HTML results even when checks fail. */
+/** Runs verification and refreshes README statistics even when checks fail. */
 import { spawnSync } from 'node:child_process'
 import {
   existsSync,

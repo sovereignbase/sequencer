@@ -208,12 +208,7 @@ export function renderRates(report: Report): string {
     ]
     if (!targets.length) continue
     lines.push(
-      '<table>',
-      '  <tr>',
-      `    <td width="100%"><h4>${phase === 'up' ? 'Scale up (Hz)' : 'Scale down (Hz)'}</h4></td>`,
-      '    <td nowrap><a href="#table-of-contents">↑ Back to contents</a></td>',
-      '  </tr>',
-      '</table>',
+      `#### ${phase === 'up' ? 'Scale up (Hz)' : 'Scale down (Hz)'} <a href="#table-of-contents"><img align="right" src="./assets/back-to-contents.svg" alt="↑ Back to contents"></a>`,
       '',
       `| Method | ${targets.map(power).join(' | ')} |`,
       `| :--- | ${targets.map(() => '---:').join(' | ')} |`

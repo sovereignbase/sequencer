@@ -1,3 +1,8 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
 /** Package identity shared by development and release badges. */
 export type PackageIdentity = { name: string; version: string; license: string }
 
@@ -22,9 +27,10 @@ export function developmentBadges(
 ): string {
   const ref = encodeURIComponent(branch)
   return [
-    `[![npm](https://img.shields.io/npm/v/${pkg.name})](https://www.npmjs.com/package/${pkg.name})`,
+    `[![NPM](https://img.shields.io/npm/v/${pkg.name})](https://www.npmjs.com/package/${pkg.name})`,
     `[![JSR](https://jsr.io/badges/${pkg.name})](https://jsr.io/${pkg.name})`,
-    `[![CI](${github}/actions/workflows/ci.yaml/badge.svg?branch=${ref})](${github}/actions/workflows/ci.yaml?query=branch%3A${ref})`,
+    `[![Repository](https://img.shields.io/github/stars/${repository})](${github})`,
+    `[![CI status](${github}/actions/workflows/ci.yaml/badge.svg?branch=${ref})](${github}/actions/workflows/ci.yaml?query=branch%3A${ref})`,
     `[![Coverage](https://codecov.io/gh/${repository}/branch/${ref}/graph/badge.svg)](https://app.codecov.io/gh/${repository}/tree/${ref})`,
     badge('License', pkg.license, 'blue', `${github}/blob/${ref}/LICENSE`),
   ].join('\n')
@@ -93,3 +99,30 @@ export function replaceBadges(readme: string, badges: string): string {
     readme.slice(stop)
   )
 }
+
+/** Updates development badges without changing other README sections. */
+function main(): void {
+  const root = new URL('../../', import.meta.url)
+  const path = new URL('README.md', root)
+  const pkg: PackageIdentity = JSON.parse(
+    readFileSync(new URL('package.json', root), 'utf8')
+  )
+  const branch =
+    process.env.GITHUB_HEAD_REF ||
+    process.env.GITHUB_REF_NAME ||
+    execFileSync('git', ['branch', '--show-current'], {
+      cwd: fileURLToPath(root),
+      encoding: 'utf8',
+    }).trim() ||
+    'master'
+  const original = readFileSync(path, 'utf8')
+  const updated = replaceBadges(original, developmentBadges(pkg, branch))
+  if (updated !== original) writeFileSync(path, updated)
+  console.log('README badges updated.')
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+)
+  main()

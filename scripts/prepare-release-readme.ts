@@ -6,7 +6,7 @@ import {
   releaseBadges,
   replaceBadges,
   type PackageIdentity,
-} from './.shared/readme-badges.ts'
+} from './updaters/readme-badges.ts'
 import { runSource } from './.shared/run-source.ts'
 
 const directory = process.argv[2]

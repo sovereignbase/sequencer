@@ -3,12 +3,13 @@
 Node executes these TypeScript files directly. `npm run typecheck` checks them
 alongside the tests and benchmarks.
 
-| Command                    | Script                                 | Purpose                                                                                                                                               |
-| -------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build:c++`        | [build-wasm.ts](build-wasm.ts)         | Builds the `wasm-release` CMake preset, installs the module and declarations into `src/typescript/wasm/raw`, and restores synchronous initialization. |
-| `npm run docs:c++`         | [build-cpp-docs.ts](build-cpp-docs.ts) | Extracts Doxygen XML and renders the C++ API in `docs/c++` with Breathe and Sphinx. Documentation warnings fail the build.                            |
-| `npm run format:c++`       | [format-cpp.ts](format-cpp.ts)         | Formats C++ source files and headers in place using `.clang-format`.                                                                                  |
-| `npm run format:check:c++` | [format-cpp.ts](format-cpp.ts)         | Checks C++ formatting without changing files; differences fail with clang-format's exit status.                                                       |
+| Command                    | Script                                                 | Purpose                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run badges`           | [updaters/readme-badges.ts](updaters/readme-badges.ts) | Updates the README badge block for the current branch.                                                                                                |
+| `npm run build:c++`        | [build-wasm.ts](build-wasm.ts)                         | Builds the `wasm-release` CMake preset, installs the module and declarations into `src/typescript/wasm/raw`, and restores synchronous initialization. |
+| `npm run docs:c++`         | [build-cpp-docs.ts](build-cpp-docs.ts)                 | Extracts Doxygen XML and renders the C++ API in `docs/c++` with Breathe and Sphinx. Documentation warnings fail the build.                            |
+| `npm run format:c++`       | [format-cpp.ts](format-cpp.ts)                         | Formats C++ source files and headers in place using `.clang-format`.                                                                                  |
+| `npm run format:check:c++` | [format-cpp.ts](format-cpp.ts)                         | Checks C++ formatting without changing files; differences fail with clang-format's exit status.                                                       |
 
 Configure the WASM build with `npm run configure:wasm` before its first build.
 It requires an active Emscripten SDK, CMake, and Ninja. Documentation requires

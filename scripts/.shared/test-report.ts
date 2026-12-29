@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process'
 import { format, resolveConfig } from 'prettier'
 import vitest_config from '../../vitest.config.ts'
 import { sourceLine, type RunSource } from './run-source.ts'
-import { developmentBadges, replaceBadges } from './readme-badges.ts'
+import { developmentBadges, replaceBadges } from '../updaters/readme-badges.ts'
 import {
   reportDirectory,
   testBuild,

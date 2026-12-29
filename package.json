@@ -39,6 +39,7 @@
   ],
   "sideEffects": false,
   "scripts": {
+    "badges": "node scripts/updaters/readme-badges.ts",
     "configure:wasm": "emcmake cmake --preset wasm-release",
     "build": "npm run build:c++ && npm run build:ts",
     "build:ts": "tsdown",

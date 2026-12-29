@@ -72,8 +72,22 @@ try {
   if (suite !== 'compatibility') recordSource(paths.vitest)
   if (suite !== 'vitest') recordSource(paths.compatibility)
   update_reports()
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  const branch = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || execFileSync('git', ['branch', '--show-current'], { cwd: root, encoding: 'utf8' }).trim()
-  writeFileSync(paths.readme, replaceBadges(readFileSync(paths.readme, 'utf8'), developmentBadges(pkg, branch)))
+  const pkg = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+  )
+  const branch =
+    process.env.GITHUB_HEAD_REF ||
+    process.env.GITHUB_REF_NAME ||
+    execFileSync('git', ['branch', '--show-current'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim()
+  writeFileSync(
+    paths.readme,
+    replaceBadges(
+      readFileSync(paths.readme, 'utf8'),
+      developmentBadges(pkg, branch)
+    )
+  )
 }
 process.exitCode = status

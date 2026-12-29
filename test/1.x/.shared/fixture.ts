@@ -13,5 +13,10 @@ export type Fixture = {
   gossip: Artifact
   expected: State
   replay: { stage: string; end: number; expected: State; retire?: number }[]
-  snapshots: (Artifact & { stage: string; stringEncoded: boolean; binaryEncoded: boolean; expected: State })[]
+  snapshots: (Artifact & {
+    stage: string
+    stringEncoded: boolean
+    binaryEncoded: boolean
+    expected: State
+  })[]
 }

@@ -12,7 +12,10 @@ export function project(
     4,
     sequence,
     options.mode.startsWith('tuple')
-      ? { enabled: true, ...(options.mode === 'tuple-fixed' ? { maxLength: 8 } : {}) }
+      ? {
+          enabled: true,
+          ...(options.mode === 'tuple-fixed' ? { maxLength: 8 } : {}),
+        }
       : undefined,
     stringFootage,
     options.attachments
@@ -20,7 +23,10 @@ export function project(
 }
 
 /** Visible content and attachments must survive transport without changing. */
-export function state(projection: Projection<unknown, string>, options: Options): State {
+export function state(
+  projection: Projection<unknown, string>,
+  options: Options
+): State {
   return {
     length: projection.length(),
     values: projection.values(undefined, undefined, options.mode === 'text'),

@@ -14,18 +14,43 @@ const verifiedCommit = process.env.GITHUB_SHA
 const run = process.env.GITHUB_RUN_ID
 assert.match(verifiedCommit ?? '', /^[a-f0-9]{40}$/)
 assert.match(run ?? '', /^\d+$/)
-const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
-assert.equal(git('describe', '--tags', '--exact-match', 'HEAD'), `v${pkg.version}`)
+const git = (...args: string[]) =>
+  execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+assert.equal(
+  git('describe', '--tags', '--exact-match', 'HEAD'),
+  `v${pkg.version}`
+)
 // CI may have committed only reports between verification and release tagging.
-const changes = git('diff', '--name-only', verifiedCommit!, 'HEAD').split('\n').filter(Boolean)
-assert(changes.every(path => path === 'README.md' || path.startsWith('docs/tests/') || path.startsWith('benchmark/.results/')), 'Release source differs from the verified source')
-const coverage = JSON.parse(readFileSync(new URL('.verification/docs/tests/coverage/coverage-summary.json', root), 'utf8')).total
+const changes = git('diff', '--name-only', verifiedCommit!, 'HEAD')
+  .split('\n')
+  .filter(Boolean)
+assert(
+  changes.every(
+    (path) =>
+      path === 'README.md' ||
+      path.startsWith('docs/tests/') ||
+      path.startsWith('benchmark/.results/')
+  ),
+  'Release source differs from the verified source'
+)
+const coverage = JSON.parse(
+  readFileSync(
+    new URL('.verification/docs/tests/coverage/coverage-summary.json', root),
+    'utf8'
+  )
+).total
 const pct = coverage.lines.pct
 assert(typeof pct === 'number' && pct >= 0 && pct <= 100)
 const readme = readFileSync(new URL('.verification/README.md', root), 'utf8')
-writeFileSync(new URL('README.md', root), replaceBadges(readme, releaseBadges(pkg, {
-  commit: git('rev-parse', 'HEAD'),
-  verifiedCommit: verifiedCommit!,
-  run: `https://github.com/sovereignbase/sequencer/actions/runs/${run}`,
-  coverage: pct,
-})))
+writeFileSync(
+  new URL('README.md', root),
+  replaceBadges(
+    readme,
+    releaseBadges(pkg, {
+      commit: git('rev-parse', 'HEAD'),
+      verifiedCommit: verifiedCommit!,
+      run: `https://github.com/sovereignbase/sequencer/actions/runs/${run}`,
+      coverage: pct,
+    })
+  )
+)

@@ -24,9 +24,17 @@ type Fixture = {
   name: string
   options: Options
   initialSequence: unknown
-  steps: ({ gossip: unknown; expected: State } | { retire: number; expected: State })[]
+  steps: (
+    { gossip: unknown; expected: State } | { retire: number; expected: State }
+  )[]
   replay: { stage: string; end: number; expected: State; retire?: number }[]
-  snapshots: { stage: string; stringEncoded: boolean; binaryEncoded: boolean; sequence: unknown; expected: State }[]
+  snapshots: {
+    stage: string
+    stringEncoded: boolean
+    binaryEncoded: boolean
+    sequence: unknown
+    expected: State
+  }[]
 }
 const fixtures: Fixture[] = []
 
@@ -108,8 +116,13 @@ function scenario(
     acknowledge([result?.[1], deliver(gossip)])
   }
   function capture(stage: string) {
-    fixture.replay.push({ stage,
-      end: fixture.steps.reduce((sum, step) => sum + ('gossip' in step ? (step.gossip as unknown[]).length : 0), 0),
+    fixture.replay.push({
+      stage,
+      end: fixture.steps.reduce(
+        (sum, step) =>
+          sum + ('gossip' in step ? (step.gossip as unknown[]).length : 0),
+        0
+      ),
       expected: state(observer, options),
       ...(stage === 'retirement' ? { retire: 2 } : {}),
     })
@@ -246,7 +259,9 @@ for (const mode of ['array', 'text', 'tuple-fixed', 'tuple-dynamic'] as const)
 function literal(value: unknown): string {
   if (Array.isArray(value)) return `[${Array.from(value, literal).join(',')}]`
   if (value && typeof value === 'object')
-    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}:${literal(item)}`).join(',')}}`
+    return `{${Object.entries(value)
+      .map(([key, item]) => `${JSON.stringify(key)}:${literal(item)}`)
+      .join(',')}}`
   return value === undefined ? 'undefined' : JSON.stringify(value)
 }
 
@@ -263,32 +278,80 @@ for (const fixture of fixtures) {
       sha256: createHash('sha256').update(bytes).digest('hex'),
     }
   }
-  const initial = await save('initial.sequence.msgpack', fixture.initialSequence)
-  const entries = fixture.steps.flatMap(step => 'gossip' in step ? step.gossip as unknown[] : [])
+  const initial = await save(
+    'initial.sequence.msgpack',
+    fixture.initialSequence
+  )
+  const entries = fixture.steps.flatMap((step) =>
+    'gossip' in step ? (step.gossip as unknown[]) : []
+  )
   const gossip = await save('updates.gossip.msgpack', entries)
   const replica = project(3, fixture.options, fixture.initialSequence)
   try {
-    replica.apply(decode(encode(entries)), fixture.options.mode === 'text', fixture.options.binary)
-    assert.deepEqual(state(replica, fixture.options), fixture.steps.at(-1)?.expected ?? state(replica, fixture.options))
-  } finally { replica.destroy() }
+    replica.apply(
+      decode(encode(entries)),
+      fixture.options.mode === 'text',
+      fixture.options.binary
+    )
+    assert.deepEqual(
+      state(replica, fixture.options),
+      fixture.steps.at(-1)?.expected ?? state(replica, fixture.options)
+    )
+  } finally {
+    replica.destroy()
+  }
   const snapshots = []
   for (const snapshot of fixture.snapshots) {
     // Missing generic Footage is undefined, which MessagePack cannot represent.
     // Its Gossip (with the Footage omitted) is still captured and tested.
-    if (fixture.name.endsWith('-missing') && fixture.options.mode !== 'text' && snapshot.stage !== 'empty') continue
+    if (
+      fixture.name.endsWith('-missing') &&
+      fixture.options.mode !== 'text' &&
+      snapshot.stage !== 'empty'
+    )
+      continue
     const name = `${snapshot.stage}-${snapshot.stringEncoded ? 'string' : 'array'}-${snapshot.binaryEncoded ? 'binary' : 'numeric'}.sequence.msgpack`
     const packet = await save(name, snapshot.sequence)
-    const restored = project(4, fixture.options, decode(encode(snapshot.sequence)), snapshot.stringEncoded)
-    try { assert.deepEqual(state(restored, fixture.options), snapshot.expected, `${fixture.name}/${name}`) }
-    finally { restored.destroy() }
-    snapshots.push({ ...packet, stage: snapshot.stage,
-      stringEncoded: snapshot.stringEncoded, binaryEncoded: snapshot.binaryEncoded, expected: snapshot.expected })
+    const restored = project(
+      4,
+      fixture.options,
+      decode(encode(snapshot.sequence)),
+      snapshot.stringEncoded
+    )
+    try {
+      assert.deepEqual(
+        state(restored, fixture.options),
+        snapshot.expected,
+        `${fixture.name}/${name}`
+      )
+    } finally {
+      restored.destroy()
+    }
+    snapshots.push({
+      ...packet,
+      stage: snapshot.stage,
+      stringEncoded: snapshot.stringEncoded,
+      binaryEncoded: snapshot.binaryEncoded,
+      expected: snapshot.expected,
+    })
   }
-  cases.push({ name: fixture.name, options: fixture.options, initial, gossip,
-    expected: fixture.steps.at(-1)?.expected, replay: fixture.replay, snapshots })
+  cases.push({
+    name: fixture.name,
+    options: fixture.options,
+    initial,
+    gossip,
+    expected: fixture.steps.at(-1)?.expected,
+    replay: fixture.replay,
+    snapshots,
+  })
 }
-await writeFile(catalog, await format(
-  `// Captured from ${pkg.name}@${pkg.version}, commit ${execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}.\n// Existing hashes and expectations are immutable throughout 1.x.\nimport type { Fixture } from '../.shared/fixture.ts'\nexport const fixtures: Fixture[] = ${literal(cases)}\n`,
-  { parser: 'typescript', semi: false, singleQuote: true }
-))
-console.log(`Saved ${cases.length} verified MessagePack scenarios in artifacts/1.x/${pkg.version}/`)
+await writeFile(
+  catalog,
+  await format(
+    `// Captured from ${pkg.name}@${pkg.version}, commit ${execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}.\n// Existing hashes and expectations are immutable throughout 1.x.\nimport type { Fixture } from '../.shared/fixture.ts'\nexport const fixtures: Fixture[] = ${literal(cases)}\n`,
+    { parser: 'typescript', semi: false, singleQuote: true }
+  )
+)
+console.log(
+  `Saved ${cases.length} verified MessagePack scenarios in artifacts/1.x/${pkg.version}/`
+)

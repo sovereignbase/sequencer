@@ -28,6 +28,7 @@
   ],
   "sideEffects": false,
   "scripts": {
+    "artifacts": "npm run build && node scripts/artifacts.ts",
     "configure:wasm": "emcmake cmake --preset wasm-release",
     "build": "npm run build:c++ && npm run build:ts",
     "build:ts": "tsdown",
@@ -58,7 +59,9 @@
     "bench:words": "npm run build:ts && node --expose-gc benchmark/words/index.ts",
     "bench:batch": "npm run build:ts && node --expose-gc benchmark/batch/index.ts",
     "bench:attachments": "npm run build:ts && node --expose-gc benchmark/attachments/index.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:1.x": "npm run build && npm run typecheck && node scripts/run-tests.ts vitest --project 1.x --coverage.enabled=false",
+    "badges": "node scripts/updaters/readme-badges.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -78,6 +81,7 @@
     "husky": "^9.1.7",
     "playwright": "^1.66.0",
     "prettier": "^3.10.2",
+    "sequencer-1x-baseline": "npm:@sovereignbase/sequencer@1.4.1",
     "terser": "^5.51.4",
     "tsdown": "^0.23.10",
     "typedoc": "^0.28.20",

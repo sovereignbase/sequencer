@@ -1,15 +1,23 @@
-[![npm version](https://img.shields.io/npm/v/@sovereignbase/sequencer)](https://www.npmjs.com/package/@sovereignbase/sequencer)
+<!-- BEGIN GENERATED:badges -->
+
+[![npm](https://img.shields.io/npm/v/@sovereignbase/sequencer?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@sovereignbase/sequencer)
 [![JSR](https://jsr.io/badges/@sovereignbase/sequencer)](https://jsr.io/@sovereignbase/sequencer)
-[![CI](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml)
-[![codecov](https://codecov.io/gh/sovereignbase/sequencer/branch/master/graph/badge.svg)](https://codecov.io/gh/sovereignbase/sequencer)
-[![license](https://img.shields.io/npm/l/@sovereignbase/sequencer)](https://github.com/sovereignbase/sequencer/blob/master/LICENSE)
+[![GitHub](https://img.shields.io/static/v1?label=GitHub&message=1.x&color=181717&logo=github&logoColor=white)](https://github.com/sovereignbase/sequencer/tree/1.x)
+[![CI status](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=1.x)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml?query=branch%3A1.x)
+[![Vitest](https://img.shields.io/badge/Vitest-Test%20report-6E9F18?logo=vitest)](https://sovereignbase.dev/sequencer/tests/)
+[![Coverage](https://codecov.io/gh/sovereignbase/sequencer/branch/1.x/graph/badge.svg)](https://app.codecov.io/gh/sovereignbase/sequencer/tree/1.x)
+[![License](https://img.shields.io/static/v1?label=License&message=Apache-2.0&color=blue)](https://github.com/sovereignbase/sequencer/blob/1.x/LICENSE)
+
+<!-- END GENERATED:badges -->
 
 # Sequencer
 
 Sequencer provides a total order guarantee for distributed editing. It allows independently operating actors to make concurrent edits and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
 
 > [!NOTE]
-> A major update simplifying the public API is coming soon, once all planned features for version 1.x are implemented. This includes attachment support (introduced in v1.3.0), remote data validation, and potentially other features.
+> Version 1.x is community maintained. Backward-compatible contributions are
+> welcome. Branch from `1.x` using `1.x/{type}/detail` and open pull requests
+> against `1.x`. See [Contributing](CONTRIBUTING.md).
 
 ## Contents
 
@@ -606,16 +614,16 @@ Malformed transport data passed to `apply()` or `merge()` may return `undefined`
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-12T15:47:17.496Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/48993212821)
+2026-12-29T22:03:31.936Z · local run
 
-The latest verification passed 516 Vitest tests and 171 compatibility checks.
+The latest verification passed 1136 Vitest tests and 171 compatibility checks.
 The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-12T15:47:17.504Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/48993212821)
+2026-12-29T22:03:31.962Z · local run
 
 Runtimes covered by the latest compatibility verification:
 

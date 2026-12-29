@@ -5,6 +5,7 @@ alongside the tests and benchmarks.
 
 | Command                    | Script                                 | Purpose                                                                                                                                               |
 | -------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run artifacts`        | [artifacts.ts](artifacts.ts)           | Builds 1.x and captures verified Gossip and Sequence fixtures in `artifacts/1.x`.                                                                     |
 | `npm run build:c++`        | [build-wasm.ts](build-wasm.ts)         | Builds the `wasm-release` CMake preset, installs the module and declarations into `src/typescript/wasm/raw`, and restores synchronous initialization. |
 | `npm run docs:c++`         | [build-cpp-docs.ts](build-cpp-docs.ts) | Extracts Doxygen XML and renders the C++ API in `docs/c++` with Breathe and Sphinx. Documentation warnings fail the build.                            |
 | `npm run format:c++`       | [format-cpp.ts](format-cpp.ts)         | Formats C++ source files and headers in place using `.clang-format`.                                                                                  |
@@ -38,9 +39,18 @@ coverage values. Reports refresh even when verification fails.
 
 CI runs `npm test`, `npm run bench`, `npm run bench:tuple` and `npm run bench:text`. Each run
 uploads the generated README, test reports and benchmark reports as an artifact,
-including failed verification results. Pushes to `master` commit the README,
+including failed verification results. Pushes to `1.x` commit the README,
 tracked test reports and `benchmark/.results` so its full-result links use the
 same measurements as the tables. Pull request runs expose the generated files
 through the artifact.
 Benchmark commands update their own README result blocks. Each test suite and
 benchmark records local or CI origin; CI results link to their producing Actions run.
+
+`npm run badges` updates only the README badge block for the current branch.
+[prepare-release-readme.ts](prepare-release-readme.ts) uses the successful CI
+artifact to pin the published README badges to the release, coverage and CI run.
+The tagged source must match the verified source, apart from generated reports.
+
+`npm run artifacts` writes MessagePack payloads and a SHA-256/expectation catalog
+for the current 1.x version. Existing catalogs cannot be overwritten.
+See [the artifact contract](../artifacts/1.x/README.md).

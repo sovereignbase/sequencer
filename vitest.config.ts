@@ -28,6 +28,14 @@ export default define_config({
           environment: 'node',
         },
       },
+      {
+        extends: true,
+        test: {
+          name: '1.x',
+          include: ['test/1.x/**/test.ts'],
+          environment: 'node',
+        },
+      },
     ],
     environment: 'node',
     fileParallelism: false,

@@ -1,20 +1,18 @@
 <a id="top"></a>
+
+# Sequencer
+
 <!-- BEGIN GENERATED:badges -->
 
 [![npm](https://img.shields.io/npm/v/@sovereignbase/sequencer?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@sovereignbase/sequencer)
 [![JSR](https://jsr.io/badges/@sovereignbase/sequencer)](https://jsr.io/@sovereignbase/sequencer)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](https://github.com/sovereignbase/sequencer)
+[![GitHub](https://img.shields.io/static/v1?label=GitHub&message=refactor%2Fsimplify-public-api&color=181717&logo=github&logoColor=white)](https://github.com/sovereignbase/sequencer/tree/refactor%2Fsimplify-public-api)
 [![CI status](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=refactor%2Fsimplify-public-api)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml?query=branch%3Arefactor%2Fsimplify-public-api)
 [![Vitest](https://img.shields.io/badge/Vitest-Test%20report-6E9F18?logo=vitest)](https://sovereignbase.dev/sequencer/tests/)
 [![Coverage](https://codecov.io/gh/sovereignbase/sequencer/branch/refactor%2Fsimplify-public-api/graph/badge.svg)](https://app.codecov.io/gh/sovereignbase/sequencer/tree/refactor%2Fsimplify-public-api)
 [![License](https://img.shields.io/static/v1?label=License&message=Apache-2.0&color=blue)](https://github.com/sovereignbase/sequencer/blob/refactor%2Fsimplify-public-api/LICENSE)
 
 <!-- END GENERATED:badges -->
-
-# Sequencer
-
-An ordered sequence of application-defined values. Duplicates are allowed.
-Indices shift with insertions and removals. All ranges are half-open.
 
 Provides a total order guarantee for distributed editing. It enables independently operating agents to concurrently edit a shared data structure and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
 

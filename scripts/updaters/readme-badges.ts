@@ -10,7 +10,6 @@ const name = 'sequencer'
 const repository = `sovereignbase/${name}`
 const website = `https://sovereignbase.dev/${name}`
 const github = `https://github.com/${repository}`
-const repositoryBadge = `[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](${github})`
 const testsBadge = `[![Vitest](https://img.shields.io/badge/Vitest-Test%20report-6E9F18?logo=vitest)](${website}/tests/)`
 
 /** Fixed text prevents a later registry release or CI run from relabelling a release. */
@@ -38,7 +37,7 @@ export function developmentBadges(
   return [
     `[![npm](https://img.shields.io/npm/v/${pkg.name}?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/${pkg.name})`,
     `[![JSR](https://jsr.io/badges/${pkg.name})](https://jsr.io/${pkg.name})`,
-    repositoryBadge,
+    badge('GitHub', branch, '181717', `${github}/tree/${ref}`, 'github'),
     `[![CI status](${github}/actions/workflows/ci.yaml/badge.svg?branch=${ref})](${github}/actions/workflows/ci.yaml?query=branch%3A${ref})`,
     testsBadge,
     `[![Coverage](https://codecov.io/gh/${repository}/branch/${ref}/graph/badge.svg)](https://app.codecov.io/gh/${repository}/tree/${ref})`,
@@ -70,7 +69,13 @@ export function releaseBadges(
       'blue',
       `https://jsr.io/${pkg.name}@${pkg.version}`
     ),
-    repositoryBadge,
+    badge(
+      'GitHub',
+      `v${pkg.version}`,
+      '181717',
+      `${github}/tree/${source.commit}`,
+      'github'
+    ),
     badge('CI', 'passing', 'brightgreen', source.run),
     testsBadge,
     badge(

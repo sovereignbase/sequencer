@@ -47,10 +47,14 @@ export type Report = RunSource & {
 }
 type Peer = Projection<Mode, string>
 let observed: unknown
-function project(mode: Mode, actorID: number, trustedSequence?: unknown): Peer {
+function project(
+  mode: Mode,
+  authorID: number,
+  trustedSequence?: unknown
+): Peer {
   const projection = new Projection<Mode, string>({
     mode,
-    actorID,
+    authorID,
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength: 100 } : {}),
   })
@@ -62,7 +66,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
   const state = project(mode, 9)
   state.apply([
     state.id,
-    ...[1, 2, 3, 4, 9].map((actor) => Uint8Array.of(actor)),
+    ...[1, 2, 3, 4, 9].map((author) => Uint8Array.of(author)),
   ])
   const base = state.sequence(),
     output = watch(state)
@@ -75,7 +79,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
     initial = state.sequence(),
     authors =
       workload === 'concurrent'
-        ? [1, 2, 3, 4].map((actor) => project(mode, actor, initial))
+        ? [1, 2, 3, 4].map((author) => project(mode, author, initial))
         : [state],
     updates: unknown[] = []
   let seed = 0x13579bdf
@@ -165,7 +169,7 @@ function measure(
       case 'project':
         observed = created = new Projection<Mode, string>({
           mode,
-          actorID: 9,
+          authorID: 9,
           trustedSequence: snapshot,
           ...(mode === 'tuple' ? { maxLength: 100 } : {}),
         })
@@ -173,7 +177,7 @@ function measure(
       case 'load':
         observed = created = new Projection<Mode, string>({
           mode,
-          actorID: 9,
+          authorID: 9,
           trustedSequence: decode(encoded),
           ...(mode === 'tuple' ? { maxLength: 100 } : {}),
         })

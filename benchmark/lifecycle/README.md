@@ -47,7 +47,7 @@ and fresh keys for ordinary insertion. Tuple removals select occupied indices
 for random positions and during scale down.
 
 Every cycle includes sequential and concurrent apply for insert, replace and
-remove at each supported position. In a concurrent case both Actors edit the
+remove at each supported position. In a concurrent case both Authors edit the
 same position, tuple index or map key before either receives the other's Gossip. Equal payloads make
 the expected result independent of the Session winner. Both replicas are checked
 against the content model. `apply.average` pools all incoming edit calls,
@@ -63,7 +63,7 @@ row must contain a measurement, otherwise the benchmark fails.
 
 ## Checkpoints
 
-Both Actors are registered before editing. Gossip and acknowledgements are
+Both Authors are registered before editing. Gossip and acknowledgements are
 exchanged after every sequential edit or concurrent pair. At each checkpoint:
 
 1. Measure live memory, `footage()`, `attachments()` and `sequence()`.

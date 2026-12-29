@@ -6,7 +6,7 @@ Each method has its own test file. Expectations come first; fixtures and generat
 
 | Methods                                      | Contract                                                                                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constructor`, `length`, `destroy`, `retire` | Mode configuration, lifetime, capacity and Author membership.                                                                                |
+| `constructor`, `length`, `destroy`, `retire` | Mode configuration, lifetime, capacity and Author membership.                                                                               |
 | `frame`, `footage`, `attachments`            | Values, keys and optional attachments in each mode.                                                                                         |
 | `insert`, `remove`, `replace`                | Local edits match independent list, text, tuple, dictionary and scalar models. Invalid inputs throw before changing content.                |
 | `apply`, `merge`, `sequence`                 | Replication, atomic rejection, original violation payloads, snapshots and acknowledged compaction.                                          |

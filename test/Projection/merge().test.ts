@@ -153,7 +153,10 @@ describe('Projection.merge() fixed capacity', () => {
 
 describe('Projection.merge() validator lifetime', () => {
   it('does not continue into a handle destroyed by the application predicate', () => {
-    const source = new Projection<'list', number>({ mode: 'list', authorID: 1 }),
+    const source = new Projection<'list', number>({
+        mode: 'list',
+        authorID: 1,
+      }),
       target = new Projection<'list', number>({
         mode: 'list',
         authorID: 2,

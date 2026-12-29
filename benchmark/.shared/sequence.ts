@@ -58,7 +58,7 @@ export function sequenceMetadata(input: Uint8Array): {
     sessions.push(value)
     return value
   }
-  for (let i = 0, actors = uint(); i < actors; ++i) {
+  for (let i = 0, authors = uint(); i < authors; ++i) {
     const size = uint(),
       row = [uint()]
     for (let n = 1; n < size; n += 2) row.push(session(), uint())

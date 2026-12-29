@@ -95,7 +95,10 @@ describe('Runtime memory estimates', () => {
   )
 
   it('counts shared Footage containers once across restored list instances', () => {
-    const source = new Projection<'list', object>({ mode: 'list', authorID: 1 }),
+    const source = new Projection<'list', object>({
+        mode: 'list',
+        authorID: 1,
+      }),
       values = Array.from({ length: 1000 }, () => ({}))
     let left: Projection<'list', object> | undefined,
       right: Projection<'list', object> | undefined

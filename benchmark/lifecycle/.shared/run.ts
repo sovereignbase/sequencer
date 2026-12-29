@@ -69,9 +69,9 @@ function workload(
   trace?: EditingTrace
 ) {
   const model = benchmark.createModel(new Random(seedFromString(seed)))
-  const configuration = (actorID: number, trustedSequence?: unknown) => ({
+  const configuration = (authorID: number, trustedSequence?: unknown) => ({
     mode: config.mode,
-    actorID,
+    authorID,
     trustedSequence,
     ...(benchmark.maxLength === undefined
       ? {}

@@ -146,7 +146,7 @@ function measure(
 ): Sample {
   const initial = new PeerProjection<'text', string>({
     mode: 'text',
-    actorID: 9,
+    authorID: 9,
   })
   initial.apply([
     initial.id,
@@ -161,13 +161,13 @@ function measure(
     (_, i) =>
       new PeerProjection<'text', string>({
         mode: 'text',
-        actorID: i + 1,
+        authorID: i + 1,
         trustedSequence: snapshot,
       })
   )
   let receiver = new Projection<'text', string>({
     mode: 'text',
-    actorID: 9,
+    authorID: 9,
     trustedSequence: snapshot,
   })
   let decodedReceiver: Projection<'text', string> | undefined
@@ -209,7 +209,7 @@ function measure(
     assertAccepted(receiver)
     decodedReceiver = new Projection<'text', string>({
       mode: 'text',
-      actorID: 9,
+      authorID: 9,
       trustedSequence: snapshot,
     })
     watch(decodedReceiver)
@@ -220,7 +220,7 @@ function measure(
     assert.equal(decodedReceiver.footage(), receiver.footage())
     decodedReceiver.destroy()
     decodedReceiver = undefined
-    // Every active Actor sees the full history before the complete frontier exchange.
+    // Every active Author sees the full history before the complete frontier exchange.
     for (const state of [...authors, receiver])
       for (const value of decoded) {
         state.apply(value)
@@ -244,7 +244,7 @@ function measure(
       resetRuntime()
       receiver = new Projection<'text', string>({
         mode: 'text',
-        actorID: 9,
+        authorID: 9,
         trustedSequence: checkpoint,
       })
     }

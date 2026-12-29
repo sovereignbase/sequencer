@@ -137,7 +137,7 @@ Record the number of messages, updates per message, and total gossip overhead fo
 
 #### Comparison Rules
 
-- Use equivalent application data, edit histories, actor membership, acknowledgement state, and lifecycle checkpoints.
+- Use equivalent application data, edit histories, author membership, acknowledgement state, and lifecycle checkpoints.
 - Keep the payload encoding, serialization settings, and batch boundaries identical unless the optimization explicitly targets one of them.
 - When batching changes, compare the same logical edits and report both per-message overhead and total overhead for the complete exchange.
 - Measure protocol bytes before external compression. Report compressed sizes separately.

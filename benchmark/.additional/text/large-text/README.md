@@ -8,7 +8,7 @@ between independent runs.
 Cases cover insertion, sixteen-chunk append, replacement, whole and partial
 removal, partial replacement, remote apply, four-peer concurrent replay, merge,
 hydration, indexed and bounded reads, full Footage reads, and snapshot export.
-Snapshots include ordinary edits and masks held for a registered offline Actor.
+Snapshots include ordinary edits and masks held for a registered offline Author.
 Each case checks visible content, length or the affected positions after timing.
 
 Warmup accumulates 10 ms of API work; each sample accumulates 25 ms, with bounded

@@ -17,9 +17,19 @@ describe('concurrent root ordering', () => {
     const mutations: Array<Gossip<string, 'list'>> = []
     const trees = [
       { author: 11, root: 'first', left: 'first-left', right: 'first-right' },
-      { author: 12, root: 'second', left: 'second-left', right: 'second-right' },
+      {
+        author: 12,
+        root: 'second',
+        left: 'second-left',
+        right: 'second-right',
+      },
       { author: 13, root: 'third', left: 'third-left', right: 'third-right' },
-      { author: 14, root: 'fourth', left: 'fourth-left', right: 'fourth-right' },
+      {
+        author: 14,
+        root: 'fourth',
+        left: 'fourth-left',
+        right: 'fourth-right',
+      },
     ] as const
     for (const tree of trees) {
       const state = new Projection<'list', string>({

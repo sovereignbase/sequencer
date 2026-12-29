@@ -57,8 +57,8 @@ import {
 /** Measured replica, synchronized peer and independent workload-Strip model. */
 type Runtime = {
   name: ReplicaName
-  actorId: number
-  peerActorId: number
+  authorId: number
+  peerAuthorId: number
   state: Projection<'list' | 'text', number>
   peer: Projection<'list' | 'text', number>
   strips: StripIndex
@@ -73,15 +73,15 @@ type Runtime = {
   space: Record<MetricScope, SpaceAccumulator>
 }
 let resultSink: unknown
-/** Creates a fresh runtime Projection; Actor reuse does not reuse authoring Session identities. */
+/** Creates a fresh runtime Projection; Author reuse does not reuse authoring Session identities. */
 const projectReplica = (
-  actorId: number,
+  authorId: number,
   data?: unknown,
   mode: 'list' | 'text' = 'list'
 ): Projection<'list' | 'text', number> =>
   new Projection<'list' | 'text', number>({
     mode,
-    actorID: actorId,
+    authorID: authorId,
     trustedSequence: data,
   })
 /** Keeps empty-scale ratios absent instead of reporting misleading zero bytes per unit. */
@@ -364,7 +364,7 @@ const observeReplica = (
     runtime.state.sequence()
   )
   const sequenceObservation = observeSnapshot(checkpointSequence, (decoded) =>
-    projectReplica(runtime.actorId, decoded, runtime.state.mode)
+    projectReplica(runtime.authorId, decoded, runtime.state.mode)
   )
   const edits = Object.entries(runtime.metrics.snapshot())
     .filter(([name]) => !name.startsWith('frame.'))
@@ -377,7 +377,7 @@ const observeReplica = (
   runtime.peer.destroy()
   const [projectMetric, recreated] = managementMetric(() => {
     const projection = projectReplica(
-      runtime.actorId,
+      runtime.authorId,
       checkpointSequence,
       runtime.state.mode
     )
@@ -387,7 +387,7 @@ const observeReplica = (
   watch(runtime.state)
   runtime.peer = new PeerProjection<'list' | 'text', number>({
     mode: runtime.state.mode,
-    actorID: runtime.peerActorId,
+    authorID: runtime.peerAuthorId,
     trustedSequence: checkpointSequence,
   })
   watch(runtime.peer)
@@ -562,16 +562,16 @@ const makeRuntime = (
   name: ReplicaName,
   state: Projection<'list' | 'text', number>,
   workloadSeed: number,
-  actorId: number,
-  peerActorId: number
+  authorId: number,
+  peerAuthorId: number
 ): Runtime => ({
   name,
-  actorId,
-  peerActorId,
+  authorId,
+  peerAuthorId,
   state,
   peer: new PeerProjection<'list' | 'text', number>({
     mode: state.mode,
-    actorID: peerActorId,
+    authorID: peerAuthorId,
     trustedSequence: state.sequence(),
   }),
   strips: new StripIndex(),

@@ -34,7 +34,7 @@ five positions: `head`, `tail`, `sameIndex`, `middle` and `random`.
 Bounded `footage` reads the same number of Frames in every position:
 the smaller of the maximum configured Strip length and initial document length.
 Full-document `footage`, `length`, `sequence`, hydrated and empty construction,
-and retirement of distinct active Actors are measured separately.
+and retirement of distinct active Authors are measured separately.
 
 `apply.insert`, `apply.remove` and `apply.replace` replay fresh causally ordered
 tail operations authored by another Projection outside timing. Removals delete

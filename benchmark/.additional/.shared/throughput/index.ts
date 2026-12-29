@@ -113,7 +113,7 @@ function initialSequence(
 ): Sequence<number, 'list' | 'text'> {
   const state = new PeerProjection<'list' | 'text', number>({
     mode: config.mode,
-    actorID: 1,
+    authorID: 1,
   })
   let last: unknown
   state.addEventListener('gossip', (event) => {
@@ -144,7 +144,7 @@ function prepare(
   const snapshot = structuredClone(initial)
   const state = new Projection<'list' | 'text', number>({
     mode: config.mode,
-    actorID: 1,
+    authorID: 1,
     trustedSequence: snapshot,
   })
   watch(state)
@@ -202,7 +202,7 @@ function prepare(
     for (const payload of payloads) {
       const sender = new PeerProjection<'list' | 'text', number>({
         mode: config.mode,
-        actorID: 2,
+        authorID: 2,
         trustedSequence: empty,
       })
       sender.insert({ value: payload, at: 0 })
@@ -220,7 +220,7 @@ function prepare(
   ) {
     const sender = new PeerProjection<'list' | 'text', number>({
         mode: config.mode,
-        actorID: 2,
+        authorID: 2,
         trustedSequence: snapshot,
       }),
       channel = watch(sender)
@@ -244,13 +244,13 @@ function prepare(
   else if (operation === 'merge.duplicate') merges.push(snapshot)
   if (operation === 'retire') {
     for (let index = 0; index < config.maximumCalls; ++index) {
-      const actor = new PeerProjection<'list' | 'text', number>({
+      const author = new PeerProjection<'list' | 'text', number>({
         mode: config.mode,
-        actorID: index + 2,
+        authorID: index + 2,
         trustedSequence: empty,
       })
-      state.merge(actor.sequence())
-      actor.destroy()
+      state.merge(author.sequence())
+      author.destroy()
     }
   }
   assertAccepted(state)
@@ -332,7 +332,7 @@ function prepare(
       case 'project.sequence': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
-          actorID: 1,
+          authorID: 1,
           trustedSequence: snapshot,
         })
         return created
@@ -340,7 +340,7 @@ function prepare(
       case 'project.empty': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
-          actorID: 1,
+          authorID: 1,
         })
         return created
       }

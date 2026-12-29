@@ -70,14 +70,14 @@ let retained: unknown
 function project(
   mode: Mode,
   size: number,
-  actorID = 1,
+  authorID = 1,
   trustedSequence?: unknown,
   peer = false
 ): Peer {
   const Constructor = peer ? PeerProjection : Projection
   return new Constructor<Mode, number>({
     mode,
-    actorID,
+    authorID,
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength: size } : {}),
   })
@@ -257,7 +257,7 @@ function lifecycle(
   }
 }
 
-/** Map cardinality grows and shrinks; its history is acknowledged by both Actors. */
+/** Map cardinality grows and shrinks; its history is acknowledged by both Authors. */
 function mapLifecycle(run: number, config: Config): Point[] {
   resetRuntime()
   const maximum = Math.max(...config.sizes),

@@ -1,6 +1,6 @@
 # Sequencer CRDT Model
 
-## Sequence with Idempotent Insertions, Causal Anchoring, Recorded Removals, Deterministic Conflict Resolution, and Coordinated Compaction
+## A Sequence with Idempotent Insertions, Causal Anchoring, Recorded Removals, Deterministic Conflict Resolution, and Coordinated Compaction
 
 Sequencer provides three views of the same underlying CRDT model.
 
@@ -16,12 +16,14 @@ Sequencer provides three views of the same underlying CRDT model.
 
 ## Learn more
 
-### [What is an idempotent insertion?](./idempotent-insertion/index.md)
+### Mechanisms
 
-### [What is causal anchoring?](./causal-anchoring/index.md)
+#### [What is an idempotent insertion?](./idempotent-insertion/index.md)
 
-### [What is a recorded removal?](./recorded-removal/index.md)
+#### [What is causal anchoring?](./causal-anchoring/index.md)
 
-### [What is deterministic conflict resolution?](./deterministic-conflict-resolution/index.md)
+#### [What is a recorded removal?](./recorded-removal/index.md)
 
-### [What is coordinated compaction?](./coordinated-compaction/index.md)
+#### [What is deterministic conflict resolution?](./deterministic-conflict-resolution/index.md)
+
+#### [What is coordinated compaction?](./coordinated-compaction/index.md)

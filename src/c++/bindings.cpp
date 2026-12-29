@@ -780,8 +780,9 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
  * @param tuple Whether indices identify stable registers.
  * @param capacity Fixed register count, or UINT32_MAX for dynamic growth.
  */
-EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void
-runtime_project(std::uint32_t id, std::uint32_t author, std::uint32_t mode, std::uint32_t capacity) {
+EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void runtime_project(std::uint32_t id, std::uint32_t author,
+                                                            std::uint32_t mode,
+                                                            std::uint32_t capacity) {
   using namespace sequencer;
   if (projections.size() <= id)
     projections.resize(std::size_t(id) + 1);

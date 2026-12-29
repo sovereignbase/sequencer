@@ -78,7 +78,7 @@ function prepare(
     ],
     state = new Projection<Representation, string>({
       mode,
-      actorID: 1,
+      authorID: 1,
       trustedSequence: empty,
     }),
     middle = Math.floor(text.length / 2),
@@ -112,7 +112,7 @@ function prepare(
   } else if (operation === 'sequence.masked') {
     const silent = new PeerProjection<Representation, string>({
       mode,
-      actorID: 2,
+      authorID: 2,
       trustedSequence: state.sequence(),
     })
     state.merge(silent.sequence())
@@ -158,7 +158,7 @@ function prepare(
         case 'project':
           return (created = new Projection<Representation, string>({
             mode,
-            actorID: 3,
+            authorID: 3,
             trustedSequence: snapshot,
           }))
         case 'frame.random':
@@ -217,13 +217,13 @@ function measure(
     updates: unknown[] = []
   if (operation === 'apply' || operation === 'concurrent.apply')
     for (
-      let actorID = 2;
-      actorID < (operation === 'apply' ? 3 : 6);
-      ++actorID
+      let authorID = 2;
+      authorID < (operation === 'apply' ? 3 : 6);
+      ++authorID
     ) {
       const source = new PeerProjection<Representation, string>({
           mode,
-          actorID,
+          authorID,
           trustedSequence: empty,
         }),
         channel = watch(source)
@@ -314,7 +314,7 @@ async function main() {
           input = mode === 'text' ? text : text.split(''),
           source = new PeerProjection<Representation, string>({
             mode,
-            actorID: 1,
+            authorID: 1,
           })
         const empty = source.sequence()
         source.insert({ value: input, at: 0 })
@@ -323,7 +323,7 @@ async function main() {
         const before = measureRuntimeMemory(true).bytes,
           instance = new Projection<Representation, string>({
             mode,
-            actorID: 1,
+            authorID: 1,
           }),
           channel = watch(instance)
         instance.insert({ value: input, at: 0 })

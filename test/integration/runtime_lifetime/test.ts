@@ -59,7 +59,11 @@ describe('Runtime lifetime', () => {
     try {
       expect(
         () =>
-          new Projection({ mode: 'list', authorID: 2, trustedSequence: invalid })
+          new Projection({
+            mode: 'list',
+            authorID: 2,
+            trustedSequence: invalid,
+          })
       ).toThrow()
       expect(Collector.instance.owners.size).toBe(owners)
       expect(source.footage()).toEqual([1])
@@ -122,7 +126,11 @@ describe('Collected batch ownership', () => {
     'discards native batch buffers and clears an active timer on owner cleanup, batchFor=%s',
     (batchFor) => {
       vi.useFakeTimers()
-      const projection = new Projection({ mode: 'text', authorID: 1, batchFor }),
+      const projection = new Projection({
+          mode: 'text',
+          authorID: 1,
+          batchFor,
+        }),
         collector = Collector.instance,
         handle = collector.owners.get(projection)!
       try {

@@ -3,7 +3,7 @@
 29 December 2026, 16:46 UTC · Local run
 
 Scale: causal entries retained after the sequence-project roundtrip, in both directions. The pre-compaction history is recorded separately.
-Application validation, optional attachments and batchFor: disabled. Registered Actors exchange acknowledgements.
+Application validation, optional attachments and batchFor: disabled. Registered Authors exchange acknowledgements.
 Times and rates are means of independent runs.
 
 ## Scale up

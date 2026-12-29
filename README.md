@@ -90,24 +90,45 @@ import { Projection } from '@sovereignbase/sequencer'
 
 const map = new Projection<'map', string>({ mode: 'map', authorID: 1 })
 
-// Works the same
 void map.replace({ value: 'Ada', start: 'name' })
+
+// Export the sequence
+const sequence = map.sequence() // [cues, footage?, attachments?]
+
+// Create another replica
+const replica = new Projection<'map', string>({
+  mode: 'map',
+  authorID: 2,
+  trustedSequence: sequence,
+})
+
+// Synchronize both replicas
+void map.addEventListener('gossip', ({ detail }) => replica.apply(detail))
+void replica.addEventListener('gossip', ({ detail }) => map.apply(detail))
+
+// Listen for changes
+void replica.addEventListener('change', ({ detail }) => console.log(detail)) // [key, value]
+
+// insert() and replace() are equivalent in map mode
 void map.insert({ value: 'Lovelace', at: 'name' })
 
-const value = map.frame({ at: 'name' })
+const value = replica.frame({ at: 'name' })
 console.log(value) // 'Lovelace'
 
-const keys = map.attachments()
+const keys = replica.attachments()
 console.log(keys) // ['name']
 
-const values = map.footage()
+const values = replica.footage()
 console.log(values) // ['Lovelace']
 
-const entries = map.footage({ withAttachments: true })
+const entries = replica.footage({ withAttachments: true })
 console.log(entries) // [['name', 'Lovelace']]
 
-void map.remove({ start: 'name' })
+void replica.remove({ start: 'name' })
+console.log(map.frame({ at: 'name' })) // undefined
+
 void map.destroy()
+void replica.destroy()
 ```
 
 Keys and values are returned in matching order as long as the projection

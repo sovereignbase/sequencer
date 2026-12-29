@@ -3,19 +3,19 @@
 Four editors begin from a empty Sequence and independently edit their a document:
 
 ```text
-Actor 0:
+Author 0:
 Hello world.
 This is some text.
 
-Actor 1:
+Author 1:
 Good morning.
 Another paragraph follows.
 
-Actor 2:
+Author 2:
 A quiet forest.
 Birds move through the trees.
 
-Actor 3:
+Author 3:
 Notes from today.
 Everything is working well.
 ```

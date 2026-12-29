@@ -55,7 +55,7 @@ Gossip Projection::remove(Word start, std::int64_t end) {
     remaining -= count;
   }
   // The reported frontier is the mask endpoint, excluding the next reserved zero.
-  const std::array a{actor, decrease_clock[0], decrease_clock[1] - 1};
+  const std::array a{author, decrease_clock[0], decrease_clock[1] - 1};
   const Word count = tuple && !decrease_clock[1] ? 1 : 3;
   frontier.observe(std::span(a).first(count));
   output.push_back(Entry::acknowledge(a, count));

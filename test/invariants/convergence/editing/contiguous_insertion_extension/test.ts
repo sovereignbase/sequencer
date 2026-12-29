@@ -41,19 +41,19 @@ describe('contiguous insertion extensions', () => {
     (delivery) => {
       const base = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       base.insert({ value: ['a', 'b'], at: 0 })
       const snapshot = base.sequence()
       const author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: snapshot,
       })
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: snapshot,
       })
       try {
@@ -91,7 +91,7 @@ describe('contiguous insertion extensions', () => {
         expect(view).toEqual(expected)
         const hydrated = new Projection<'list', string>({
           mode: 'list',
-          actorID: 4,
+          authorID: 4,
           trustedSequence: receiver.sequence(),
         })
         try {
@@ -109,7 +109,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves missing content slots before appending an extension', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     p.apply([p.id, [insertion([0, 0, 0, 100, 0, 2]), ['a']]])
@@ -118,7 +118,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
@@ -128,12 +128,12 @@ describe('contiguous insertion extensions', () => {
     (compact) => {
       const source = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const target = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       for (const p of [source, target])
@@ -169,7 +169,7 @@ describe('contiguous insertion extensions', () => {
         expect(
           new Projection<'list', string>({
             mode: 'list',
-            actorID: 3,
+            authorID: 3,
             trustedSequence: structuredClone(p.sequence()),
           }).footage()
         ).toEqual(p.footage())
@@ -182,12 +182,12 @@ describe('contiguous insertion extensions', () => {
   it('keeps extending an intact local insertion before an existing tail', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence([], [[[0, 0, 0, 100, 0, 1], ['tail']]]),
     })
     const target = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: source.sequence(),
     })
     for (let i = 0; i < 30; ++i)
@@ -206,12 +206,12 @@ describe('contiguous insertion extensions', () => {
   it('grows one insertion and sends only the new six-word suffix', () => {
     const local = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const remote = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     const initialFootage = ['a', 'b']
@@ -248,7 +248,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: local.sequence(),
       }).footage()
     ).toEqual(local.footage())
@@ -256,7 +256,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves earlier snapshots after subsequent extensions', () => {
     const p = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     for (let i = 0; i < 100; ++i) p.insert({ value: [i], at: p.length })
@@ -273,7 +273,7 @@ describe('contiguous insertion extensions', () => {
   it('replays missing suffixes, duplicates, and dependencies in hostile delivery order', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const child: CoordinateInsertion<string> = [[100, 0, 5, 200, 0, 1], ['X']]
@@ -287,7 +287,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
@@ -307,7 +307,7 @@ describe('contiguous insertion extensions', () => {
       for (const entries of orders) {
         const p = new Projection<'list', string>({
           mode: 'list',
-          actorID: 1,
+          authorID: 1,
           trustedSequence: emptySequence,
         })
         const visible: Array<string | undefined> = []
@@ -323,7 +323,7 @@ describe('contiguous insertion extensions', () => {
         expect(
           new Projection<'list', string>({
             mode: 'list',
-            actorID: 2,
+            authorID: 2,
             trustedSequence: p.sequence(),
           }).footage()
         ).toEqual(p.footage())
@@ -333,7 +333,7 @@ describe('contiguous insertion extensions', () => {
   it('merges a longer insertion into a known prefix and ignores earlier Gossip', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     p.apply([p.id, insertionFixture(root)])
@@ -362,7 +362,7 @@ describe('contiguous insertion extensions', () => {
     (compact) => {
       const local = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       if (!compact) local.apply([local.id, acknowledgement([2])])
@@ -378,7 +378,7 @@ describe('contiguous insertion extensions', () => {
       )
       const remote = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       if (!compact) remote.apply([remote.id, acknowledgement([1])])
@@ -390,7 +390,7 @@ describe('contiguous insertion extensions', () => {
         expect(
           new Projection<'list', string>({
             mode: 'list',
-            actorID: 3,
+            authorID: 3,
             trustedSequence: p.sequence(),
           }).footage()
         ).toEqual(p.footage())
@@ -399,7 +399,7 @@ describe('contiguous insertion extensions', () => {
   it('extends after a concurrently removed endpoint', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     p.apply([p.id, acknowledgement([2]), insertionFixture(root)])
@@ -418,7 +418,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
@@ -426,7 +426,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves insertion splices when a root and its extensions arrive in one batch', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const gossip: Gossip<string, 'list'> = [

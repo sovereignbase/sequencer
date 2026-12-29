@@ -46,9 +46,9 @@ export function makeSequence<T>(
     uint((value << 1) ^ -(value >>> 31))
   }
   uint(frontiers.length)
-  for (const [actor, ...claims] of frontiers) {
+  for (const [author, ...claims] of frontiers) {
     uint(claims.length + 1)
-    uint(actor)
+    uint(author)
     for (let at = 0; at < claims.length; at += 2) {
       session(claims[at])
       uint(claims[at + 1])
@@ -123,7 +123,7 @@ export function sequenceInsertions<T>(
   return result
 }
 
-/** Reads Actor membership and retained removal claims. */
+/** Reads Author membership and retained removal claims. */
 export function sequenceFrontiers(
   sequence: Sequence<unknown, 'list'>
 ): number[][] {

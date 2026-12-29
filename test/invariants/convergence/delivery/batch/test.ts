@@ -11,10 +11,10 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         outgoing = new Map<Peer, unknown[]>(),
         violations: unknown[] = [],
         packets: unknown[] = []
-      function project(actorID: number, trustedSequence?: unknown) {
+      function project(authorID: number, trustedSequence?: unknown) {
         const projection = new Projection<Mode, string>({
           mode,
-          actorID,
+          authorID,
           trustedSequence,
           ...(mode === 'tuple' ? { maxLength: 8 } : {}),
         })
@@ -119,7 +119,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
           expect(metadata.insertions.every((row) => row[5] > 0)).toBe(true)
           const restored = new Projection<Mode, string>({
             mode,
-            actorID: 1,
+            authorID: 1,
             trustedSequence: snapshot,
             ...(mode === 'tuple' ? { maxLength: 8 } : {}),
           })

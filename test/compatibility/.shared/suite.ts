@@ -11,10 +11,10 @@ export function runSuite(
 ): Outcome[] {
   type Peer = Projection<Mode, unknown, unknown>
   const owned: Peer[] = []
-  function project(mode: Mode, actorID = 1, trustedSequence?: unknown) {
+  function project(mode: Mode, authorID = 1, trustedSequence?: unknown) {
     const projection = new Constructor<Mode, unknown, unknown>({
       mode,
-      actorID,
+      authorID,
       trustedSequence,
     })
     owned.push(projection)
@@ -113,7 +113,7 @@ export function runSuite(
         },
       ],
       [
-        `${mode}: acknowledged removal, Actor retirement and checkpoint`,
+        `${mode}: acknowledged removal, Author retirement and checkpoint`,
         () => {
           const source = project(mode),
             receiver = project(mode, 2, source.sequence()),
@@ -171,7 +171,7 @@ export function runSuite(
       () => {
         const p = new Constructor<Mode, string, string>({
           mode,
-          actorID: 1,
+          authorID: 1,
           attachments: { inheritance: true },
         })
         owned.push(p)

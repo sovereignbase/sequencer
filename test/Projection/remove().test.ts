@@ -137,7 +137,7 @@ function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function project(mode: Mode) {
-  return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
+  return new Projection<Mode, unknown, unknown>({ mode, authorID: 1 })
 }
 function text(values: readonly number[]) {
   return values.map((value) => String.fromCharCode(65 + value)).join('')

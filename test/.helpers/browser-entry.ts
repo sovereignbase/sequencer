@@ -17,7 +17,7 @@ export type TestPeer = {
 export function seed(mode: Mode, empty = false) {
   const projection = new Projection<Mode, string>({
     mode,
-    actorID: 1,
+    authorID: 1,
     ...(mode === 'tuple' ? { maxLength: 12 } : {}),
   })
   try {
@@ -41,15 +41,15 @@ export function seed(mode: Mode, empty = false) {
     projection.destroy()
   }
 }
-/** Registers every editing Actor before any delayed removal can compact. */
+/** Registers every editing Author before any delayed removal can compact. */
 export function project(
   mode: Mode,
-  actorID: number,
+  authorID: number,
   trustedSequence: unknown
 ): TestPeer {
   const state = new Projection<Mode, string>({
       mode,
-      actorID,
+      authorID,
       trustedSequence,
       ...(mode === 'tuple' ? { maxLength: 12 } : {}),
     }),

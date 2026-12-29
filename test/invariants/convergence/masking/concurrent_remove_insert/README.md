@@ -9,10 +9,10 @@ The old house
 They edit independently from the same Sequence:
 
 ```text
-Actor 31: delete "old "
+Author 31: delete "old "
 The house
 
-Actor 32: insert "small " after "old "
+Author 32: insert "small " after "old "
 The old small house
 ```
 

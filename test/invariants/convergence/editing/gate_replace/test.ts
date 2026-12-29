@@ -11,7 +11,7 @@ describe('local replace gate', () => {
   it('keeps the gate index on the left side of a same-strip replacement', () => {
     const sequence = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     // Establish one three-Frame Strip.

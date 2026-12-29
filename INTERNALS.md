@@ -252,7 +252,7 @@ The gap gives the previous Insertion its own endpoint without making that endpoi
 
 Positive and reducing history use separate Sessions.
 
-Session identifiers are also separate from Actor identifiers. Two replicas belonging to the same Actor can author their own Sessions without sharing one sequencing clock.
+Session identifiers are also separate from Author identifiers. Two replicas belonging to the same Author can author their own Sessions without sharing one sequencing clock.
 
 ## Structural Order
 
@@ -719,7 +719,7 @@ into the resulting history.
 
 Both parts use the same insertion and removal rules as every other edit.
 
-## Actors and acknowledgements
+## Authors and acknowledgements
 
 Removal history cannot always be discarded when it disappears from the Projection.
 
@@ -729,12 +729,12 @@ The offline replica may still have unsent history anchored to those Frames.
 
 The removed Frames must remain addressable until that old history no longer needs to be supported.
 
-Actors report how far they have observed each reducing Session.
+Authors report how far they have observed each reducing Session.
 
 For example:
 
 ```text
-Actor 3
+Author 3
 
 removal Session 17
 observed through logical time 42
@@ -744,17 +744,17 @@ The reported point is a **frontier**.
 
 A single frontier summarizes a received prefix of a Session rather than acknowledging every reducing Insertion separately.
 
-Every active Actor, including an offline Actor, must be registered before removals. An Actor-only acknowledgement such as `[3]` establishes that membership. Constructing another Projection does not register its Actor in the other replicas.
+Every active Author, including an offline Author, must be registered before removals. An Author-only acknowledgement such as `[3]` establishes that membership. Constructing another Projection does not register its Author in the other replicas.
 
 The application must exchange pending history before treating an acknowledgement as a complete Session frontier. The library reports receipt of reducing Insertions; it does not prove that missing earlier operations have arrived.
 
 ## Compaction
 
-When all active Actors agree on the same frontier for a reducing Session, the acknowledged part can be removed from future retained Sequences.
+When all active Authors agree on the same frontier for a reducing Session, the acknowledged part can be removed from future retained Sequences.
 
-This is whole-Session eligibility: every active Actor must report the same complete Session frontier. A missing claim or a different endpoint blocks that Session.
+This is whole-Session eligibility: every active Author must report the same complete Session frontier. A missing claim or a different endpoint blocks that Session.
 
-Eligible masks must disappear from the exported Sequence. Wholly removed positive Insertions and deleted Footage disappear as well. Acknowledgments of compacted Sessions are dropped, Actor membership is retained.
+Eligible masks must disappear from the exported Sequence. Wholly removed positive Insertions and deleted Footage disappear as well. Acknowledgments of compacted Sessions are dropped, Author membership is retained.
 
 Suppose history contains:
 
@@ -764,7 +764,7 @@ removal mask
 surviving descendants
 ```
 
-and every active Actor has seen the removal.
+and every active Author has seen the removal.
 
 A new retained Sequence no longer needs to preserve all of the machinery that represented that deletion.
 
@@ -794,7 +794,7 @@ The running Projection does not need to be rewritten when this happens. Compacti
 
 The exported Sequence is a retained checkpoint. Its shorter Insertions and translated anchors can use different coordinates from the live graph before export. Continued editors must use compatible retained state; a compacted checkpoint does not preserve a permanent mapping to discarded history.
 
-An offline Actor's unacknowledged history blocks compaction only if that Actor was registered.
+An offline Author's unacknowledged history blocks compaction only if that Author was registered.
 
 ## Collapsed historical points
 
@@ -816,17 +816,17 @@ Their order has already been resolved in Structural Order, so the compacted hist
 
 The discarded history is no longer needed to make the same ordering decision again.
 
-## Actor retirement
+## Author retirement
 
-An Actor that will never return would otherwise remain part of acknowledgement consensus forever.
+An Author that will never return would otherwise remain part of acknowledgement consensus forever.
 
-Retiring an Actor removes it from future compaction requirements.
+Retiring an Author removes it from future compaction requirements.
 
-It does not remove Insertions authored by that Actor.
+It does not remove Insertions authored by that Author.
 
-It only changes which Actors must agree before old removal history can be discarded.
+It only changes which Authors must agree before old removal history can be discarded.
 
-Whether an Actor is permanently gone is something the surrounding application has to decide.
+Whether an Author is permanently gone is something the surrounding application has to decide.
 
 ## Sequence
 

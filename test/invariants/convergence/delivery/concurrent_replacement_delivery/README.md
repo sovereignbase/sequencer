@@ -8,7 +8,7 @@ I like green tea today
 
 They edit it independently without exchanging Gossip.
 
-Actor 0:
+Author 0:
 
 ```text
 I like green tea today
@@ -17,7 +17,7 @@ We like hot green tea today
 They prefer iced black tea today
 ```
 
-Actor 1:
+Author 1:
 
 ```text
 I like green tea today
@@ -27,7 +27,7 @@ Well, I think I prefer green tea today
 Well, I think I prefer black tea today
 ```
 
-Actor 2:
+Author 2:
 
 ```text
 I like green tea today

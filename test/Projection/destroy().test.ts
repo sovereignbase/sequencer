@@ -4,7 +4,7 @@ import { Projection, SequencerError } from '../../src/typescript/class.js'
 
 describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
   it('is idempotent and rejects subsequent reads, edits and replication calls', () => {
-    const p = new Projection({ mode, actorID: 1 })
+    const p = new Projection({ mode, authorID: 1 })
     p.destroy()
     fc.assert(
       fc.property(fc.anything(), (input) => {
@@ -29,12 +29,12 @@ describe.each(modes())('Projection.destroy() in %s mode', (mode) => {
   })
 
   it('keeps another live Projection independent while handles are reused', () => {
-    const stable = new Projection({ mode: 'value', actorID: 2 })
+    const stable = new Projection({ mode: 'value', authorID: 2 })
     stable.insert({ value: 'retained' })
     try {
       fc.assert(
         fc.property(fc.anything(), () => {
-          const temporary = new Projection({ mode, actorID: 1 })
+          const temporary = new Projection({ mode, authorID: 1 })
           temporary.destroy()
           expect(stable.frame()).toBe('retained')
         }),

@@ -84,8 +84,8 @@ struct Output {
       }
       WordsWriter<> writer(bytes);
       if (acknowledgement) {
-        const auto actor = e.frontier[0];
-        writer.uint(actor);
+        const auto author = e.frontier[0];
+        writer.uint(author);
         for (;;) {
           if (source[i].acknowledgement_count == 3) {
             const auto session = source[i].frontier[1];
@@ -93,7 +93,7 @@ struct Output {
             writer.uint(source[i].frontier[2]);
           }
           if (i + 1 == source.size() || !source[i + 1].acknowledgement_count ||
-              source[i + 1].frontier[0] != actor)
+              source[i + 1].frontier[0] != author)
             break;
           ++i;
         }
@@ -353,7 +353,7 @@ struct Reader {
     WordsReader<true> reader({bytes, size});
     reader.position = 2;
     reader.compact = true;
-    const auto count = reader.uint(), actor = reader.uint();
+    const auto count = reader.uint(), author = reader.uint();
     if (!reader.valid || !count || count > std::vector<Insertion>{}.max_size()) {
       valid = false;
       return;
@@ -370,7 +370,7 @@ struct Reader {
     }
     valid = reader.valid && !reader.remaining();
     if (valid) {
-      packet.final_frontier = {actor, last.session, last.start - last.diff};
+      packet.final_frontier = {author, last.session, last.start - last.diff};
     }
   }
   Word word() {
@@ -412,8 +412,8 @@ struct Reader {
       if (combined) {
         if (c.diff >= 0)
           return invalid();
-        const auto actor = reader.uint();
-        decoded_acknowledgement = {actor, c.session, c.start - c.diff};
+        const auto author = reader.uint();
+        decoded_acknowledgement = {author, c.session, c.start - c.diff};
       }
       if (!reader.valid || reader.remaining())
         return invalid();
@@ -495,13 +495,13 @@ struct Reader {
       else
         extent = reader.uint();
     }
-    const auto actors = reader.uint();
-    if (!reader.valid || actors > reader.remaining() / 2) {
+    const auto authors = reader.uint();
+    if (!reader.valid || authors > reader.remaining() / 2) {
       valid = false;
       return {};
     }
-    frontiers.reserve(actors * 2);
-    for (Word i = 0; i < actors; ++i) {
+    frontiers.reserve(authors * 2);
+    for (Word i = 0; i < authors; ++i) {
       const auto count = reader.uint();
       if (!reader.valid || !count || !(count & 1) || count > reader.remaining()) {
         valid = false;
@@ -776,17 +776,17 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
 }
 /** Allocates independent native history in the shared module.
  * @param id JavaScript-assigned Projection handle.
- * @param actor Actor used for Acknowledgements.
+ * @param author Author used for Acknowledgements.
  * @param tuple Whether indices identify stable registers.
  * @param capacity Fixed register count, or UINT32_MAX for dynamic growth.
  */
 EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void
-runtime_project(std::uint32_t id, std::uint32_t actor, std::uint32_t mode, std::uint32_t capacity) {
+runtime_project(std::uint32_t id, std::uint32_t author, std::uint32_t mode, std::uint32_t capacity) {
   using namespace sequencer;
   if (projections.size() <= id)
     projections.resize(std::size_t(id) + 1);
   projections[id] =
-      std::make_unique<Projection>(actor, next_session(), next_session(), mode >= 2, capacity);
+      std::make_unique<Projection>(author, next_session(), next_session(), mode >= 2, capacity);
   projections[id]->mode = mode;
 }
 /** Releases the native history at a handle, including its pending dependencies.

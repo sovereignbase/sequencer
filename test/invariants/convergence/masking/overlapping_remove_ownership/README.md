@@ -11,21 +11,21 @@ They edit overlapping parts independently.
 For example:
 
 ```text
-Actor 0:
+Author 0:
 remove "brown fox"
 
 The quick jumps high
 ```
 
 ```text
-Actor 1:
+Author 1:
 replace "fox jumps" with "dog runs"
 
 The quick brown dog runs high
 ```
 
 ```text
-Actor 2:
+Author 2:
 remove "brown fox jumps"
 
 The quick high

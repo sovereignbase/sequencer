@@ -20,12 +20,12 @@ describe('concurrent remove and insert', () => {
     // insertion are authored concurrently.
     const deleting = new Projection<'list', string>({
       mode: 'list',
-      actorID: 31,
+      authorID: 31,
       trustedSequence: retained,
     })
     const inserting = new Projection<'list', string>({
       mode: 'list',
-      actorID: 32,
+      authorID: 32,
       trustedSequence: retained,
     })
     // Remove only the original `b`.

@@ -5,47 +5,47 @@
 #include <span>
 
 namespace sequencer {
-/** Actor membership and equal complete Session frontiers governing whole-Session compaction. */
+/** Author membership and equal complete Session frontiers governing whole-Session compaction. */
 class FrontierTable {
   struct Session {
     Word id;
     IdentityTable<false, true> claims;
   };
   // Hash membership supplies lookup; admission lists retain stable export order.
-  std::vector<Word> actors;
+  std::vector<Word> authors;
   WordTable membership;
   Word active{};
-  Word observed_actor{};
+  Word observed_author{};
   Word observed_key{};
   static constexpr Word retired = 1;
-  // The marker's hash preimage exceeds the entire wasm32 Actor-list capacity.
+  // The marker's hash preimage exceeds the entire wasm32 Author-list capacity.
   static_assert(IdentityTable<false, true>::prehash(2'083'809'900u) == retired &&
                 2'083'809'900u > UINT32_MAX / sizeof(Word));
   std::vector<Session> sessions;
   WordTable session_index;
 
 public:
-  /** Includes retired membership so export never readmits a retired Actor. */
-  bool knows(Word actor) const { return membership.get(actor) != 0; }
-  /** Releases Actor membership and retained Session reports. */
+  /** Includes retired membership so export never readmits a retired Author. */
+  bool knows(Word author) const { return membership.get(author) != 0; }
+  /** Releases Author membership and retained Session reports. */
   [[gnu::noinline]] ~FrontierTable() = default;
-  /** Observes an Actor's reported removal frontiers, admitting active Actors.
-   * @param a Actor ID followed by Session/end pairs; retired Actors are ignored.
+  /** Observes an Author's reported removal frontiers, admitting active Authors.
+   * @param a Author ID followed by Session/end pairs; retired Authors are ignored.
    */
   void observe(std::span<const Word> a) {
     if (a.empty())
       return;
-    if (!observed_key || observed_actor != a[0]) {
+    if (!observed_key || observed_author != a[0]) {
       auto member = membership.get(a[0]);
       if (member == retired)
         return;
       if (!member) {
-        member = IdentityTable<false, true>::prehash(Word(actors.size()) + 1);
+        member = IdentityTable<false, true>::prehash(Word(authors.size()) + 1);
         membership.set({.session = a[0]}, member);
-        actors.push_back(a[0]);
+        authors.push_back(a[0]);
         ++active;
       }
-      observed_actor = a[0];
+      observed_author = a[0];
       observed_key = member;
     }
     for (std::size_t i = 1; i + 1 < a.size(); i += 2) {
@@ -57,7 +57,7 @@ public:
         sessions.push_back({a[i], {}});
       }
       // Claims record reported frontiers, including a lower later report.
-      // Actor/session ID overlap also admits a zero report.
+      // Author/session ID overlap also admits a zero report.
       if (a[i + 1] > 0 || session_index.contains(a[0]))
         sessions[index - 1].claims.set({.session = observed_key}, a[i + 1]);
     }
@@ -70,23 +70,23 @@ public:
       at += count;
     }
   }
-  /** Removes consensus membership and ignores future claims from this Actor.
-   * @param actor Actor to retire for this table's lifetime; authored history is unaffected.
+  /** Removes consensus membership and ignores future claims from this Author.
+   * @param author Author to retire for this table's lifetime; authored history is unaffected.
    */
-  void retire(Word actor) {
-    if (observed_actor == actor)
+  void retire(Word author) {
+    if (observed_author == author)
       observed_key = 0;
-    const auto member = membership.get(actor);
+    const auto member = membership.get(author);
     if (member && member != retired)
       --active;
-    membership.set({.session = actor}, retired);
+    membership.set({.session = author}, retired);
     if (!active)
-      actors.clear();
+      authors.clear();
     for (auto &s : sessions)
       s.claims.erase(member);
   }
   /** Finds whole-Session consensus across complete active membership.
-   * @return Sessions with equal reported frontiers from every active Actor.
+   * @return Sessions with equal reported frontiers from every active Author.
    */
   WordTable compactable() const {
     WordTable result;
@@ -99,23 +99,23 @@ public:
     }
     return result;
   }
-  /** Counts active Actors in the exported membership.
-   * @return Active Actor count; retired Actors are excluded.
+  /** Counts active Authors in the exported membership.
+   * @return Active Author count; retired Authors are excluded.
    */
   Word size() const { return active; }
   /** Counts removal Sessions observed in retained history.
    * @return Number of retained removal Sessions.
    */
   Word session_count() const { return Word(sessions.size()); }
-  /** Visits active Actors and their Session claims in admission order.
-   * @tparam Function Callback accepting an Actor ID, Session claims and internal report key.
-   * @param function Invoked once for each active Actor.
+  /** Visits active Authors and their Session claims in admission order.
+   * @tparam Function Callback accepting an Author ID, Session claims and internal report key.
+   * @param function Invoked once for each active Author.
    */
   template <typename Function> void for_each(Function function) const {
-    for (const auto actor : actors) {
-      const auto key = membership.get(actor);
+    for (const auto author : authors) {
+      const auto key = membership.get(author);
       if (key != retired)
-        function(actor, sessions, key);
+        function(author, sessions, key);
     }
   }
 };

@@ -174,7 +174,7 @@ describe('Tuple indices', () => {
     }
   })
 
-  it('retains removals until the missing Actor retires', () => {
+  it('retains removals until the missing Author retires', () => {
     const p = project('tuple')
     p.apply([p.id, version('tuple', 100, 'a')])
     p.remove({ start: 2, end: 3 })
@@ -197,7 +197,7 @@ function project(
 ) {
   const p = new Projection<Mode, string>({
     mode,
-    actorID: trustedSequence ? 2 : 1,
+    authorID: trustedSequence ? 2 : 1,
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength } : {}),
   })

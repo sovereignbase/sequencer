@@ -18,7 +18,7 @@ describe('overlapping remove gate', () => {
     // Establish the retained two-Frame origin shared by all replicas.
     const seed = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     seed.insert({ value: ['base-0', 'base-1'], at: 0 })
@@ -28,7 +28,7 @@ describe('overlapping remove gate', () => {
       (index) =>
         new Projection<'list', string>({
           mode: 'list',
-          actorID: 100 + index,
+          authorID: 100 + index,
           trustedSequence: sequence,
         })
     )

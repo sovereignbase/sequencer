@@ -125,7 +125,7 @@ function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
 function project(mode: Mode) {
-  return new Projection<Mode, number, unknown>({ mode, actorID: 1 })
+  return new Projection<Mode, number, unknown>({ mode, authorID: 1 })
 }
 function write(projection: ReturnType<typeof project>, value: number) {
   projection.replace({

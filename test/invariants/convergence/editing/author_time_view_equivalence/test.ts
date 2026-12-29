@@ -11,13 +11,13 @@ import type { Sequence } from '../../../../../src/typescript/types/data.ts'
 import { deliver } from '../../../../.helpers/replica.ts'
 describe('author-time view equivalence', () => {
   /**
-   * Verifies that same-actor insertions preserve the exact anchor points visible
+   * Verifies that same-author insertions preserve the exact anchor points visible
    * in the author's Projection when each operation was created.
    */
-  it('orders same-actor insertions by the view in which they were authored', () => {
+  it('orders same-author insertions by the view in which they were authored', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     /**

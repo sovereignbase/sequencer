@@ -86,7 +86,7 @@ describe.each(['list', 'text'] as const)(
         expect(projection.attachments()).toEqual([0, 3, 'bold'])
         restored = new Projection({
           mode,
-          actorID: 2,
+          authorID: 2,
           trustedSequence: projection.sequence(),
         })
         restored.insert({
@@ -229,7 +229,7 @@ describe('Projection.attachments() validation', () => {
     (mode) => {
       const projection = new Projection<Mode, unknown, unknown>({
         mode,
-        actorID: 1,
+        authorID: 1,
         attachments: {
           validator: (value): value is string => typeof value === 'string',
         },
@@ -263,7 +263,7 @@ describe('Projection.attachments() validation', () => {
   it('rejects a Dict key through its application validator', () => {
     const projection = new Projection<'map', number>({
       mode: 'map',
-      actorID: 1,
+      authorID: 1,
       attachments: {
         validator: (key): key is string => typeof key === 'string',
       },
@@ -287,12 +287,12 @@ describe.each(['list', 'text'] as const)(
         fc.property(attachmentEdits(), fc.boolean(), (edits, inheritance) => {
           const source = new Projection<Mode, unknown, string>({
               mode,
-              actorID: 1,
+              authorID: 1,
               attachments: { inheritance },
             }),
             receiver = new Projection<Mode, unknown, string>({
               mode,
-              actorID: 2,
+              authorID: 2,
               trustedSequence: source.sequence(),
             }),
             packets: unknown[] = [],
@@ -356,12 +356,12 @@ describe.each(['list', 'text'] as const)(
               expect(receiver.attachments()).toEqual(source.attachments())
               const restored = new Projection<Mode, unknown, string>({
                   mode,
-                  actorID: 3,
+                  authorID: 3,
                   trustedSequence: source.sequence(),
                 }),
                 previous = new Projection<Mode, unknown, string>({
                   mode,
-                  actorID: 4,
+                  authorID: 4,
                   trustedSequence: before,
                 })
               try {
@@ -389,11 +389,11 @@ describe('Projection attachment payload identity', () => {
   it('distinguishes negative and positive zero in grouped attachment pools', () => {
     const source = new Projection<'text', never, number>({
         mode: 'text',
-        actorID: 1,
+        authorID: 1,
       }),
       target = new Projection<'text', never, number>({
         mode: 'text',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: source.sequence(),
       })
     source.addEventListener('gossip', ({ detail }) => target.apply(detail))
@@ -421,7 +421,7 @@ describe('Projection attachment payload identity', () => {
   it('does not inherit from pending Footage when no Frame is visible', () => {
     const projection = new Projection<'text', never, string>({
       mode: 'text',
-      actorID: 1,
+      authorID: 1,
       attachments: { inheritance: true },
     })
     try {
@@ -450,12 +450,12 @@ function project(mode: Mode, inheritance?: boolean) {
   if (mode === 'list' || mode === 'text')
     return new Projection<Mode, unknown, unknown>({
       mode,
-      actorID: 1,
+      authorID: 1,
       attachments: { inheritance },
     })
   return new Projection<Mode, unknown, unknown>({
     mode,
-    actorID: 1,
+    authorID: 1,
   })
 }
 function segments() {

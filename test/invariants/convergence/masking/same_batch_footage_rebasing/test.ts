@@ -12,19 +12,19 @@ it.each(['apply', 'merge'] as const)(
   async (method) => {
     const origin = new Projection<'list', string>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     origin.insert({ value: ['root'], at: 0 })
     const snapshot = origin.sequence()
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 5,
+      authorID: 5,
       trustedSequence: snapshot,
     })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: snapshot,
     })
     try {

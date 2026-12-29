@@ -53,7 +53,7 @@ const expected_projection = [
 const build_insert_scenario = (): SixEditorMutations => {
   const base_state = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   accepted(
@@ -62,7 +62,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 90,
+    authorID: 90,
     trustedSequence: base,
   })
   const online_root = accepted(
@@ -72,7 +72,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 91,
+    authorID: 91,
     trustedSequence: online_1.sequence(),
   })
   const online_middle = accepted(
@@ -82,7 +82,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   )
   const online_3 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 92,
+    authorID: 92,
     trustedSequence: online_2.sequence(),
   })
   const online_tail = accepted(
@@ -90,10 +90,10 @@ const build_insert_scenario = (): SixEditorMutations => {
       online_3.insert({ value: ['online-3'], at: online_3.length })
     )
   )
-  const offline = ([80, 70, 60] as const).map((actor, branch_index) => {
+  const offline = ([80, 70, 60] as const).map((author, branch_index) => {
     const editor = new Projection<'list', string>({
       mode: 'list',
-      actorID: actor,
+      authorID: author,
       trustedSequence: base,
     })
     const branch = branch_index + 1
@@ -124,7 +124,7 @@ const build_insert_scenario = (): SixEditorMutations => {
 const build_lifecycle_scenario = (): SixEditorMutations => {
   const base_state = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: emptySequence,
   })
   accepted(
@@ -133,7 +133,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 90,
+    authorID: 90,
     trustedSequence: base,
   })
   const online: Array<Gossip<string, 'list'>> = [
@@ -155,7 +155,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 91,
+    authorID: 91,
     trustedSequence: online_1.sequence(),
   })
   online.push(
@@ -174,7 +174,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const online_3 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 92,
+    authorID: 92,
     trustedSequence: online_2.sequence(),
   })
   online.push(
@@ -186,7 +186,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const offline_1 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 80,
+    authorID: 80,
     trustedSequence: base,
   })
   const branch_1 = [
@@ -213,7 +213,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   ]
   const offline_2 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 70,
+    authorID: 70,
     trustedSequence: base,
   })
   const branch_2 = [
@@ -238,7 +238,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   ]
   const offline_3 = new Projection<'list', string>({
     mode: 'list',
-    actorID: 60,
+    authorID: 60,
     trustedSequence: base,
   })
   const branch_3 = [

@@ -21,17 +21,17 @@ describe('concurrent root sequence', () => {
   it('recreates three concurrent root subtrees in deterministic order', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      actorID: 0,
+      authorID: 0,
       trustedSequence: emptySequence,
     })
     const second = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const third = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
@@ -65,7 +65,7 @@ describe('concurrent root sequence', () => {
     // Recreate a fresh live Projection directly from the retained Sequence.
     const recreated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: ordered.sequence(),
     })
     // Recreation must preserve the complete visible Projection exactly.

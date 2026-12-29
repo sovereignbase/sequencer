@@ -16,7 +16,7 @@ describe('causal staging', () => {
   it('retains a child and resolves it when its missing parent arrives', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      actorID: 21,
+      authorID: 21,
       trustedSequence: emptySequence,
     })
     // Author the parent first.
@@ -29,7 +29,7 @@ describe('causal staging', () => {
     )
     const target = new Projection<'list', string>({
       mode: 'list',
-      actorID: 22,
+      authorID: 22,
       trustedSequence: emptySequence,
     })
     // Deliver the child before its parent. The update is accepted and retained,

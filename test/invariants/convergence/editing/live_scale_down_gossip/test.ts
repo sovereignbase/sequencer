@@ -166,12 +166,12 @@ describe('live scale-down gossip', () => {
   it('keeps every projection position converged while shrinking', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      actorID: 4,
+      authorID: 4,
       trustedSequence: emptySequence,
     })
     // Give reducing operations authored by each peer distinct identities.

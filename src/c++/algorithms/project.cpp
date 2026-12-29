@@ -111,9 +111,9 @@ void Projection::hydrate(std::span<const Insertion> insertions, std::span<const 
         anchor_strip(incoming, anchor, point, false);
       }
       containment.set(c, incoming);
-      // Hydration also records this Actor's Acknowledgement of retained reducing Insertions.
+      // Hydration also records this Author's Acknowledgement of retained reducing Insertions.
       if (c.diff < 0)
-        frontier.observe(std::array{actor, c.session, c.start - c.diff});
+        frontier.observe(std::array{author, c.session, c.start - c.diff});
       if (pending.size()) {
         auto released = pending.take(c);
         ready.insert(ready.end(), released.rbegin(), released.rend());

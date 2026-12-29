@@ -5,11 +5,11 @@ import { checkSanitizers } from '../../.runWith/check.ts'
 
 const owned = [],
   mode = scenario.mode
-let actor = 10000,
+let author = 10000,
   operationIndex = -1,
   result
-function project(actorID, trustedSequence) {
-  const projection = new Projection({ mode, actorID, trustedSequence })
+function project(authorID, trustedSequence) {
+  const projection = new Projection({ mode, authorID, trustedSequence })
   owned.push(projection)
   projection.addEventListener('violation', () => {
     throw new Error('Generated valid input was rejected')
@@ -26,12 +26,12 @@ function signature(projection) {
     : JSON.stringify([projection.length, projection.footage()])
 }
 function deliver(base, packets, restartAt) {
-  let projection = project(actor++, base)
+  let projection = project(author++, base)
   for (const [index, packet] of packets.entries()) {
     projection.apply(packet)
     projection.apply(packet)
     if (index + 1 === restartAt) {
-      const restored = project(actor++, projection.sequence())
+      const restored = project(author++, projection.sequence())
       projection.destroy()
       projection = restored
       for (let replay = 0; replay <= index; ++replay)

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { Projection, SequencerError } from '../../src/typescript/class.js'
 
 describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
-  it('accepts random uint32 actor identifiers and initializes an empty Projection', () => {
+  it('accepts random uint32 author identifiers and initializes an empty Projection', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 0xffffffff }), (actorID) => {
-        const projection = new Projection({ mode, actorID })
+      fc.property(fc.integer({ min: 0, max: 0xffffffff }), (authorID) => {
+        const projection = new Projection({ mode, authorID })
         try {
           expect(projection.mode).toBe(mode)
           expect(projection.id).toMatch(/^[\w-]{32}$/)
@@ -20,11 +20,11 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
     )
   })
 
-  it('rejects every generated actor identifier outside uint32', () => {
+  it('rejects every generated author identifier outside uint32', () => {
     fc.assert(
-      fc.property(invalidActor(), (actorID) => {
+      fc.property(invalidAuthor(), (authorID) => {
         expect(
-          () => new Projection({ mode, actorID: actorID as never })
+          () => new Projection({ mode, authorID: authorID as never })
         ).toThrow(SequencerError)
       }),
       { numRuns: 200 }
@@ -32,7 +32,7 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
   })
 
   it('does not execute application validators when loading trusted state', () => {
-    const source = new Projection({ mode, actorID: 1 })
+    const source = new Projection({ mode, authorID: 1 })
     let restored: Projection | undefined
     function reject(): never {
       throw new Error('trusted data was revalidated')
@@ -45,7 +45,7 @@ describe.each(modes())('Projection.constructor() in %s mode', (mode) => {
       })
       restored = new Projection({
         mode,
-        actorID: 2,
+        authorID: 2,
         trustedSequence: source.sequence(),
         ...(mode === 'text' ? {} : { isValidFootage: reject as never }),
       })
@@ -64,7 +64,7 @@ describe('Projection.constructor() configuration', () => {
       fc.property(fc.anything(), (value) => {
         if (!modes().includes(value as never))
           expect(
-            () => new Projection({ mode: value as never, actorID: 1 })
+            () => new Projection({ mode: value as never, authorID: 1 })
           ).toThrow(SequencerError)
         if (
           value !== undefined &&
@@ -76,7 +76,7 @@ describe('Projection.constructor() configuration', () => {
             () =>
               new Projection({
                 mode: 'list',
-                actorID: 1,
+                authorID: 1,
                 batchFor: value as never,
               })
           ).toThrow(SequencerError)
@@ -91,7 +91,7 @@ describe('Projection.constructor() configuration', () => {
             () =>
               new Projection({
                 mode: 'tuple',
-                actorID: 1,
+                authorID: 1,
                 maxLength: value as never,
               })
           ).toThrow(SequencerError)
@@ -102,7 +102,7 @@ describe('Projection.constructor() configuration', () => {
 })
 
 describe('Projection.constructor() invalid options', () => {
-  it.each([null, undefined, {}, { actorID: 1 }])(
+  it.each([null, undefined, {}, { authorID: 1 }])(
     'rejects incomplete configuration %s',
     (config) => {
       expect(() => new Projection(config as never)).toThrowError(
@@ -115,7 +115,7 @@ describe('Projection.constructor() invalid options', () => {
     'rejects a non-function Footage validator in %s mode',
     (mode) => {
       expect(
-        () => new Projection({ mode, actorID: 1, isValidFootage: 1 as never })
+        () => new Projection({ mode, authorID: 1, isValidFootage: 1 as never })
       ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
     }
   )
@@ -125,7 +125,7 @@ describe('Projection.constructor() invalid options', () => {
       () =>
         new Projection({
           mode: 'text',
-          actorID: 1,
+          authorID: 1,
           isValidFootage: (() => true) as never,
         })
     ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
@@ -135,7 +135,7 @@ describe('Projection.constructor() invalid options', () => {
     'rejects attachment options in %s mode',
     (mode) => {
       expect(
-        () => new Projection({ mode, actorID: 1, attachments: {} } as never)
+        () => new Projection({ mode, authorID: 1, attachments: {} } as never)
       ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
     }
   )
@@ -147,7 +147,7 @@ describe('Projection.constructor() invalid options', () => {
         () =>
           new Projection({
             mode: 'list',
-            actorID: 1,
+            authorID: 1,
             attachments: attachments as never,
           })
       ).toThrowError(expect.objectContaining({ code: 'CALLER_ERROR' }))
@@ -158,7 +158,7 @@ describe('Projection.constructor() invalid options', () => {
 function modes() {
   return ['map', 'list', 'text', 'tuple', 'value'] as const
 }
-function invalidActor(): fc.Arbitrary<unknown> {
+function invalidAuthor(): fc.Arbitrary<unknown> {
   return fc
     .oneof(
       fc.anything(),

@@ -169,7 +169,7 @@ describe('Projection.group() callback validation', () => {
   it.each([undefined, null, 0, 'edit', {}])(
     'rejects a non-function callback %s',
     (callback) => {
-      const projection = new Projection({ mode: 'text', actorID: 1 })
+      const projection = new Projection({ mode: 'text', authorID: 1 })
       try {
         expect(() => projection.group(callback as never)).toThrowError(
           expect.objectContaining({ code: 'CALLER_ERROR' })
@@ -190,7 +190,7 @@ describe.each(['list', 'text'] as const)(
       (attachedPrefix) => {
         const source = new Projection<Mode, unknown, string>({
             mode,
-            actorID: 1,
+            authorID: 1,
             attachments: { inheritance: false },
           }),
           packets: unknown[] = []
@@ -204,7 +204,7 @@ describe.each(['list', 'text'] as const)(
             })
           receiver = new Projection<Mode, unknown, string>({
             mode,
-            actorID: 2,
+            authorID: 2,
             trustedSequence: source.sequence(),
           })
           source.addEventListener('gossip', ({ detail }) =>
@@ -243,7 +243,7 @@ describe.each(['list', 'text'] as const)(
     it('keeps one inherited attachment through repeated suffixes and exported snapshots', () => {
       const projection = new Projection<Mode, unknown, string>({
         mode,
-        actorID: 1,
+        authorID: 1,
         attachments: { inheritance: true },
       })
       try {
@@ -274,7 +274,7 @@ function modes() {
 function project(mode: Mode, trustedSequence?: unknown, batchFor?: number) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    actorID: trustedSequence ? 2 : 1,
+    authorID: trustedSequence ? 2 : 1,
     trustedSequence,
     batchFor,
   })

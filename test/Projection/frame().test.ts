@@ -133,7 +133,7 @@ describe('Projection.frame() missing Text Footage', () => {
     (value) => {
       const projection = new Projection<'text', never, string>({
           mode: 'text',
-          actorID: 1,
+          authorID: 1,
         }),
         changes: unknown[] = []
       let restored: Projection<'text', never, string> | undefined
@@ -155,7 +155,7 @@ describe('Projection.frame() missing Text Footage', () => {
           expect(projection.frame({ at })).toBe(expected[at])
         restored = new Projection({
           mode: 'text',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: projection.sequence(),
         })
         for (let at = 0; at < 4; ++at)
@@ -182,7 +182,7 @@ function anyValue(): fc.Arbitrary<unknown> {
 function project(mode: Mode, attachments = false) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    actorID: 1,
+    authorID: 1,
     ...(attachments && (mode === 'list' || mode === 'text')
       ? { attachments: {} }
       : {}),

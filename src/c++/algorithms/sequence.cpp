@@ -61,28 +61,28 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                         : 0)));
   if (tuple)
     writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
-  const auto local_actor = !frontier.knows(actor);
-  writer.uint(frontier.size() + Word(local_actor));
-  // Preserve Actor membership even after all of its removal claims are compacted.
-  frontier.for_each([&](Word actor, const auto &sessions, Word actor_key) {
+  const auto local_author = !frontier.knows(author);
+  writer.uint(frontier.size() + Word(local_author));
+  // Preserve Author membership even after all of its removal claims are compacted.
+  frontier.for_each([&](Word author, const auto &sessions, Word author_key) {
     Word count = 1;
     for (const auto &session : sessions)
-      if (!compactable.contains(session.id) && session.claims.find(actor_key))
+      if (!compactable.contains(session.id) && session.claims.find(author_key))
         count += 2;
     writer.uint(count);
-    writer.uint(actor);
+    writer.uint(author);
     for (const auto &session : sessions) {
       if (compactable.contains(session.id))
         continue;
-      if (const auto claim = session.claims.find(actor_key)) {
+      if (const auto claim = session.claims.find(author_key)) {
         writer.session(session.id);
         writer.uint(*claim);
       }
     }
   });
-  if (local_actor) {
+  if (local_author) {
     writer.uint(1);
-    writer.uint(actor);
+    writer.uint(author);
   }
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
@@ -237,7 +237,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     }
   }
   writer.finish();
-  if (!tuple && !writer.count && !frontier.size() && !local_actor)
+  if (!tuple && !writer.count && !frontier.size() && !local_author)
     output.bytes.clear();
 }
 [[gnu::noinline]] void Projection::sequence(Sequence &output) const {

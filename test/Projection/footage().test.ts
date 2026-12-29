@@ -16,7 +16,7 @@ describe.each(modes())('Projection.footage() in %s mode', (mode) => {
           expect(projection.footage()).toEqual(expected(mode, value))
           restored = new Projection({
             mode,
-            actorID: 2,
+            authorID: 2,
             trustedSequence: projection.sequence(),
           })
           expect(restored.footage()).toEqual(expected(mode, value))
@@ -78,7 +78,7 @@ describe('Projection.footage() List values', () => {
   it('reads Array elements when concat spreading is disabled', () => {
     const projection = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
     })
     const value = Object.assign([1, 2], { [Symbol.isConcatSpreadable]: false })
     try {
@@ -139,7 +139,7 @@ describe('Projection.footage() attachment segments', () => {
   it('joins surviving Text fragments in attachment order', () => {
     const projection = new Projection<'text', never, string>({
         mode: 'text',
-        actorID: 1,
+        authorID: 1,
       }),
       text = 'x'.repeat(10000)
     try {
@@ -238,7 +238,7 @@ function contents(mode: Mode): fc.Arbitrary<unknown> {
       : fc.jsonValue()
 }
 function project(mode: Mode) {
-  return new Projection<Mode, unknown, unknown>({ mode, actorID: 1 })
+  return new Projection<Mode, unknown, unknown>({ mode, authorID: 1 })
 }
 function expected(mode: Mode, value: unknown): unknown {
   return mode === 'map' ? [value] : value

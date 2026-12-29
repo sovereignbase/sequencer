@@ -8,7 +8,7 @@ import {
   acknowledgement,
   insertionFixture,
 } from '../../../../.shared/cues.ts'
-/** Active Actors gate whole-Session compaction; discarded anchors are not retained history. */
+/** Active Authors gate whole-Session compaction; discarded anchors are not retained history. */
 import { expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
 import {
@@ -22,13 +22,13 @@ it.each([false, true])(
   (json) => {
     let author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     author.insert({ value: ['a', 'b', 'c'], at: 0 })
     let remote = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: author.sequence(),
     })
     try {
@@ -48,12 +48,12 @@ it.each([false, true])(
       const retained = json ? structuredClone(snapshot) : snapshot
       author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: retained,
       })
       remote = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: retained,
       })
       const consumer = remote.footage()
@@ -89,16 +89,16 @@ it.each([false, true])(
     }
   }
 )
-it("retains an offline Actor's anchors until its history and acknowledgement arrive", () => {
+it("retains an offline Author's anchors until its history and acknowledgement arrive", () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['a', 'b', 'c'], at: 0 })
   const remote = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: author.sequence(),
   })
   for (const peer of [author, remote])
@@ -111,7 +111,7 @@ it("retains an offline Actor's anchors until its history and acknowledgement arr
   ).toBe(true)
   const restored = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: snapshot,
   })
   try {
@@ -133,7 +133,7 @@ it("retains an offline Actor's anchors until its history and acknowledgement arr
     expect(compacted[2]).toEqual(['X'])
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: compacted,
     })
     try {
@@ -147,16 +147,16 @@ it("retains an offline Actor's anchors until its history and acknowledgement arr
     restored.destroy()
   }
 })
-it('keeps all masks until every active Actor reports the complete removal Session', () => {
+it('keeps all masks until every active Author reports the complete removal Session', () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['a', 'b', 'c'], at: 0 })
   const remote = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: author.sequence(),
   })
   for (const peer of [author, remote])
@@ -186,12 +186,12 @@ it.each(['empty', 'prefix', 'complete'] as const)(
   (history) => {
     let author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const remote = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     try {
@@ -200,7 +200,7 @@ it.each(['empty', 'prefix', 'complete'] as const)(
       author.remove({ start: 1, end: 4 })
       const snapshot = structuredClone(author.sequence())
       expect(snapshot[2]).toEqual(['a', 'e', 'f'])
-      // The joining Actor receives this checkpoint's coordinates, never a prefix
+      // The joining Author receives this checkpoint's coordinates, never a prefix
       // from the discarded coordinate space that preceded compaction.
       const entries = sequenceInsertions(snapshot)
       if (history === 'prefix') {
@@ -212,7 +212,7 @@ it.each(['empty', 'prefix', 'complete'] as const)(
       author.destroy()
       author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: snapshot,
       })
       author.apply([author.id, acknowledgement([2])])
@@ -255,7 +255,7 @@ it.each(['empty', 'prefix', 'complete'] as const)(
 it('discards repeated acknowledged replacements without retaining their mask identities', () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['root', 'tail'], at: 0 })
@@ -274,7 +274,7 @@ it('discards repeated acknowledged replacements without retaining their mask ide
     ).toBe(true)
     const restored = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: structuredClone(snapshot),
     })
     try {
@@ -291,17 +291,17 @@ it.each([false, true])(
   (known) => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const remote = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     const snapshotAuthor = new Projection<'list', string>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: emptySequence,
     })
     for (const peer of [author, remote, snapshotAuthor])
@@ -349,14 +349,14 @@ it.each([false, true])(
 it('keeps an exported compacted snapshot isolated from later removals', () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['a', 'b', 'c'], at: 0 })
   author.remove({ start: 0, end: 1 })
   const restored = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: author.sequence(),
   })
   try {
@@ -368,7 +368,7 @@ it('keeps an exported compacted snapshot isolated from later removals', () => {
     expect(snapshot).toEqual(retained)
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 4,
+      authorID: 4,
       trustedSequence: snapshot,
     })
     try {
@@ -384,13 +384,13 @@ it('keeps an exported compacted snapshot isolated from later removals', () => {
 it("accepts a disconnected author's suffix while its acknowledgement blocks compaction", () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   author.insert({ value: ['a', 'b', 'c'], at: 0 })
   let remover = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: author.sequence(),
   })
   for (const peer of [author, remover])
@@ -403,7 +403,7 @@ it("accepts a disconnected author's suffix while its acknowledgement blocks comp
   remover.destroy()
   remover = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: structuredClone(snapshot),
   })
   try {

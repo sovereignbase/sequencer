@@ -23,12 +23,12 @@ it('reports a head insertion at zero after resolving a free original zero in the
   const peers = [
     new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     }),
     new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     }),
   ]
@@ -160,17 +160,17 @@ it.each([false, true])(
           let peers = [
             new Projection<'list', string>({
               mode: 'list',
-              actorID: 1,
+              authorID: 1,
               trustedSequence: emptySequence,
             }),
             new Projection<'list', string>({
               mode: 'list',
-              actorID: 2,
+              authorID: 2,
               trustedSequence: emptySequence,
             }),
           ]
-          /** Reestablishes Actor membership after hydration; a silent third Actor blocks compaction. */
-          const registerActors = () => {
+          /** Reestablishes Author membership after hydration; a silent third Author blocks compaction. */
+          const registerAuthors = () => {
             for (const peer of peers) {
               peer.apply([
                 peer.id,
@@ -180,7 +180,7 @@ it.each([false, true])(
               ])
             }
           }
-          registerActors()
+          registerAuthors()
           const expected = Array.from(
             { length: initialLength },
             (_, i) => `initial:${i}`
@@ -215,11 +215,11 @@ it.each([false, true])(
                 peer.destroy()
                 return new Projection<'list', string>({
                   mode: 'list',
-                  actorID: index + 1,
+                  authorID: index + 1,
                   trustedSequence: sequence,
                 })
               })
-              registerActors()
+              registerAuthors()
             } else {
               const author = peers[op.author]
               const receiver = peers[1 - op.author]
@@ -305,10 +305,10 @@ it.each([false, true])(
 /** Preserves mask anchors through registered offline membership and models each setup edit. */
 function maskedInterior(base: number) {
   const peers = [1, 2].map(
-    (actorID) =>
+    (authorID) =>
       new Projection<'list', number>({
         mode: 'list',
-        actorID,
+        authorID,
         trustedSequence: emptySequence,
       })
   )

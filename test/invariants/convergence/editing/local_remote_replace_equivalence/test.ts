@@ -31,12 +31,12 @@ describe('local/remote replacement equivalence', () => {
   it('converges after every immediately delivered Gossip update', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     // Fresh native Session clocks distinguish the two authors' canonical identities.

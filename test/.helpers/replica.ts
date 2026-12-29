@@ -7,13 +7,13 @@ import {
 export { emptySequence } from '../.shared/sequence.ts'
 
 export type Replica<T> = Projection<'list', T>
-let actor = 10000
+let author = 10000
 
 /** Authors a shared origin through the public API. */
 export function project_seed<T>(values: T[]): Replica<T> {
   const projection = new Projection<'list', T>({
     mode: 'list',
-    actorID: actor++,
+    authorID: author++,
   })
   projection.insert({ value: values, at: 0 })
   return projection
@@ -78,7 +78,7 @@ export function deliver<T>(
 ): Replica<T> {
   let projection = new Projection<'list', T>({
     mode: 'list',
-    actorID: actor++,
+    authorID: author++,
     trustedSequence: base,
   })
   for (const [index, packet] of mutations.entries()) {
@@ -86,7 +86,7 @@ export function deliver<T>(
     if (index + 1 === restartAt) {
       const restored = new Projection<'list', T>({
         mode: 'list',
-        actorID: actor++,
+        authorID: author++,
         trustedSequence: projection.sequence(),
       })
       projection.destroy()

@@ -2,7 +2,7 @@
 
 Two editors begin from the same empty Sequence and independently create their own document.
 
-Actor 0:
+Author 0:
 
 ```text
 Hello world.
@@ -12,7 +12,7 @@ Another line is inserted above it.
 One more line is inserted at the top.
 ```
 
-Actor 1:
+Author 1:
 
 ```text
 A separate concurrent document.

@@ -57,7 +57,7 @@ const deliver = (
 ): Projection<'list', string> => {
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    actorID: 10000,
+    authorID: 10000,
     trustedSequence: retained,
   })
   for (const update of gossip) receiver.apply(update)
@@ -75,7 +75,7 @@ describe('concurrent replacement delivery', () => {
      */
     const base = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     base.insert({
@@ -92,7 +92,7 @@ describe('concurrent replacement delivery', () => {
       (index) =>
         new Projection<'list', string>({
           mode: 'list',
-          actorID: 100 + index,
+          authorID: 100 + index,
           trustedSequence: retained,
         })
     )

@@ -1,6 +1,6 @@
 # WebSocket fanout
 
-Three Chromium pages start from the same Sequence with all editing Actors
+Three Chromium pages start from the same Sequence with all editing Authors
 registered. A stateless WebSocket relay forwards MessagePack Gossip packets to
 the other two peers. The relay has no document state or conflict resolution.
 

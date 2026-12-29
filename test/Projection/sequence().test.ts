@@ -35,7 +35,7 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
     )
   })
 
-  it('retains unacknowledged masks and discards all masks after every active Actor acknowledges', () => {
+  it('retains unacknowledged masks and discards all masks after every active Author acknowledges', () => {
     const author = project(mode),
       peer = project(mode, author.sequence())
     const edits: unknown[] = [],
@@ -79,7 +79,7 @@ describe('Projection.sequence() scalar Footage', () => {
   it('retains an application array directly rather than wrapping it as one tuple element', () => {
     const projection = new Projection<'value', string[]>({
         mode: 'value',
-        actorID: 1,
+        authorID: 1,
       }),
       value = ['part-a', 'part-b']
     try {
@@ -103,7 +103,7 @@ function modes() {
 function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    actorID: trustedSequence ? 2 : 1,
+    authorID: trustedSequence ? 2 : 1,
     trustedSequence,
   })
 }

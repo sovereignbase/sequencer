@@ -11,8 +11,8 @@ namespace sequencer {
 /** Visible Projection of a replicated Sequence. */
 class Projection {
 public:
-  /** Actor identifier used in Acknowledgements. */
-  const Word actor;
+  /** Author identifier used in Acknowledgements. */
+  const Word author;
   /** Footage domain: list, text, tuple, dictionary or scalar value. */
   Word mode{};
   /** Indexed Strip arena; index zero is the absent-link sentinel. */
@@ -36,21 +36,21 @@ public:
   ContainmentTable containment;
   /** Unresolved Insertions grouped by their missing canonical parent. */
   PendingTable pending;
-  /** Actor membership and Acknowledgements used only by export compaction. */
+  /** Author membership and Acknowledgements used only by export compaction. */
   FrontierTable frontier;
   /** Present only for stable-index register semantics. */
   std::unique_ptr<Tuple> tuple;
 
   /** Initializes empty history with independently supplied Session identities.
-   * @param actor_id Acknowledging Actor.
+   * @param author_id Acknowledging Author.
    * @param increasing_session Session for locally authored positive Insertions.
    * @param decreasing_session Session for locally authored reducing Insertions.
    * @param tuple_enabled Whether indices identify stable registers.
    * @param tuple_capacity Fixed register count, or UINT32_MAX for dynamic growth.
    */
-  Projection(Word actor_id, Word increasing_session, Word decreasing_session,
+  Projection(Word author_id, Word increasing_session, Word decreasing_session,
              bool tuple_enabled = false, Word tuple_capacity = UINT32_MAX)
-      : actor(actor_id), increase_clock{increasing_session, 0},
+      : author(author_id), increase_clock{increasing_session, 0},
         decrease_clock{decreasing_session, 0} {
     if (tuple_enabled) {
       tuple = std::make_unique<Tuple>(tuple_capacity);
@@ -177,7 +177,7 @@ public:
   void apply(const Insertion &insertion, Result &result);
   /** Reconstructs trusted exported history and builds its traversal directory.
    * @param insertions Canonical Insertions in exported Structural Order.
-   * @param frontiers Count-prefixed retained Actor Acknowledgements.
+   * @param frontiers Count-prefixed retained Author Acknowledgements.
    */
   void hydrate(std::span<const Insertion> insertions, std::span<const Word> frontiers);
   /** Integrates snapshot history and then observes its retained Acknowledgements.

@@ -61,13 +61,13 @@ export function insertionFixture<T>([
     : [insertion(coordinates), footage]
 }
 
-/** Encodes one Actor's complete removal claims, or membership alone. */
+/** Encodes one Author's complete removal claims, or membership alone. */
 export function acknowledgement([
-  actor,
+  author,
   ...claims
 ]: readonly number[]): Uint8Array {
   const bytes: number[] = []
-  uint(bytes, actor)
+  uint(bytes, author)
   for (let at = 0; at < claims.length; at += 2) {
     word(bytes, claims[at])
     uint(bytes, claims[at + 1])

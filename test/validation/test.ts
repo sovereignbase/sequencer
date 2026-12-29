@@ -17,7 +17,7 @@ describe('Incoming validation', () => {
   it.each(['detached', 'proxy', 'hostile proxy'] as const)(
     'rejects %s Cues without applying data or throwing a platform error',
     (kind) => {
-      const projection = track(new Projection({ mode: 'list', actorID: 1 })),
+      const projection = track(new Projection({ mode: 'list', authorID: 1 })),
         invalidInsertion = unreadableCues(root(), kind),
         invalidAck = unreadableCues(Uint8Array.of(1), kind),
         invalidSequence = unreadableCues(projection.sequence()[1], kind),
@@ -48,7 +48,7 @@ describe('Incoming validation', () => {
   )
 
   it('uses the actual Cues size without reading application length properties', () => {
-    const projection = track(new Projection({ mode: 'list', actorID: 1 })),
+    const projection = track(new Projection({ mode: 'list', authorID: 1 })),
       cues = root(),
       getter = vi.fn(() => {
         throw new Error('application property')
@@ -66,7 +66,7 @@ describe('Incoming validation', () => {
 
   it('accepts a static Insertion without changing the Projection', () => {
     const p = track(
-      new Projection<'list', number>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number>({ mode: 'list', authorID: 1 })
     )
     expect(isInsertion([root(), [42]], p)).toBe(true)
     expect(p.footage()).toEqual([])
@@ -85,7 +85,7 @@ describe('Incoming validation', () => {
     [root(), null],
     [root(), [], 1, 2],
   ])('rejects malformed Insertion shape %#', (data) => {
-    const p = track(new Projection({ mode: 'list', actorID: 1 }))
+    const p = track(new Projection({ mode: 'list', authorID: 1 }))
     expect(isInsertion(data, p)).toBe(false)
     expect(p.apply([p.id, data])).toBeUndefined()
     expect(p.length).toBe(0)
@@ -99,7 +99,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: predicate.accepts,
       })
     )
@@ -116,7 +116,7 @@ describe('Incoming validation', () => {
       const p = track(
         new Projection<'list', number, unknown>({
           mode: 'list',
-          actorID: 1,
+          authorID: 1,
           attachments: { validator: predicate.accepts },
         })
       )
@@ -128,7 +128,7 @@ describe('Incoming validation', () => {
 
   it('requires string Footage in text mode', () => {
     const p = track(
-      new Projection<'text', string>({ mode: 'text', actorID: 1 })
+      new Projection<'text', string>({ mode: 'text', authorID: 1 })
     )
     expect(isInsertion([root(1, 2), 'ok'], p)).toBe(true)
     expect(isInsertion([root(1, 2), ['o', 'k']], p)).toBe(false)
@@ -145,7 +145,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'tuple', number>({
         mode: 'tuple',
-        actorID: 1,
+        authorID: 1,
         maxLength: 10,
         isValidFootage: predicate.accepts,
       })
@@ -178,8 +178,8 @@ describe('Incoming validation', () => {
   })
 
   it('checks Session, signed magnitude and stable-index boundaries', () => {
-    const array = track(new Projection({ mode: 'list', actorID: 1 }))
-    const tuple = track(new Projection({ mode: 'tuple', actorID: 2 }))
+    const array = track(new Projection({ mode: 'list', authorID: 1 }))
+    const tuple = track(new Projection({ mode: 'tuple', authorID: 2 }))
     expect(isInsertion([root(0xffffffff, 0x7fffffff)], array)).toBe(true)
     expect(isInsertion([root(1, 0x80000000)], array)).toBe(false)
     expect(isInsertion([root(0)], array)).toBe(false)
@@ -189,7 +189,7 @@ describe('Incoming validation', () => {
   })
 
   it('accepts acknowledgement entries in tuple mode', () => {
-    const p = track(new Projection({ mode: 'tuple', actorID: 0 }))
+    const p = track(new Projection({ mode: 'tuple', authorID: 0 }))
     expect(() => p.apply([p.id, Uint8Array.of(0)])).not.toThrow()
   })
 
@@ -199,7 +199,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: predicate.accepts,
       })
     )
@@ -212,7 +212,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage(_: unknown): _ is number {
           throw cause
         },
@@ -230,7 +230,7 @@ describe('Incoming validation', () => {
     const sender = track(
       new Projection<'list', number, string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         attachments: {},
       })
     )
@@ -242,7 +242,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number, string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: sender.sequence(),
         isValidFootage(value): value is number {
           frames.push(value)
@@ -287,7 +287,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number, unknown[]>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         attachments: { validator: predicate.accepts },
       })
     )
@@ -297,7 +297,7 @@ describe('Incoming validation', () => {
   })
 
   it('checks Gossip identity inline and keeps independent valid entries', () => {
-    const p = track(new Projection({ mode: 'list', actorID: 1 }))
+    const p = track(new Projection({ mode: 'list', authorID: 1 }))
     expect(p.apply(['another-id', [root(), [1]]])).toBeUndefined()
     p.apply([p.id, [Uint8Array.of(0)], [root(), [1]]])
     expect(p.footage()).toEqual([1])
@@ -305,13 +305,13 @@ describe('Incoming validation', () => {
 
   it('rejects a packed batch as a whole when one value fails', () => {
     const sender = track(
-      new Projection<'list', number>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number>({ mode: 'list', authorID: 1 })
     )
     const before = sender.sequence()
     const receiver = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: before,
         isValidFootage: (value): value is number =>
           typeof value === 'number' && value > 0,
@@ -339,12 +339,12 @@ describe('Incoming validation', () => {
 
   it('rejects a malformed batch tail before changing content or acknowledgements', () => {
     const sender = track(
-      new Projection<'list', number>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number>({ mode: 'list', authorID: 1 })
     )
     const receiver = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: sender.sequence(),
       })
     )
@@ -372,7 +372,7 @@ describe('Incoming validation', () => {
 
   it('validates a snapshot once and rejects the whole snapshot on a bad value', () => {
     const sender = track(
-      new Projection<'list', number>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number>({ mode: 'list', authorID: 1 })
     )
     const initial = sender.sequence()
     const predicate = {
@@ -383,7 +383,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: initial,
         isValidFootage: predicate.accepts,
       })
@@ -415,14 +415,14 @@ describe('Incoming validation', () => {
 
   it('trusts constructor Footage while applying predicates to incoming and local edits', () => {
     const sender = track(
-      new Projection<'list', number>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number>({ mode: 'list', authorID: 1 })
     )
     sender.insert({ value: [-1], at: 0 })
     let checks = 0
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: sender.sequence(),
         isValidFootage(value): value is number {
           ++checks
@@ -444,7 +444,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage(value): value is number {
           cues.fill(0)
           const pointer = module._runtime_reserve(32)
@@ -469,7 +469,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage(value): value is number {
           isAcknowledgement(Uint8Array.of(7))
           return typeof value === 'number'
@@ -485,10 +485,10 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage(value): value is number {
           p.destroy()
-          replacement = track(new Projection({ mode: 'list', actorID: 2 }))
+          replacement = track(new Projection({ mode: 'list', authorID: 2 }))
           return typeof value === 'number'
         },
       })
@@ -498,7 +498,7 @@ describe('Incoming validation', () => {
   })
 
   it('replaces standalone preparations without applying them', () => {
-    const p = track(new Projection({ mode: 'list', actorID: 1 }))
+    const p = track(new Projection({ mode: 'list', authorID: 1 }))
     expect(isInsertion([root(), [1]], p)).toBe(true)
     const generation = module.HEAPU32[preparation]
     expect(isInsertion([root(2), [2]], p)).toBe(true)
@@ -512,7 +512,7 @@ describe('Incoming validation', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: (value): value is number =>
           typeof value === 'number' && value > 0,
       })
@@ -532,7 +532,7 @@ describe('Randomized incoming data', () => {
     const p = track(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: (value): value is number =>
           typeof value === 'number' && Number.isFinite(value),
       })
@@ -597,7 +597,7 @@ describe('Randomized incoming data', () => {
     const p = track(
       new Projection<'tuple', number>({
         mode: 'tuple',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: predicate.accepts,
       })
     )
@@ -619,7 +619,7 @@ describe('Randomized incoming data', () => {
   })
 
   it('accepts arbitrary application values when no application predicate is configured', () => {
-    const p = track(new Projection({ mode: 'list', actorID: 1 }))
+    const p = track(new Projection({ mode: 'list', authorID: 1 }))
     fc.assert(
       fc.property(
         fc.array(fc.jsonValue(), { minLength: 1, maxLength: 30 }),
@@ -637,11 +637,11 @@ describe('Randomized incoming data', () => {
         const text = String.fromCharCode(...units)
         const sender = new Projection<'text', string>({
           mode: 'text',
-          actorID: 1,
+          authorID: 1,
         })
         const receiver = new Projection<'text', string>({
           mode: 'text',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: sender.sequence(),
         })
         let restored: Projection<'text', string> | undefined
@@ -657,7 +657,7 @@ describe('Randomized incoming data', () => {
           expect(isSequence(snapshot, receiver)).toBe(true)
           restored = new Projection({
             mode: 'text',
-            actorID: 3,
+            authorID: 3,
             trustedSequence: snapshot,
           })
           expect(restored.footage()).toBe(text)
@@ -688,11 +688,11 @@ describe('Randomized incoming data', () => {
       fc.property(steps, (edits) => {
         const sender = new Projection<'list', number>({
           mode: 'list',
-          actorID: 1,
+          authorID: 1,
         })
         const receiver = new Projection<'list', number>({
           mode: 'list',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: sender.sequence(),
           isValidFootage: (value): value is number => typeof value === 'number',
         })
@@ -732,7 +732,7 @@ describe('Randomized incoming data', () => {
           expect(isSequence(receiver.sequence(), receiver)).toBe(true)
           restored = new Projection({
             mode: 'list',
-            actorID: 3,
+            authorID: 3,
             trustedSequence: receiver.sequence(),
           })
           expect(restored.footage()).toEqual(model)
@@ -750,7 +750,7 @@ describe('Randomized incoming data', () => {
 describe('Mode-specific incoming shapes', () => {
   it('rejects a Dict snapshot without parallel value and key pools', () => {
     const source = track(
-      new Projection<'map', number>({ mode: 'map', actorID: 1 })
+      new Projection<'map', number>({ mode: 'map', authorID: 1 })
     )
     source.insert({ value: 1, at: 'key' })
     const snapshot = source.sequence()
@@ -768,7 +768,7 @@ describe('Mode-specific incoming shapes', () => {
   it.each([NaN, Infinity, -Infinity, {}, [], null, undefined])(
     'rejects invalid Dict key %s',
     (key) => {
-      const projection = track(new Projection({ mode: 'map', actorID: 1 }))
+      const projection = track(new Projection({ mode: 'map', authorID: 1 }))
       expect(isInsertion([root(), 1, key], projection)).toBe(false)
       expect(projection.length).toBe(0)
     }
@@ -776,7 +776,7 @@ describe('Mode-specific incoming shapes', () => {
 
   it('rejects a malformed attachment pool before invoking its predicate', () => {
     const source = track(
-      new Projection<'list', number, string>({ mode: 'list', actorID: 1 })
+      new Projection<'list', number, string>({ mode: 'list', authorID: 1 })
     )
     source.insert({ value: [1], at: 0, attachment: 'a' })
     const snapshot = source.sequence(),
@@ -784,7 +784,7 @@ describe('Mode-specific incoming shapes', () => {
       receiver = track(
         new Projection<'list', number, string>({
           mode: 'list',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: snapshot,
           attachments: {
             validator: (value): value is string => validate(value),
@@ -799,7 +799,7 @@ describe('Mode-specific incoming shapes', () => {
   })
 
   it('rejects an undefined positive Value rather than creating an occupied empty value', () => {
-    const projection = track(new Projection({ mode: 'value', actorID: 1 }))
+    const projection = track(new Projection({ mode: 'value', authorID: 1 }))
     expect(isInsertion([root()], projection)).toBe(false)
     expect(projection.length).toBe(0)
   })
@@ -807,11 +807,11 @@ describe('Mode-specific incoming shapes', () => {
   it.each(['map', 'value'] as const)(
     'rejects malformed or oversized packed value pools in %s mode',
     (mode) => {
-      const source = track(new Projection({ mode, actorID: 1 })),
+      const source = track(new Projection({ mode, authorID: 1 })),
         receiver = track(
           new Projection({
             mode,
-            actorID: 2,
+            authorID: 2,
             trustedSequence: source.sequence(),
           })
         )
@@ -841,7 +841,7 @@ describe('Mode-specific incoming shapes', () => {
     const projection = track(
       new Projection<'map', number>({
         mode: 'map',
-        actorID: 1,
+        authorID: 1,
         attachments: {
           validator: (key): key is string => {
             isAcknowledgement(Uint8Array.of(1))
@@ -856,12 +856,12 @@ describe('Mode-specific incoming shapes', () => {
 
   it('rejects a pooled attachment predicate failure atomically', () => {
     const source = track(
-        new Projection<'text', never, string>({ mode: 'text', actorID: 1 })
+        new Projection<'text', never, string>({ mode: 'text', authorID: 1 })
       ),
       receiver = track(
         new Projection<'text', never, string>({
           mode: 'text',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: source.sequence(),
           attachments: { validator: (_value): _value is string => false },
         })
@@ -882,7 +882,7 @@ describe('Mode-specific incoming shapes', () => {
 
 describe('Missing Footage and validation reentrancy', () => {
   it('accepts only canonical 24-byte identifiers', () => {
-    const projection = track(new Projection({ mode: 'list', actorID: 1 }))
+    const projection = track(new Projection({ mode: 'list', authorID: 1 }))
     expect(isIdentifier(projection.id)).toBe(true)
     for (const invalid of [
       undefined,
@@ -901,7 +901,7 @@ describe('Missing Footage and validation reentrancy', () => {
   it.each(['list', 'text'] as const)(
     'extends absent and short %s Footage without inventing application values',
     (mode) => {
-      const projection = track(new Projection({ mode, actorID: 1 }))
+      const projection = track(new Projection({ mode, authorID: 1 }))
       projection.addEventListener('change', () => {})
       projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 2])]])
       projection.apply([projection.id, [insertion([100, 0, 2, 100, 2, 2])]])
@@ -927,7 +927,7 @@ describe('Missing Footage and validation reentrancy', () => {
   )
 
   it('pads a short retained Text prefix and suffix when replaying an extension', () => {
-    const projection = track(new Projection({ mode: 'text', actorID: 1 }))
+    const projection = track(new Projection({ mode: 'text', authorID: 1 }))
     projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 4]), 'abc']])
     projection.apply([projection.id, [insertion([100, 0, 4, 100, 4, 2]), 'x']])
     expect(projection.footage()).toBe('abc\0x\0')
@@ -936,11 +936,11 @@ describe('Missing Footage and validation reentrancy', () => {
   it.each(['list', 'text'] as const)(
     'accepts omitted Footage in a packed %s group',
     (mode) => {
-      const source = track(new Projection({ mode, actorID: 1 })),
+      const source = track(new Projection({ mode, authorID: 1 })),
         receiver = track(
           new Projection({
             mode,
-            actorID: 2,
+            authorID: 2,
             trustedSequence: source.sequence(),
           })
         )
@@ -965,7 +965,7 @@ describe('Missing Footage and validation reentrancy', () => {
     const projection = track(
       new Projection<'map', number>({
         mode: 'map',
-        actorID: 1,
+        authorID: 1,
         isValidFootage: (key, value): value is number =>
           key === 'allowed' && typeof value === 'number',
         attachments: { validator: (key): key is string => key === 'allowed' },
@@ -976,7 +976,7 @@ describe('Missing Footage and validation reentrancy', () => {
     const source = track(
       new Projection({
         mode: 'map',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: projection.sequence(),
       })
     )
@@ -1007,7 +1007,7 @@ describe('Missing Footage and validation reentrancy', () => {
         projection = track(
           new Projection<typeof mode, number>({
             mode,
-            actorID: 1,
+            authorID: 1,
             isValidFootage: (mode === 'tuple' ? indexed : scalar) as never,
           })
         )
@@ -1022,12 +1022,12 @@ describe('Missing Footage and validation reentrancy', () => {
     'rejects replaced attachment preparation, grouped=%s',
     (grouped) => {
       const source = track(
-          new Projection<'text', never, string>({ mode: 'text', actorID: 1 })
+          new Projection<'text', never, string>({ mode: 'text', authorID: 1 })
         ),
         receiver = track(
           new Projection<'text', never, string>({
             mode: 'text',
-            actorID: 2,
+            authorID: 2,
             trustedSequence: source.sequence(),
             attachments: {
               validator: (_value): _value is string => {
@@ -1055,14 +1055,14 @@ describe('Missing Footage and validation reentrancy', () => {
 
 describe('Omitted incoming Footage ownership', () => {
   it('partially removes an absent List binding without materializing it', () => {
-    const projection = track(new Projection({ mode: 'list', actorID: 1 }))
+    const projection = track(new Projection({ mode: 'list', authorID: 1 }))
     projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 4])]])
     projection.remove({ start: 1, end: 2 })
     expect(projection.footage()).toEqual([undefined, undefined, undefined])
   })
 
   it('pads an omitted Text suffix behind present Footage', () => {
-    const projection = track(new Projection({ mode: 'text', actorID: 1 }))
+    const projection = track(new Projection({ mode: 'text', authorID: 1 }))
     projection.apply([projection.id, [insertion([0, 0, 0, 100, 0, 2]), 'ab']])
     projection.apply([projection.id, [insertion([100, 0, 2, 100, 2, 2])]])
     expect(projection.footage()).toBe('ab\0\0')
@@ -1070,12 +1070,12 @@ describe('Omitted incoming Footage ownership', () => {
 
   it('retains pooled attachments when packed Text Footage is omitted', () => {
     const source = track(
-        new Projection<'text', never, string>({ mode: 'text', actorID: 1 })
+        new Projection<'text', never, string>({ mode: 'text', authorID: 1 })
       ),
       target = track(
         new Projection<'text', never, string>({
           mode: 'text',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: source.sequence(),
         })
       )

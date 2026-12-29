@@ -12,7 +12,7 @@ export const Operation = {
   Remove: 5,
   /** Author removal, then positive replacement Frames. */
   Replace: 6,
-  /** Exclude an Actor from local compaction consensus. */
+  /** Exclude an Author from local compaction consensus. */
   Retire: 7,
   /** Export retained coordinates and ordered Footage spans. */
   Sequence: 8,

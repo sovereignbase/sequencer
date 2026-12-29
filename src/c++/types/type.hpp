@@ -79,7 +79,7 @@ struct Entry {
 #endif
     /** Canonical operation when acknowledgement_count is zero. */
     Insertion insertion;
-    /** Locally reported Actor, removal Session and frontier. */
+    /** Locally reported Author, removal Session and frontier. */
     std::array<Word, 3> frontier;
 #ifndef DOXYGEN
   };
@@ -92,8 +92,8 @@ struct Entry {
    */
   static Entry insert(Insertion i) { return {.insertion = i, .acknowledgement_count = 0}; }
   /** Creates an Acknowledgement entry without dynamic payload storage.
-   * @param a Actor ID and the reported removal Session/frontier.
-   * @param count Number of reported words; one admits only the Actor.
+   * @param a Author ID and the reported removal Session/frontier.
+   * @param count Number of reported words; one admits only the Author.
    * @return Acknowledgement-tagged entry.
    */
   static Entry acknowledge(std::array<Word, 3> a, Word count = 3) {
@@ -141,7 +141,7 @@ struct Splice {
 struct Result {
   /** Splices applied in order; each uses the Projection left by preceding Splices. */
   std::vector<Splice> changes;
-  /** Acknowledgements generated for this Projection's Actor while integrating masks. */
+  /** Acknowledgements generated for this Projection's Author while integrating masks. */
   Gossip gossip;
 };
 /** Retained numeric history and ordered Footage spans for snapshot export. */

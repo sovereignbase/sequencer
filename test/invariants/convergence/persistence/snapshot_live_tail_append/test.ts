@@ -24,7 +24,7 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
       (replacements) => {
         const live = new Projection<'list', number>({
           mode: 'list',
-          actorID: 2,
+          authorID: 2,
           trustedSequence: makeSequence(
             [],
             [
@@ -35,13 +35,13 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
             ]
           ),
         })
-        // The joining actor has not received the masks, so compaction cannot retire them.
+        // The joining author has not received the masks, so compaction cannot retire them.
         live.apply([live.id, acknowledgement([1])])
         for (let index = 0; index < replacements; ++index)
           live.replace({ value: [index + 2], start: 1, end: 2 })
         const hydrated = new Projection<'list', number>({
           mode: 'list',
-          actorID: 1,
+          authorID: 1,
           trustedSequence: structuredClone(live.sequence()),
         })
         expect(hydrated.footage()).toEqual(live.footage())
@@ -96,7 +96,7 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
           expect(
             new Projection<'list', number>({
               mode: 'list',
-              actorID: 4,
+              authorID: 4,
               trustedSequence: structuredClone(compacted),
             }).footage()
           ).toEqual(expected)
@@ -108,7 +108,7 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
 it('preserves competing offline tail appends before a later mask-end replacement', () => {
   const live = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: makeSequence(
       [[1], [2], [3]],
       [
@@ -124,12 +124,12 @@ it('preserves competing offline tail appends before a later mask-end replacement
   const snapshot = live.sequence()
   const first = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: structuredClone(snapshot),
   })
   const second = new Projection<'list', string>({
     mode: 'list',
-    actorID: 3,
+    authorID: 3,
     trustedSequence: structuredClone(snapshot),
   })
   const appendFirst = publish(first, () =>

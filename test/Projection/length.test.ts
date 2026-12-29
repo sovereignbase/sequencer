@@ -6,7 +6,7 @@ describe('Projection.length', () => {
   it('counts UTF-16 code units in text mode', () => {
     fc.assert(
       fc.property(fc.string(), (text) => {
-        const projection = new Projection({ mode: 'text', actorID: 1 })
+        const projection = new Projection({ mode: 'text', authorID: 1 })
         try {
           projection.insert({ value: text, at: 0 })
           expect(projection.length).toBe(text.length)
@@ -20,7 +20,7 @@ describe('Projection.length', () => {
   it('counts list entries, including undefined values', () => {
     fc.assert(
       fc.property(fc.array(fc.anything(), { maxLength: 30 }), (values) => {
-        const projection = new Projection({ mode: 'list', actorID: 1 })
+        const projection = new Projection({ mode: 'list', authorID: 1 })
         try {
           projection.insert({ value: values, at: 0 })
           expect(projection.length).toBe(values.length)
@@ -32,7 +32,7 @@ describe('Projection.length', () => {
     )
   })
   it('counts dictionary keys independently of their values', () => {
-    const projection = new Projection({ mode: 'map', actorID: 1 })
+    const projection = new Projection({ mode: 'map', authorID: 1 })
     try {
       projection.insert({ value: undefined, at: 'a' })
       projection.insert({ value: [], at: 'b' })
@@ -49,10 +49,10 @@ describe('Projection.length', () => {
       fc.property(fc.integer({ min: 1, max: 100 }), (size) => {
         const fixed = new Projection({
             mode: 'tuple',
-            actorID: 1,
+            authorID: 1,
             maxLength: size,
           }),
-          dynamic = new Projection({ mode: 'tuple', actorID: 2 })
+          dynamic = new Projection({ mode: 'tuple', authorID: 2 })
         try {
           fixed.insert({ value: [1], at: size - 1 })
           dynamic.insert({ value: [1], at: size - 1 })
@@ -71,7 +71,7 @@ describe('Projection.length', () => {
   it('counts a scalar array or object as one value and undefined as empty', () => {
     fc.assert(
       fc.property(fc.anything(), (value) => {
-        const projection = new Projection({ mode: 'value', actorID: 1 })
+        const projection = new Projection({ mode: 'value', authorID: 1 })
         try {
           projection.insert({ value })
           expect(projection.length).toBe(value === undefined ? 0 : 1)

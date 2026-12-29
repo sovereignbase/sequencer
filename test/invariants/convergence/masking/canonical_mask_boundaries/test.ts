@@ -57,7 +57,7 @@ it.each(
     for (const order of permutations(updates)) {
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: makeSequence(
           [[1], [2]],
           [[[0, 0, 0, session(100), 0, frames.length], frames]]
@@ -79,7 +79,7 @@ it.each(
         )
         const hydrated = new Projection<'list', string>({
           mode: 'list',
-          actorID: 3,
+          authorID: 3,
           trustedSequence: receiver.sequence(),
         })
         try {
@@ -96,7 +96,7 @@ it.each(
 it('retains an offline insertion inside repeated tail replacement history', () => {
   const receiver = new Projection<'list', number>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: makeSequence(
       [],
       [
@@ -107,11 +107,11 @@ it('retains an offline insertion inside repeated tail replacement history', () =
       ]
     ),
   })
-  // Keep the other Actor active so its offline dependency cannot disappear through export compaction.
+  // Keep the other Author active so its offline dependency cannot disappear through export compaction.
   receiver.apply([receiver.id, acknowledgement([1])])
   const author = new Projection<'list', number>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: makeSequence(
       [],
       [
@@ -160,12 +160,12 @@ it('retains an offline insertion inside a coalesced deleted prefix', () => {
   }
   const author = new Projection<'list', number>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: seed(),
   })
   const receiver = new Projection<'list', number>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: seed(),
   })
   const removal = publish(receiver, () =>
@@ -181,7 +181,7 @@ it.each([false, true])(
   (reverse) => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence(
         [],
         [
@@ -208,7 +208,7 @@ it.each([false, true])(
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: projection.sequence(),
       }).footage()
     ).toEqual(['a', 'X'])
@@ -228,12 +228,12 @@ it('keeps a gate in another root subtree across a fragmented remote removal', ()
     )
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: seed(),
   })
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: seed(),
   })
   receiver.apply([receiver.id, [insertion([100, 0, 1, 200, 0, 1]), ['X']]])
@@ -244,7 +244,7 @@ it('keeps a gate in another root subtree across a fragmented remote removal', ()
 it('omits a retained mask whose entire range is represented by compacted removal', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: makeSequence(
       [
         [1, 200, 3],
@@ -266,7 +266,7 @@ it('omits a retained mask whose entire range is represented by compacted removal
   expect(
     new Projection<'list', string>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: snapshot,
     }).footage()
   ).toEqual([])
@@ -274,7 +274,7 @@ it('omits a retained mask whose entire range is represented by compacted removal
 it('compacts separate removals that together consume an entire original Footage', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   projection.insert({ value: ['a', 'b', 'c'], at: 0 })

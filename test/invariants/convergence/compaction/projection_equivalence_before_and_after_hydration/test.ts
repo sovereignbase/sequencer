@@ -22,7 +22,7 @@ it.each([false, true])(
     const session = 4294967294
     const state = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence(
         [],
         [
@@ -32,7 +32,7 @@ it.each([false, true])(
         ]
       ),
     })
-    // A membership-only claim from another Actor keeps all masks unacknowledged.
+    // A membership-only claim from another Author keeps all masks unacknowledged.
     if (!compact) state.apply([state.id, acknowledgement([2])])
     for (let i = 0; i < 8; ++i) state.replace({ value: [i], start: 1, end: 2 })
     const expected = [1, 7, ...new Array(78).fill(79), 1]
@@ -40,7 +40,7 @@ it.each([false, true])(
     expect(state.footage()).toEqual(expected)
     const restored = new Projection<'list', number>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: state.sequence(),
     })
     expect(restored.footage()).toEqual(expected)
@@ -53,10 +53,10 @@ describe('projection equivalence before and after hydration', () => {
     'preserves distant acknowledged removals with an unacknowledged mask, binary %s',
     (binary) => {
       const peers = [1, 2, 3].map(
-        (actor) =>
+        (author) =>
           new Projection<'text', string>({
             mode: 'text',
-            actorID: actor,
+            authorID: author,
             trustedSequence: [emptySequence[0], emptySequence[1], ''],
           })
       )
@@ -92,7 +92,7 @@ describe('projection equivalence before and after hydration', () => {
           const reply = observe(peer, () => peer.apply(removals))!
           local.apply(reply.gossip)
         }
-        // Actor 3 has acknowledged the earlier Session, but not this new removal.
+        // Author 3 has acknowledged the earlier Session, but not this new removal.
         local.apply(
           publish(peers[1], () => peers[1].remove({ start: 50, end: 60 }))
         )
@@ -105,7 +105,7 @@ describe('projection equivalence before and after hydration', () => {
         ).toHaveLength(1)
         hydrated = new Projection<'text', string>({
           mode: 'text',
-          actorID: 4,
+          authorID: 4,
           trustedSequence: local.sequence(),
         })
         expect(hydrated.footage({})).toBe(expected)
@@ -125,7 +125,7 @@ describe('projection equivalence before and after hydration', () => {
     (compact) => {
       const projection = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       // Keep masks in the exported history while exercising the same visible edits.
@@ -141,7 +141,7 @@ describe('projection equivalence before and after hydration', () => {
       ).toBe(!compact)
       const hydrated = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: snapshot,
       })
       hydrated.insert({ value: ['head'], at: 0 })
@@ -154,13 +154,13 @@ describe('projection equivalence before and after hydration', () => {
     (compact) => {
       const base = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const root = publish(base, () => base.insert({ value: ['tail'], at: 0 }))
       const original = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       original.apply(root)
@@ -169,12 +169,12 @@ describe('projection equivalence before and after hydration', () => {
       )
       const local = new Projection<'list', string>({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: emptySequence,
       })
       const remote = new Projection<'list', string>({
         mode: 'list',
-        actorID: 4,
+        authorID: 4,
         trustedSequence: emptySequence,
       })
       for (const projection of [local, remote]) {
@@ -224,14 +224,14 @@ describe('projection equivalence before and after hydration', () => {
       expect(local.footage()).toEqual(before)
       const hydrated = new Projection<'list', string>({
         mode: 'list',
-        actorID: 5,
+        authorID: 5,
         trustedSequence: snapshot,
       })
       expect(hydrated.footage()).toEqual(before)
       expect(
         new Projection<'list', string>({
           mode: 'list',
-          actorID: 5,
+          authorID: 5,
           trustedSequence: hydrated.sequence(),
         }).footage()
       ).toEqual(before)
@@ -240,7 +240,7 @@ describe('projection equivalence before and after hydration', () => {
   it('preserves children at distinct points collapsed by compaction', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence(
         [],
         [
@@ -268,7 +268,7 @@ describe('projection equivalence before and after hydration', () => {
     expect(sequenceInsertions(snapshot)[0][1]).toEqual(['tail'])
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: snapshot,
     })
     expect(hydrated.footage()).toEqual(['A', 'B', 'tail'])
@@ -277,7 +277,7 @@ describe('projection equivalence before and after hydration', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: hydrated.sequence(),
       }).footage()
     ).toEqual(['A', 'X', 'B', 'tail'])
@@ -285,7 +285,7 @@ describe('projection equivalence before and after hydration', () => {
   it('retains children when the only compactable mask is fully overlapped', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence(
         [
           [1, 300, 2],
@@ -318,7 +318,7 @@ describe('projection equivalence before and after hydration', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: snapshot,
       }).footage()
     ).toEqual(['X'])
@@ -326,7 +326,7 @@ describe('projection equivalence before and after hydration', () => {
   it('compacts an acknowledged mask while retaining an overlapping unacknowledged mask', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence(
         [
           [1, 200, 2],
@@ -359,14 +359,14 @@ describe('projection equivalence before and after hydration', () => {
     expect(sequenceInsertions(snapshot)[0][1]).toEqual([undefined, 'd'])
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: snapshot,
     })
     expect(hydrated.footage()).toEqual(['X', 'd'])
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: hydrated.sequence(),
       }).footage()
     ).toEqual(['X', 'd'])
@@ -376,7 +376,7 @@ describe('projection equivalence before and after hydration', () => {
     (binary) => {
       const projection = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: makeSequence(
           [
             [1, 200, 4],
@@ -396,7 +396,7 @@ describe('projection equivalence before and after hydration', () => {
       })
       const hydrated = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: projection.sequence(),
       })
       expect(projection.footage()).toEqual(['X', 'Y'])

@@ -8,5 +8,5 @@
 - Use a fresh fast-check seed on normal runs. Preserve its reported seed and path when investigating a failure; do not fix the normal suite to one seed.
 - Generate valid replication data through public operations and events. Exercise duplicate, delayed and reordered delivery, concurrent edits, snapshots and acknowledged compaction.
 - Check local rejection through the public error contract. Check remote rejection through `violation`, the original input reference and unchanged rejected state.
-- Preserve existing convergence and acknowledgement rules when moving tests. Register participating Actors before removals; do not require unregistered offline history to survive acknowledged compaction.
+- Preserve existing convergence and acknowledgement rules when moving tests. Register participating Authors before removals; do not require unregistered offline history to survive acknowledged compaction.
 - Remove obsolete expectations for retired APIs. Do not retain empty test bodies, silent skips or compatibility adapters for removed behavior.

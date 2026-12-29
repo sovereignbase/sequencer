@@ -1,6 +1,6 @@
 # Offline batches
 
-Three registered Actors edit independent views using packed batches and ordinary
+Three registered Authors edit independent views using packed batches and ordinary
 Gossip. Forward, reversed and interleaved duplicate delivery must converge in
 sequence and tuple modes. Only after all history is present do complete removal
 frontiers get exchanged; compact snapshots must then contain no negative masks.

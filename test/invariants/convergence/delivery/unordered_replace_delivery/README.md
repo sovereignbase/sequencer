@@ -1,6 +1,6 @@
 # Unordered replace delivery
 
-Two actors begin from the same retained text:
+Two authors begin from the same retained text:
 
 ```text
 I like green tea
@@ -8,7 +8,7 @@ I like green tea
 
 They edit it independently.
 
-Actor 0:
+Author 0:
 
 ```text
 I like green tea
@@ -17,7 +17,7 @@ I really like black tea
 I like black tea
 ```
 
-Actor 1:
+Author 1:
 
 ```text
 I like green tea

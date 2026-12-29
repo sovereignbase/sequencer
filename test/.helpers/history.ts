@@ -48,12 +48,12 @@ export function runHistory(config: History) {
   )
 
   function project(
-    actorID: number,
+    authorID: number,
     trustedSequence?: Sequence<string, 'list'>
   ) {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID,
+      authorID,
       trustedSequence,
     })
     owned.push(projection)
@@ -171,7 +171,7 @@ export function runHistory(config: History) {
           { length: kind === 0 ? Math.max(1, frames) : frames },
           (_, i) => `${author}:${id}:${i}`
         )
-      context = `local step ${id}, Actor ${author + 1}`
+      context = `local step ${id}, Author ${author + 1}`
       const emitted = outgoing.get(peer)!
       emitted.length = 0
       if (kind === 0) peer.insert({ value: payload.slice(), at })
@@ -184,7 +184,7 @@ export function runHistory(config: History) {
       if (config.mode === 'live') {
         for (let receiver = 0; receiver < peers.length; ++receiver) {
           if (receiver === author) continue
-          context = `delivery at step ${id}, Actor ${receiver + 1}`
+          context = `delivery at step ${id}, Author ${receiver + 1}`
           for (const delta of authored)
             peers[receiver].apply(structuredClone(delta))
           for (const reply of outgoing.get(peers[receiver])!.splice(0))
@@ -209,7 +209,7 @@ export function runHistory(config: History) {
           })
 
       if (config.hydrate && id % 11 === 0) {
-        context = `restart at step ${id}, Actor ${author + 1}`
+        context = `restart at step ${id}, Author ${author + 1}`
         const checkpoint = structuredClone(peer.sequence())
         const receivers =
           config.compact && config.mode === 'live'
@@ -251,17 +251,17 @@ export function runHistory(config: History) {
           ...order(entries, receiver),
           ...order(entries, receiver),
         ].entries()) {
-          context = `${config.mode} delivery ${delivery}, Actor ${receiver + 1}`
+          context = `${config.mode} delivery ${delivery}, Author ${receiver + 1}`
           if (packet.state) peer.merge(structuredClone(packet.state))
           else peer.apply(structuredClone(packet.delta))
         }
-        context = `convergence, Actor ${receiver + 1}`
+        context = `convergence, Author ${receiver + 1}`
         inspect(peer, expected)
         roundtrip(peer)
       }
     } else
       for (const [receiver, peer] of peers.entries()) {
-        context = `live final, Actor ${receiver + 1}`
+        context = `live final, Author ${receiver + 1}`
         inspect(peer, expected)
         observations.push({
           context: `${context}: consumer view`,

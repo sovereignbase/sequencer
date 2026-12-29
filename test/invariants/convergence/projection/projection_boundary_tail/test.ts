@@ -16,12 +16,12 @@ describe('tail replace remove', () => {
   it('keeps late insertions visible inside repeated tail replacement history', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     const root = publish(primary, () =>
@@ -68,12 +68,12 @@ describe('tail replace remove', () => {
   it('keeps the replacement paired with its remove through restart', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     const concurrent = new Projection<'list', string>({
       mode: 'list',
-      actorID: 101,
+      authorID: 101,
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [

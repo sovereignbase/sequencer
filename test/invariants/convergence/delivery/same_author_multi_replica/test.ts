@@ -8,7 +8,7 @@ import {
   acknowledgement,
   gossipInsertions,
 } from '../../../../.shared/cues.ts'
-/** Actor identifier used in Acknowledgements is shared across tabs; authoring Session clocks and Insertion identities remain per-instance. */
+/** Author identifier used in Acknowledgements is shared across tabs; authoring Session clocks and Insertion identities remain per-instance. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
 import type {
@@ -41,11 +41,11 @@ const expectConverged = <T>(
  * Delivers one Gossip update between two live replicas and returns any generated
  * acknowledgements to the author.
  *
- * Both replicas use Actor 42 in this regression, so every acknowledgement must
- * still identify that shared Actor even though the two Projection instances
+ * Both replicas use Author 42 in this regression, so every acknowledgement must
+ * still identify that shared Author even though the two Projection instances
  * maintain independent increase and decrease Clocks.
  */
-/** Returns Acknowledgements under the shared Actor identity while preserving distinct authoring Sessions. */
+/** Returns Acknowledgements under the shared Author identity while preserving distinct authoring Sessions. */
 const gossip = <T>(
   author: Projection<'list', T>,
   receiver: Projection<'list', T>,
@@ -60,32 +60,32 @@ const gossip = <T>(
     author.apply(acknowledgements)
   }
 }
-describe('same actor in multiple replicas', () => {
+describe('same author in multiple replicas', () => {
   /**
    * Verifies that two simultaneously active Projection instances may share the
-   * same Actor identity without sharing their local Session Clocks.
+   * same Author identity without sharing their local Session Clocks.
    */
   it('keeps per-instance Clocks independent across concurrent tabs', () => {
     // Establish the common retained document.
     const seed = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     seed.insert({ value: ['a', 'b', 'c', 'd'], at: 0 })
     const sequence: Sequence<string, 'list'> = seed.sequence()
-    // Simulate two concurrently active tabs belonging to the same Actor.
+    // Simulate two concurrently active tabs belonging to the same Author.
     const left = new Projection<'list', string>({
       mode: 'list',
-      actorID: 42,
+      authorID: 42,
       trustedSequence: sequence,
     })
     const right = new Projection<'list', string>({
       mode: 'list',
-      actorID: 42,
+      authorID: 42,
       trustedSequence: sequence,
     })
-    // Sharing an Actor must not make independent instances reuse the same
+    // Sharing an Author must not make independent instances reuse the same
     // increase or decrease Session Clock.
     // Both tabs independently mutate the same retained origin.
     const leftInsert = publish(left, () =>
@@ -123,13 +123,13 @@ describe('same actor in multiple replicas', () => {
      * Reconstruct the complete operation set from the original retained
      * Sequence using a different delivery order.
      *
-     * The replay uses the same Actor identity again but receives only the
+     * The replay uses the same Author identity again but receives only the
      * already-authored Gossip, so its locally generated Clocks are irrelevant to
      * the deterministic result.
      */
     const replay = new Projection<'list', string>({
       mode: 'list',
-      actorID: 42,
+      authorID: 42,
       trustedSequence: sequence,
     })
     for (const update of [

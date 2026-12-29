@@ -28,7 +28,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
         released.push_back({insertion.content, 0, 0});
         insertion.content = 0;
       }
-      const std::array a{actor, c.session, c.start - c.diff};
+      const std::array a{author, c.session, c.start - c.diff};
       frontier.observe(a);
       // Preserve the final report, including lower frontiers; zero reports remain ordered.
       if (!result.gossip.empty() && result.gossip.back().frontier[1] == c.session &&

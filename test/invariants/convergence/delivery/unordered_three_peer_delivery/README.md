@@ -2,7 +2,7 @@
 
 Three peers begin from the same empty Sequence and edit independently.
 
-Actor 0:
+Author 0:
 
 ```text
 Write the report.
@@ -10,7 +10,7 @@ Write the final report.
 Publish the final report.
 ```
 
-Actor 1:
+Author 1:
 
 ```text
 Buy coffee.
@@ -18,7 +18,7 @@ Buy fresh coffee.
 Buy fresh tea.
 ```
 
-Actor 2:
+Author 2:
 
 ```text
 Plan the trip.

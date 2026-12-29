@@ -1,6 +1,6 @@
 # Tail replace remove
 
-Actor 100 begins with:
+Author 100 begins with:
 
 ```text
 The report is ready.
@@ -16,13 +16,13 @@ Approval received.
 The report is ready.
 ```
 
-Actor 101 independently inserts its own concurrent root:
+Author 101 independently inserts its own concurrent root:
 
 ```text
 Meeting notes.
 ```
 
-Actor 100 then replaces the final original sentence:
+Author 100 then replaces the final original sentence:
 
 ```text
 Draft complete.
@@ -40,7 +40,7 @@ Approval received.
 The report is published.
 ```
 
-After that, Actor 100 adds two more head insertions:
+After that, Author 100 adds two more head insertions:
 
 ```text
 Final update.
@@ -64,7 +64,7 @@ and never consumes:
 The report is published.
 ```
 
-or Actor 101's concurrent root:
+or Author 101's concurrent root:
 
 ```text
 Meeting notes.

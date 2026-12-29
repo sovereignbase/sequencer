@@ -25,14 +25,14 @@ describe('sequence jump preoptimization', () => {
     }
     const hydrated = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: makeSequence([], insertions),
     })
     expect(hydrated.footage()).toEqual(expected)
     expect(
       new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: hydrated.sequence(),
       }).footage()
     ).toEqual(expected)
@@ -48,7 +48,7 @@ describe('sequence jump preoptimization', () => {
     // Consecutive appends may coalesce; hydration must preserve all sixteen Frames.
     const source = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     for (let value = 0; value < 16; ++value)
@@ -57,7 +57,7 @@ describe('sequence jump preoptimization', () => {
     // Hydration rebuilds whichever traversal structure the retained roots require.
     const recreated = new Projection<'list', number>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: sequence,
     })
     for (const position of [0, 4, 8, 12, 15, 7, 3, 11])
@@ -68,7 +68,7 @@ describe('sequence jump preoptimization', () => {
   it('retains valid jumps through local and remote edits inside prebuilt spans', () => {
     const source = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const expected: number[] = []
@@ -80,12 +80,12 @@ describe('sequence jump preoptimization', () => {
     const sequence = source.sequence()
     const local = new Projection<'list', number>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: sequence,
     })
     const remote = new Projection<'list', number>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: sequence,
     })
     for (let i = 0; i < 64; ++i) {

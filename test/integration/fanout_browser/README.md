@@ -5,7 +5,7 @@ concurrent insertions after the same retained `base` Frame. Two receivers apply
 the same Gossip in opposite orders and must expose the same visible Projection,
 containing `base` followed by both surviving insertions.
 
-Actor IDs do not determine the relative order of the insertions. Competing
+Author IDs do not determine the relative order of the insertions. Competing
 insertions are ordered using their Session coordinates.
 
 Run with `npm run test:integration`. The test bundles `src/class.ts` in memory

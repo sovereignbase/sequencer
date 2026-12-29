@@ -31,12 +31,12 @@ describe('unobserved live peer lookup', () => {
   it('resolves every Frame after several edits without intermediate reads', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     // Build and repeatedly replace/remove the first visible region.

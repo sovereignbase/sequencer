@@ -50,12 +50,12 @@ describe('live peer projection-position equivalence through jumps', () => {
   it('returns the same Footage from every projection position', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     gossip(

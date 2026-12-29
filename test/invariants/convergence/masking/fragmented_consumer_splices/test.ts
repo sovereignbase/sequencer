@@ -12,12 +12,12 @@ import type { Change } from '../../../../../src/typescript/class.ts'
 const fixture = () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    actorID: 1,
+    authorID: 1,
     trustedSequence: emptySequence,
   })
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    actorID: 2,
+    authorID: 2,
     trustedSequence: emptySequence,
   })
   author.apply([author.id, acknowledgement([2])])

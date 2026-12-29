@@ -11,7 +11,7 @@ The same competition and observed-removal cases run for Tuple, Dict and Value.
 Cases cover reordered and duplicate delivery, removal before insertion,
 replacement, packed snapshots, restart, merge and acknowledged compaction.
 Compaction removes eligible masks and deleted versions while preserving indices
-and Actor membership.
+and Author membership.
 Snapshot records follow version admission order; stable indices and retained
 version identities determine their meaning across delivery orders.
 

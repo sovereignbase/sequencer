@@ -2,7 +2,7 @@
 
 Three replicas begin from the same empty Sequence and independently create their own documents.
 
-Actor 0 builds one document by repeatedly inserting at its head:
+Author 0 builds one document by repeatedly inserting at its head:
 
 ```text
 Project notes.
@@ -20,19 +20,19 @@ Draft:
 Project notes.
 ```
 
-Actor 1 independently creates:
+Author 1 independently creates:
 
 ```text
 Shopping list.
 ```
 
-Actor 2 independently creates:
+Author 2 independently creates:
 
 ```text
 Travel plans.
 ```
 
-Actor 0's logical zero-reservation remains the Structural Order head of its subtree even if the visible root fragment is ordered behind other concurrent root subtrees.
+Author 0's logical zero-reservation remains the Structural Order head of its subtree even if the visible root fragment is ordered behind other concurrent root subtrees.
 
 After all Gossip has been delivered, the resulting Sequence is used to recreate a fresh Projection. The recreated Projection must preserve the same deterministic root ordering and keep every root's complete subtree intact.
 

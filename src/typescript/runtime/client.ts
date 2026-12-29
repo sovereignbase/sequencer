@@ -1199,7 +1199,7 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
 /** Allocates matching native history and JavaScript bindings. Trusted Footage is not revalidated. */
 export function project<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  actorID: ShortIdentifier,
+  authorID: ShortIdentifier,
   snapshot?: unknown,
   attachments?: Exclude<
     Configuration<Mode, F, A, K>,
@@ -1227,7 +1227,7 @@ export function project<F, M extends Mode, A, K extends Autonymous>(
         keyIndex(table, key)
     const capacity = mode === 4 ? 1 : (projection.maxLength ?? 0xffffffff)
     if (sequence === undefined)
-      module._runtime_project(id, actorID, mode, capacity)
+      module._runtime_project(id, authorID, mode, capacity)
     else {
       const state = attachmentState(table),
         cues = sequence[1] as Uint8Array,
@@ -1247,7 +1247,7 @@ export function project<F, M extends Mode, A, K extends Autonymous>(
       const result = module._runtime_dispatch(
         Operation.Project | (state ? 64 : 0),
         id,
-        actorID,
+        authorID,
         1,
         11 | (mode === 1 ? 4 : 0),
         pointer,
@@ -1472,10 +1472,10 @@ export function replace<F, M extends Mode, A, K extends Autonymous>(
 ): void {
   author(projection, Operation.Replace, value, start, end, attachment)
 }
-/** Retires an Actor from future compaction requirements. */
+/** Retires an Author from future compaction requirements. */
 export function retire<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  actorID: ShortIdentifier
+  authorID: ShortIdentifier
 ): void {
   readResult(
     Operation.Retire,
@@ -1483,7 +1483,7 @@ export function retire<F, M extends Mode, A, K extends Autonymous>(
     module._runtime_dispatch(
       Operation.Retire,
       projection.wasmRef,
-      actorID,
+      authorID,
       0,
       0,
       0,

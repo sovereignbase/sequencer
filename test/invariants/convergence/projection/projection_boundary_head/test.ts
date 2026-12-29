@@ -17,7 +17,7 @@ describe('head projection boundary', () => {
   it('keeps head on the left-most projected Frame after a head removal', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const insertion = publish(author, () =>
@@ -26,14 +26,14 @@ describe('head projection boundary', () => {
     const removal = publish(author, () => author.remove({ start: 0, end: 1 }))
     const applied = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     applied.apply(insertion)
     applied.apply(removal)
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: author.sequence(),
     })
     for (const projection of [author, applied, hydrated]) {

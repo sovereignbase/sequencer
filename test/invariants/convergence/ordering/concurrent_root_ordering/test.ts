@@ -16,15 +16,15 @@ describe('concurrent root ordering', () => {
   it('keeps concurrent root subtrees deterministic and separate', () => {
     const mutations: Array<Gossip<string, 'list'>> = []
     const trees = [
-      { actor: 11, root: 'first', left: 'first-left', right: 'first-right' },
-      { actor: 12, root: 'second', left: 'second-left', right: 'second-right' },
-      { actor: 13, root: 'third', left: 'third-left', right: 'third-right' },
-      { actor: 14, root: 'fourth', left: 'fourth-left', right: 'fourth-right' },
+      { author: 11, root: 'first', left: 'first-left', right: 'first-right' },
+      { author: 12, root: 'second', left: 'second-left', right: 'second-right' },
+      { author: 13, root: 'third', left: 'third-left', right: 'third-right' },
+      { author: 14, root: 'fourth', left: 'fourth-left', right: 'fourth-right' },
     ] as const
     for (const tree of trees) {
       const state = new Projection<'list', string>({
         mode: 'list',
-        actorID: tree.actor,
+        authorID: tree.author,
         trustedSequence: emptySequence,
       })
       // Establish one concurrent root.

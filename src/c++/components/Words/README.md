@@ -53,20 +53,20 @@ state is needed.
 ## Removal packets and ACKs
 
 A mask immediately followed by its matching author ACK can carry that ACK in
-its metadata: `0xff`, standalone coordinates, then the Actor varuint. The Session
+its metadata: `0xff`, standalone coordinates, then the Author varuint. The Session
 and endpoint are reconstructed from the mask. The effect must be negative.
 
 Several consecutive masks from one removal use `0xff, 1`, the record count and
-Actor, followed by version-three coordinates sharing one Session dictionary.
+Author, followed by version-three coordinates sharing one Session dictionary.
 Their matching author frontier follows the last mask's Session and endpoint.
 The complete packet is decoded before its masks or acknowledgement are applied.
 Malformed packets are rejected in full. Footage is never included in a removal packet.
 
-A standalone ACK contains its Actor varuint and raw Session/end pairs. Consecutive
-ACKs for the same Actor can share a packet. Consecutive nonzero claims for one
+A standalone ACK contains its Author varuint and raw Session/end pairs. Consecutive
+ACKs for the same Author can share a packet. Consecutive nonzero claims for one
 Session retain the last report, including a lower one. Zero reports remain in
-order because their handling depends on Actor/Session identity. Claims are never
-replaced with their maximum. Actor-only ACKs still establish membership.
+order because their handling depends on Author/Session identity. Claims are never
+replaced with their maximum. Author-only ACKs still establish membership.
 
 Readers bound fields, uint32 values, references, record counts, repetitions,
 tuple configuration and trailing bytes. Byte output requires a receiver supporting

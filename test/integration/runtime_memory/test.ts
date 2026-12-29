@@ -12,7 +12,7 @@ describe('Runtime causal entries', () => {
     'retains %s history until the sequence-project roundtrip',
     (mode) => {
       const before = getCausalEntryAmount()
-      const projection = new Projection({ mode, actorID: 1 })
+      const projection = new Projection({ mode, authorID: 1 })
       let restored: Projection | undefined
       try {
         expect(getCausalEntryAmount()).toBe(before)
@@ -34,7 +34,7 @@ describe('Runtime causal entries', () => {
         expect(getCausalEntryAmount()).toBe(before)
         restored = new Projection({
           mode,
-          actorID: 1,
+          authorID: 1,
           trustedSequence: snapshot,
         })
         expect(getCausalEntryAmount()).toBe(before)
@@ -50,8 +50,8 @@ describe('Runtime causal entries', () => {
     'counts a %s extension as one causal entry across live instances',
     (mode) => {
       const before = getCausalEntryAmount()
-      const first = new Projection({ mode, actorID: 1 })
-      const second = new Projection({ mode, actorID: 2 })
+      const first = new Projection({ mode, authorID: 1 })
+      const second = new Projection({ mode, authorID: 2 })
       try {
         first.insert({ value: mode === 'text' ? 'x' : [1], at: 0 })
         first.insert({ value: mode === 'text' ? 'y' : [2], at: 1 })
@@ -74,7 +74,7 @@ describe('Runtime memory estimates', () => {
   it.each(['map', 'list', 'tuple', 'value'] as const)(
     'excludes application value contents in %s mode',
     (mode) => {
-      const projection = new Projection<Mode, unknown>({ mode, actorID: 1 }),
+      const projection = new Projection<Mode, unknown>({ mode, authorID: 1 }),
         value = { payload: 'small', array: [1, 2, 3] }
       try {
         projection.insert({
@@ -95,7 +95,7 @@ describe('Runtime memory estimates', () => {
   )
 
   it('counts shared Footage containers once across restored list instances', () => {
-    const source = new Projection<'list', object>({ mode: 'list', actorID: 1 }),
+    const source = new Projection<'list', object>({ mode: 'list', authorID: 1 }),
       values = Array.from({ length: 1000 }, () => ({}))
     let left: Projection<'list', object> | undefined,
       right: Projection<'list', object> | undefined
@@ -106,13 +106,13 @@ describe('Runtime memory estimates', () => {
       const before = getMemoryEstimate().javascriptBytes
       left = new Projection({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: snapshot,
       })
       const first = getMemoryEstimate().javascriptBytes
       right = new Projection({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: snapshot,
       })
       const second = getMemoryEstimate().javascriptBytes
@@ -136,7 +136,7 @@ describe('Runtime memory estimates', () => {
   })
 
   it('counts shared text once when text contents are requested', () => {
-    const source = new Projection({ mode: 'text', actorID: 1 }),
+    const source = new Projection({ mode: 'text', authorID: 1 }),
       text = 'x'.repeat(1024)
     let left: Projection | undefined, right: Projection | undefined
     try {
@@ -146,13 +146,13 @@ describe('Runtime memory estimates', () => {
       const before = getMemoryEstimate(true).javascriptBytes
       left = new Projection({
         mode: 'text',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: snapshot,
       })
       const first = getMemoryEstimate(true).javascriptBytes
       right = new Projection({
         mode: 'text',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: snapshot,
       })
       expect(first - before).toBeGreaterThanOrEqual(text.length * 2)
@@ -170,7 +170,7 @@ describe('Runtime memory estimates', () => {
   })
 
   it('keeps scalar application arrays outside the container estimate', () => {
-    const projection = new Projection({ mode: 'value', actorID: 1 }),
+    const projection = new Projection({ mode: 'value', authorID: 1 }),
       values: unknown[] = []
     try {
       projection.insert({ value: values })
@@ -184,7 +184,7 @@ describe('Runtime memory estimates', () => {
   })
 
   it('does not materialize missing Footage when removing an omitted Frame', () => {
-    const projection = new Projection({ mode: 'list', actorID: 1 })
+    const projection = new Projection({ mode: 'list', authorID: 1 })
     try {
       projection.apply([
         projection.id,
@@ -200,7 +200,7 @@ describe('Runtime memory estimates', () => {
   })
 
   it('keeps earlier snapshots independent of later extensions and replacements', () => {
-    const source = new Projection({ mode: 'list', actorID: 1 })
+    const source = new Projection({ mode: 'list', authorID: 1 })
     let restored: Projection | undefined
     try {
       source.insert({ value: ['a', 'b'], at: 0 })
@@ -209,7 +209,7 @@ describe('Runtime memory estimates', () => {
       source.replace({ value: ['B'], start: 1, end: 2 })
       restored = new Projection({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: snapshot,
       })
       expect(restored.footage()).toEqual(['a', 'b'])
@@ -229,7 +229,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
       vi.useFakeTimers()
       const projection = new Projection<Mode, unknown, string>({
           mode,
-          actorID: 1,
+          authorID: 1,
           batchFor: 10,
         }),
         value = { application: 'x'.repeat(10000) }

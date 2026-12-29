@@ -41,7 +41,7 @@ coverage. The [Vitest report](../docs/tests/) opens the generated test results.
 
 Local positions stay within the documented valid ranges. Constructor Sequences are trusted input; runtime validation expectations belong to `apply` and `merge`.
 
-Register every active Actor before removals, including Actors whose history is delayed. Compaction ACKs must report the same complete removal Session frontier for all active Actors. Missing or unequal claims retain masks; unanimous complete claims remove eligible masks, deleted Footage and compacted Session claims. Preserve Actor membership. Do not fabricate an older local ACK to compact a prefix, require unregistered offline anchors to survive compaction, or change mask-absence assertions into mask-retention assertions. See [the model contract](../INTERNALS.md#actors-and-acknowledgements).
+Register every active Author before removals, including Authors whose history is delayed. Compaction ACKs must report the same complete removal Session frontier for all active Authors. Missing or unequal claims retain masks; unanimous complete claims remove eligible masks, deleted Footage and compacted Session claims. Preserve Author membership. Do not fabricate an older local ACK to compact a prefix, require unregistered offline anchors to survive compaction, or change mask-absence assertions into mask-retention assertions. See [the model contract](../INTERNALS.md#authors-and-acknowledgements).
 
 Projection tests exercise public methods and wire types with fresh fast-check inputs. Convergence regressions also use fixed canonical coordinates to reproduce boundary cases. Different delivery orders reuse the same authored operations.
 

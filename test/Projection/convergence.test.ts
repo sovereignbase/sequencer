@@ -94,10 +94,10 @@ function replay(mode: Mode, history: History) {
     outgoing = new Map<Peer, unknown[]>(),
     consumers = new Map<Peer, unknown>()
   let context = 'initial state'
-  function project(actorID: number, trustedSequence?: unknown) {
+  function project(authorID: number, trustedSequence?: unknown) {
     const projection = new Projection<Mode, unknown, unknown>({
       mode,
-      actorID,
+      authorID,
       trustedSequence,
       ...(mode === 'tuple' ? { maxLength: 8 } : {}),
     })
@@ -151,7 +151,7 @@ function replay(mode: Mode, history: History) {
   }
 
   try {
-    // Actor 0 remains registered and offline, so delayed edits retain their anchors.
+    // Author 0 remains registered and offline, so delayed edits retain their anchors.
     const origin = project(0),
       seed = origin.sequence(),
       peers = Array.from({ length: history.peers }, (_, index) =>
@@ -165,7 +165,7 @@ function replay(mode: Mode, history: History) {
       const author = operation.author % peers.length,
         peer = peers[author],
         emitted = outgoing.get(peer)!
-      context = `step ${step}, Actor ${author + 1}`
+      context = `step ${step}, Author ${author + 1}`
       const before = view(peer)
       emitted.length = 0
       const expected = edit(peer, before, operation)

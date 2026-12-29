@@ -4,11 +4,11 @@ import { Projection, SequencerError } from '../../src/typescript/class.js'
 import { sequenceMetadata } from '../../benchmark/.shared/sequence.ts'
 
 describe.each(modes())('Projection.retire() in %s mode', (mode) => {
-  it('removes registered Actors from future compaction membership and is idempotent', () => {
-    const p = new Projection({ mode, actorID: 1 }),
+  it('removes registered Authors from future compaction membership and is idempotent', () => {
+    const p = new Projection({ mode, authorID: 1 }),
       other = new Projection({
         mode,
-        actorID: 2,
+        authorID: 2,
         trustedSequence: p.sequence(),
       })
     try {
@@ -28,8 +28,8 @@ describe.each(modes())('Projection.retire() in %s mode', (mode) => {
       p.destroy()
     }
   })
-  it('rejects invalid Actor IDs', () => {
-    const p = new Projection({ mode, actorID: 1 })
+  it('rejects invalid Author IDs', () => {
+    const p = new Projection({ mode, authorID: 1 })
     try {
       fc.assert(
         fc.property(
@@ -38,14 +38,14 @@ describe.each(modes())('Projection.retire() in %s mode', (mode) => {
             fc.double(),
             fc.constantFrom(NaN, Infinity, -1, 0x100000000)
           ),
-          (actorID) => {
+          (authorID) => {
             if (
-              typeof actorID !== 'number' ||
-              !Number.isInteger(actorID) ||
-              actorID < 0 ||
-              actorID > 0xffffffff
+              typeof authorID !== 'number' ||
+              !Number.isInteger(authorID) ||
+              authorID < 0 ||
+              authorID > 0xffffffff
             )
-              expect(() => p.retire(actorID as never)).toThrow(SequencerError)
+              expect(() => p.retire(authorID as never)).toThrow(SequencerError)
           }
         ),
         { numRuns: 200 }

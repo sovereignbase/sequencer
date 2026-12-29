@@ -21,12 +21,12 @@ describe('safe local anchor selection', () => {
     (authorSession, editorSession) => {
       const author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const editor = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       /** Exchanges canonical operations and Acknowledgements before the next local boundary selection. */
@@ -77,10 +77,10 @@ describe('safe local anchor selection', () => {
   it('uses the preceding mask end at the visible head after leaving the cached gate', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
-    // Keep a silent active Actor so mask boundaries remain available in exported history.
+    // Keep a silent active Author so mask boundaries remain available in exported history.
     projection.apply([projection.id, acknowledgement([2])])
     projection.insert({ value: ['a'], at: 0 })
     projection.insert({ value: ['b', 'c', 'd', 'e', 'f', 'g'], at: 0 })
@@ -98,7 +98,7 @@ describe('safe local anchor selection', () => {
     ])
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: structuredClone(projection.sequence()),
     })
     hydrated.insert({ value: ['new'], at: 0 })
@@ -107,12 +107,12 @@ describe('safe local anchor selection', () => {
   it('uses the preceding mask end before a nonzero head fragment on a synchronized peer', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const editor = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     for (const peer of [author, editor])
@@ -164,7 +164,7 @@ describe('safe local anchor selection', () => {
     for (const peer of [author, editor]) {
       const hydrated = new Projection<'list', string>({
         mode: 'list',
-        actorID: peer === author ? 1 : 2,
+        authorID: peer === author ? 1 : 2,
         trustedSequence: structuredClone(peer.sequence()),
       })
       hydrated.insert({ value: ['new'], at: 0 })
@@ -179,12 +179,12 @@ describe('safe local anchor selection', () => {
     (authorSession, editorSession) => {
       const author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const editor = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       const updates: Array<Gossip<string, 'list'>> = []
@@ -268,7 +268,7 @@ describe('safe local anchor selection', () => {
       ]) {
         const receiver = new Projection<'list', string>({
           mode: 'list',
-          actorID: 3,
+          authorID: 3,
           trustedSequence: emptySequence,
         })
         for (const update of order) receiver.apply(update)
@@ -284,12 +284,12 @@ describe('safe local anchor selection', () => {
   it('uses the fresh mask end before a fully removed whole successor', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const editor = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     /** Exchanges canonical operations and Acknowledgements before the next local boundary selection. */
@@ -340,12 +340,12 @@ describe('safe local anchor selection', () => {
     (authorSession, editorSession) => {
       const author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const editor = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       /** Exchanges canonical operations and Acknowledgements before the next local boundary selection. */
@@ -390,12 +390,12 @@ describe('safe local anchor selection', () => {
   it('uses a free mask boundary before a zero-offset fragment of another insertion', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const editor = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     /** Exchanges canonical operations and Acknowledgements before the next local boundary selection. */
@@ -449,7 +449,7 @@ describe('safe local anchor selection', () => {
   it('uses the anchored insertion end when a boundary is already reserved', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     projection.insert({ value: ['a', 'c'], at: 0 })
@@ -470,7 +470,7 @@ describe('safe local anchor selection', () => {
   it('uses a free mask boundary after the occupying insertion is removed', () => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     projection.insert({ value: ['a'], at: 0 })
@@ -498,12 +498,12 @@ describe('safe local anchor selection', () => {
     (authorSession, editorSession) => {
       const author = new Projection<'list', string>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const editor = new Projection<'list', string>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       /** Exchanges canonical operations and Acknowledgements before the next local boundary selection. */

@@ -6,7 +6,7 @@
 | Byte views            | Reject detached views and Proxy wrappers. Read the actual byte length without application property access.                                  |
 | Application values    | Check each supplied Frame and attachment once. Skip missing `undefined` values; validate present `false`, `0`, `""` and `null` attachments. |
 | Tuples                | Pass the stable index decoded from Cues to the Footage predicate.                                                                           |
-| Acknowledgements      | Accept complete actor and Session frontiers; reject incomplete or overflowing integers.                                                     |
+| Acknowledgements      | Accept complete author and Session frontiers; reject incomplete or overflowing integers.                                                     |
 | Gossip                | Require the matching identifier. Reject an invalid entry independently of other entries.                                                    |
 | Identifiers           | Accept canonical, unpadded Base64URL encodings of 24 bytes (32 characters). Reject other lengths, padding and non-URL characters.           |
 | Batches and Sequences | Reject the whole payload when one field or application value fails, without changing history or acknowledgements.                           |

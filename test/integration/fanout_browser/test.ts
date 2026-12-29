@@ -10,7 +10,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         await loadProjection(page, runtime.source)
         const result = await page.evaluate((mode) => {
           const { Projection } = window,
-            base = new Projection({ mode, actorID: 1 })
+            base = new Projection({ mode, authorID: 1 })
           base.insert({
             value: mode === 'list' || mode === 'tuple' ? ['base'] : 'base',
             at: mode === 'value' ? undefined : 0,
@@ -18,22 +18,22 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
           const retained = base.sequence(),
             left = new Projection({
               mode,
-              actorID: 2,
+              authorID: 2,
               trustedSequence: retained,
             }),
             right = new Projection({
               mode,
-              actorID: 3,
+              authorID: 3,
               trustedSequence: retained,
             }),
             forward = new Projection({
               mode,
-              actorID: 4,
+              authorID: 4,
               trustedSequence: retained,
             }),
             reverse = new Projection({
               mode,
-              actorID: 5,
+              authorID: 5,
               trustedSequence: retained,
             }),
             fromLeft: unknown[] = [],

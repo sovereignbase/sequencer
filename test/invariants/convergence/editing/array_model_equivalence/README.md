@@ -10,7 +10,7 @@ checks length and the consumer view obtained by applying the returned `Change`
 splices. Reads also check full values, ranges, and every indexed Frame.
 
 The fixed seed runs 1,024 histories with legally compacted masks and another
-1,024 with masks retained by a known offline Actor. Reads are optional because
+1,024 with masks retained by a known offline Author. Reads are optional because
 they move the gate and must not be required for correct subsequent editing.
 
 An explicit regression resolves a free original zero at the middle, then receives

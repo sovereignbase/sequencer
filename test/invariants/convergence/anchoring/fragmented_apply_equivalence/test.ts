@@ -29,12 +29,12 @@ describe('apply equivalence at a fragmented boundary', () => {
   it('anchors a boundary insertion identically at its author and receiver', () => {
     const author = new Projection<'list', number>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     const receiver = new Projection<'list', number>({
       mode: 'list',
-      actorID: 101,
+      authorID: 101,
       trustedSequence: emptySequence,
     })
     // Establish the original Strip and replicate it immediately.

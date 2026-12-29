@@ -41,7 +41,7 @@ describe.each(['list', 'text'] as const)(
         ])
         restored = new Projection({
           mode,
-          actorID: 3,
+          authorID: 3,
           trustedSequence: a.sequence(),
         })
         expect(restored.footage({ withAttachments: true })).toEqual(segments)
@@ -69,10 +69,10 @@ describe.each(['list', 'text'] as const)(
 )
 
 function peers(mode: 'list' | 'text') {
-  const a = new Projection<typeof mode, string, string>({ mode, actorID: 1 }),
+  const a = new Projection<typeof mode, string, string>({ mode, authorID: 1 }),
     b = new Projection<typeof mode, string, string>({
       mode,
-      actorID: 2,
+      authorID: 2,
       trustedSequence: a.sequence(),
     }),
     fromA: unknown[] = [],

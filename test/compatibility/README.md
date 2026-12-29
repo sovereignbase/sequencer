@@ -8,10 +8,10 @@ export through `require()` in the target runtime.
 
 Every runtime checks all five modes: edits, reverse and duplicate Gossip,
 snapshot hydration, grouping, rejection, length, frame and Footage reads.
-The suite also checks Actor retirement, event dispatch and listener removal.
+The suite also checks Author retirement, event dispatch and listener removal.
 Additional cases cover inherited attachments, application array identity in
 Value mode, large lists and UTF-16 text, library errors, original causes and
-calls after destruction. Replication uses binary Cues; active Actors are
+calls after destruction. Replication uses binary Cues; active Authors are
 registered before removals.
 
 Bun uses PATH or its npm package's executable metadata; Deno uses its installed

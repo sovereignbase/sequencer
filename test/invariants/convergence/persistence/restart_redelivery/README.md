@@ -9,19 +9,19 @@ The shared document initially contains no text:
 Five independent editors then create one concurrent root insertion each:
 
 ```text
-Actor 41:
+Author 41:
 Project notes.
 
-Actor 42:
+Author 42:
 Shopping list.
 
-Actor 43:
+Author 43:
 Travel plans.
 
-Actor 44:
+Author 44:
 Meeting summary.
 
-Actor 45:
+Author 45:
 Release checklist.
 ```
 

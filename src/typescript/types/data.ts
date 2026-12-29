@@ -82,12 +82,12 @@ export type Insertion<
 //
 
 /**
- * Describes an Actor's acknowledgement frontier.
+ * Describes an Author's acknowledgement frontier.
  *
- * [actorID, sessionID, sessionEnd, ...]
+ * [authorID, sessionID, sessionEnd, ...]
  *
  * Each sessionID and sessionEnd pair describes a removal frontier.
- * Compaction requires matching complete Session frontiers across all active Actors.
+ * Compaction requires matching complete Session frontiers across all active Authors.
  * The application should deliver pending history before acknowledging a frontier.
  */
 export type Acknowledgement = Uint8Array
@@ -128,7 +128,7 @@ export type Gossip<
  * through Cues.
  *
  * Compaction discards fully acknowledged removals, the Footage
- * they hide and redundant metadata while preserving Actor membership.
+ * they hide and redundant metadata while preserving Author membership.
  * Insertion coordinates may be adjusted to preserve the Projection.
  *
  * Compaction affects only the exported Sequence and does not

@@ -57,12 +57,12 @@ describe('live replace then remove', () => {
   it('keeps the local and remotely applied structures equivalent', () => {
     const primary = new Projection<'list', number>({
       mode: 'list',
-      actorID: 3,
+      authorID: 3,
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      actorID: 4,
+      authorID: 4,
       trustedSequence: emptySequence,
     })
     // Give reducing operations authored by each peer distinct clock identities.

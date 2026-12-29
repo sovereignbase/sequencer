@@ -10,7 +10,7 @@ fresh replay must expose both surviving values. Duplicate delivery and hydration
 must preserve the result. A snapshot taken before the delayed delivery must also
 retain the unacknowledged origin and resolve the same concurrent insertion.
 
-The editing case registers three Actors, authors 60 disconnected edits with
+The editing case registers three Authors, authors 60 disconnected edits with
 indexed reads after each edit, then delivers shuffled Gossip twice to every peer.
 Bulk reads, bounded reads, indexed reads and visible length must agree with fresh
 replay and with each other, including after snapshot hydration.

@@ -122,7 +122,7 @@ describe.each(validatedModes())(
       }
       const receiver = new Projection<Mode, unknown, unknown>({
         mode,
-        actorID: 2,
+        authorID: 2,
         trustedSequence: sender.sequence(),
         isValidFootage: mode === 'map' || mode === 'tuple' ? indexed : scalar,
       })
@@ -159,10 +159,10 @@ describe.each(validatedModes())(
 
 describe('Projection.apply() dictionary keys', () => {
   it('replaces all observed competitors when the key is not the first local key', () => {
-    const a = new Projection<'map', number>({ mode: 'map', actorID: 1 }),
+    const a = new Projection<'map', number>({ mode: 'map', authorID: 1 }),
       b = new Projection<'map', number>({
         mode: 'map',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: a.sequence(),
       }),
       fromA: unknown[] = [],
@@ -197,10 +197,10 @@ describe('Projection.apply() dictionary keys', () => {
   })
 
   it('distinguishes an assigned undefined value from an absent key in change events', () => {
-    const a = new Projection<'map', unknown>({ mode: 'map', actorID: 1 }),
+    const a = new Projection<'map', unknown>({ mode: 'map', authorID: 1 }),
       b = new Projection<'map', unknown>({
         mode: 'map',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: a.sequence(),
       }),
       packets: unknown[] = [],
@@ -231,11 +231,11 @@ describe.each(['list', 'text'] as const)(
       (grouped) => {
         const source = new Projection<Mode, unknown, string>({
             mode,
-            actorID: 1,
+            authorID: 1,
           }),
           receiver = new Projection<Mode, unknown, string>({
             mode,
-            actorID: 2,
+            authorID: 2,
             trustedSequence: source.sequence(),
           }),
           packets: unknown[] = [],
@@ -286,7 +286,7 @@ describe('Projection.apply() rejected native targets', () => {
   it('rejects a Dict removal aimed at another key and leaves subsequent entries applicable', () => {
     const projection = new Projection<'map', number>({
         mode: 'map',
-        actorID: 1,
+        authorID: 1,
       }),
       violations: unknown[] = []
     projection.addEventListener('violation', ({ detail }) =>
@@ -363,7 +363,7 @@ function validatedModes() {
 function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    actorID: trustedSequence ? 2 : 1,
+    authorID: trustedSequence ? 2 : 1,
     trustedSequence,
   })
 }

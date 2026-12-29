@@ -15,7 +15,7 @@ describe('pending replace pair', () => {
   it('preserves remove-before-replacement order after its parent arrives', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     // Create a parent insertion followed by a Replace targeting that parent.
@@ -28,7 +28,7 @@ describe('pending replace pair', () => {
     // Ordered receiver observes the causal order directly.
     const ordered = new Projection<'list', string>({
       mode: 'list',
-      actorID: 200,
+      authorID: 200,
       trustedSequence: emptySequence,
     })
     ordered.apply(parent)
@@ -36,7 +36,7 @@ describe('pending replace pair', () => {
     // Pending receiver sees the dependent Replace before its parent.
     const pending = new Projection<'list', string>({
       mode: 'list',
-      actorID: 201,
+      authorID: 201,
       trustedSequence: emptySequence,
     })
     pending.apply(replacement)

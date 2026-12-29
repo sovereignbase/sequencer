@@ -20,17 +20,17 @@ describe('restart and redelivery', () => {
   it('converges through hostile delivery, project, and stale redelivery', () => {
     // Begin from an empty retained Sequence.
     const retained: Sequence<string, 'list'> = emptySequence
-    // Five independent actors each create one concurrent root insertion.
+    // Five independent authors each create one concurrent root insertion.
     const mutations: Array<Gossip<string, 'list'>> = [41, 42, 43, 44, 45].map(
-      (actor) => {
+      (author) => {
         const projection = new Projection<'list', string>({
           mode: 'list',
-          actorID: actor,
+          authorID: author,
           trustedSequence: emptySequence,
         })
         try {
           return publish(projection, () =>
-            projection.insert({ value: [`actor-${actor}`], at: 0 })
+            projection.insert({ value: [`author-${author}`], at: 0 })
           )
         } finally {
           projection.destroy()
@@ -55,10 +55,10 @@ describe('restart and redelivery', () => {
      * Duplicate Gossip must be ignored semantically.
      */
     for (const mutation of mutations) restarted.apply(mutation)
-    // Recreate one actor directly from the final retained Sequence.
+    // Recreate one author directly from the final retained Sequence.
     const compacted_on_project = new Projection<'list', string>({
       mode: 'list',
-      actorID: 43,
+      authorID: 43,
       trustedSequence: restarted.sequence(),
     })
     // Arrival order, restart, redelivery, and projection-time normalization must all
@@ -66,7 +66,7 @@ describe('restart and redelivery', () => {
     expect(restarted.footage()).toEqual(ordered.footage())
     expect(compacted_on_project.footage()).toEqual(ordered.footage())
     expect(new Set(ordered.footage())).toEqual(
-      new Set([41, 42, 43, 44, 45].map((actor) => `actor-${actor}`))
+      new Set([41, 42, 43, 44, 45].map((author) => `author-${author}`))
     )
     ordered.destroy()
     restarted.destroy()

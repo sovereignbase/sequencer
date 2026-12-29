@@ -28,17 +28,17 @@ describe('local emptying and reordered gossip', () => {
     (at) => {
       const author = new Projection<'list', number>({
         mode: 'list',
-        actorID: 1,
+        authorID: 1,
         trustedSequence: emptySequence,
       })
       const remote = new Projection<'list', number>({
         mode: 'list',
-        actorID: 2,
+        authorID: 2,
         trustedSequence: emptySequence,
       })
       const replay = new Projection<'list', number>({
         mode: 'list',
-        actorID: 3,
+        authorID: 3,
         trustedSequence: emptySequence,
       })
       const replicas = [author, remote, replay]
@@ -58,10 +58,10 @@ describe('local emptying and reordered gossip', () => {
         const insertion = publish(author, () =>
           author.insert({ value: [2], at: 0 })
         )
-        // The disconnected Actors have not acknowledged the removed origin.
+        // The disconnected Authors have not acknowledged the removed origin.
         const restored = new Projection<'list', number>({
           mode: 'list',
-          actorID: 4,
+          authorID: 4,
           trustedSequence: author.sequence(),
         })
         replicas.push(restored)
@@ -85,7 +85,7 @@ describe('local emptying and reordered gossip', () => {
           expect_projection(projection, expected)
           const hydrated = new Projection<'list', number>({
             mode: 'list',
-            actorID: 5,
+            authorID: 5,
             trustedSequence: projection.sequence(),
           })
           try {
@@ -102,17 +102,17 @@ describe('local emptying and reordered gossip', () => {
   it('keeps bulk and indexed reads convergent after disconnected edits and duplicate delivery', () => {
     const seed = new Projection<'list', number>({
       mode: 'list',
-      actorID: 100,
+      authorID: 100,
       trustedSequence: emptySequence,
     })
     seed.insert({ value: [1, 2, 3, 4], at: 0 })
     const snapshot = seed.sequence()
     seed.destroy()
     const peers = [1, 2, 3].map(
-      (actor) =>
+      (author) =>
         new Projection<'list', number>({
           mode: 'list',
-          actorID: actor,
+          authorID: author,
           trustedSequence: snapshot,
         })
     )
@@ -183,7 +183,7 @@ describe('local emptying and reordered gossip', () => {
         }
         const replay = new Projection<'list', number>({
           mode: 'list',
-          actorID: 200 + index,
+          authorID: 200 + index,
           trustedSequence: snapshot,
         })
         try {
@@ -207,7 +207,7 @@ describe('local emptying and reordered gossip', () => {
           expect_projection(peer, expected)
           const hydrated = new Projection<'list', number>({
             mode: 'list',
-            actorID: 300 + index,
+            authorID: 300 + index,
             trustedSequence: peer.sequence(),
           })
           try {

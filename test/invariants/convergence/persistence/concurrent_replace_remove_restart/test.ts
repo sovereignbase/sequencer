@@ -21,12 +21,12 @@ describe('concurrent replace remove restart', () => {
   it('keeps a concurrent root outside the causal replace remove', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      actorID: 1,
+      authorID: 1,
       trustedSequence: emptySequence,
     })
     const concurrent = new Projection<'list', string>({
       mode: 'list',
-      actorID: 2,
+      authorID: 2,
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [

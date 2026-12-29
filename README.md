@@ -91,7 +91,7 @@ An unordered map of key–value pairs, where each value is resolved by an [Obser
 ```ts
 import { Projection } from '@sovereignbase/sequencer'
 
-const map = new Projection<'map', string>({ mode: 'map', actorID: 1 })
+const map = new Projection<'map', string>({ mode: 'map', authorID: 1 })
 map.insert({ value: 'Ada', at: 'name' })
 map.replace({ value: 'Lovelace', start: 'name' })
 console.log(map.frame({ at: 'name' })) // 'Lovelace'
@@ -120,7 +120,7 @@ including grouped edits. `destroy()` sends pending Gossip before releasing state
 
 For synchronization, initialize peers from `map.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Actors must be registered before acknowledging removals; `sequence()` discards
+Authors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
@@ -199,7 +199,7 @@ a binary-aware serializer or structured clone.
 ## List mode
 
 An ordered list of application values. Indices shift with insertions and removals,
-all ranges are half-open. <br/><a href="#table-of-contents">↑ Back to contents</a>
+all ranges are half-open.
 
 <a id="list-usage"></a>
 
@@ -211,7 +211,7 @@ all ranges are half-open. <br/><a href="#table-of-contents">↑ Back to contents
 </table>
 
 ```ts
-const list = new Projection<'list', string>({ mode: 'list', actorID: 1 })
+const list = new Projection<'list', string>({ mode: 'list', authorID: 1 })
 list.insert({ value: ['Hello', 'World'], at: 0 })
 list.replace({ value: ['Dude'], start: 1, end: 2 })
 console.log(list.frame()) // 'Hello'
@@ -243,7 +243,7 @@ including grouped edits. `destroy()` sends pending Gossip before releasing state
 
 For synchronization, initialize peers from `list.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Actors must be registered before acknowledging removals; `sequence()` discards
+Authors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
@@ -392,7 +392,6 @@ a binary-aware serializer or structured clone.
 ## Text mode
 
 Text stays in strings. Indices and lengths count UTF-16 code units.
-<br/><a href="#table-of-contents">↑ Back to contents</a>
 
 <a id="text-usage"></a>
 
@@ -404,7 +403,7 @@ Text stays in strings. Indices and lengths count UTF-16 code units.
 </table>
 
 ```ts
-const text = new Projection({ mode: 'text', actorID: 1 })
+const text = new Projection({ mode: 'text', authorID: 1 })
 text.insert({ value: 'Hello', at: 0 })
 text.replace({ value: 'h', start: 0, end: 1 })
 console.log(text.frame()) // 'h'
@@ -412,7 +411,7 @@ console.log(text.footage({ inclusiveStart: 0, exclusiveEnd: 4 })) // 'hell'
 const snapshot = text.sequence()
 const restored = new Projection({
   mode: 'text',
-  actorID: 2,
+  authorID: 2,
   trustedSequence: snapshot,
 })
 console.log(restored.footage()) // 'hello'
@@ -429,7 +428,7 @@ attachment inherits from the preceding character, or the first character at inde
 ```ts
 const formatted = new Projection<'text', never, { bold: boolean }>({
   mode: 'text',
-  actorID: 1,
+  authorID: 1,
   attachments: { inheritance: true },
 })
 formatted.insert({ value: 'Hello', at: 0, attachment: { bold: true } })
@@ -456,7 +455,7 @@ including grouped edits. `destroy()` sends pending Gossip before releasing state
 
 For synchronization, initialize peers from `text.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Actors must be registered before acknowledging removals; `sequence()` discards
+Authors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
@@ -576,7 +575,6 @@ a binary-aware serializer or structured clone.
 
 Each index retains its position after removals. Empty slots read as `undefined`.
 Omit `maxLength` to allow the index extent to grow.
-<br/><a href="#table-of-contents">↑ Back to contents</a>
 
 <a id="tuple-usage"></a>
 
@@ -590,7 +588,7 @@ Omit `maxLength` to allow the index extent to grow.
 ```ts
 const tuple = new Projection<'tuple', string>({
   mode: 'tuple',
-  actorID: 1,
+  authorID: 1,
   maxLength: 4,
 })
 tuple.insert({ value: ['hello'], at: 2 })
@@ -615,7 +613,7 @@ including grouped edits. `destroy()` sends pending Gossip before releasing state
 
 For synchronization, initialize peers from `tuple.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Actors must be registered before acknowledging removals; `sequence()` discards
+Authors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 
@@ -732,7 +730,6 @@ a binary-aware serializer or structured clone.
 One application value without a single-element Footage wrapper. `undefined`
 means empty, with length 0; any other value has length 1. Value uses the same
 conflict and causality rules as Tuple.
-<br/><a href="#table-of-contents">↑ Back to contents</a>
 
 <a id="value-usage"></a>
 
@@ -744,7 +741,7 @@ conflict and causality rules as Tuple.
 </table>
 
 ```ts
-const value = new Projection<'value', number[]>({ mode: 'value', actorID: 1 })
+const value = new Projection<'value', number[]>({ mode: 'value', authorID: 1 })
 value.insert({ value: [10, 20] })
 console.log(value.frame()) // [10, 20]
 console.log(value.footage()) // [10, 20]
@@ -769,7 +766,7 @@ including grouped edits. `destroy()` sends pending Gossip before releasing state
 
 For synchronization, initialize peers from `value.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Actors must be registered before acknowledging removals; `sequence()` discards
+Authors must be registered before acknowledging removals; `sequence()` discards
 fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
 a binary-aware serializer or structured clone.
 

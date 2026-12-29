@@ -9,6 +9,7 @@ export type Point = {
   samples: number
   projectSeconds: number
   sequenceSeconds: number
+  mergeSeconds: number
   addedMemoryBytes: number
   addedSizeBytes: number
 }
@@ -22,6 +23,8 @@ export type EditingPoint = {
   editCalls: number
   readCalls: number
   gossipMessages: number
+  applySeconds: number | null
+  applyCalls: number
 }
 
 /** Fixed-width log-space groups keep visual detail consistent across decades. */
@@ -44,7 +47,7 @@ export function averageEditing(points: EditingPoint[], perDecade = 10) {
         phase: point.phase,
         firstRetained: point.causalEntries,
         lastRetained: point.causalEntries,
-        totals: [0, 0, 0, 0, 0, 0],
+        totals: [0, 0, 0, 0, 0, 0, 0, 0],
       }
       groups.set(key, group)
     }
@@ -57,8 +60,10 @@ export function averageEditing(points: EditingPoint[], perDecade = 10) {
       point.readCalls,
       (point.gossipBytes ?? 0) * point.gossipMessages,
       point.gossipMessages,
+      (point.applySeconds ?? 0) * point.applyCalls,
+      point.applyCalls,
     ]
-    for (let i = 0; i < 6; ++i) group.totals[i] += values[i]
+    for (let i = 0; i < 8; ++i) group.totals[i] += values[i]
   }
   return [...groups.values()]
     .map(
@@ -66,7 +71,7 @@ export function averageEditing(points: EditingPoint[], perDecade = 10) {
         phase,
         firstRetained,
         lastRetained,
-        totals: [edit, edits, read, reads, gossip, messages],
+        totals: [edit, edits, read, reads, gossip, messages, apply, applies],
       }) => ({
         phase,
         firstRetained,
@@ -78,6 +83,8 @@ export function averageEditing(points: EditingPoint[], perDecade = 10) {
         editCalls: edits,
         readCalls: reads,
         gossipMessages: messages,
+        applySeconds: applies ? apply / applies : null,
+        applyCalls: applies,
       })
     )
     .sort((a, b) =>
@@ -106,10 +113,14 @@ function editingSummary(
     const key = `${phase}:${retained}`
     let group = groups.get(key)
     if (!group) {
-      group = { phase, causalEntries: retained, totals: [0, 0, 0, 0, 0, 0] }
+      group = {
+        phase,
+        causalEntries: retained,
+        totals: [0, 0, 0, 0, 0, 0, 0, 0],
+      }
       groups.set(key, group)
     }
-    for (let i = 0; i < 6; ++i) group.totals[i] += values[i]
+    for (let i = 0; i < 8; ++i) group.totals[i] += values[i]
   }
   for (const [index, report] of reports.entries()) {
     if (traces) {
@@ -130,6 +141,7 @@ function editingSummary(
           (name) => point.hotpaths[name]!
         )
         const read = point.hotpaths.frame!
+        const apply = point.hotpaths['apply.average']!
         add(point.phase, point.targetEntries, [
           edits.reduce((sum, metric) => sum + metric.totalNanoseconds, 0),
           edits.reduce((sum, metric) => sum + metric.count, 0),
@@ -137,6 +149,8 @@ function editingSummary(
           read.count,
           point.gossip.cuesBytes,
           point.gossip.messages,
+          apply.totalNanoseconds,
+          apply.count,
         ])
       }
     }
@@ -146,7 +160,7 @@ function editingSummary(
       ({
         phase,
         causalEntries,
-        totals: [edit, edits, read, reads, bytes, messages],
+        totals: [edit, edits, read, reads, bytes, messages, apply, applies],
       }) => ({
         phase,
         causalEntries,
@@ -156,6 +170,8 @@ function editingSummary(
         editCalls: edits,
         readCalls: reads,
         gossipMessages: messages,
+        applySeconds: applies ? apply / applies / 1e9 : null,
+        applyCalls: applies,
       })
     )
     .sort((a, b) =>
@@ -215,6 +231,8 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
           point.before.sequence.totalNanoseconds /
           point.before.sequence.count /
           1e9,
+        mergeSeconds:
+          point.after.merge!.totalNanoseconds / point.after.merge!.count / 1e9,
         addedMemoryBytes: memory.bytes - textBytes,
         addedSizeBytes: point.snapshot.cuesBytes,
       }
@@ -233,6 +251,7 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
           samples: 0,
           projectSeconds: 0,
           sequenceSeconds: 0,
+          mergeSeconds: 0,
           addedMemoryBytes: 0,
           addedSizeBytes: 0,
         }
@@ -257,6 +276,7 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
   for (const point of points) {
     point.projectSeconds /= point.samples
     point.sequenceSeconds /= point.samples
+    point.mergeSeconds /= point.samples
     point.addedMemoryBytes /= point.samples
     point.addedSizeBytes /= point.samples
   }
@@ -287,11 +307,11 @@ export function render(
 ): string {
   const padding = 8
   const width = 960 + padding * 2,
-    height = 570 + padding
+    height = 650 + padding
   const left = 92,
     right = 868,
     top = 60,
-    bottom = 390
+    bottom = 470
   let peak = Math.max(...points.map((point) => Math.log10(point.causalEntries)))
   for (const point of editing)
     peak = Math.max(peak, Math.log10(point.causalEntries))
@@ -316,14 +336,22 @@ export function render(
     const high = Math.ceil(Math.log10(maximum))
     return [low, Math.max(low + 1, high)] as const
   }
-  const time = bounds(
+  const measuredTime = bounds(
     (
       points.flatMap((point) => [
         point.projectSeconds,
         point.sequenceSeconds,
+        point.mergeSeconds,
       ]) as (number | null)[]
-    ).concat(editing.flatMap((point) => [point.editSeconds, point.readSeconds]))
+    ).concat(
+      editing.flatMap((point) => [
+        point.editSeconds,
+        point.readSeconds,
+        point.applySeconds,
+      ])
+    )
   )
+  const time = [Math.min(measuredTime[0], -8), measuredTime[1]] as const
   const bytes = bounds(
     (
       points.flatMap((point) => [
@@ -374,15 +402,16 @@ export function render(
     `<path class="axis" fill="none" d="M${left},${top}V${bottom}H${right}V${top}"/>`,
     `<text transform="translate(24 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>`,
     `<text transform="translate(940 ${(top + bottom) / 2}) rotate(90)" text-anchor="middle" style="font-size:16px">Overhead (B)</text>`,
-    `<text x="480" y="452" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>`
+    `<text x="480" y="532" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>`
   )
   const series = [
     ['Project time (s)', 'projectSeconds', '#3985ff', time, formatSeconds],
     ['Sequence time (s)', 'sequenceSeconds', '#f59e0b', time, formatSeconds],
+    ['Merge time (s)', 'mergeSeconds', '#cbd5e1', time, formatSeconds],
     ['Memory overhead (B)', 'addedMemoryBytes', '#13ac68', bytes, formatBytes],
     ['Storage overhead (B)', 'addedSizeBytes', '#a855f7', bytes, formatBytes],
   ] as const
-  const legend = [150, 340, 580, 800]
+  const legend = [60, 235, 425, 595, 795]
   for (const [
     index,
     [label, field, color, range, format],
@@ -394,7 +423,7 @@ export function render(
       )
       .join(' ')
     parts.push(
-      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`
+      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}" stroke-linejoin="round"/>`
     )
     for (const point of points) {
       const title = `${label}: ${format(point[field])} · ${point.phase}, ${point.causalEntries} causal entries · ${point.samples} samples from ${point.modes.join(', ')}`
@@ -403,15 +432,16 @@ export function render(
       )
     }
     parts.push(
-      `<circle cx="${legend[index] - 12}" cy="494" r="5" fill="${color}"/><text x="${legend[index]}" y="499">${label}</text>`
+      `<path d="M${legend[index] - 30},574h24" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}"/><text x="${legend[index]}" y="579">${label}</text>`
     )
   }
   const editingSeries = [
     ['Gossip overhead (B)', 'gossipBytes', '#ec4899', bytes, formatBytes],
     ['Edit time (s)', 'editSeconds', '#22d3ee', time, formatSeconds],
     ['Read time (s)', 'readSeconds', '#fde047', time, formatSeconds],
+    ['Apply time (s)', 'applySeconds', '#fb7185', time, formatSeconds],
   ] as const
-  const editingLegend = [180, 480, 740]
+  const editingLegend = [100, 320, 550, 790]
   for (const [index, [label, field, color, range]] of editingSeries.entries()) {
     const path = editing
       .filter((point) => point[field] !== null && point[field]! > 0)
@@ -424,8 +454,8 @@ export function render(
       ? 'Weighted averages between powers of ten'
       : 'Checkpoint-interval means'
     parts.push(
-      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>${label}: ${detail}</title></path>`,
-      `<circle cx="${editingLegend[index] - 12}" cy="536" r="5" fill="${color}"/><text x="${editingLegend[index]}" y="541">${label}</text>`
+      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}" stroke-linecap="round" stroke-linejoin="round"><title>${label}: ${detail}</title></path>`,
+      `<path d="M${editingLegend[index] - 30},616h24" stroke="${color}" stroke-width="2.5" stroke-dasharray="${range === bytes ? '8 5' : 'none'}"/><text x="${editingLegend[index]}" y="621">${label}</text>`
     )
   }
   parts.push('</g>', '</svg>', '')

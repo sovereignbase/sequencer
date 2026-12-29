@@ -87,7 +87,7 @@ reads, sequencing and hydration, including those paths before the first measured
 checkpoint. A new measured owner then starts in the same warmed runtime.
 
 Each mode writes JSON and Markdown to `benchmark/.results/<mode>-lifecycle.*`.
-The paired `.editing.csv` records call counts, summed edit/read times and Gossip
+The paired `.editing.csv` records call counts, summed edit/read/apply times and Gossip
 Cues bytes by phase and causal-entry count after each call, pooled across runs.
 Value records live history, while other modes record entries retained after
 compaction.

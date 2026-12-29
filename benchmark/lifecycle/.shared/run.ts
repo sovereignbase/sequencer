@@ -129,11 +129,14 @@ function workload(
     method: Exclude<Method, 'frame'>,
     packets: unknown[],
     concurrent: boolean
-  ): void {
+  ): Timing {
     assert(packets.length > 0, 'Remote edit did not produce Gossip')
+    const applied = { count: 0, totalNanoseconds: 0 }
     for (const packet of packets) {
       const result = measure(() => state.apply(packet))
       add(metrics, 'apply.average', result.nanoseconds)
+      ++applied.count
+      applied.totalNanoseconds += result.nanoseconds
       add(
         metrics,
         `apply.${method}${concurrent ? '.concurrent' : ''}`,
@@ -142,6 +145,7 @@ function workload(
       if (concurrent) add(metrics, 'apply.concurrent', result.nanoseconds)
       observe(packet)
     }
+    return applied
   }
 
   function read(placement: Placement, phase = direction): void {
@@ -175,6 +179,7 @@ function workload(
     const previousBytes = gossip.cuesBytes
     const previousMessages = gossip.messages
     let localNanoseconds: number | undefined
+    let applied: Timing | undefined
     const serialValue = ++serial
     const next =
       method === 'insert' ? model.insertionValue(at, serialValue) : serialValue
@@ -183,7 +188,7 @@ function workload(
     const operation = () => benchmark[method](author, at, next)
     if (remote === 'sequential') {
       operation()
-      receive(method, watch(peer).outgoing.splice(0), false)
+      applied = receive(method, watch(peer).outgoing.splice(0), false)
     } else {
       const result = measure(() => benchmark[method](state, at, next))
       add(metrics, method, result.nanoseconds)
@@ -200,12 +205,14 @@ function workload(
       // Both edits precede delivery. Equal payloads keep the expected content
       // independent of the Session winner at the shared position.
       operation()
-      receive(method, watch(peer).outgoing.splice(0), true)
+      applied = receive(method, watch(peer).outgoing.splice(0), true)
       if (method !== 'remove') model.change('insert', at, next, false, true)
       ++edits
     }
     synchronize(state, peer, observe)
     const retained = entryCount()
+    if (applied)
+      trace?.apply(direction, retained, applied.totalNanoseconds, applied.count)
     trace?.gossip(
       direction,
       retained,

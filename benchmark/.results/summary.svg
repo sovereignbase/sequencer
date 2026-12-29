@@ -1,117 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="976" height="578" viewBox="0 0 976 578" role="img" aria-label="Lifecycle times and added memory and size">
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="658" viewBox="0 0 976 658" role="img" aria-label="Lifecycle times and added memory and size">
 <desc>Arithmetic means across available modes and runs. Both vertical axes and the rising and falling causal-entry axis use base-ten logarithms. Left: seconds. Right: bytes.</desc>
 <style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#d7d7d7;font-size:13px}.axis{stroke:#888}.grid{stroke:#555;stroke-dasharray:4 5;opacity:.45}</style>
-<rect x=".5" y=".5" width="975" height="577" rx="18" fill="#1b1b1b" stroke="#414141"/>
+<rect x=".5" y=".5" width="975" height="657" rx="18" fill="#1b1b1b" stroke="#414141"/>
 <g transform="translate(8 8)">
 <text x="480" y="30" text-anchor="middle">↓ Lower is better ↓</text>
-<path class="grid" d="M92,390.00H868"/>
-<text x="77" y="394.00" text-anchor="end">10<tspan dy="-5" font-size="10">-7</tspan></text>
-<path class="grid" d="M92,342.86H868"/>
-<text x="77" y="346.86" text-anchor="end">10<tspan dy="-5" font-size="10">-6</tspan></text>
-<path class="grid" d="M92,295.71H868"/>
-<text x="77" y="299.71" text-anchor="end">10<tspan dy="-5" font-size="10">-5</tspan></text>
-<path class="grid" d="M92,248.57H868"/>
-<text x="77" y="252.57" text-anchor="end">10<tspan dy="-5" font-size="10">-4</tspan></text>
-<path class="grid" d="M92,201.43H868"/>
-<text x="77" y="205.43" text-anchor="end">10<tspan dy="-5" font-size="10">-3</tspan></text>
-<path class="grid" d="M92,154.29H868"/>
-<text x="77" y="158.29" text-anchor="end">10<tspan dy="-5" font-size="10">-2</tspan></text>
-<path class="grid" d="M92,107.14H868"/>
-<text x="77" y="111.14" text-anchor="end">10<tspan dy="-5" font-size="10">-1</tspan></text>
+<path class="grid" d="M92,470.00H868"/>
+<text x="77" y="474.00" text-anchor="end">10<tspan dy="-5" font-size="10">-8</tspan></text>
+<path class="grid" d="M92,418.75H868"/>
+<text x="77" y="422.75" text-anchor="end">10<tspan dy="-5" font-size="10">-7</tspan></text>
+<path class="grid" d="M92,367.50H868"/>
+<text x="77" y="371.50" text-anchor="end">10<tspan dy="-5" font-size="10">-6</tspan></text>
+<path class="grid" d="M92,316.25H868"/>
+<text x="77" y="320.25" text-anchor="end">10<tspan dy="-5" font-size="10">-5</tspan></text>
+<path class="grid" d="M92,265.00H868"/>
+<text x="77" y="269.00" text-anchor="end">10<tspan dy="-5" font-size="10">-4</tspan></text>
+<path class="grid" d="M92,213.75H868"/>
+<text x="77" y="217.75" text-anchor="end">10<tspan dy="-5" font-size="10">-3</tspan></text>
+<path class="grid" d="M92,162.50H868"/>
+<text x="77" y="166.50" text-anchor="end">10<tspan dy="-5" font-size="10">-2</tspan></text>
+<path class="grid" d="M92,111.25H868"/>
+<text x="77" y="115.25" text-anchor="end">10<tspan dy="-5" font-size="10">-1</tspan></text>
 <path class="grid" d="M92,60.00H868"/>
 <text x="77" y="64.00" text-anchor="end">10<tspan dy="-5" font-size="10">0</tspan></text>
-<text x="883" y="394.00">10<tspan dy="-5" font-size="10">0</tspan></text>
-<text x="883" y="352.75">10<tspan dy="-5" font-size="10">1</tspan></text>
-<text x="883" y="311.50">10<tspan dy="-5" font-size="10">2</tspan></text>
-<text x="883" y="270.25">10<tspan dy="-5" font-size="10">3</tspan></text>
-<text x="883" y="229.00">10<tspan dy="-5" font-size="10">4</tspan></text>
-<text x="883" y="187.75">10<tspan dy="-5" font-size="10">5</tspan></text>
-<text x="883" y="146.50">10<tspan dy="-5" font-size="10">6</tspan></text>
-<text x="883" y="105.25">10<tspan dy="-5" font-size="10">7</tspan></text>
+<text x="883" y="474.00">10<tspan dy="-5" font-size="10">0</tspan></text>
+<text x="883" y="422.75">10<tspan dy="-5" font-size="10">1</tspan></text>
+<text x="883" y="371.50">10<tspan dy="-5" font-size="10">2</tspan></text>
+<text x="883" y="320.25">10<tspan dy="-5" font-size="10">3</tspan></text>
+<text x="883" y="269.00">10<tspan dy="-5" font-size="10">4</tspan></text>
+<text x="883" y="217.75">10<tspan dy="-5" font-size="10">5</tspan></text>
+<text x="883" y="166.50">10<tspan dy="-5" font-size="10">6</tspan></text>
+<text x="883" y="115.25">10<tspan dy="-5" font-size="10">7</tspan></text>
 <text x="883" y="64.00">10<tspan dy="-5" font-size="10">8</tspan></text>
-<path class="grid" d="M92.00,60V390"/>
-<text x="92.00" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">0</tspan></text>
-<path class="grid" d="M169.60,60V390"/>
-<text x="169.60" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">1</tspan></text>
-<path class="grid" d="M247.20,60V390"/>
-<text x="247.20" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">2</tspan></text>
-<path class="grid" d="M324.80,60V390"/>
-<text x="324.80" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">3</tspan></text>
-<path class="grid" d="M402.40,60V390"/>
-<text x="402.40" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">4</tspan></text>
-<path class="grid" d="M480.00,60V390"/>
-<text x="480.00" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">5</tspan></text>
-<path class="grid" d="M557.60,60V390"/>
-<text x="557.60" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">4</tspan></text>
-<path class="grid" d="M635.20,60V390"/>
-<text x="635.20" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">3</tspan></text>
-<path class="grid" d="M712.80,60V390"/>
-<text x="712.80" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">2</tspan></text>
-<path class="grid" d="M790.40,60V390"/>
-<text x="790.40" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">1</tspan></text>
-<path class="grid" d="M868.00,60V390"/>
-<text x="868.00" y="415" text-anchor="middle">10<tspan dy="-5" font-size="10">0</tspan></text>
-<path class="axis" fill="none" d="M92,60V390H868V60"/>
-<text transform="translate(24 225) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>
-<text transform="translate(940 225) rotate(90)" text-anchor="middle" style="font-size:16px">Overhead (B)</text>
-<text x="480" y="452" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>
-<path d="M92.00,263.64 L169.60,256.68 L247.20,245.49 L324.80,221.73 L402.40,179.30 L480.00,130.12 L557.60,162.37 L635.20,215.89 L712.80,245.74 L790.40,258.68 L868.00,259.57" fill="none" stroke="#3985ff" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="92.00" cy="263.64" r="3.5" fill="#3985ff"><title>Project time (s): 47.9 µs · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
-<circle cx="169.60" cy="256.68" r="3.5" fill="#3985ff"><title>Project time (s): 67.3 µs · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="247.20" cy="245.49" r="3.5" fill="#3985ff"><title>Project time (s): 116 µs · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="324.80" cy="221.73" r="3.5" fill="#3985ff"><title>Project time (s): 371 µs · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="402.40" cy="179.30" r="3.5" fill="#3985ff"><title>Project time (s): 2.95 ms · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="480.00" cy="130.12" r="3.5" fill="#3985ff"><title>Project time (s): 32.6 ms · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="557.60" cy="162.37" r="3.5" fill="#3985ff"><title>Project time (s): 6.74 ms · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="635.20" cy="215.89" r="3.5" fill="#3985ff"><title>Project time (s): 493 µs · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="712.80" cy="245.74" r="3.5" fill="#3985ff"><title>Project time (s): 115 µs · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="790.40" cy="258.68" r="3.5" fill="#3985ff"><title>Project time (s): 61 µs · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="868.00" cy="259.57" r="3.5" fill="#3985ff"><title>Project time (s): 58.4 µs · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="138" cy="494" r="5" fill="#3985ff"/><text x="150" y="499">Project time (s)</text>
-<path d="M92.00,295.90 L169.60,278.80 L247.20,254.69 L324.80,204.26 L402.40,163.74 L480.00,111.22 L557.60,90.22 L635.20,152.89 L712.80,209.67 L790.40,254.86 L868.00,266.56" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="92.00" cy="295.90" r="3.5" fill="#f59e0b"><title>Sequence time (s): 9.91 µs · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
-<circle cx="169.60" cy="278.80" r="3.5" fill="#f59e0b"><title>Sequence time (s): 22.8 µs · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="247.20" cy="254.69" r="3.5" fill="#f59e0b"><title>Sequence time (s): 74.2 µs · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="324.80" cy="204.26" r="3.5" fill="#f59e0b"><title>Sequence time (s): 871 µs · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="402.40" cy="163.74" r="3.5" fill="#f59e0b"><title>Sequence time (s): 6.3 ms · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="480.00" cy="111.22" r="3.5" fill="#f59e0b"><title>Sequence time (s): 81.9 ms · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="557.60" cy="90.22" r="3.5" fill="#f59e0b"><title>Sequence time (s): 229 ms · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="635.20" cy="152.89" r="3.5" fill="#f59e0b"><title>Sequence time (s): 10.7 ms · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="712.80" cy="209.67" r="3.5" fill="#f59e0b"><title>Sequence time (s): 669 µs · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="790.40" cy="254.86" r="3.5" fill="#f59e0b"><title>Sequence time (s): 73.6 µs · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="868.00" cy="266.56" r="3.5" fill="#f59e0b"><title>Sequence time (s): 41.5 µs · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="328" cy="494" r="5" fill="#f59e0b"/><text x="340" y="499">Sequence time (s)</text>
-<path d="M92.00,226.77 L169.60,220.95 L247.20,207.20 L324.80,174.74 L402.40,133.23 L480.00,91.11 L557.60,121.37 L635.20,130.14 L712.80,131.48 L790.40,131.62 L868.00,131.63" fill="none" stroke="#13ac68" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="92.00" cy="226.77" r="3.5" fill="#13ac68"><title>Memory overhead (B): 9.06 kB · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
-<circle cx="169.60" cy="220.95" r="3.5" fill="#13ac68"><title>Memory overhead (B): 12.5 kB · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="247.20" cy="207.20" r="3.5" fill="#13ac68"><title>Memory overhead (B): 27 kB · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="324.80" cy="174.74" r="3.5" fill="#13ac68"><title>Memory overhead (B): 165 kB · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="402.40" cy="133.23" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.68 MB · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="480.00" cy="91.11" r="3.5" fill="#13ac68"><title>Memory overhead (B): 17.6 MB · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="557.60" cy="121.37" r="3.5" fill="#13ac68"><title>Memory overhead (B): 3.25 MB · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="635.20" cy="130.14" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.99 MB · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="712.80" cy="131.48" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.85 MB · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="790.40" cy="131.62" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.84 MB · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="868.00" cy="131.63" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.83 MB · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="568" cy="494" r="5" fill="#13ac68"/><text x="580" y="499">Memory overhead (B)</text>
-<path d="M92.00,342.72 L169.60,319.65 L247.20,283.04 L324.80,241.14 L402.40,198.32 L480.00,155.11 L557.60,194.13 L635.20,236.64 L712.80,279.80 L790.40,317.63 L868.00,340.73" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="92.00" cy="342.72" r="3.5" fill="#a855f7"><title>Storage overhead (B): 14 B · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
-<circle cx="169.60" cy="319.65" r="3.5" fill="#a855f7"><title>Storage overhead (B): 50.8 B · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="247.20" cy="283.04" r="3.5" fill="#a855f7"><title>Storage overhead (B): 392 B · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="324.80" cy="241.14" r="3.5" fill="#a855f7"><title>Storage overhead (B): 4.06 kB · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="402.40" cy="198.32" r="3.5" fill="#a855f7"><title>Storage overhead (B): 44.3 kB · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="480.00" cy="155.11" r="3.5" fill="#a855f7"><title>Storage overhead (B): 495 kB · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="557.60" cy="194.13" r="3.5" fill="#a855f7"><title>Storage overhead (B): 56 kB · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="635.20" cy="236.64" r="3.5" fill="#a855f7"><title>Storage overhead (B): 5.22 kB · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="712.80" cy="279.80" r="3.5" fill="#a855f7"><title>Storage overhead (B): 470 B · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="790.40" cy="317.63" r="3.5" fill="#a855f7"><title>Storage overhead (B): 56.8 B · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="868.00" cy="340.73" r="3.5" fill="#a855f7"><title>Storage overhead (B): 15.7 B · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
-<circle cx="788" cy="494" r="5" fill="#a855f7"/><text x="800" y="499">Storage overhead (B)</text>
-<path d="M92.00,353.77 L115.36,345.94 L129.02,351.69 L138.72,348.26 L146.24,345.81 L154.98,346.63 L162.08,345.58 L169.43,346.88 L178.34,346.33 L185.37,345.77 L192.79,345.90 L200.98,346.14 L208.65,345.32 L216.15,345.25 L223.97,344.11 L231.72,344.26 L239.47,344.22 L247.33,344.86 L255.05,344.88 L262.73,343.99 L270.43,343.84 L278.20,343.84 L285.97,343.66 L293.74,343.73 L301.52,343.65 L309.28,343.67 L317.04,343.65 L324.81,343.92 L332.57,343.61 L340.32,343.59 L348.08,343.60 L355.84,343.60 L363.60,343.22 L371.36,342.97 L379.12,342.49 L386.88,341.97 L394.64,341.87 L402.40,342.49 L410.16,342.85 L417.92,341.84 L425.68,341.55 L433.44,341.49 L441.20,341.43 L448.96,341.37 L456.72,341.36 L464.48,341.34 L472.24,341.35 L478.06,341.34 L481.94,340.73 L487.76,340.45 L495.52,340.43 L503.28,340.43 L511.04,340.44 L518.80,340.43 L526.56,340.44 L534.32,340.40 L542.08,340.35 L549.84,340.25 L557.60,341.06 L565.36,341.03 L573.12,340.65 L580.88,340.60 L588.64,340.58 L596.40,340.44 L604.16,340.43 L611.92,340.46 L619.68,340.56 L627.43,340.25 L635.19,341.23 L642.96,342.52 L650.72,342.65 L658.48,342.70 L666.26,342.72 L674.03,342.76 L681.80,342.50 L689.57,342.51 L697.27,342.40 L704.95,342.42 L712.67,342.02 L720.53,343.34 L728.28,343.19 L736.03,336.78 L743.85,342.86 L751.35,342.68 L759.02,338.28 L767.21,342.83 L774.63,342.63 L781.66,342.97 L790.57,344.09 L797.92,344.12 L805.02,345.71 L813.76,344.58 L821.28,345.39 L830.98,344.36 L844.64,346.92 L868.00,346.78" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>Gossip overhead (B): Weighted averages between powers of ten</title></path>
-<circle cx="168" cy="536" r="5" fill="#ec4899"/><text x="180" y="541">Gossip overhead (B)</text>
-<path d="M92.00,293.57 L115.36,288.87 L129.02,291.42 L138.72,295.40 L146.24,299.43 L154.98,297.07 L162.08,299.83 L169.43,300.32 L178.34,296.96 L185.37,299.69 L192.79,300.14 L200.98,292.75 L208.65,293.38 L216.15,296.19 L223.97,293.07 L231.72,282.83 L239.47,293.22 L247.33,297.79 L255.05,301.60 L262.73,294.44 L270.43,297.48 L278.20,300.86 L285.97,301.48 L293.74,304.02 L301.52,304.69 L309.28,304.80 L317.04,300.63 L324.81,299.53 L332.57,304.91 L340.32,305.23 L348.08,307.08 L355.84,306.32 L363.60,310.27 L371.36,308.28 L379.12,304.57 L386.88,308.19 L394.64,308.85 L402.40,310.29 L410.16,309.46 L417.92,307.77 L425.68,306.83 L433.44,304.10 L441.20,305.71 L448.96,303.41 L456.72,303.30 L464.48,303.14 L472.24,302.29 L478.06,302.27 L481.94,298.11 L487.76,294.40 L495.52,291.28 L503.28,291.16 L511.04,290.53 L518.80,289.29 L526.56,290.39 L534.32,290.71 L542.08,289.13 L549.84,288.65 L557.60,293.44 L565.36,302.43 L573.12,300.54 L580.88,297.73 L588.64,301.90 L596.40,299.25 L604.16,298.44 L611.92,299.84 L619.68,298.80 L627.43,298.51 L635.19,302.79 L642.96,307.47 L650.72,307.15 L658.48,309.25 L666.26,307.93 L674.03,307.01 L681.80,309.28 L689.57,307.75 L697.27,309.55 L704.95,307.86 L712.67,307.58 L720.53,309.66 L728.28,311.27 L736.03,308.73 L743.85,306.94 L751.35,312.51 L759.02,310.14 L767.21,311.07 L774.63,311.82 L781.66,311.62 L790.57,308.14 L797.92,313.50 L805.02,304.62 L813.76,308.37 L821.28,309.14 L830.98,311.79 L844.64,314.00 L868.00,315.08" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>Edit time (s): Weighted averages between powers of ten</title></path>
-<circle cx="468" cy="536" r="5" fill="#22d3ee"/><text x="480" y="541">Edit time (s)</text>
-<path d="M92.00,331.60 L115.36,330.15 L138.72,311.67 L146.24,333.60 L154.98,323.69 L162.08,322.10 L169.43,334.30 L178.34,321.22 L185.37,329.76 L192.79,331.23 L200.98,315.27 L208.65,299.82 L216.15,324.20 L223.97,318.63 L231.72,318.12 L239.47,319.25 L247.33,322.50 L255.05,318.39 L262.73,318.92 L270.43,317.14 L278.20,320.60 L285.97,315.55 L293.74,320.21 L301.52,319.57 L309.28,319.34 L317.04,317.06 L324.81,317.87 L332.57,323.76 L340.32,328.56 L348.08,331.25 L355.84,330.71 L363.60,332.28 L371.36,331.93 L379.12,327.38 L386.88,330.98 L394.64,329.55 L402.40,331.93 L410.16,330.39 L417.92,329.27 L425.68,328.31 L433.44,327.68 L441.20,328.74 L448.96,327.27 L456.72,327.16 L464.48,327.70 L472.24,327.61 L478.06,327.04 L481.94,329.50 L487.76,327.66 L495.52,324.91 L503.28,323.84 L511.04,322.77 L518.80,322.12 L526.56,323.36 L534.32,323.86 L542.08,321.51 L549.84,320.85 L557.60,326.79 L565.36,333.23 L573.12,332.03 L580.88,330.90 L588.64,331.84 L596.40,331.23 L604.16,328.70 L611.92,330.04 L619.68,326.05 L627.43,329.74 L635.19,332.65 L642.96,337.41 L650.72,329.21 L658.48,338.49 L666.26,337.82 L674.03,335.08 L681.80,338.58 L689.57,337.85 L697.27,337.66 L704.95,336.82 L712.67,338.82 L720.53,341.41 L728.28,342.08 L736.03,338.01 L743.85,343.15 L751.35,343.53 L759.02,342.17 L767.21,342.90 L774.63,347.02 L781.66,347.20 L790.57,338.66 L797.92,346.56 L805.02,346.33 L813.76,336.25 L821.28,324.84 L830.98,347.21 L844.64,347.60 L868.00,356.03" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>Read time (s): Weighted averages between powers of ten</title></path>
-<circle cx="728" cy="536" r="5" fill="#fde047"/><text x="740" y="541">Read time (s)</text>
+<path class="grid" d="M92.00,60V470"/>
+<text x="92.00" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">0</tspan></text>
+<path class="grid" d="M169.60,60V470"/>
+<text x="169.60" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">1</tspan></text>
+<path class="grid" d="M247.20,60V470"/>
+<text x="247.20" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">2</tspan></text>
+<path class="grid" d="M324.80,60V470"/>
+<text x="324.80" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">3</tspan></text>
+<path class="grid" d="M402.40,60V470"/>
+<text x="402.40" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">4</tspan></text>
+<path class="grid" d="M480.00,60V470"/>
+<text x="480.00" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">5</tspan></text>
+<path class="grid" d="M557.60,60V470"/>
+<text x="557.60" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">4</tspan></text>
+<path class="grid" d="M635.20,60V470"/>
+<text x="635.20" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">3</tspan></text>
+<path class="grid" d="M712.80,60V470"/>
+<text x="712.80" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">2</tspan></text>
+<path class="grid" d="M790.40,60V470"/>
+<text x="790.40" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">1</tspan></text>
+<path class="grid" d="M868.00,60V470"/>
+<text x="868.00" y="495" text-anchor="middle">10<tspan dy="-5" font-size="10">0</tspan></text>
+<path class="axis" fill="none" d="M92,60V470H868V60"/>
+<text transform="translate(24 265) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>
+<text transform="translate(940 265) rotate(90)" text-anchor="middle" style="font-size:16px">Overhead (B)</text>
+<text x="480" y="532" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>
+<path d="M92.00,281.38 L169.60,273.82 L247.20,261.65 L324.80,235.82 L402.40,189.69 L480.00,136.23 L557.60,171.28 L635.20,229.47 L712.80,261.92 L790.40,275.99 L868.00,276.96" fill="none" stroke="#3985ff" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="92.00" cy="281.38" r="3.5" fill="#3985ff"><title>Project time (s): 47.9 µs · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
+<circle cx="169.60" cy="273.82" r="3.5" fill="#3985ff"><title>Project time (s): 67.3 µs · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="247.20" cy="261.65" r="3.5" fill="#3985ff"><title>Project time (s): 116 µs · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="324.80" cy="235.82" r="3.5" fill="#3985ff"><title>Project time (s): 371 µs · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="402.40" cy="189.69" r="3.5" fill="#3985ff"><title>Project time (s): 2.95 ms · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="480.00" cy="136.23" r="3.5" fill="#3985ff"><title>Project time (s): 32.6 ms · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="557.60" cy="171.28" r="3.5" fill="#3985ff"><title>Project time (s): 6.74 ms · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="635.20" cy="229.47" r="3.5" fill="#3985ff"><title>Project time (s): 493 µs · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="712.80" cy="261.92" r="3.5" fill="#3985ff"><title>Project time (s): 115 µs · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="790.40" cy="275.99" r="3.5" fill="#3985ff"><title>Project time (s): 61 µs · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="868.00" cy="276.96" r="3.5" fill="#3985ff"><title>Project time (s): 58.4 µs · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<path d="M30,574h24" stroke="#3985ff" stroke-width="2.5" stroke-dasharray="none"/><text x="60" y="579">Project time (s)</text>
+<path d="M92.00,316.45 L169.60,297.86 L247.20,271.65 L324.80,216.83 L402.40,172.78 L480.00,115.68 L557.60,92.85 L635.20,160.98 L712.80,222.71 L790.40,271.83 L868.00,284.56" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="92.00" cy="316.45" r="3.5" fill="#f59e0b"><title>Sequence time (s): 9.91 µs · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
+<circle cx="169.60" cy="297.86" r="3.5" fill="#f59e0b"><title>Sequence time (s): 22.8 µs · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="247.20" cy="271.65" r="3.5" fill="#f59e0b"><title>Sequence time (s): 74.2 µs · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="324.80" cy="216.83" r="3.5" fill="#f59e0b"><title>Sequence time (s): 871 µs · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="402.40" cy="172.78" r="3.5" fill="#f59e0b"><title>Sequence time (s): 6.3 ms · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="480.00" cy="115.68" r="3.5" fill="#f59e0b"><title>Sequence time (s): 81.9 ms · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="557.60" cy="92.85" r="3.5" fill="#f59e0b"><title>Sequence time (s): 229 ms · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="635.20" cy="160.98" r="3.5" fill="#f59e0b"><title>Sequence time (s): 10.7 ms · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="712.80" cy="222.71" r="3.5" fill="#f59e0b"><title>Sequence time (s): 669 µs · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="790.40" cy="271.83" r="3.5" fill="#f59e0b"><title>Sequence time (s): 73.6 µs · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="868.00" cy="284.56" r="3.5" fill="#f59e0b"><title>Sequence time (s): 41.5 µs · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<path d="M205,574h24" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="none"/><text x="235" y="579">Sequence time (s)</text>
+<path d="M92.00,309.79 L169.60,270.27 L247.20,268.07 L324.80,219.71 L402.40,177.48 L480.00,121.71 L557.60,158.99 L635.20,220.40 L712.80,269.49 L790.40,304.49 L868.00,315.61" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="92.00" cy="309.79" r="3.5" fill="#cbd5e1"><title>Merge time (s): 13.4 µs · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
+<circle cx="169.60" cy="270.27" r="3.5" fill="#cbd5e1"><title>Merge time (s): 78.9 µs · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="247.20" cy="268.07" r="3.5" fill="#cbd5e1"><title>Merge time (s): 87.1 µs · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="324.80" cy="219.71" r="3.5" fill="#cbd5e1"><title>Merge time (s): 765 µs · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="402.40" cy="177.48" r="3.5" fill="#cbd5e1"><title>Merge time (s): 5.1 ms · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="480.00" cy="121.71" r="3.5" fill="#cbd5e1"><title>Merge time (s): 62.5 ms · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="557.60" cy="158.99" r="3.5" fill="#cbd5e1"><title>Merge time (s): 11.7 ms · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="635.20" cy="220.40" r="3.5" fill="#cbd5e1"><title>Merge time (s): 742 µs · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="712.80" cy="269.49" r="3.5" fill="#cbd5e1"><title>Merge time (s): 81.7 µs · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="790.40" cy="304.49" r="3.5" fill="#cbd5e1"><title>Merge time (s): 17 µs · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="868.00" cy="315.61" r="3.5" fill="#cbd5e1"><title>Merge time (s): 10.3 µs · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<path d="M395,574h24" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="none"/><text x="425" y="579">Merge time (s)</text>
+<path d="M92.00,267.20 L169.60,259.97 L247.20,242.89 L324.80,202.56 L402.40,150.99 L480.00,98.65 L557.60,136.25 L635.20,147.14 L712.80,148.81 L790.40,148.98 L868.00,149.00" fill="none" stroke="#13ac68" stroke-width="2.5" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<circle cx="92.00" cy="267.20" r="3.5" fill="#13ac68"><title>Memory overhead (B): 9.06 kB · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
+<circle cx="169.60" cy="259.97" r="3.5" fill="#13ac68"><title>Memory overhead (B): 12.5 kB · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="247.20" cy="242.89" r="3.5" fill="#13ac68"><title>Memory overhead (B): 27 kB · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="324.80" cy="202.56" r="3.5" fill="#13ac68"><title>Memory overhead (B): 165 kB · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="402.40" cy="150.99" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.68 MB · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="480.00" cy="98.65" r="3.5" fill="#13ac68"><title>Memory overhead (B): 17.6 MB · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="557.60" cy="136.25" r="3.5" fill="#13ac68"><title>Memory overhead (B): 3.25 MB · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="635.20" cy="147.14" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.99 MB · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="712.80" cy="148.81" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.85 MB · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="790.40" cy="148.98" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.84 MB · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="868.00" cy="149.00" r="3.5" fill="#13ac68"><title>Memory overhead (B): 1.83 MB · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<path d="M565,574h24" stroke="#13ac68" stroke-width="2.5" stroke-dasharray="8 5"/><text x="595" y="579">Memory overhead (B)</text>
+<path d="M92.00,411.26 L169.60,382.60 L247.20,337.11 L324.80,285.05 L402.40,231.85 L480.00,178.17 L557.60,226.65 L635.20,279.46 L712.80,333.08 L790.40,380.09 L868.00,408.78" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<circle cx="92.00" cy="411.26" r="3.5" fill="#a855f7"><title>Storage overhead (B): 14 B · up, 1 causal entries · 25 samples from list, map, text, tuple, value</title></circle>
+<circle cx="169.60" cy="382.60" r="3.5" fill="#a855f7"><title>Storage overhead (B): 50.8 B · up, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="247.20" cy="337.11" r="3.5" fill="#a855f7"><title>Storage overhead (B): 392 B · up, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="324.80" cy="285.05" r="3.5" fill="#a855f7"><title>Storage overhead (B): 4.06 kB · up, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="402.40" cy="231.85" r="3.5" fill="#a855f7"><title>Storage overhead (B): 44.3 kB · up, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="480.00" cy="178.17" r="3.5" fill="#a855f7"><title>Storage overhead (B): 495 kB · up, 100000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="557.60" cy="226.65" r="3.5" fill="#a855f7"><title>Storage overhead (B): 56 kB · down, 10000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="635.20" cy="279.46" r="3.5" fill="#a855f7"><title>Storage overhead (B): 5.22 kB · down, 1000 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="712.80" cy="333.08" r="3.5" fill="#a855f7"><title>Storage overhead (B): 470 B · down, 100 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="790.40" cy="380.09" r="3.5" fill="#a855f7"><title>Storage overhead (B): 56.8 B · down, 10 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<circle cx="868.00" cy="408.78" r="3.5" fill="#a855f7"><title>Storage overhead (B): 15.7 B · down, 1 causal entries · 20 samples from list, map, text, tuple</title></circle>
+<path d="M765,574h24" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="8 5"/><text x="795" y="579">Storage overhead (B)</text>
+<path d="M92.00,424.99 L115.36,415.26 L129.02,422.40 L138.72,418.14 L146.24,415.10 L154.98,416.12 L162.08,414.81 L169.43,416.43 L178.34,415.74 L185.37,415.04 L192.79,415.21 L200.98,415.51 L208.65,414.49 L216.15,414.40 L223.97,412.99 L231.72,413.17 L239.47,413.12 L247.33,413.92 L255.05,413.94 L262.73,412.83 L270.43,412.65 L278.20,412.65 L285.97,412.42 L293.74,412.51 L301.52,412.41 L309.28,412.43 L317.04,412.41 L324.81,412.74 L332.57,412.36 L340.32,412.34 L348.08,412.35 L355.84,412.36 L363.60,411.88 L371.36,411.56 L379.12,410.98 L386.88,410.33 L394.64,410.20 L402.40,410.97 L410.16,411.42 L417.92,410.16 L425.68,409.81 L433.44,409.73 L441.20,409.65 L448.96,409.57 L456.72,409.57 L464.48,409.55 L472.24,409.56 L478.06,409.55 L481.94,408.79 L487.76,408.44 L495.52,408.41 L503.28,408.42 L511.04,408.42 L518.80,408.41 L526.56,408.43 L534.32,408.38 L542.08,408.31 L549.84,408.20 L557.60,409.19 L565.36,409.16 L573.12,408.69 L580.88,408.63 L588.64,408.60 L596.40,408.42 L604.16,408.42 L611.92,408.45 L619.68,408.58 L627.43,408.19 L635.19,409.40 L642.96,411.01 L650.72,411.17 L658.48,411.23 L666.26,411.26 L674.03,411.31 L681.80,410.98 L689.57,410.99 L697.27,410.86 L704.95,410.88 L712.67,410.39 L720.53,412.03 L728.28,411.84 L736.03,403.88 L743.85,411.44 L751.35,411.20 L759.02,405.75 L767.21,411.39 L774.63,411.15 L781.66,411.57 L790.57,412.96 L797.92,412.99 L805.02,414.97 L813.76,413.57 L821.28,414.58 L830.98,413.30 L844.64,416.47 L868.00,416.30" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"><title>Gossip overhead (B): Weighted averages between powers of ten</title></path>
+<path d="M70,616h24" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="8 5"/><text x="100" y="621">Gossip overhead (B)</text>
+<path d="M92.00,313.92 L115.36,308.81 L129.02,311.58 L138.72,315.91 L146.24,320.28 L154.98,317.73 L162.08,320.72 L169.43,321.26 L178.34,317.60 L185.37,320.58 L192.79,321.06 L200.98,313.03 L208.65,313.72 L216.15,316.77 L223.97,313.38 L231.72,302.24 L239.47,313.54 L247.33,318.51 L255.05,322.65 L262.73,314.86 L270.43,318.17 L278.20,321.84 L285.97,322.51 L293.74,325.28 L301.52,326.01 L309.28,326.12 L317.04,321.59 L324.81,320.40 L332.57,326.24 L340.32,326.59 L348.08,328.61 L355.84,327.78 L363.60,332.07 L371.36,329.91 L379.12,325.88 L386.88,329.81 L394.64,330.54 L402.40,332.10 L410.16,331.19 L417.92,329.35 L425.68,328.34 L433.44,325.36 L441.20,327.12 L448.96,324.61 L456.72,324.50 L464.48,324.33 L472.24,323.40 L478.06,323.38 L481.94,318.85 L487.76,314.82 L495.52,311.43 L503.28,311.29 L511.04,310.61 L518.80,309.27 L526.56,310.46 L534.32,310.81 L542.08,309.09 L549.84,308.58 L557.60,313.78 L565.36,323.55 L573.12,321.50 L580.88,318.44 L588.64,322.98 L596.40,320.10 L604.16,319.21 L611.92,320.73 L619.68,319.61 L627.43,319.29 L635.19,323.94 L642.96,329.03 L650.72,328.68 L658.48,330.96 L666.26,329.53 L674.03,328.53 L681.80,331.00 L689.57,329.33 L697.27,331.29 L704.95,329.45 L712.67,329.15 L720.53,331.42 L728.28,333.17 L736.03,330.40 L743.85,328.45 L751.35,334.51 L759.02,331.94 L767.21,332.94 L774.63,333.76 L781.66,333.54 L790.57,329.76 L797.92,335.58 L805.02,325.93 L813.76,330.01 L821.28,330.85 L830.98,333.73 L844.64,336.12 L868.00,337.30" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"><title>Edit time (s): Weighted averages between powers of ten</title></path>
+<path d="M290,616h24" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="none"/><text x="320" y="621">Edit time (s)</text>
+<path d="M92.00,355.26 L115.36,353.69 L138.72,333.59 L146.24,357.44 L154.98,346.66 L162.08,344.94 L169.43,358.19 L178.34,343.97 L185.37,353.26 L192.79,354.86 L200.98,337.51 L208.65,320.72 L216.15,347.22 L223.97,341.16 L231.72,340.61 L239.47,341.83 L247.33,345.37 L255.05,340.90 L262.73,341.48 L270.43,339.54 L278.20,343.31 L285.97,337.81 L293.74,342.88 L301.52,342.18 L309.28,341.93 L317.04,339.45 L324.81,340.33 L332.57,346.73 L340.32,351.96 L348.08,354.89 L355.84,354.29 L363.60,356.00 L371.36,355.62 L379.12,350.68 L386.88,354.59 L394.64,353.03 L402.40,355.63 L410.16,353.95 L417.92,352.72 L425.68,351.68 L433.44,351.00 L441.20,352.15 L448.96,350.55 L456.72,350.44 L464.48,351.02 L472.24,350.93 L478.06,350.30 L481.94,352.98 L487.76,350.97 L495.52,347.99 L503.28,346.82 L511.04,345.67 L518.80,344.96 L526.56,346.30 L534.32,346.84 L542.08,344.29 L549.84,343.57 L557.60,350.03 L565.36,357.04 L573.12,355.73 L580.88,354.50 L588.64,355.52 L596.40,354.87 L604.16,352.11 L611.92,353.56 L619.68,349.23 L627.43,353.23 L635.19,356.40 L642.96,361.57 L650.72,352.67 L658.48,362.75 L666.26,362.02 L674.03,359.04 L681.80,362.85 L689.57,362.06 L697.27,361.85 L704.95,360.94 L712.67,363.11 L720.53,365.92 L728.28,366.65 L736.03,362.23 L743.85,367.82 L751.35,368.23 L759.02,366.76 L767.21,367.54 L774.63,372.03 L781.66,372.22 L790.57,362.94 L797.92,371.53 L805.02,371.27 L813.76,360.32 L821.28,347.91 L830.98,372.24 L844.64,372.65 L868.00,381.82" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"><title>Read time (s): Weighted averages between powers of ten</title></path>
+<path d="M520,616h24" stroke="#fde047" stroke-width="2.5" stroke-dasharray="none"/><text x="550" y="621">Read time (s)</text>
+<path d="M169.60,320.96 L247.20,313.97 L324.80,316.13 L402.40,301.48 L480.00,234.96 L557.60,213.88 L635.20,269.31 L712.80,311.93 L790.40,331.34 L868.00,333.19" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"><title>Apply time (s): Weighted averages between powers of ten</title></path>
+<path d="M760,616h24" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="none"/><text x="790" y="621">Apply time (s)</text>
 </g>
 </svg>

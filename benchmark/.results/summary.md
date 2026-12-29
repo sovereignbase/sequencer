@@ -2,6 +2,6 @@
 
 ![Lifecycle summary](summary.svg)
 
-29 December 2026, 00:37 UTC · Local run · $`npm run bench:summary`
+29 December 2026, 13:15 UTC · Local run · $`npm run bench:summary`
 <br>
-<sub>Averages across list, map, text, tuple, value and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value.</sub>
+<sub>Averages across list, map, text, tuple, value and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value. Apply time averages all sequential and concurrent cases, weighted by call count.</sub>

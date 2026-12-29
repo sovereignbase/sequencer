@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T00:37:37.322Z",
+  "generatedAt": "2026-12-29T13:15:21.332Z",
   "schemaVersion": 1,
   "suite": "summary",
   "scaleUnit": "compacted-causal-entries",
@@ -45,7 +45,10 @@
       "projectSeconds": 0.0000479,
       "sequenceSeconds": 0.000009912000000000001,
       "addedMemoryBytes": 9059.2,
-      "addedSizeBytes": 14
+      "addedSizeBytes": 14,
+      "applySeconds": null,
+      "applyCalls": 0,
+      "mergeSeconds": 0.000013368
     },
     {
       "phase": "up",
@@ -60,7 +63,10 @@
       "projectSeconds": 0.00006728499999999999,
       "sequenceSeconds": 0.000022845,
       "addedMemoryBytes": 12534,
-      "addedSizeBytes": 50.75
+      "addedSizeBytes": 50.75,
+      "applySeconds": 0.000008092222222222221,
+      "applyCalls": 180,
+      "mergeSeconds": 0.00007892000000000001
     },
     {
       "phase": "up",
@@ -75,7 +81,10 @@
       "projectSeconds": 0.00011624999999999999,
       "sequenceSeconds": 0.00007417,
       "addedMemoryBytes": 27006.8,
-      "addedSizeBytes": 391.65
+      "addedSizeBytes": 391.65,
+      "applySeconds": 0.00001107897727272727,
+      "applyCalls": 1584,
+      "mergeSeconds": 0.00008712
     },
     {
       "phase": "up",
@@ -90,7 +99,10 @@
       "projectSeconds": 0.00037106000000000004,
       "sequenceSeconds": 0.0008708250000000001,
       "addedMemoryBytes": 165356,
-      "addedSizeBytes": 4061.95
+      "addedSizeBytes": 4061.95,
+      "applySeconds": 0.000010052754345603272,
+      "applyCalls": 15648,
+      "mergeSeconds": 0.0007650049999999999
     },
     {
       "phase": "up",
@@ -105,7 +117,10 @@
       "projectSeconds": 0.002947215,
       "sequenceSeconds": 0.00630231,
       "addedMemoryBytes": 1677524.4,
-      "addedSizeBytes": 44344.85
+      "addedSizeBytes": 44344.85,
+      "applySeconds": 0.000019413632308711834,
+      "applyCalls": 156936,
+      "mergeSeconds": 0.005101690000000001
     },
     {
       "phase": "up",
@@ -120,7 +135,10 @@
       "projectSeconds": 0.032554875000000004,
       "sequenceSeconds": 0.081949235,
       "addedMemoryBytes": 17610032.4,
-      "addedSizeBytes": 494611.8
+      "addedSizeBytes": 494611.8,
+      "applySeconds": 0.0003855347446512323,
+      "applyCalls": 1564566,
+      "mergeSeconds": 0.06249714000000002
     },
     {
       "phase": "down",
@@ -135,7 +153,10 @@
       "projectSeconds": 0.006739120000000001,
       "sequenceSeconds": 0.2285687,
       "addedMemoryBytes": 3252227.6,
-      "addedSizeBytes": 56010.95
+      "addedSizeBytes": 56010.95,
+      "applySeconds": 0.0009939658048853967,
+      "applyCalls": 4129122,
+      "mergeSeconds": 0.011710515
     },
     {
       "phase": "down",
@@ -150,7 +171,10 @@
       "projectSeconds": 0.0004934649999999999,
       "sequenceSeconds": 0.010707344999999998,
       "addedMemoryBytes": 1993950.4,
-      "addedSizeBytes": 5222.3
+      "addedSizeBytes": 5222.3,
+      "applySeconds": 0.00008240622071619814,
+      "applyCalls": 382464,
+      "mergeSeconds": 0.0007416450000000002
     },
     {
       "phase": "down",
@@ -165,7 +189,10 @@
       "projectSeconds": 0.00011482000000000003,
       "sequenceSeconds": 0.0006685199999999999,
       "addedMemoryBytes": 1849967.2,
-      "addedSizeBytes": 469.5
+      "addedSizeBytes": 469.5,
+      "applySeconds": 0.000012140028780743069,
+      "applyCalls": 38220,
+      "mergeSeconds": 0.00008173500000000002
     },
     {
       "phase": "down",
@@ -180,7 +207,10 @@
       "projectSeconds": 0.00006101999999999999,
       "sequenceSeconds": 0.000073565,
       "addedMemoryBytes": 1835830.4,
-      "addedSizeBytes": 56.8
+      "addedSizeBytes": 56.8,
+      "applySeconds": 0.000005075354330708661,
+      "applyCalls": 3810,
+      "mergeSeconds": 0.000016965
     },
     {
       "phase": "down",
@@ -195,7 +225,10 @@
       "projectSeconds": 0.00005842499999999999,
       "sequenceSeconds": 0.000041534999999999995,
       "addedMemoryBytes": 1834476,
-      "addedSizeBytes": 15.65
+      "addedSizeBytes": 15.65,
+      "applySeconds": 0.000004672388059701493,
+      "applyCalls": 402,
+      "mergeSeconds": 0.000010290000000000001
     }
   ],
   "editing": [

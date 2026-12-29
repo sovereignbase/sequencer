@@ -33,7 +33,7 @@ const markdown = [
   '',
   sourceLine(summary, 'npm run bench:summary'),
   '<br>',
-  `<sub>Averages across ${summary.sources.map(({ mode }) => mode).join(', ')} and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value.</sub>`,
+  `<sub>Averages across ${summary.sources.map(({ mode }) => mode).join(', ')} and all runs. Memory overhead estimates the extra memory needed to use Sequencer. Storage overhead is the extra data saved with your content. Gossip overhead is the extra data sent per message. Your content is excluded from these overheads. Edit time averages insert, replace and delete. Read time measures one value. Apply time averages all sequential and concurrent cases, weighted by call count.</sub>`,
   '',
 ].join('\n')
 

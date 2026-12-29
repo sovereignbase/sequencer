@@ -10,9 +10,11 @@ export type EditingRow = readonly [
   readCalls: number,
   gossipCuesBytes: number,
   gossipMessages: number,
+  applyNanoseconds: number,
+  applyCalls: number,
 ]
 const columns =
-  'phase,retained,editNanoseconds,editCalls,readNanoseconds,readCalls,gossipCuesBytes,gossipMessages'
+  'phase,retained,editNanoseconds,editCalls,readNanoseconds,readCalls,gossipCuesBytes,gossipMessages,applyNanoseconds,applyCalls'
 
 /** Numeric counters avoid allocating a sample object around every measured call. */
 export class EditingTrace {
@@ -27,11 +29,11 @@ export class EditingTrace {
     count: number
   ): void {
     if (retained < 1 || !count) return
-    const at = retained * 6 + offset
+    const at = retained * 8 + offset
     let data = this.data[phase]
     if (at + 1 >= data.length) {
       const grown = new Float64Array(
-        Math.max(data.length * 2, (retained + 1) * 6)
+        Math.max(data.length * 2, (retained + 1) * 8)
       )
       grown.set(data)
       this.data[phase] = data = grown
@@ -46,6 +48,14 @@ export class EditingTrace {
   }
   read(phase: 'up' | 'down', retained: number, nanoseconds: number): void {
     this.add(phase, retained, 2, nanoseconds, 1)
+  }
+  apply(
+    phase: 'up' | 'down',
+    retained: number,
+    nanoseconds: number,
+    calls: number
+  ): void {
+    this.add(phase, retained, 6, nanoseconds, calls)
   }
   gossip(
     phase: 'up' | 'down',
@@ -65,9 +75,10 @@ export class EditingTrace {
       for (const phase of ['up', 'down'] as const) {
         const data = this.data[phase]
         for (let retained = 1; retained <= this.last[phase]; ++retained) {
-          const at = retained * 6
-          if (!data[at + 1] && !data[at + 3] && !data[at + 5]) continue
-          chunk += `${phase},${retained},${Array.from(data.subarray(at, at + 6)).join(',')}\n`
+          const at = retained * 8
+          if (!data[at + 1] && !data[at + 3] && !data[at + 5] && !data[at + 7])
+            continue
+          chunk += `${phase},${retained},${Array.from(data.subarray(at, at + 8)).join(',')}\n`
           if (chunk.length >= 65536) {
             await file.write(chunk)
             chunk = ''
@@ -94,7 +105,7 @@ export function* parseEditing(
     const values = fields.map(Number)
     if (
       (phase !== 'up' && phase !== 'down') ||
-      values.length !== 7 ||
+      values.length !== 9 ||
       values.some((value) => !Number.isFinite(value) || value < 0)
     )
       throw new Error('Invalid editing trace row')

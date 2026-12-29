@@ -104,9 +104,6 @@ function workload(
   )
   const buildCycle = (methods: readonly Method[]): Step[] => [
     ...locations.flatMap((placement) =>
-      methods.map((method) => ({ method, placement }))
-    ),
-    ...locations.flatMap((placement) =>
       (['insert', 'replace', 'remove'] as const).map((method) => ({
         method,
         placement,
@@ -114,6 +111,9 @@ function workload(
       }))
     ),
     ...concurrent,
+    ...locations.flatMap((placement) =>
+      methods.map((method) => ({ method, placement }))
+    ),
   ]
   const up: Step[] =
     config.mode === 'value'

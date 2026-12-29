@@ -78,6 +78,12 @@ export type Configuration<
       /** Projects a dynamic Map of key-value pairs. */
       mode: 'map'
 
+      /** Identifies the local author. */
+      authorID: ShortIdentifier
+
+      /** Trusted sequence used to initialize the projection. */
+      trustedSequence?: unknown
+
       /** Validates Map keys. */
       attachments?: {
         validator?: (
@@ -85,12 +91,6 @@ export type Configuration<
           projection: Projection<'map', F, never, K>
         ) => key is K
       }
-
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
-
-      /** Trusted sequence used to initialize the projection. */
-      trustedSequence?: unknown
 
       /** Collects Gossip for this many milliseconds after the first edit.*/
       batchFor?: number

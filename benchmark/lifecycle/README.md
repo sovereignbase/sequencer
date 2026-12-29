@@ -54,6 +54,8 @@ against the content model. `apply.average` pools all incoming edit calls,
 `apply.concurrent` pools concurrent calls, and the method rows separate the two.
 Indexed modes also report each position, for example `apply.insert.head` and
 `apply.insert.concurrent.head`. Map and Value have no positional rows.
+Sequential and concurrent remote cases run before the local cases so apply is
+also sampled while the growing sequence retains between one and ten entries.
 
 A checkpoint never interrupts a cycle. After the cycle that crosses the target,
 real insertions or removals correct the compacted count to the exact target.

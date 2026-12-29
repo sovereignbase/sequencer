@@ -6,17 +6,26 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 /** Package identity shared by development and release badges. */
 export type PackageIdentity = { name: string; version: string; license: string }
 
-const repository = 'sovereignbase/sequencer'
+const name = 'sequencer'
+const repository = `sovereignbase/${name}`
+const website = `https://sovereignbase.dev/${name}`
 const github = `https://github.com/${repository}`
+const repositoryBadge = `[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](${github})`
+const testsBadge = `[![Vitest](https://img.shields.io/badge/Vitest-Test%20report-6E9F18?logo=vitest)](${website}/tests/)`
 
 /** Fixed text prevents a later registry release or CI run from relabelling a release. */
 function badge(
   label: string,
   message: string,
   color: string,
-  link: string
+  link: string,
+  logo?: string
 ): string {
   const query = new URLSearchParams({ label, message, color })
+  if (logo) {
+    query.set('logo', logo)
+    query.set('logoColor', 'white')
+  }
   return `[![${label}](https://img.shields.io/static/v1?${query})](${link})`
 }
 
@@ -27,10 +36,11 @@ export function developmentBadges(
 ): string {
   const ref = encodeURIComponent(branch)
   return [
-    `[![NPM](https://img.shields.io/npm/v/${pkg.name})](https://www.npmjs.com/package/${pkg.name})`,
+    `[![npm](https://img.shields.io/npm/v/${pkg.name}?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/${pkg.name})`,
     `[![JSR](https://jsr.io/badges/${pkg.name})](https://jsr.io/${pkg.name})`,
-    `[![Repository](https://img.shields.io/github/stars/${repository})](${github})`,
+    repositoryBadge,
     `[![CI status](${github}/actions/workflows/ci.yaml/badge.svg?branch=${ref})](${github}/actions/workflows/ci.yaml?query=branch%3A${ref})`,
+    testsBadge,
     `[![Coverage](https://codecov.io/gh/${repository}/branch/${ref}/graph/badge.svg)](https://app.codecov.io/gh/${repository}/tree/${ref})`,
     badge('License', pkg.license, 'blue', `${github}/blob/${ref}/LICENSE`),
   ].join('\n')
@@ -50,8 +60,9 @@ export function releaseBadges(
     badge(
       'npm',
       `v${pkg.version}`,
-      'blue',
-      `https://www.npmjs.com/package/${pkg.name}/v/${pkg.version}`
+      'CB3837',
+      `https://www.npmjs.com/package/${pkg.name}/v/${pkg.version}`,
+      'npm'
     ),
     badge(
       'JSR',
@@ -59,7 +70,9 @@ export function releaseBadges(
       'blue',
       `https://jsr.io/${pkg.name}@${pkg.version}`
     ),
+    repositoryBadge,
     badge('CI', 'passing', 'brightgreen', source.run),
+    testsBadge,
     badge(
       'Coverage',
       `${source.coverage}%`,

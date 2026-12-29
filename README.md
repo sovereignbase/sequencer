@@ -1,9 +1,11 @@
+<a id="top"></a>
 <!-- BEGIN GENERATED:badges -->
 
-[![NPM](https://img.shields.io/npm/v/@sovereignbase/sequencer)](https://www.npmjs.com/package/@sovereignbase/sequencer)
+[![npm](https://img.shields.io/npm/v/@sovereignbase/sequencer?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@sovereignbase/sequencer)
 [![JSR](https://jsr.io/badges/@sovereignbase/sequencer)](https://jsr.io/@sovereignbase/sequencer)
-[![Repository](https://img.shields.io/github/stars/sovereignbase/sequencer)](https://github.com/sovereignbase/sequencer)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](https://github.com/sovereignbase/sequencer)
 [![CI status](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml/badge.svg?branch=refactor%2Fsimplify-public-api)](https://github.com/sovereignbase/sequencer/actions/workflows/ci.yaml?query=branch%3Arefactor%2Fsimplify-public-api)
+[![Vitest](https://img.shields.io/badge/Vitest-Test%20report-6E9F18?logo=vitest)](https://sovereignbase.dev/sequencer/tests/)
 [![Coverage](https://codecov.io/gh/sovereignbase/sequencer/branch/refactor%2Fsimplify-public-api/graph/badge.svg)](https://app.codecov.io/gh/sovereignbase/sequencer/tree/refactor%2Fsimplify-public-api)
 [![License](https://img.shields.io/static/v1?label=License&message=Apache-2.0&color=blue)](https://github.com/sovereignbase/sequencer/blob/refactor%2Fsimplify-public-api/LICENSE)
 
@@ -11,7 +13,12 @@
 
 # Sequencer
 
+An ordered sequence of application-defined values. Duplicates are allowed.
+Indices shift with insertions and removals. All ranges are half-open.
+
 Provides a total order guarantee for distributed editing. It enables independently operating agents to concurrently edit a shared data structure and eventually converge on the same state without relying on network arrival order or perfectly synchronized clocks.
+
+<a id="sequencer-features"></a>
 
 ## Key features <a href="#table-of-contents"><img align="right" src="./assets/jump-to-contents.svg" alt="↓ Jump to contents"></a>
 
@@ -65,7 +72,8 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 ## Table of Contents
 
-- [Key features](#key-features)
+- [Introduction](#top)
+- [Key features](#sequencer-features)
 - [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)
 - [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)
 - [Text mode](#text-mode) · [Usage](#text-usage) · [Benchmarks](#text-benchmarks)
@@ -223,7 +231,8 @@ a binary-aware serializer or structured clone.
 
 ## List mode
 
-An ordered sequence of application defined values. Duplicates are allowed, indices shift with insertions and removals, all ranges are half-open.
+An ordered sequence of application-defined values. Duplicates are allowed.
+Indices shift with insertions and removals. All ranges are half-open.
 
 <a id="list-usage"></a>
 

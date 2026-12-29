@@ -1,6 +1,6 @@
 ### No ever-growing history 🍃
 
-![Lifecycle summary](summary.svg)
+<pre><img src="summary.svg#gh-light-mode-only" alt="Lifecycle summary"><img src="summary.svg#gh-dark-mode-only" alt="Lifecycle summary"></pre>
 
 29 December 2026, 18:08 UTC · Local run · $`npm run bench:summary`
 <br>

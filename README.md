@@ -54,7 +54,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 ### No ever-growing history 🍃
 
-![Lifecycle summary](benchmark/.results/summary.svg)
+<pre><img src="benchmark/.results/summary.svg#gh-light-mode-only" alt="Lifecycle summary"><img src="benchmark/.results/summary.svg#gh-dark-mode-only" alt="Lifecycle summary"></pre>
 
 29 December 2026, 18:08 UTC · Local run · $`npm run bench:summary`
 <br>
@@ -89,18 +89,30 @@ where each value is resolved through a partial view of its sequence.
 import { Projection } from '@sovereignbase/sequencer'
 
 const map = new Projection<'map', string>({ mode: 'map', authorID: 1 })
-map.insert({ value: 'Ada', at: 'name' })
-map.replace({ value: 'Lovelace', start: 'name' })
-console.log(map.frame({ at: 'name' })) // 'Lovelace'
-console.log(map.attachments()) // ['name']
-console.log(map.footage()) // ['Lovelace']
-console.log(map.footage({ withAttachments: true })) // [['name', 'Lovelace']]
-map.remove({ start: 'name' })
-map.destroy()
+
+// Works the same
+void map.replace({ value: 'Ada', start: 'name' })
+void map.insert({ value: 'Lovelace', at: 'name' })
+
+const value = map.frame({ at: 'name' })
+console.log(value) // 'Lovelace'
+
+const keys = map.attachments()
+console.log(keys) // ['name']
+
+const values = map.footage()
+console.log(values) // ['Lovelace']
+
+const entries = map.footage({ withAttachments: true })
+console.log(entries) // [['name', 'Lovelace']]
+
+void map.remove({ start: 'name' })
+void map.destroy()
 ```
 
-Separate key and value reads do not promise matching order. Request entries when
-the association matters. `remove()` clears all keys.
+Keys and values are returned in matching order as long as the projection
+remains unchanged between reads. Request entries to retrieve key–value
+pairs in a single read. Calling `remove()` without arguments clears all keys.
 
 Application validation uses `isValidFootage(key, value, projection)` for values and
 `attachments.validator(key, projection)` for keys. Undefined values bypass the

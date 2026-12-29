@@ -370,11 +370,16 @@ export function render(
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('"', '&quot;')
+  const light =
+    '--project:#0969da;--sequence:#bc4c00;--merge:#59636e;--memory:#1a7f37;--storage:#8250df;--gossip:#bf3989;--edit:#0e7490;--read:#9a6700;--apply:#cf222e;--text:#1f2328;--axis:#59636e;--grid:#d1d9e0'
+  const dark =
+    '--project:#3985ff;--sequence:#f59e0b;--merge:#cbd5e1;--memory:#13ac68;--storage:#a855f7;--gossip:#ec4899;--edit:#22d3ee;--read:#fde047;--apply:#fb7185;--text:#f0f6fc;--axis:#9198a1;--grid:#3d444d'
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Lifecycle times and added memory and size">`,
     '<desc>Arithmetic means across available modes and runs. Both vertical axes and the rising and falling causal-entry axis use base-ten logarithms. Left: seconds. Right: bytes.</desc>',
-    '<style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#d7d7d7;font-size:13px}.axis{stroke:#888}.grid{stroke:#555;stroke-dasharray:4 5;opacity:.45}</style>',
-    `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="18" fill="#1b1b1b" stroke="#414141"/>`,
+    `<style>svg{${light}}text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--text);font-size:13px}.axis{stroke:var(--axis)}.grid{stroke:var(--grid);stroke-dasharray:4 5;opacity:.7}@media(prefers-color-scheme:dark){svg{${dark}}}#gh-light-mode-only:target~g{${light}}#gh-dark-mode-only:target~g{${dark}}</style>`,
+    `<view id="gh-light-mode-only" viewBox="0 0 ${width} ${height}"/>`,
+    `<view id="gh-dark-mode-only" viewBox="0 0 ${width} ${height}"/>`,
     `<g transform="translate(${padding} ${padding})">`,
     '<text x="480" y="30" text-anchor="middle">↓ Lower is better ↓</text>',
   ]
@@ -405,11 +410,35 @@ export function render(
     `<text x="480" y="532" text-anchor="middle" style="font-size:16px">Causal entries after compaction</text>`
   )
   const series = [
-    ['Project time (s)', 'projectSeconds', '#3985ff', time, formatSeconds],
-    ['Sequence time (s)', 'sequenceSeconds', '#f59e0b', time, formatSeconds],
-    ['Merge time (s)', 'mergeSeconds', '#cbd5e1', time, formatSeconds],
-    ['Memory overhead (B)', 'addedMemoryBytes', '#13ac68', bytes, formatBytes],
-    ['Storage overhead (B)', 'addedSizeBytes', '#a855f7', bytes, formatBytes],
+    [
+      'Project time (s)',
+      'projectSeconds',
+      'var(--project)',
+      time,
+      formatSeconds,
+    ],
+    [
+      'Sequence time (s)',
+      'sequenceSeconds',
+      'var(--sequence)',
+      time,
+      formatSeconds,
+    ],
+    ['Merge time (s)', 'mergeSeconds', 'var(--merge)', time, formatSeconds],
+    [
+      'Memory overhead (B)',
+      'addedMemoryBytes',
+      'var(--memory)',
+      bytes,
+      formatBytes,
+    ],
+    [
+      'Storage overhead (B)',
+      'addedSizeBytes',
+      'var(--storage)',
+      bytes,
+      formatBytes,
+    ],
   ] as const
   const legend = [60, 235, 425, 595, 795]
   for (const [
@@ -436,10 +465,10 @@ export function render(
     )
   }
   const editingSeries = [
-    ['Gossip overhead (B)', 'gossipBytes', '#ec4899', bytes, formatBytes],
-    ['Edit time (s)', 'editSeconds', '#22d3ee', time, formatSeconds],
-    ['Read time (s)', 'readSeconds', '#fde047', time, formatSeconds],
-    ['Apply time (s)', 'applySeconds', '#fb7185', time, formatSeconds],
+    ['Gossip overhead (B)', 'gossipBytes', 'var(--gossip)', bytes, formatBytes],
+    ['Edit time (s)', 'editSeconds', 'var(--edit)', time, formatSeconds],
+    ['Read time (s)', 'readSeconds', 'var(--read)', time, formatSeconds],
+    ['Apply time (s)', 'applySeconds', 'var(--apply)', time, formatSeconds],
   ] as const
   const editingLegend = [100, 320, 550, 790]
   for (const [index, [label, field, color, range]] of editingSeries.entries()) {

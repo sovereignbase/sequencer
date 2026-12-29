@@ -29,7 +29,7 @@ const svg = render(summary.points, summary.editingAverages, !!traces)
 const markdown = [
   '### No ever-growing history 🍃',
   '',
-  '![Lifecycle summary](benchmark/.results/summary.svg)',
+  '<pre><img src="benchmark/.results/summary.svg#gh-light-mode-only" alt="Lifecycle summary"><img src="benchmark/.results/summary.svg#gh-dark-mode-only" alt="Lifecycle summary"></pre>',
   '',
   sourceLine(summary, 'npm run bench:summary'),
   '<br>',
@@ -40,7 +40,7 @@ const markdown = [
 await writeReportFiles(
   fileURLToPath(new URL('summary.json', results)),
   summary,
-  markdown.replace('benchmark/.results/summary.svg', 'summary.svg')
+  markdown.replaceAll('benchmark/.results/summary.svg', 'summary.svg')
 )
 await writeFile(new URL('summary.svg', results), svg)
 await updateReadme('benchmark:summary', markdown)

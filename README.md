@@ -72,7 +72,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 ## Table of Contents
 
-- [Introduction](#top)
+- [Intro](#top)
 - [Key features](#sequencer-features)
 - [Map mode](#map-mode) · [Usage](#map-usage) · [Benchmarks](#map-benchmarks)
 - [List mode](#list-mode) · [Usage](#list-usage) · [Benchmarks](#list-benchmarks)

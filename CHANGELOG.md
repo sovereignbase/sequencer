@@ -1,5 +1,56 @@
 # Changelog
 
+## [1.5.0](https://github.com/sovereignbase/sequencer/compare/sequencer-v1.4.1...sequencer-v1.5.0) (2026-12-30)
+
+
+### Features
+
+* **1.x:** enforce release compatibility ([3cf0cca](https://github.com/sovereignbase/sequencer/commit/3cf0ccaf42402b4c430b3f2a54673b2f8f5e3d85))
+* add footage attachments and grouped reads ([2c8010e](https://github.com/sovereignbase/sequencer/commit/2c8010e9bd028eebd2150fd4038b46262902d924))
+* add optional application validation ([fc00668](https://github.com/sovereignbase/sequencer/commit/fc00668c9b05bfcfc325cdded538da3a18f4f101))
+* add optional application validation ([4560215](https://github.com/sovereignbase/sequencer/commit/456021585b1d08938f186f1a0a86891e601e692e)), closes [#23](https://github.com/sovereignbase/sequencer/issues/23)
+* add optional range attachments ([1fcdcc9](https://github.com/sovereignbase/sequencer/commit/1fcdcc903fd4fc2dbafca782891bcc8495a98b1c))
+* add optional string-encoded snapshot Footage ([be3c2fa](https://github.com/sovereignbase/sequencer/commit/be3c2faf42f3815a40e67a3548520d03b4ab511f))
+* add optional string-encoded snapshots ([2a8be4d](https://github.com/sovereignbase/sequencer/commit/2a8be4db83119adecf2afaa453f21133e5e3df5f)), closes [#10](https://github.com/sovereignbase/sequencer/issues/10)
+* add tuple mode ([9c207a6](https://github.com/sovereignbase/sequencer/commit/9c207a61c9742b493e7bee43fa997000cc9f95b5))
+* simplify footage attachments and add grouped reads ([7883354](https://github.com/sovereignbase/sequencer/commit/7883354a7de0d44a4598feb110e031a61d0e0eed))
+* version 1.0.0 release ([52c2210](https://github.com/sovereignbase/sequencer/commit/52c221071e7cb45bf56efd551940a6216ca6e9ba))
+* version 1.0.0 release ([700bf73](https://github.com/sovereignbase/sequencer/commit/700bf7319060a63d41ea4e3ec5ce677d4a98895b))
+
+
+### Bug Fixes
+
+* catch unexpected errors for traceability ([f44798e](https://github.com/sovereignbase/sequencer/commit/f44798e0e6f7b7bc11348ff4a55c81fdc156db29))
+* preserve history after local emptying ([25216d0](https://github.com/sovereignbase/sequencer/commit/25216d087e5714ac6d96e31412ae7cdc5f3d8438))
+* preserve history after local emptying ([b623630](https://github.com/sovereignbase/sequencer/commit/b623630859044e2fdb8034f09a4d2bd2833d14ea)), closes [#2](https://github.com/sovereignbase/sequencer/issues/2)
+* preserve packed footage after hydration ([6559f72](https://github.com/sovereignbase/sequencer/commit/6559f720351ff5a6b1e49ec91693d11e1ca77adc))
+* preserve replicated editing contracts ([84f20c3](https://github.com/sovereignbase/sequencer/commit/84f20c3012a229dd7de8850197a1c3d62e2912ee))
+* restore acknowledged compaction and improve traversal ([da19a99](https://github.com/sovereignbase/sequencer/commit/da19a99de1bdd66b198bae129e8ccaac297ecf78)), closes [#5](https://github.com/sovereignbase/sequencer/issues/5) [#6](https://github.com/sovereignbase/sequencer/issues/6)
+
+
+### Performance Improvements
+
+* add compact binary words encoding ([dcf3b11](https://github.com/sovereignbase/sequencer/commit/dcf3b11da8231c84533cb09ea4d8d566e6fb7edd))
+* batch local edits and compact replication metadata ([e498c27](https://github.com/sovereignbase/sequencer/commit/e498c27214c91a099e88bc8b521c503f0446dea4))
+* better create speed ([1ed5015](https://github.com/sovereignbase/sequencer/commit/1ed501555825c589a28728d63dd130aac7847eb7))
+* better reocver speed ([92b5069](https://github.com/sovereignbase/sequencer/commit/92b50691fcea142e1bc96a311664588bd80ce18f))
+* compress binary coordinates and removal updates ([27c234d](https://github.com/sovereignbase/sequencer/commit/27c234da74fc146a05d579a8d644151b03cdb280))
+* fuse wasm frame resolution ([f2fb935](https://github.com/sovereignbase/sequencer/commit/f2fb9354f560a2a4fd285a907c3bdeddd090379f))
+* fuse wasm frame resolution ([57b9b81](https://github.com/sovereignbase/sequencer/commit/57b9b81d666d19005a464525b63d751acbac6990))
+* gate in middle ([3970336](https://github.com/sovereignbase/sequencer/commit/39703360ac9cd57d3202e3524fe59a00a5258635))
+* improve map delete method performance ([4897b55](https://github.com/sovereignbase/sequencer/commit/4897b55dbd365297868a7b2e5fbbfdc4b1f846dc))
+* optimize snapshot handling and reduce tuple memory ([9c3d92a](https://github.com/sovereignbase/sequencer/commit/9c3d92afbd87cb729e4414107da9f1df8b500ae7))
+* reduce identity table memory footprint ([d3108d5](https://github.com/sovereignbase/sequencer/commit/d3108d5d38fd4993ee08393c78a2771429b8e013))
+* reduce projection allocations and tuple initialization costs ([7189b28](https://github.com/sovereignbase/sequencer/commit/7189b28764b778256f563ad132803112d0d29da7))
+* reduce runtime state and optimize endpoint lookups ([1c0a007](https://github.com/sovereignbase/sequencer/commit/1c0a007fc041db016a20a1f9bba2fb97979bd1a2))
+* reduce snapshot allocations and release masked footage ([8cde1de](https://github.com/sovereignbase/sequencer/commit/8cde1de8daafa5dd552f0370dea807ad9de79cc2))
+* reduce snapshot and runtime allocation overhead ([eda74a2](https://github.com/sovereignbase/sequencer/commit/eda74a221927504d9ecf144301cd69d2cc340ac4))
+* reduce snapshot and runtime allocation overhead ([cbc04fd](https://github.com/sovereignbase/sequencer/commit/cbc04fd9d13ce277d35ee772265c74e05517fdfc))
+* reduce traversal overhead and projection memory ([9d09a53](https://github.com/sovereignbase/sequencer/commit/9d09a53c0894c8585f7a255fc30fefa243fb9e47))
+* remove apply allocations and insertion wrappers ([bff2484](https://github.com/sovereignbase/sequencer/commit/bff248404d526b62ea7f86244c29fb588a5cb15e))
+* retain string footage without character arrays ([a8b04de](https://github.com/sovereignbase/sequencer/commit/a8b04de920ae60bd3c0bdb53171a36a3a6ae85c5))
+* speed up tail replacement and snapshot compaction ([4bd0e4a](https://github.com/sovereignbase/sequencer/commit/4bd0e4ae1b352d71ee53cf3cd284e477d5b1bdd4))
+
 ## [1.4.1](https://github.com/sovereignbase/sequencer/compare/v1.4.0...v1.4.1) (2026-12-12)
 
 

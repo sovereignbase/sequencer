@@ -1,0 +1,440 @@
+import { describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
+import { Projection } from '../../../../../src/typescript/class.ts'
+import {
+  emptySequence,
+  observe,
+  publish,
+} from '../../../../.helpers/replica.ts'
+import {
+  sequenceInsertions,
+  sequenceFrontiers,
+  makeSequence,
+  type CoordinateInsertion,
+} from '../../../../.shared/sequence.ts'
+
+describe('acknowledgement-free compaction', () => {
+  it.each([false, true])(
+    'retains surviving attachments with inheritance %s',
+    (inheritance) => {
+      const left = new Projection<'text', string, string>({
+        mode: 'text',
+        authorID: 1,
+        attachments: { inheritance },
+      })
+      left.insert({ value: 'LR', at: 0 })
+      const right = new Projection<'text', string, string>({
+        mode: 'text',
+        authorID: 2,
+        trustedSequence: left.sequence(),
+        attachments: { inheritance },
+      })
+      left.merge(right.sequence())
+      const authored: unknown[] = [],
+        delayed: unknown[] = []
+      left.addEventListener('gossip', (event) => authored.push(event.detail))
+      right.addEventListener('gossip', (event) => delayed.push(event.detail))
+      let restored: Projection<'text', string, string> | undefined
+      try {
+        left.insert({ value: 'ab', at: 1, attachment: 'deleted' })
+        right.apply(authored.at(-1))
+        right.insert({ value: 'X', at: 2, attachment: 'surviving' })
+        left.remove({ start: 1, end: 3 })
+        const snapshot = left.sequence()
+        expect(snapshot[2]).toBe('LR')
+        expect(snapshot[3]).toBeUndefined()
+        restored = new Projection({
+          mode: 'text',
+          authorID: 1,
+          trustedSequence: snapshot,
+        })
+        restored.apply(delayed.at(-1))
+        right.apply(authored.at(-1))
+        expect(restored.footage({ withAttachments: true })).toEqual([
+          ['L'],
+          ['X', 'surviving'],
+          ['R'],
+        ])
+        expect(right.footage({ withAttachments: true })).toEqual([
+          ['L'],
+          ['X', 'surviving'],
+          ['R'],
+        ])
+      } finally {
+        restored?.destroy()
+        left.destroy()
+        right.destroy()
+      }
+    }
+  )
+
+  it.each([
+    'invalid-mask-length',
+    'overflowed-mask-range',
+    'mixed-mask-targets',
+    'negative-omission-bit',
+    'uncovered-implicit-root',
+    'uncovered-omitted-root',
+  ] as const)('rejects %s without changing state', (malformed) => {
+    const owner = new Projection<'list', string>({
+      mode: 'list',
+      authorID: 1,
+      trustedSequence: emptySequence,
+    })
+    try {
+      owner.insert({ value: ['safe'], at: 0 })
+      const input = invalidSnapshot(malformed)
+      expect(observe(owner, () => owner.merge(input)).violations).toEqual([
+        input,
+      ])
+      expect(owner.footage()).toEqual(['safe'])
+    } finally {
+      owner.destroy()
+    }
+  })
+
+  it('retains the original parent of a removed interior Insertion', () => {
+    const peers = partition(['left', 'right'])
+    let restored: Projection<'list', string> | undefined
+    try {
+      peers.right.apply(
+        publish(peers.left, () =>
+          peers.left.insert({ value: ['a', 'b'], at: 1 })
+        )
+      )
+      const delayed = publish(peers.right, () =>
+        peers.right.insert({ value: ['X'], at: 2 })
+      )
+      const removal = publish(peers.left, () =>
+        peers.left.remove({ start: 1, end: 3 })
+      )
+      const snapshot = peers.left.sequence()
+      expect(snapshot[2]).toEqual(['left', 'right'])
+      restored = new Projection({
+        mode: 'list',
+        authorID: 1,
+        trustedSequence: snapshot,
+      })
+      expect(restored.footage()).toEqual(['left', 'right'])
+      expect(
+        observe(restored, () => restored!.apply(delayed)).violations
+      ).toEqual([])
+      peers.right.apply(removal)
+      expect(restored.footage()).toEqual(['left', 'X', 'right'])
+      expect(peers.right.footage()).toEqual(['left', 'X', 'right'])
+      expect(
+        observe(peers.left, () => peers.left.merge(snapshot)).violations
+      ).toEqual([])
+    } finally {
+      restored?.destroy()
+      peers.left.destroy()
+      peers.right.destroy()
+    }
+  })
+
+  it.each([0, 3, 6])('retains delayed UTF-16 text at boundary %i', (at) => {
+    const left = new Projection<'text', string>({ mode: 'text', authorID: 1 })
+    left.insert({ value: 'ab😀cd', at: 0 })
+    const right = new Projection<'text', string>({
+      mode: 'text',
+      authorID: 2,
+      trustedSequence: left.sequence(),
+    })
+    left.merge(right.sequence())
+    let restored: Projection<'text', string> | undefined
+    try {
+      const delayed = publish(right, () => right.insert({ value: 'X', at }))
+      const removal = publish(left, () => left.remove())
+      const snapshot = left.sequence()
+      expect(snapshot[2]).toBe('')
+      restored = new Projection({
+        mode: 'text',
+        authorID: 1,
+        trustedSequence: snapshot,
+      })
+      expect(
+        observe(restored, () => restored!.apply(delayed)).violations
+      ).toEqual([])
+      right.apply(removal)
+      expect(restored.footage()).toBe('X')
+      expect(right.footage()).toBe('X')
+    } finally {
+      restored?.destroy()
+      left.destroy()
+      right.destroy()
+    }
+  })
+
+  it.each([0, 3, 6])(
+    'retains a delayed insertion at boundary %i of deleted content',
+    (at) => {
+      const peers = partition(['a', 'b', 'c', 'd', 'e', 'f'])
+      let restored: Projection<'list', string> | undefined
+      try {
+        const delayed = publish(peers.right, () =>
+          peers.right.insert({ value: ['X'], at })
+        )
+        const removal = publish(peers.left, () => peers.left.remove())
+        const snapshot = peers.left.sequence()
+        expect(snapshot[2]).toEqual([])
+        expect(sequenceInsertions(snapshot).some(([c]) => (c[5] | 0) < 0)).toBe(
+          true
+        )
+        expect(
+          sequenceFrontiers(snapshot)
+            .map((row) => row[0])
+            .sort()
+        ).toEqual([1, 2])
+        restored = new Projection({
+          mode: 'list',
+          authorID: 1,
+          trustedSequence: structuredClone(snapshot),
+        })
+        expect(restored.footage()).toEqual([])
+        restored.apply(delayed)
+        restored.apply(delayed)
+        restored.apply(peers.initial)
+        peers.right.apply(removal)
+        expect(restored.footage()).toEqual(['X'])
+        expect(peers.right.footage()).toEqual(['X'])
+        expect(
+          observe(restored, () => restored!.merge(snapshot)).violations
+        ).toEqual([])
+        expect(restored.footage()).toEqual(['X'])
+      } finally {
+        restored?.destroy()
+        peers.left.destroy()
+        peers.right.destroy()
+      }
+    }
+  )
+
+  it('omits a fully removed root covered by several separate removals', () => {
+    const peers = partition(['a', 'b', 'c', 'd'])
+    let restored: Projection<'list', string> | undefined
+    try {
+      const delayed = publish(peers.right, () =>
+        peers.right.insert({ value: ['X'], at: 2 })
+      )
+      const first = publish(peers.left, () =>
+        peers.left.remove({ start: 1, end: 3 })
+      )
+      const second = publish(peers.left, () => peers.left.remove())
+      const snapshot = peers.left.sequence()
+      expect(snapshot[2]).toEqual([])
+      expect(
+        sequenceInsertions(snapshot).filter(([c]) => (c[5] | 0) < 0)
+      ).toHaveLength(3)
+      restored = new Projection({
+        mode: 'list',
+        authorID: 1,
+        trustedSequence: snapshot,
+      })
+      restored.apply(delayed)
+      peers.right.apply(second)
+      peers.right.apply(first)
+      expect(restored.footage()).toEqual(['X'])
+      expect(peers.right.footage()).toEqual(['X'])
+    } finally {
+      restored?.destroy()
+      peers.left.destroy()
+      peers.right.destroy()
+    }
+  })
+
+  it('merges omitted content into a live peer without removing its concurrent insertion', () => {
+    const peers = partition(['a', 'b', 'c'])
+    let restored: Projection<'list', string> | undefined
+    try {
+      peers.right.insert({ value: ['X'], at: 1 })
+      peers.left.remove()
+      const snapshot = peers.left.sequence()
+      expect(
+        observe(peers.right, () => peers.right.merge(snapshot)).violations
+      ).toEqual([])
+      expect(peers.right.footage()).toEqual(['X'])
+      restored = new Projection({
+        mode: 'list',
+        authorID: 1,
+        trustedSequence: snapshot,
+      })
+      expect(
+        observe(restored, () => restored!.merge(peers.right.sequence()))
+          .violations
+      ).toEqual([])
+      expect(restored.footage()).toEqual(['X'])
+    } finally {
+      restored?.destroy()
+      peers.left.destroy()
+      peers.right.destroy()
+    }
+  })
+
+  it.each(['gossip', 'snapshot'] as const)(
+    'restores an omitted root before receiving its longer %s',
+    (delivery) => {
+      const peers = partition(['a', 'b'])
+      let restored: Projection<'list', string> | undefined
+      try {
+        const removal = publish(peers.right, () => peers.right.remove())
+        const snapshot = peers.right.sequence()
+        expect(snapshot[2]).toEqual([])
+        const extension = publish(peers.left, () =>
+          peers.left.insert({ value: ['X'], at: 2 })
+        )
+        expect(
+          sequenceInsertions(peers.left.sequence())
+            .filter(([c]) => c[5] > 0)
+            .map(([c]) => c[5])
+        ).toEqual([3])
+        restored = new Projection({
+          mode: 'list',
+          authorID: 2,
+          trustedSequence: snapshot,
+        })
+        const received = observe(restored, () =>
+          delivery === 'gossip'
+            ? restored!.apply(extension)
+            : restored!.merge(peers.left.sequence())
+        )
+        expect(received.violations).toEqual([])
+        peers.left.apply(removal)
+        expect(restored.footage()).toEqual(['X'])
+        expect(peers.left.footage()).toEqual(['X'])
+      } finally {
+        restored?.destroy()
+        peers.left.destroy()
+        peers.right.destroy()
+      }
+    }
+  )
+
+  it('preserves independent offline edits through repeated snapshots and delayed redelivery', () => {
+    return fc.assert(
+      fc.property(
+        fc.array(fc.string({ minLength: 1, maxLength: 5 }), {
+          minLength: 1,
+          maxLength: 20,
+        }),
+        fc.uniqueArray(fc.integer({ min: 0, max: 0xffffffff }), {
+          minLength: 2,
+          maxLength: 2,
+        }),
+        fc.array(
+          fc.record({
+            at: fc.nat(),
+            remove: fc.boolean(),
+            value: fc.string({ maxLength: 8 }),
+          }),
+          { minLength: 1, maxLength: 30 }
+        ),
+        (original, authors, edits) => {
+          const peers = partition(
+            original.map((value) => `original:${value}`),
+            authors
+          )
+          let left = peers.left
+          const expected = original.map((value) => `original:${value}`)
+          try {
+            const delayed = edits.map((edit, index) => {
+              const at = edit.at % (expected.length + 1)
+              if (edit.remove && at < expected.length) {
+                expected.splice(at, 1)
+                return publish(peers.right, () =>
+                  peers.right.remove({ start: at, end: at + 1 })
+                )
+              }
+              const value = `new:${index}:${edit.value}`
+              expected.splice(at, 0, value)
+              return publish(peers.right, () =>
+                peers.right.insert({ value: [value], at })
+              )
+            })
+            const removal = publish(left, () => left.remove())
+            for (let restart = 0; restart < 3; ++restart) {
+              const snapshot = left.sequence()
+              expect(snapshot[2]).toEqual([])
+              left.destroy()
+              left = new Projection({
+                mode: 'list',
+                authorID: authors[0],
+                trustedSequence: structuredClone(snapshot),
+              })
+            }
+            for (const packet of delayed.slice().reverse()) left.apply(packet)
+            for (const packet of delayed) left.apply(packet)
+            left.apply(peers.initial)
+            const received = observe(peers.right, () =>
+              peers.right.apply(removal)
+            )
+            expect(received.violations).toEqual([])
+            expect(left.footage()).toEqual(
+              expected.filter((value) => value.startsWith('new:'))
+            )
+            expect(peers.right.footage()).toEqual(left.footage())
+            if (received.gossip) left.apply(received.gossip)
+            const compacted = left.sequence()
+            expect(
+              sequenceInsertions(compacted).every(([c]) => (c[5] | 0) > 0)
+            ).toBe(true)
+          } finally {
+            left.destroy()
+            peers.right.destroy()
+          }
+        }
+      ),
+      { numRuns: 100 }
+    )
+  })
+})
+
+/** Registers both Authors before the partition. No later Gossip or ACK is forwarded automatically. */
+function partition(values: string[], authors: readonly number[] = [1, 2]) {
+  const left = new Projection<'list', string>({
+    mode: 'list',
+    authorID: authors[0],
+    trustedSequence: emptySequence,
+  })
+  const right = new Projection<'list', string>({
+    mode: 'list',
+    authorID: authors[1],
+    trustedSequence: left.sequence(),
+  })
+  left.merge(right.sequence())
+  const initial = publish(left, () => left.insert({ value: values, at: 0 }))
+  right.apply(initial)
+  return { left, right, initial }
+}
+
+/** Independently encoded malformed snapshots exercise native rejection before mutation. */
+function invalidSnapshot(kind: string) {
+  const cases: Record<string, readonly CoordinateInsertion<string>[]> = {
+    'invalid-mask-length': [[[1, 0, 0, 2, 0, -0x80000000]]],
+    'overflowed-mask-range': [[[1, 0, 0xffffffff, 2, 0, -1]]],
+    'mixed-mask-targets': [[[1, 0, 0, 2, 0, -1]], [[3, 0, 0, 2, 2, -1]]],
+    'uncovered-implicit-root': [[[1, 0, 1, 2, 0, -1]]],
+    'uncovered-omitted-root': [
+      [
+        [0, 0, 0, 1, 0, 2],
+        ['a', 'b'],
+      ],
+      [[1, 0, 0, 2, 0, -1]],
+    ],
+    'negative-omission-bit': [
+      [
+        [0, 0, 0, 1, 0, 2],
+        ['a', 'b'],
+      ],
+      [[1, 0, 0, 2, 0, -1]],
+    ],
+  }
+  const snapshot = makeSequence([], cases[kind])
+  const bytes = Array.from(snapshot[1])
+  bytes[0] =
+    kind === 'negative-omission-bit' || kind === 'uncovered-omitted-root'
+      ? 5
+      : 4
+  if (bytes[0] === 5)
+    bytes.splice(2, 0, kind === 'negative-omission-bit' ? 2 : 1)
+  return [snapshot[0], Uint8Array.from(bytes), snapshot[2]]
+}

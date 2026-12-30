@@ -50,7 +50,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 | Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
 | WebKit              |                                                           38/38 |
 
-20 December 2026, 20:24 UTC · Local run · $`npm run test:compatibility`
+30 December 2026, 04:32 UTC · Local run · $`npm run test:compatibility`
 <br>
 <sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
 
@@ -893,12 +893,12 @@ a binary-aware serializer or structured clone.
 
 ### Behaviour guaranteed by excessive tests
 
-The latest verification passed 615 Vitest tests.
-The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
+The latest verification passed 655 Vitest tests.
+The configured 100% coverage threshold remains unmet (99.5% statements, 100% branches, 97.18% functions, 99.42% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
-20 December 2026, 20:24 UTC · Local run · $`npm run test`
+30 December 2026, 04:42 UTC · Local run · $`npm run test`
 
 <!-- END GENERATED:test -->
 

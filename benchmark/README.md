@@ -6,6 +6,9 @@
 - `npm run bench:lifecycle` runs the [lifecycle benchmarks](lifecycle/README.md).
 - `npm run bench:summary` renders the README chart from saved lifecycle results.
 
+`npm run bench:compaction` runs the focused
+[acknowledgement-free compaction experiment](compaction/README.md).
+
 | Mode  | Lifecycle                       |
 | :---- | :------------------------------ |
 | List  | `npm run bench:list:lifecycle`  |

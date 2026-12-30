@@ -110,15 +110,17 @@ export function sequenceInsertions<T>(
   sequence: Sequence<T, 'list'>
 ): CoordinateInsertion<T>[] {
   const result: CoordinateInsertion<T>[] = []
+  const metadata = sequenceMetadata(sequence[1])
+  const omitted = new Set(metadata.omittedFootage)
   let offset = 0
-  for (const coordinates of sequenceMetadata(sequence[1]).insertions) {
+  for (const [index, coordinates] of metadata.insertions.entries()) {
     const count = coordinates[5] | 0
     result.push(
-      count > 0
+      count > 0 && !omitted.has(index)
         ? [coordinates, sequence[2].slice(offset, offset + count)]
         : [coordinates]
     )
-    if (count > 0) offset += count
+    if (count > 0 && !omitted.has(index)) offset += count
   }
   return result
 }

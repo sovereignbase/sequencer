@@ -16,7 +16,8 @@ namespace sequencer {
 template <typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
-                               Index survivor, std::span<const Word> whole) const {
+                               Index survivor, std::span<const Word> whole,
+                               const ContainmentTable &masked, bool all_masked) const {
   const auto removed_frames = [&](Word session, Word start, bool target = true) -> Removed * {
     const auto index = removed.get(session, start);
     if (index)
@@ -53,12 +54,30 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     output.bytes.reserve(std::size_t(words) * 2);
   if (!output.footage.capacity())
     output.footage.reserve(spans);
+  auto fused =
+      all_masked && structural_head && strips.identity[structural_head].coordinates.birth();
+  if (fused) {
+    const auto &root = strips.identity[structural_head].coordinates;
+    for (auto s = structural_head; s; s = strips.right[s]) {
+      const auto &c = strips.identity[s].coordinates;
+      if (c.diff > 0 ? c.session != root.session || c.start != root.start
+                     : c.anchor_session != root.session || c.anchor_start != root.start) {
+        fused = false;
+        break;
+      }
+    }
+  }
+  const auto omissions = all_masked || !masked.empty();
   WordsWriter<true> writer(output.bytes);
-  writer.byte(std::uint8_t(3 | (tuple ? 128 : 0) |
-                           (tuple && tuple->capacity != UINT32_MAX ? 64 : 0) |
-                           (mode == 3   ? 32
-                            : mode == 4 ? 16
-                                        : 0)));
+  writer.byte(
+      std::uint8_t((fused        ? 4
+                    : !omissions ? 3
+                                 : 5) |
+                   (tuple ? 128 : 0) |
+                   ((tuple && tuple->capacity != UINT32_MAX) || (all_masked && !fused) ? 64 : 0) |
+                   (mode == 3   ? 32
+                    : mode == 4 ? 16
+                                : 0)));
   if (tuple)
     writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
   const auto local_author = !frontier.knows(author);
@@ -84,6 +103,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     writer.uint(1);
     writer.uint(author);
   }
+  const auto bitmap = output.bytes.size();
+  if (!masked.empty() && !all_masked)
+    output.bytes.resize(bitmap + (std::size_t(containment.size()) + 7) / 8);
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
     std::vector<Word> keys;
@@ -149,9 +171,10 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     Word insertion = omitted;
     if (first) {
       auto exported = c;
+      const auto hidden = c.diff > 0 && (all_masked || masked.get(c.session, c.start));
       auto &footage = output.footage;
       auto fragment = s;
-      if (c.diff > 0 && footage.empty())
+      if (c.diff > 0 && !hidden && footage.empty())
         output.shared_root = s;
       // Compaction can collapse distinct historical points. Re-anchor positive
       // roots along their resolved retained order rather than recomputing sibling competition.
@@ -163,7 +186,10 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         exported.anchor_diff -=
             before(removed_frames(c.anchor_session, c.anchor_start), c.anchor_diff);
       }
-      if (c.diff > 0 && frames) {
+      if (hidden) {
+        // Only the payload representation changes. Original anchors and both
+        // identities still accept delayed history from an unreachable Author.
+      } else if (c.diff > 0 && frames) {
         // Copy surviving Footage in original order and prepare removed-prefix
         // counts for later anchors and masks targeting this same Insertion.
         const auto count = frames->prepare();
@@ -208,8 +234,12 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
       if (exported.diff) {
         insertion = 0;
-        writer.append(exported);
-        if (c.diff > 0 && attachments_enabled)
+        if (!fused || exported.diff < 0) {
+          if (hidden && !fused && !all_masked)
+            output.bytes[bitmap + writer.count / 8] |= std::uint8_t(1u << (writer.count % 8));
+          writer.append(exported);
+        }
+        if (c.diff > 0 && !hidden && attachments_enabled)
           output.attachments.push_back(strips.identity[s].content);
       }
     } else if (c.diff > 0) {
@@ -257,6 +287,28 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       survivor = root;
   }
   ContainmentTable removed;
+  ContainmentTable masked;
+  const auto unacknowledged = !tuple && compactable.empty() && frontier.session_count();
+  const auto all_masked = unacknowledged && !frame_count;
+  if (unacknowledged && frame_count) {
+    std::uint64_t omitted_frames = 0;
+    for (auto s = structural_head; s; s = strips.right[s]) {
+      const auto &c = strips.identity[s].coordinates;
+      if (c.diff <= 0 || containment.get(c.session, c.start) != s)
+        continue;
+      auto fragment = s;
+      while (fragment && strips.fragment_diff[fragment] <= 0)
+        fragment = strips.fragment[fragment];
+      if (!fragment) {
+        masked.set(c, 1);
+        omitted_frames += Word(c.diff);
+      }
+    }
+    // Missing slots cost at least one serialized byte. Keep the original format
+    // when an omission bitmap would take more space than the removed slots.
+    if (frame_count && omitted_frames <= (std::size_t(containment.size()) + 7) / 8)
+      masked = {};
+  }
   std::vector<SnapshotDeletions> deletions;
   std::vector<Word> whole;
   if (tuple && !compactable.empty()) {
@@ -319,7 +371,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   // Whole-target queries share one unmapped row; partial-row indices stay unchanged.
   if (!whole.empty())
     deletions.emplace_back();
-  sequence_into(output, compactable, removed, deletions, survivor, whole);
+  sequence_into(output, compactable, removed, deletions, survivor, whole, masked, all_masked);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())

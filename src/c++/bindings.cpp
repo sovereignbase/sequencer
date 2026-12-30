@@ -428,7 +428,7 @@ struct Reader {
     return invalid();
   }
   bool append_coordinates(const Coordinates &c, Word content, Word &offset,
-                          std::vector<Insertion> &insertions) {
+                          std::vector<Insertion> &insertions, bool omitted = false) {
     if (!valid || !valid_prepared_coordinates(c, tuple ? 2 : 0) ||
         (tuple && c.diff > 0 && c.anchor_diff >= extent)) {
       valid = false;
@@ -436,24 +436,25 @@ struct Reader {
     }
     if (importing)
       register_sessions(c);
-    if (c.diff > 0 && !snapshot_attachments.empty() && bindings >= snapshot_attachments.size()) {
+    if (c.diff > 0 && !omitted && !snapshot_attachments.empty() &&
+        bindings >= snapshot_attachments.size()) {
       valid = false;
       return false;
     }
     const auto annotation =
-        c.diff > 0
+        c.diff > 0 && !omitted
             ? snapshot_attachments.empty() ? snapshot_attachment : snapshot_attachments[bindings]
             : 0;
     auto &insertion = insertions.emplace_back();
     insertion.coordinates = c;
-    insertion.content = c.diff > 0 ? content + bindings++ : 0;
+    insertion.content = c.diff > 0 && !omitted ? content + bindings++ : 0;
     insertion.content_start = offset;
     insertion.string_content = text;
     insertion.footage_state = FootageState::Retained;
     if (importing)
       if (annotation)
         out.attachments.push_back({insertion.content, annotation});
-    if (c.diff > 0) {
+    if (c.diff > 0 && !omitted) {
       if (Word(c.diff) > UINT32_MAX - offset) {
         valid = false;
         return false;
@@ -473,19 +474,22 @@ struct Reader {
     if (!input[0]) {
       return {};
     }
-    WordsReader<true> reader(
-        snapshot_bytes.empty()
-            ? std::span<const std::uint8_t>{reinterpret_cast<const std::uint8_t *>(input.data() +
-                                                                                   1),
-                                            input[0]}
-            : snapshot_bytes);
+    const auto bytes = snapshot_bytes.empty()
+                           ? std::span<const std::uint8_t>{reinterpret_cast<const std::uint8_t *>(
+                                                               input.data() + 1),
+                                                           input[0]}
+                           : snapshot_bytes;
+    WordsReader<true> reader(bytes);
     const auto records = reader.records();
     const auto header = reader.byte();
     tuple = header & 128;
     mode = header & 32 ? 3 : header & 16 ? 4 : tuple ? 2 : text ? 1 : 0;
-    reader.compact = (header & 15) == 3;
-    if (((header & 15) != 1 && !reader.compact) || (!tuple && (header & 112)) ||
-        ((header & 48) == 48)) {
+    const auto fused = (header & 15) == 4;
+    const auto omissions = (header & 15) == 5;
+    const auto all_masked = omissions && (header & 64);
+    reader.compact = (header & 15) == 3 || fused || omissions;
+    if (((header & 15) != 1 && !reader.compact) || (!tuple && (header & (omissions ? 48 : 112))) ||
+        (tuple && (fused || omissions)) || (fused && !records) || ((header & 48) == 48)) {
       valid = false;
       return {};
     }
@@ -519,17 +523,92 @@ struct Reader {
       valid = false;
       return {};
     }
-    insertions.reserve(records);
+    std::span<const std::uint8_t> masked;
+    if (omissions && !all_masked) {
+      const auto size = (std::size_t(records) + 7) / 8;
+      if (size > reader.remaining()) {
+        valid = false;
+        return {};
+      }
+      masked = bytes.subspan(reader.position, size);
+      reader.position += size;
+      if (records % 8 && (masked.back() >> (records % 8))) {
+        valid = false;
+        return {};
+      }
+    }
+    insertions.reserve(std::size_t(records) + Word(fused));
     Word offset = 0;
     for (Word i = 0; i < records; ++i) {
       const auto c = reader.coordinates(records - i);
       valid = reader.valid;
-      if (!append_coordinates(c, content, offset, insertions))
+      if (!valid)
+        return {};
+      if (fused) {
+        const auto extent = std::uint64_t(c.anchor_diff) + (c.diff < 0 ? -std::int64_t(c.diff) : 0);
+        if (c.diff >= 0 || !c.anchor_session || extent > Word(INT32_MAX) ||
+            extent > UINT32_MAX - c.anchor_start) {
+          valid = false;
+          return {};
+        }
+        if (!i) {
+          if (!append_coordinates({0, 0, 0, c.anchor_session, c.anchor_start, std::int32_t(extent)},
+                                  content, offset, insertions, true))
+            return {};
+        } else {
+          auto &root = insertions.front().coordinates;
+          if (c.anchor_session != root.session || c.anchor_start != root.start) {
+            valid = false;
+            return {};
+          }
+          root.diff = std::max(root.diff, std::int32_t(extent));
+        }
+      }
+      const auto omitted = !masked.empty() && (masked[i / 8] & (1u << (i % 8)));
+      if (omitted && c.diff <= 0) {
+        valid = false;
+        return {};
+      }
+      if (!append_coordinates(c, content, offset, insertions,
+                              (all_masked && c.diff > 0) || omitted))
         return {};
     }
     if (!reader.valid || reader.remaining()) {
       valid = false;
       return {};
+    }
+    if (fused || omissions) {
+      // An absent payload is valid only when retained masks cover its entire root.
+      std::vector<const Coordinates *> masks;
+      for (const auto &insertion : insertions)
+        if (insertion.coordinates.diff < 0)
+          masks.push_back(&insertion.coordinates);
+      std::sort(masks.begin(), masks.end(), [](const auto *a, const auto *b) {
+        if (a->anchor_session != b->anchor_session)
+          return a->anchor_session < b->anchor_session;
+        if (a->anchor_start != b->anchor_start)
+          return a->anchor_start < b->anchor_start;
+        return a->anchor_diff < b->anchor_diff;
+      });
+      for (const auto &insertion : insertions) {
+        const auto &c = insertion.coordinates;
+        if (c.diff <= 0 || insertion.content)
+          continue;
+        const auto first =
+            std::lower_bound(masks.begin(), masks.end(), c, [](const auto *mask, const auto &root) {
+              return mask->anchor_session < root.session ||
+                     (mask->anchor_session == root.session && mask->anchor_start < root.start);
+            });
+        std::uint64_t covered = 0;
+        for (auto mask = first; mask != masks.end() && (*mask)->anchor_session == c.session &&
+                                (*mask)->anchor_start == c.start && (*mask)->anchor_diff <= covered;
+             ++mask)
+          covered = std::max(covered, std::uint64_t((*mask)->anchor_diff) - (*mask)->diff);
+        if (covered < Word(c.diff)) {
+          valid = false;
+          return {};
+        }
+      }
     }
     return {std::move(insertions), std::move(frontiers)};
   }
@@ -744,9 +823,8 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
           prepared.annotations.empty() ? prepared.annotation : prepared.annotations[positive];
       if (attachments_enabled && annotation)
         out.attachments.push_back({entry.content, annotation});
-    }
-    if (entry.coordinates.diff > 0)
       ++positive;
+    }
   }
   if (kind == Preparation::sequence) {
     out.result = p.merge(prepared.records, prepared.frontiers);

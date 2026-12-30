@@ -201,6 +201,7 @@ private:
   template <typename Removed>
   void sequence_into(Sequence &output, const WordTable &compactable,
                      const ContainmentTable &removed, std::vector<Removed> &deletions,
-                     Index survivor, std::span<const Word> whole) const;
+                     Index survivor, std::span<const Word> whole, const ContainmentTable &masked,
+                     bool all_masked) const;
 };
 } // namespace sequencer

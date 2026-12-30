@@ -5,6 +5,7 @@ export function sequenceMetadata(input: Uint8Array): {
   mode: number
   capacity?: number
   extent: number
+  omittedFootage: number[]
 } {
   let bytes = input,
     at = 0
@@ -28,8 +29,10 @@ export function sequenceMetadata(input: Uint8Array): {
     at = 0
   }
   const frontiers: number[][] = [],
-    insertions: number[][] = []
-  if (!bytes.length) return { frontiers, insertions, mode: 0, extent: 0 }
+    insertions: number[][] = [],
+    omittedFootage: number[] = []
+  if (!bytes.length)
+    return { frontiers, insertions, mode: 0, extent: 0, omittedFootage }
   let count = 0,
     end = bytes.length
   for (let shift = 0; shift <= 28; shift += 7) {
@@ -39,10 +42,11 @@ export function sequenceMetadata(input: Uint8Array): {
   }
   bytes = bytes.subarray(0, end)
   const header = bytes[at++]
-  if ((header & 15) !== 3) throw new RangeError('Unsupported snapshot format')
+  if (![3, 4, 5].includes(header & 15))
+    throw new RangeError('Unsupported snapshot format')
   const mode = header & 32 ? 3 : header & 16 ? 4 : header & 128 ? 2 : 0
   const extent = header & 128 ? uint() : 0,
-    capacity = header & 64 ? extent : undefined
+    capacity = header & 128 && header & 64 ? extent : undefined
   const sessions: number[] = []
   const session = () => {
     const index = uint()
@@ -64,6 +68,22 @@ export function sequenceMetadata(input: Uint8Array): {
     for (let n = 1; n < size; n += 2) row.push(session(), uint())
     frontiers.push(row)
   }
+  const allMasked = (header & 15) === 5 && !!(header & 64)
+  const bitmapSize =
+    (header & 15) === 5 && !allMasked ? Math.ceil(count / 8) : 0
+  const masked = bytes.subarray(at, at + bitmapSize)
+  at += bitmapSize
+  const append = (row: number[], index: number) => {
+    if ((header & 15) === 4) {
+      if (!index) {
+        omittedFootage.push(0)
+        insertions.push([0, 0, 0, row[0], row[1], row[2] - row[5]])
+      } else insertions[0][5] = Math.max(insertions[0][5], row[2] - row[5])
+    }
+    if (row[5] > 0 && (allMasked || masked[index >>> 3] & (1 << (index & 7))))
+      omittedFootage.push(insertions.length)
+    insertions.push(row)
+  }
   let previousSession = 0,
     previousStart = 0,
     previousSize = 0,
@@ -83,7 +103,7 @@ export function sequenceMetadata(input: Uint8Array): {
       row[1] =
         ((row[0] === previousSession ? previousStart : 0) + anchorDelta) >>> 0
       row[4] = (previousStart + previousSize + 1 + startDelta) >>> 0
-      insertions.push(row)
+      append(row, i)
       previousStart = row[4]
       continue
     }
@@ -113,13 +133,13 @@ export function sequenceMetadata(input: Uint8Array): {
       start,
       (control & 128 ? -size : size) | 0,
     ]
-    insertions.push(repeat)
+    append(repeat, i)
     previousSession = insertionSession
     previousStart = start
     previousSize = size
   }
   if (at !== bytes.length) throw new RangeError('Unexpected trailing Cues')
-  return { frontiers, insertions, mode, capacity, extent }
+  return { frontiers, insertions, mode, capacity, extent, omittedFootage }
 }
 /** Counts retained roots, rather than runtime fragments or visible values. */
 export function sequenceCounts(cues: Uint8Array): {

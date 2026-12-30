@@ -39,6 +39,31 @@ so dictionary admission remains explicit. The footer counts expanded records;
 a run cannot exceed the remaining declared count. A single repeated one-byte
 record stays literal to avoid expanding short runs.
 
+## Snapshots without acknowledgements
+
+Fully removed positive content can be omitted without discarding its identity
+or any removal. Delayed operations still use their original coordinates. These
+representations use the version-three coordinate control bytes and Session
+dictionary.
+
+- Version four stores only masks targeting one fully removed birth root. Its
+  Session and start come from their shared target. Its extent is the greatest
+  original endpoint covered by those masks. The footer counts the stored masks,
+  and the reader restores the positive identity before applying them. No Footage
+  is retained.
+- Version five retains the ordinary coordinates. Header bit 6 means that every
+  positive root has no Footage. Otherwise, a bitmap follows the Author reports,
+  with one bit per expanded coordinate record, least-significant bit first.
+  Set bits omit that positive root's Footage and attachment binding. Bits for
+  negative records and unused trailing bits must be zero.
+
+Footage offsets advance only for roots whose payload is retained. The bitmap
+is used only when omitted slots save more bytes than its storage costs.
+Tuple, map and value snapshots do not use these representations.
+Whole-Session acknowledgement rules still govern removal of masks and identity
+translation. These encodings do not claim that an unreachable Author has
+received a deletion.
+
 ## Standalone coordinates
 
 Standalone records retain raw four-byte Session IDs and the version-one control

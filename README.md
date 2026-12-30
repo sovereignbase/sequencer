@@ -80,7 +80,7 @@ projectionB.destroy()
 
 <!-- BEGIN GENERATED:projection:benchmarks -->
 
-2026-12-30T01:57:09.110Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:36:28.196Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 #### Moderate bundle size
 
@@ -100,37 +100,37 @@ Strips contain 1–100 Frames (visible entries). Headers show Strip counts and m
 
 | Method / case  | 1,000 Strips<br>50,871 Frames | 5,000 Strips<br>252,214 Frames | 10,000 Strips<br>504,871 Frames | 15,000 Strips<br>758,280 Frames | 20,000 Strips<br>1,010,749 Frames | 25,000 Strips<br>1,264,003 Frames |
 | -------------- | ----------------------------: | -----------------------------: | ------------------------------: | ------------------------------: | --------------------------------: | --------------------------------: |
-| apply.random   |                       377,080 |                        404,603 |                         403,605 |                         413,110 |                           409,013 |                           407,208 |
-| insert.head    |                     1,137,775 |                      1,360,667 |                       1,460,768 |                       1,528,944 |                         1,537,296 |                         1,559,611 |
-| insert.random  |                       773,076 |                        821,614 |                         819,520 |                         834,141 |                           795,211 |                           804,131 |
-| insert.tail    |                     1,462,621 |                      1,702,288 |                       1,735,982 |                       1,698,362 |                         1,741,175 |                         1,707,479 |
+| apply.random   |                       359,587 |                        393,874 |                         400,153 |                         407,436 |                           403,655 |                           400,159 |
+| insert.head    |                     1,276,344 |                      1,390,493 |                       1,487,615 |                       1,541,603 |                         1,547,918 |                         1,563,263 |
+| insert.random  |                       676,351 |                        777,172 |                         794,392 |                         802,409 |                           766,824 |                           769,060 |
+| insert.tail    |                     1,418,329 |                      1,667,553 |                       1,735,196 |                       1,702,120 |                         1,743,347 |                         1,550,230 |
 | remove.head    |                             — |                              — |                               — |                               — |                                 — |                                 — |
-| remove.random  |                       698,017 |                        666,946 |                         655,999 |                         668,377 |                           676,553 |                           680,161 |
+| remove.random  |                       677,356 |                        640,552 |                         667,364 |                         672,724 |                           678,523 |                           671,642 |
 | remove.tail    |                             — |                              — |                               — |                               — |                                 — |                                 — |
-| replace.head   |                       568,920 |                        642,578 |                         692,641 |                         706,480 |                           693,924 |                           680,065 |
-| replace.random |                       468,294 |                        474,871 |                         483,467 |                         473,695 |                           472,794 |                           480,167 |
-| replace.tail   |                       525,001 |                        612,325 |                         662,788 |                         692,388 |                           688,434 |                           691,495 |
-| value.head     |                     2,675,203 |                      3,824,498 |                       4,246,680 |                       4,581,498 |                         4,773,618 |                         4,913,999 |
-| value.random   |                     1,715,162 |                      1,460,279 |                       1,376,431 |                       1,339,215 |                         1,312,680 |                         1,309,166 |
-| value.tail     |                     5,149,038 |                      6,763,709 |                       7,080,121 |                       7,674,128 |                         8,074,947 |                         8,320,070 |
+| replace.head   |                       571,204 |                        637,295 |                         647,353 |                         650,517 |                           648,651 |                           639,326 |
+| replace.random |                       475,364 |                        468,313 |                         478,526 |                         473,277 |                           463,082 |                           466,166 |
+| replace.tail   |                       513,402 |                        609,342 |                         651,819 |                         655,053 |                           659,641 |                           659,509 |
+| value.head     |                     2,642,214 |                      3,773,683 |                       4,205,207 |                       4,588,616 |                         4,797,206 |                         4,932,296 |
+| value.random   |                     1,564,154 |                      1,380,357 |                       1,327,398 |                       1,295,671 |                         1,284,324 |                         1,267,857 |
+| value.tail     |                     5,516,336 |                      6,860,438 |                       7,474,645 |                       8,027,406 |                         8,421,173 |                         8,704,784 |
 
 **↓ Scale down (25,000 → 0 Strips)**
 
 | Method / case  | 20,000 Strips<br>1,012,742 Frames | 15,000 Strips<br>755,860 Frames | 10,000 Strips<br>504,103 Frames | 5,000 Strips<br>251,203 Frames | 1,000 Strips<br>51,057 Frames | 0 Strips<br>0 Frames |
 | -------------- | --------------------------------: | ------------------------------: | ------------------------------: | -----------------------------: | ----------------------------: | -------------------: |
-| apply.random   |                           425,771 |                         425,068 |                         433,760 |                        436,665 |                       443,751 |              447,197 |
+| apply.random   |                           412,309 |                         409,813 |                         418,614 |                        420,259 |                       429,509 |              432,562 |
 | insert.head    |                                 — |                               — |                               — |                              — |                             — |                    — |
-| insert.random  |                           730,820 |                         756,209 |                         779,463 |                        805,169 |                       819,516 |              829,237 |
+| insert.random  |                           685,357 |                         704,340 |                         723,590 |                        747,616 |                       766,347 |              776,192 |
 | insert.tail    |                                 — |                               — |                               — |                              — |                             — |                    — |
-| remove.head    |                         1,071,567 |                       1,082,662 |                       1,005,687 |                      1,034,050 |                     1,052,799 |            1,058,061 |
-| remove.random  |                           664,385 |                         697,454 |                         711,450 |                        736,036 |                       751,551 |              760,379 |
-| remove.tail    |                         1,173,630 |                       1,181,719 |                       1,180,779 |                      1,186,647 |                     1,190,396 |            1,195,179 |
-| replace.head   |                           676,153 |                         657,781 |                         673,273 |                        676,224 |                       683,514 |              686,863 |
-| replace.random |                           505,648 |                         484,911 |                         506,107 |                        513,058 |                       523,637 |              531,067 |
-| replace.tail   |                           638,768 |                         420,311 |                         299,791 |                        278,080 |                       305,213 |              312,269 |
-| value.head     |                         3,427,721 |                       3,344,395 |                       3,356,518 |                      3,372,747 |                     3,408,519 |            3,432,938 |
-| value.random   |                         1,294,328 |                       1,274,433 |                       1,291,483 |                      1,298,180 |                     1,316,987 |            1,339,045 |
-| value.tail     |                         5,233,991 |                       5,211,850 |                       5,240,114 |                      5,231,331 |                     5,288,002 |            5,323,091 |
+| remove.head    |                         1,073,775 |                       1,080,136 |                       1,000,049 |                      1,026,202 |                     1,044,624 |            1,049,529 |
+| remove.random  |                           697,460 |                         702,099 |                         705,253 |                        724,322 |                       741,164 |              750,054 |
+| remove.tail    |                         1,176,057 |                       1,168,092 |                       1,166,869 |                      1,172,784 |                     1,180,408 |            1,184,279 |
+| replace.head   |                           660,055 |                         641,035 |                         617,593 |                        615,335 |                       630,229 |              636,737 |
+| replace.random |                           479,317 |                         458,821 |                         477,565 |                        482,369 |                       496,576 |              503,857 |
+| replace.tail   |                           563,001 |                         258,249 |                         230,823 |                        249,946 |                       268,596 |              275,805 |
+| value.head     |                         3,507,142 |                       3,432,980 |                       3,404,628 |                      3,415,799 |                     3,431,918 |            3,453,239 |
+| value.random   |                         1,209,750 |                       1,183,216 |                       1,194,885 |                      1,216,538 |                     1,247,381 |            1,267,369 |
+| value.tail     |                         5,554,421 |                       5,344,816 |                       5,339,049 |                      5,365,624 |                     5,432,577 |            5,464,848 |
 
 #### API throughput at checkpoint
 
@@ -140,17 +140,17 @@ Checkpoint calls, in ops/s, averaged across runs.
 
 | Method                            | 1,000 Strips<br>50,871 Frames | 5,000 Strips<br>252,214 Frames | 10,000 Strips<br>504,871 Frames | 15,000 Strips<br>758,280 Frames | 20,000 Strips<br>1,010,749 Frames | 25,000 Strips<br>1,264,003 Frames |
 | --------------------------------- | ----------------------------: | -----------------------------: | ------------------------------: | ------------------------------: | --------------------------------: | --------------------------------: |
-| new Projection(actorID, sequence) |                         4,451 |                          1,379 |                             601 |                             470 |                               341 |                               288 |
-| sequence()                        |                           741 |                            203 |                             117 |                              96 |                                57 |                                49 |
-| values()                          |                         1,359 |                            361 |                             223 |                             150 |                               118 |                               100 |
+| new Projection(actorID, sequence) |                         4,188 |                          1,283 |                             593 |                             459 |                               292 |                               280 |
+| sequence()                        |                           754 |                            207 |                             105 |                              91 |                                59 |                                47 |
+| values()                          |                         1,296 |                            359 |                             206 |                             145 |                               116 |                                92 |
 
 **↓ Scale down (25,000 → 0 Strips)**
 
 | Method                            | 20,000 Strips<br>1,012,742 Frames | 15,000 Strips<br>755,860 Frames | 10,000 Strips<br>504,103 Frames | 5,000 Strips<br>251,203 Frames | 1,000 Strips<br>51,057 Frames | 0 Strips<br>0 Frames |
 | --------------------------------- | --------------------------------: | ------------------------------: | ------------------------------: | -----------------------------: | ----------------------------: | -------------------: |
-| new Projection(actorID, sequence) |                               330 |                             453 |                             672 |                          1,332 |                         6,929 |               50,439 |
-| sequence()                        |                                72 |                              91 |                             120 |                            167 |                           323 |               93,160 |
-| values()                          |                               121 |                             163 |                             242 |                            492 |                         2,090 |              193,237 |
+| new Projection(actorID, sequence) |                               322 |                             444 |                             649 |                          1,347 |                         4,832 |               49,824 |
+| sequence()                        |                                69 |                              87 |                             106 |                            150 |                           242 |               76,175 |
+| values()                          |                               113 |                             162 |                             217 |                            291 |                         1,534 |              178,996 |
 
 #### Sequence disk size at checkpoint
 
@@ -160,19 +160,19 @@ Complete exported Sequences, including Footage and acknowledgements. Sizes are i
 
 | Encoding           | 1,000 Strips<br>50,871 Frames | 5,000 Strips<br>252,214 Frames | 10,000 Strips<br>504,871 Frames | 15,000 Strips<br>758,280 Frames | 20,000 Strips<br>1,010,749 Frames | 25,000 Strips<br>1,264,003 Frames |
 | ------------------ | ----------------------------: | -----------------------------: | ------------------------------: | ------------------------------: | --------------------------------: | --------------------------------: |
-| JSON               |                        277.29 |                       1,621.51 |                        3,266.33 |                        4,934.05 |                          7,107.01 |                          9,262.58 |
-| JSON + gzip        |                         14.59 |                          73.43 |                          148.97 |                          226.08 |                            310.74 |                            392.33 |
+| JSON               |                        277.53 |                       1,620.40 |                        3,263.38 |                        4,930.49 |                          7,109.18 |                          9,264.24 |
+| JSON + gzip        |                         14.58 |                          73.42 |                          148.89 |                          226.04 |                            310.95 |                            392.72 |
 | MessagePack        |                        164.81 |                         818.92 |                        1,646.03 |                        3,553.60 |                          5,126.26 |                          6,551.31 |
-| MessagePack + gzip |                         12.38 |                          61.63 |                          124.81 |                          200.05 |                            263.47 |                            335.06 |
+| MessagePack + gzip |                         12.38 |                          61.63 |                          124.79 |                          200.04 |                            263.43 |                            334.96 |
 
 **↓ Scale down (25,000 → 0 Strips)**
 
 | Encoding           | 20,000 Strips<br>1,012,742 Frames | 15,000 Strips<br>755,860 Frames | 10,000 Strips<br>504,103 Frames | 5,000 Strips<br>251,203 Frames | 1,000 Strips<br>51,057 Frames | 0 Strips<br>0 Frames |
 | ------------------ | --------------------------------: | ------------------------------: | ------------------------------: | -----------------------------: | ----------------------------: | -------------------: |
-| JSON               |                          7,570.65 |                        5,705.31 |                        3,814.13 |                       1,889.61 |                        381.23 |                 0.02 |
-| JSON + gzip        |                            326.45 |                          247.24 |                          164.77 |                          79.60 |                         15.97 |                 0.03 |
+| JSON               |                          7,570.29 |                        5,706.09 |                        3,810.90 |                       1,888.47 |                        381.08 |                 0.02 |
+| JSON + gzip        |                            326.59 |                          247.36 |                          164.82 |                          79.60 |                         15.97 |                 0.03 |
 | MessagePack        |                          5,314.83 |                        3,986.78 |                        2,658.67 |                       1,319.82 |                        266.79 |                 0.01 |
-| MessagePack + gzip |                            278.13 |                          209.79 |                          139.97 |                          67.74 |                         13.66 |                 0.03 |
+| MessagePack + gzip |                            278.01 |                          209.78 |                          139.96 |                          67.74 |                         13.65 |                 0.03 |
 
 #### Memory usage at checkpoint
 
@@ -221,7 +221,7 @@ tuple.remove(2, 2)
 
 <!-- BEGIN GENERATED:tuple:benchmarks -->
 
-2026-12-30T01:59:29.265Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:38:48.492Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.
 
@@ -229,26 +229,26 @@ Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLe
 
 | Indices | Method / case   | Projection | Static tuple | Tuple / Projection |
 | ------: | --------------- | ---------: | -----------: | -----------------: |
-|       2 | create.sequence |    805,130 |      727,658 |              0.90× |
-|       2 | batch.insert    |  2,644,240 |      921,889 |              0.35× |
-|       2 | replace.random  |  1,319,441 |    1,319,516 |              1.00× |
-|       2 | apply.replace   |    753,267 |    1,043,667 |              1.39× |
-|       2 | value.random    | 35,344,407 |   56,980,375 |              1.61× |
-|       4 | create.sequence |    636,103 |      638,455 |              1.00× |
-|       4 | batch.insert    |  3,004,907 |      801,900 |              0.27× |
-|       4 | replace.random  |  1,008,487 |    1,564,544 |              1.55× |
-|       4 | apply.replace   |    709,948 |    1,004,258 |              1.41× |
-|       4 | value.random    | 26,026,803 |   59,055,180 |              2.27× |
-|       8 | create.sequence |    464,486 |      492,365 |              1.06× |
-|       8 | batch.insert    |  2,776,323 |      600,315 |              0.22× |
-|       8 | replace.random  |  1,076,767 |    1,556,076 |              1.45× |
-|       8 | apply.replace   |    705,824 |    1,053,399 |              1.49× |
-|       8 | value.random    | 19,288,930 |   58,337,793 |              3.02× |
-|     100 | create.sequence |     81,334 |       84,280 |              1.04× |
-|     100 | batch.insert    |  2,908,035 |      103,329 |              0.04× |
-|     100 | replace.random  |    997,301 |    1,578,395 |              1.58× |
-|     100 | apply.replace   |    700,276 |    1,088,753 |              1.55× |
-|     100 | value.random    | 14,176,722 |   59,146,511 |              4.17× |
+|       2 | create.sequence |    825,085 |      726,529 |              0.88× |
+|       2 | batch.insert    |  2,640,926 |      946,261 |              0.36× |
+|       2 | replace.random  |  1,402,710 |    1,597,718 |              1.14× |
+|       2 | apply.replace   |    746,029 |    1,018,930 |              1.37× |
+|       2 | value.random    | 33,729,140 |   58,752,605 |              1.74× |
+|       4 | create.sequence |    629,013 |      640,629 |              1.02× |
+|       4 | batch.insert    |  3,036,904 |      806,723 |              0.27× |
+|       4 | replace.random  |  1,128,165 |    1,617,053 |              1.43× |
+|       4 | apply.replace   |    705,630 |    1,031,031 |              1.46× |
+|       4 | value.random    | 25,791,358 |   58,868,639 |              2.28× |
+|       8 | create.sequence |    454,731 |      489,303 |              1.08× |
+|       8 | batch.insert    |  2,862,901 |      582,198 |              0.20× |
+|       8 | replace.random  |    968,116 |    1,612,086 |              1.67× |
+|       8 | apply.replace   |    677,666 |    1,053,310 |              1.55× |
+|       8 | value.random    | 19,347,316 |   56,535,540 |              2.92× |
+|     100 | create.sequence |     80,373 |       84,084 |              1.05× |
+|     100 | batch.insert    |  2,862,539 |      101,891 |              0.04× |
+|     100 | replace.random  |  1,081,930 |    1,507,297 |              1.39× |
+|     100 | apply.replace   |    683,746 |    1,057,330 |              1.55× |
+|     100 | value.random    | 14,094,121 |   58,676,697 |              4.16× |
 
 #### Memory and encoded size
 
@@ -297,31 +297,31 @@ restored.destroy()
 
 <!-- BEGIN GENERATED:text:benchmarks -->
 
-2026-12-30T02:00:14.024Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:39:33.140Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 3 runs; median throughput in ops/s. Sizes are UTF-16 code units.
 
 | Operation            | 1,024 array | 1,024 string | 65,536 array | 65,536 string | 1,048,576 array | 1,048,576 string |
 | -------------------- | ----------: | -----------: | -----------: | ------------: | --------------: | ---------------: |
-| insert               |     698,435 |    2,164,667 |        3,556 |     1,984,789 |             245 |        2,652,783 |
-| insert.append        |      72,692 |      296,222 |          861 |        94,057 |              39 |            2,172 |
-| replace              |     430,981 |      695,745 |        2,737 |       643,861 |             207 |          693,776 |
-| remove               |   1,155,839 |    1,084,532 |      368,086 |     1,108,394 |         127,487 |        1,141,984 |
-| remove.middle        |     703,348 |    1,165,946 |        3,137 |     1,131,649 |             212 |        1,246,230 |
-| replace.middle       |     587,776 |      844,990 |        3,177 |       858,090 |             244 |          851,624 |
-| apply                |   1,085,802 |    1,107,588 |      976,246 |     1,003,880 |         842,262 |          990,461 |
-| apply.array          |   1,661,046 |      663,156 |    1,741,713 |         3,647 |       1,691,689 |              243 |
-| concurrent.apply     |      23,575 |      306,807 |          298 |         7,729 |              17 |              560 |
-| merge                |     494,036 |      827,409 |        3,648 |       830,909 |             244 |          873,258 |
-| create               |     489,721 |    1,071,105 |        3,679 |       980,198 |             245 |        1,031,633 |
-| value.random         |  24,548,063 |   27,227,718 |   22,382,376 |    23,626,057 |      23,852,419 |       24,547,267 |
-| values.range         |  11,597,099 |    8,966,350 |    8,670,556 |     7,444,719 |      10,817,125 |        7,805,309 |
-| values.array         |   1,318,539 |    1,000,869 |        4,299 |         3,722 |             236 |              247 |
-| values.text          |     105,379 |   14,076,635 |        1,320 |    19,841,170 |              82 |       19,011,796 |
-| sequence.array       |   1,003,350 |      741,862 |        4,290 |         3,674 |             229 |              248 |
-| sequence.text        |     163,069 |    4,894,666 |        2,331 |     5,365,809 |              68 |        7,389,004 |
-| sequence.edited.text |     155,887 |    2,386,761 |        2,341 |     2,979,675 |              29 |        2,463,638 |
-| sequence.masked.text |     130,260 |      364,817 |        2,322 |       370,154 |              69 |          366,948 |
+| insert               |     677,685 |    1,898,267 |        3,561 |     1,810,598 |             242 |        1,874,039 |
+| insert.append        |      70,979 |      285,131 |          873 |        95,362 |              39 |            2,140 |
+| replace              |     414,316 |      631,251 |        2,753 |       640,932 |             195 |          618,102 |
+| remove               |     934,710 |    1,140,425 |      327,350 |       954,800 |         101,786 |        1,081,275 |
+| remove.middle        |     645,548 |    1,172,571 |        3,108 |     1,174,716 |             211 |        1,193,485 |
+| replace.middle       |     543,804 |      819,420 |        3,236 |       842,520 |             243 |          832,622 |
+| apply                |     845,590 |      924,298 |      946,140 |       963,254 |         834,256 |          857,302 |
+| apply.array          |   1,629,836 |      656,583 |    1,716,850 |         3,575 |       1,692,937 |              239 |
+| concurrent.apply     |      22,855 |      302,431 |          253 |         7,471 |              17 |              555 |
+| merge                |     467,157 |      748,907 |        3,596 |       804,572 |             242 |          856,705 |
+| create               |     514,147 |    1,063,933 |        3,628 |     1,029,004 |             243 |        1,024,378 |
+| value.random         |  20,366,362 |   23,303,429 |   26,524,836 |    24,149,128 |      26,795,427 |       18,927,859 |
+| values.range         |  10,615,494 |    8,013,662 |    7,726,664 |     6,507,430 |      12,928,011 |        8,514,029 |
+| values.array         |   1,267,137 |      804,849 |        4,275 |         3,656 |             222 |              244 |
+| values.text          |      98,676 |   15,769,830 |        1,330 |    19,203,845 |              82 |       15,410,963 |
+| sequence.array       |     977,158 |      741,710 |        4,193 |         3,670 |             229 |              244 |
+| sequence.text        |     162,438 |    4,656,743 |        2,366 |     5,483,874 |              67 |        6,023,873 |
+| sequence.edited.text |     154,824 |    2,101,548 |        2,368 |     2,499,278 |              26 |        2,538,625 |
+| sequence.masked.text |     124,948 |      343,343 |        2,315 |       332,296 |              67 |          350,115 |
 
 Encoded snapshots use string Footage in both representations.
 
@@ -368,20 +368,20 @@ replica.destroy()
 
 <!-- BEGIN GENERATED:words:benchmarks -->
 
-2026-12-30T02:01:47.152Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:40:54.842Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 3 runs, 6,000 edits. Median results; string Footage in both modes.
 
 | Workload   | Words    | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |
 | ---------- | -------- | -----------: | ----------------: | ------------: | -----------: | ---------: | ----------------: |
-| append     | unpacked |         5.90 |              3.61 |         22.88 |       50,621 |    227,848 |               357 |
-| append     | packed   |         5.90 |              3.61 |         13.98 |       53,757 |    277,484 |               397 |
-| prepend    | unpacked |        40.07 |             18.07 |         22.94 |        2,665 |        974 |               296 |
-| prepend    | packed   |         5.90 |              3.61 |         13.99 |       40,733 |      2,015 |               293 |
-| random     | unpacked |       138.05 |             57.31 |         39.88 |          676 |        298 |               108 |
-| random     | packed   |        49.58 |             35.37 |         23.45 |       30,238 |        605 |               140 |
-| concurrent | unpacked |        92.24 |             42.74 |         32.34 |          965 |        373 |               138 |
-| concurrent | packed   |        38.94 |             28.16 |         20.71 |       32,353 |        667 |               149 |
+| append     | unpacked |         5.90 |              3.61 |         22.88 |       40,042 |    235,046 |               347 |
+| append     | packed   |         5.90 |              3.61 |         13.98 |       53,384 |    272,888 |               350 |
+| prepend    | unpacked |        40.07 |             18.07 |         22.94 |        2,702 |        850 |               253 |
+| prepend    | packed   |         5.90 |              3.61 |         13.99 |       45,071 |      1,925 |               311 |
+| random     | unpacked |       138.05 |             57.30 |         39.88 |          624 |        296 |               109 |
+| random     | packed   |        49.58 |             35.37 |         23.45 |       28,352 |        567 |               145 |
+| concurrent | unpacked |        92.22 |             42.76 |         32.34 |          820 |        376 |               125 |
+| concurrent | packed   |        38.94 |             28.18 |         20.71 |       27,631 |        648 |               159 |
 
 Measured on Node 24.24.0, V8 13.6.233.17-node.66, linux x64, AMD EPYC 7763 64-Core Processor. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.
 
@@ -419,32 +419,32 @@ peer.destroy()
 
 <!-- BEGIN GENERATED:batch:benchmarks -->
 
-2026-12-30T02:02:07.892Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:41:16.047Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 3 runs, 6,000 edits per author. Concurrent authors edit independent views; causal authors exchange history before the second author edits. Median results.
 
 | Workload              | Mode       | Author edits/s | Apply edits/s | Receive edits/s | Update/author KiB | Document KiB | Memory MiB |
 | --------------------- | ---------- | -------------: | ------------: | --------------: | ----------------: | -----------: | ---------: |
-| append                | individual |      2,388,657 |     2,845,464 |       1,191,733 |             76.05 |         5.99 |      0.012 |
-| append                | batch      |      2,029,197 |   795,334,040 |     449,606,594 |              5.88 |         5.99 |      0.012 |
-| prepend               | individual |      1,945,657 |     2,088,899 |       1,578,291 |             76.11 |         5.99 |      0.896 |
-| prepend               | batch      |      1,516,837 |     3,731,824 |       3,478,136 |              5.89 |         5.99 |      0.896 |
-| random.characters     | individual |      1,128,262 |     1,810,747 |       1,228,536 |             82.09 |        28.31 |      0.917 |
-| random.characters     | batch      |      1,060,581 |     2,164,511 |       2,117,303 |             22.95 |        28.31 |      0.917 |
-| random.words          | individual |      1,229,857 |     1,515,045 |       1,116,539 |            125.68 |        73.88 |      0.991 |
-| random.words          | batch      |      1,040,886 |     2,066,198 |       1,932,759 |             59.71 |        73.88 |      0.991 |
-| concurrent.characters | individual |      1,317,430 |     1,781,273 |         994,000 |             82.04 |        56.41 |      1.834 |
-| concurrent.characters | batch      |      1,246,328 |     2,073,810 |       1,774,698 |             22.92 |        56.41 |      1.834 |
-| concurrent.words      | individual |      1,408,456 |     1,572,427 |       1,151,180 |            125.74 |       147.81 |      1.981 |
-| concurrent.words      | batch      |      1,303,395 |     1,958,747 |       1,726,889 |             59.79 |       147.81 |      1.981 |
-| concurrent.mixed      | individual |        910,845 |     1,134,747 |         743,053 |            154.61 |        97.83 |      1.505 |
-| concurrent.mixed      | batch      |      1,086,415 |     1,429,895 |       1,333,333 |             56.87 |        97.82 |      1.505 |
-| causal.characters     | individual |      1,221,649 |     1,626,898 |       1,212,977 |             88.96 |        63.81 |      1.842 |
-| causal.characters     | batch      |      1,169,937 |     2,029,621 |       1,806,977 |             23.18 |        63.81 |      1.842 |
-| causal.words          | individual |      1,270,969 |     1,535,096 |       1,050,643 |            135.13 |       156.41 |      1.989 |
-| causal.words          | batch      |      1,286,738 |     1,864,833 |       1,630,078 |             60.68 |       156.41 |      1.989 |
-| causal.mixed          | individual |        840,930 |     1,106,564 |         734,253 |            161.05 |       103.75 |      1.509 |
-| causal.mixed          | batch      |        943,648 |     1,388,401 |       1,294,321 |             57.34 |       103.75 |      1.509 |
+| append                | individual |      2,954,261 |     4,744,081 |       1,576,777 |             76.05 |         5.99 |      0.012 |
+| append                | batch      |      1,989,168 |   458,225,141 |     435,224,140 |              5.88 |         5.99 |      0.012 |
+| prepend               | individual |      1,903,027 |     2,833,440 |       1,341,379 |             76.11 |         5.99 |      0.896 |
+| prepend               | batch      |      1,434,402 |     2,916,323 |       2,983,949 |              5.89 |         5.99 |      0.896 |
+| random.characters     | individual |      1,088,520 |     1,523,186 |       1,173,430 |             82.09 |        28.31 |      0.917 |
+| random.characters     | batch      |      1,026,616 |     2,029,355 |       2,078,336 |             22.95 |        28.31 |      0.917 |
+| random.words          | individual |      1,172,897 |     1,055,991 |       1,099,344 |            125.68 |        73.88 |      0.991 |
+| random.words          | batch      |      1,008,784 |     1,871,520 |       1,829,062 |             59.71 |        73.88 |      0.991 |
+| concurrent.characters | individual |      1,414,849 |     1,680,785 |         947,738 |             82.04 |        56.41 |      1.834 |
+| concurrent.characters | batch      |      1,216,395 |     1,966,726 |       1,741,053 |             22.92 |        56.41 |      1.834 |
+| concurrent.words      | individual |      1,348,576 |     1,562,644 |         902,535 |            125.74 |       147.81 |      1.981 |
+| concurrent.words      | batch      |      1,222,890 |     1,949,117 |       1,638,909 |             59.79 |       147.81 |      1.981 |
+| concurrent.mixed      | individual |        823,983 |     1,044,780 |         880,413 |            154.61 |        97.82 |      1.505 |
+| concurrent.mixed      | batch      |      1,056,518 |     1,416,961 |       1,279,874 |             56.87 |        97.82 |      1.505 |
+| causal.characters     | individual |      1,216,138 |     1,686,994 |         970,580 |             88.96 |        63.81 |      1.842 |
+| causal.characters     | batch      |      1,142,062 |     1,878,264 |       1,703,894 |             23.18 |        63.81 |      1.842 |
+| causal.words          | individual |      1,257,616 |     1,498,501 |         906,038 |            135.13 |       156.41 |      1.989 |
+| causal.words          | batch      |        981,303 |     1,825,410 |       1,627,165 |             60.68 |       156.41 |      1.989 |
+| causal.mixed          | individual |        797,485 |       985,044 |         885,102 |            161.05 |       103.75 |      1.509 |
+| causal.mixed          | batch      |        963,729 |     1,357,917 |       1,260,354 |             57.34 |       103.75 |      1.509 |
 
 Measured on Node 24.24.0, V8 13.6.233.17-node.66, linux x64, AMD EPYC 7763 64-Core Processor. Both modes group each author's binary Gossip into one MessagePack message. Batch Footage is uncompressed. Receive includes MessagePack decoding; apply excludes it. Document size follows complete acknowledgement exchange. Memory estimates use one receiver recreated from that compact checkpoint in a fresh runtime, excluding the author runtime. Preparation, verification, destruction and explicit JS process garbage collection are outside timings.
 
@@ -523,34 +523,34 @@ existing two-field snapshots.
 
 <!-- BEGIN GENERATED:attachments:benchmarks -->
 
-2026-12-30T02:02:17.079Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:41:25.712Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 3 runs; median throughput in ops/s. One attachment value per range, not per Frame.
 
 | Frames | Operation            |  disabled |   enabled | single.range |    ranges |
 | -----: | -------------------- | --------: | --------: | -----------: | --------: |
-|    100 | insert               | 1,257,611 |   946,755 |      952,172 | 1,015,499 |
-|    100 | replace              |   535,020 |   408,844 |      362,781 |   379,627 |
-|    100 | remove               | 1,006,759 |   590,756 |      628,558 |   747,188 |
-|    100 | apply                |   727,009 |   327,971 |      454,723 |   590,242 |
-|    100 | sequence             | 1,131,928 | 1,087,089 |      624,244 |   505,862 |
-|    100 | create               |   915,537 |   405,242 |      282,498 |   260,942 |
-|    100 | create.empty         | 2,215,080 |   676,560 |      711,132 |   713,707 |
-|    100 | attachments          | 4,753,483 | 2,667,675 |    1,571,539 | 1,722,256 |
-|    100 | value.attached       | 3,706,345 | 2,358,697 |    1,997,179 | 2,349,192 |
-|    100 | values.attached      | 1,710,000 | 1,300,251 |    1,280,838 |   792,347 |
-|    100 | values.attached.text | 2,234,995 | 1,858,448 |    1,374,915 |   929,754 |
-|   6000 | insert               | 1,192,655 |   955,756 |      838,063 |   477,891 |
-|   6000 | replace              |   518,853 |   371,655 |      368,319 |   268,236 |
-|   6000 | remove               |   877,536 |   620,760 |      524,173 |   462,363 |
-|   6000 | apply                |   968,342 |   320,959 |      464,126 |   352,843 |
-|   6000 | sequence             | 1,215,635 |   771,776 |      636,807 |    37,821 |
-|   6000 | create               |   917,428 |   387,060 |      350,373 |    55,820 |
-|   6000 | create.empty         | 2,177,687 |   712,098 |      683,127 |   664,049 |
-|   6000 | attachments          | 3,944,802 | 2,948,670 |    1,516,148 |   171,624 |
-|   6000 | value.attached       | 3,188,969 | 2,475,522 |    2,044,710 | 2,380,364 |
-|   6000 | values.attached      |   148,583 |   153,569 |      156,174 |    46,733 |
-|   6000 | values.attached.text | 1,617,012 | 1,345,908 |    1,482,991 |    79,565 |
+|    100 | insert               | 1,101,159 |   926,317 |      820,939 |   842,841 |
+|    100 | replace              |   543,490 |   352,556 |      416,505 |   367,687 |
+|    100 | remove               |   983,658 |   529,656 |      636,192 |   613,245 |
+|    100 | apply                |   877,814 |   304,131 |      575,957 |   329,246 |
+|    100 | sequence             | 1,398,847 |   967,455 |      901,218 |   484,772 |
+|    100 | create               |   971,603 |   403,968 |      374,039 |   287,848 |
+|    100 | create.empty         | 2,225,638 |   717,958 |      775,097 |   715,966 |
+|    100 | attachments          | 4,837,416 | 2,738,549 |    1,907,947 | 1,313,585 |
+|    100 | value.attached       | 3,248,193 | 2,040,834 |    2,266,986 | 1,950,150 |
+|    100 | values.attached      | 1,797,962 | 1,294,818 |    1,466,621 | 1,014,687 |
+|    100 | values.attached.text | 2,157,432 | 1,767,518 |    1,538,867 | 1,295,262 |
+|   6000 | insert               | 1,182,137 |   881,591 |      822,164 |   473,767 |
+|   6000 | replace              |   426,129 |   395,248 |      344,723 |   274,722 |
+|   6000 | remove               |   793,236 |   671,854 |      718,930 |   452,383 |
+|   6000 | apply                |   686,100 |   439,414 |      576,013 |   233,959 |
+|   6000 | sequence             | 1,254,389 |   848,413 |      674,876 |    48,968 |
+|   6000 | create               |   884,088 |   379,556 |      294,896 |    53,095 |
+|   6000 | create.empty         | 2,113,703 |   728,152 |      632,732 |   645,491 |
+|   6000 | attachments          | 4,155,570 | 2,474,690 |    1,639,430 |   205,321 |
+|   6000 | value.attached       | 3,036,328 | 1,826,339 |    2,152,406 | 2,364,665 |
+|   6000 | values.attached      |   153,462 |   150,063 |      162,925 |    38,522 |
+|   6000 | values.attached.text | 1,689,939 | 1,359,471 |    1,593,452 |    92,477 |
 
 | Frames | Mode         | Estimated MiB | Snapshot KiB | Snapshot gzip KiB | Update bytes |
 | -----: | ------------ | ------------: | -----------: | ----------------: | -----------: |
@@ -614,7 +614,7 @@ Malformed transport data passed to `apply()` or `merge()` may return `undefined`
 
 ### Behaviour guaranteed by excessive tests
 
-2026-12-30T01:56:50.589Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:36:09.255Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 The latest verification passed 1136 Vitest tests and 171 compatibility checks.
 The configured 100% coverage threshold is met (100% statements, 100% branches, 100% functions, 100% lines).
@@ -623,7 +623,7 @@ See the [test suites](test/README.md) and
 
 ### Works everywhere where JavaScript and Wasm works
 
-2026-12-30T01:56:50.603Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:36:09.269Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 Runtimes covered by the latest compatibility verification:
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/sovereignbase/sequencer/compare/v1.5.1...v1.5.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ci:** keep release tags without component prefix ([#44](https://github.com/sovereignbase/sequencer/issues/44)) ([d853b9e](https://github.com/sovereignbase/sequencer/commit/d853b9e6c09dc4ea5cd049ea9dff553e4ca255e5))
+
 ## [1.5.1](https://github.com/sovereignbase/sequencer/compare/sequencer-v1.5.0...sequencer-v1.5.1) (2026-12-30)
 
 

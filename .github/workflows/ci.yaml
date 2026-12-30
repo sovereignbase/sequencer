@@ -127,6 +127,9 @@ jobs:
       - run: npm run bench:batch
       - run: npm run bench:attachments
 
+      - name: Record verified source
+        run: git rev-parse HEAD > docs/tests/verified-commit.txt
+
       - name: Format generated README
         if: always()
         run: npx --no-install prettier README.md --write
@@ -177,6 +180,7 @@ jobs:
         uses: googleapis/release-please-action@v4
         with:
           target-branch: 1.x
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

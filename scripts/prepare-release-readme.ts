@@ -10,9 +10,12 @@ const jsr = JSON.parse(readFileSync(new URL('jsr.json', root), 'utf8'))
 assert.match(pkg.version, /^1\./)
 assert.equal(jsr.version, pkg.version)
 assert.equal(process.env.CI, 'true', 'Release badges require CI verification')
-const verifiedCommit = process.env.GITHUB_SHA
+const verifiedCommit = readFileSync(
+  new URL('.verification/docs/tests/verified-commit.txt', root),
+  'utf8'
+).trim()
 const run = process.env.GITHUB_RUN_ID
-assert.match(verifiedCommit ?? '', /^[a-f0-9]{40}$/)
+assert.match(verifiedCommit, /^[a-f0-9]{40}$/)
 assert.match(run ?? '', /^\d+$/)
 const git = (...args: string[]) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
@@ -21,7 +24,7 @@ assert.equal(
   `v${pkg.version}`
 )
 // CI may have committed only reports between verification and release tagging.
-const changes = git('diff', '--name-only', verifiedCommit!, 'HEAD')
+const changes = git('diff', '--name-only', verifiedCommit, 'HEAD')
   .split('\n')
   .filter(Boolean)
 assert(
@@ -48,7 +51,7 @@ writeFileSync(
     readme,
     releaseBadges(pkg, {
       commit: git('rev-parse', 'HEAD'),
-      verifiedCommit: verifiedCommit!,
+      verifiedCommit,
       run: `https://github.com/sovereignbase/sequencer/actions/runs/${run}`,
       coverage: pct,
     })

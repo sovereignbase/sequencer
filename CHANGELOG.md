@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/sovereignbase/sequencer/compare/sequencer-v1.5.0...sequencer-v1.5.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ci:** update generated files through pull requests ([#39](https://github.com/sovereignbase/sequencer/issues/39)) ([9f34e5e](https://github.com/sovereignbase/sequencer/commit/9f34e5ef1e5ebcea17d359aa0c79eb5f55afa44c))
+
 ## [1.5.0](https://github.com/sovereignbase/sequencer/compare/sequencer-v1.4.1...sequencer-v1.5.0) (2026-12-30)
 
 

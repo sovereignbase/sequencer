@@ -78,11 +78,14 @@ export function sequenceMetadata(input: Uint8Array): {
     frontiers.push(row)
   }
   const allMasked = (header & 15) === 5 && !!(header & 64)
-  const linked = (header & 15) === 6
+  const linked = (header & 15) === 6 && !(header & 128)
+  const selective = (header & 15) === 6 && !!(header & 128)
   const deltaAnchors =
-    linked || chain || ((header & 15) === 4 && !!(header & 128))
+    linked || chain || (((header & 15) === 4 || selective) && !!(header & 128))
   const bitmapSize =
-    linked || ((header & 15) === 5 && !allMasked) ? Math.ceil(count / 8) : 0
+    linked || selective || ((header & 15) === 5 && !allMasked)
+      ? Math.ceil(count / 8)
+      : 0
   const masked = bytes.subarray(at, at + bitmapSize)
   at += bitmapSize
   const roots = new Map<string, number>()
@@ -101,7 +104,11 @@ export function sequenceMetadata(input: Uint8Array): {
         insertions.push([0, 0, 0, row[0], row[1], row[2] - row[5]])
       }
     }
-    if ((header & 15) === 4 && (header & 128 || chain) && row[5] < 0) {
+    if (
+      (((header & 15) === 4 && (header & 128 || chain)) ||
+        (selective && masked[index >>> 3] & (1 << (index & 7)))) &&
+      row[5] < 0
+    ) {
       const key = `${row[0]}:${row[1]}`
       if (!roots.has(key)) {
         omittedFootage.push(insertions.length)
@@ -127,6 +134,7 @@ export function sequenceMetadata(input: Uint8Array): {
     if (
       row[5] > 0 &&
       !linked &&
+      !selective &&
       (allMasked || masked[index >>> 3] & (1 << (index & 7)))
     )
       omittedFootage.push(insertions.length)

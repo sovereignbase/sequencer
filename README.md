@@ -236,40 +236,80 @@ Indices shift with insertions and removals. All ranges are half-open.
 ### Usage <a href="#table-of-contents"><img align="right" src="./assets/back-to-contents.svg" alt="↑ Back to contents"></a>
 
 ```ts
+import { Projection } from '@sovereignbase/sequencer'
+
 const list = new Projection<'list', string>({ mode: 'list', authorID: 1 })
-list.insert({ value: ['Hello', 'World'], at: 0 })
-list.replace({ value: ['Dude'], start: 1, end: 2 })
-console.log(list.frame()) // 'Hello'
-console.log(list.footage()) // ['Hello', 'Dude']
-list.remove({ start: 0, end: 1 })
+
+void list.insert({ value: ['Hello', 'World'], at: 0 })
+
+// Export the sequence
+const sequence = list.sequence() // [cues, footage?, attachments?]
+
+// Create another replica
+const replica = new Projection<'list', string>({
+  mode: 'list',
+  authorID: 2,
+  trustedSequence: sequence,
+})
+
+// Synchronize both replicas
+void list.addEventListener('gossip', ({ detail }) => replica.apply(detail))
+void replica.addEventListener('gossip', ({ detail }) => list.apply(detail))
+
+// Listen for changes
+void replica.addEventListener('change', ({ detail }) => console.log(detail))
+
+void list.replace({ value: ['Dude'], start: 1, end: 2 })
+
+const value = replica.frame({ at: 1 })
+console.log(value) // 'Dude'
+
+const values = replica.footage()
+console.log(values) // ['Hello', 'Dude']
+
+void replica.remove({ start: 0, end: 1 })
+console.log(list.footage()) // ['Dude']
 console.log(list.length) // 1
-list.destroy()
+
+void list.destroy()
+void replica.destroy()
 ```
 
-Application validation uses `isValidFootage(value, projection)` for each defined
-Frame and `attachments.validator(attachment, projection)` for attachments.
-Each Insertion can carry one attachment. It follows its Footage through splitting,
-deletion and compaction. With `attachments: { inheritance: true }`, an omitted
-attachment inherits from the preceding Frame, or the first Frame at index 0.
-`frame({ withAttachment: true })` returns `[value, attachment?]`;
-`footage({ withAttachments: true })` returns `[values, attachment?][]` in one read.
-`attachments()` returns flat `[start, end, attachment, ...]` ranges.
-Changes contain `[start, end]`, `[start, end, footage]`, or
-`[start, end, footage, attachment]`; absent attachments omit the field.
+Configure application-specific validation when constructing a `Projection`:
+
+- `isValidFootage(value, projection)` validates individual values.
+- `attachments.validator(attachment, projection)` validates attachments.
+
+Each Insertion can carry one attachment that follows its Footage through
+splitting, deletion and compaction. With `attachments: { inheritance: true }`,
+an omitted attachment inherits from the preceding Frame, or the first Frame
+when inserting at index 0.
+
+- `frame({ withAttachment: true })` returns `[value, attachment?]`.
+- `footage({ withAttachments: true })` returns `[values, attachment?][]`.
+- `attachments()` returns flat `[start, end, attachment, ...]` ranges.
 
 Invalid local edits throw before mutation. Remote application validation rejects
-the whole Insertion, packed group or merged Sequence; other Gossip entries may
-still apply. The `violation` event carries the original rejected input.
-`trustedSequence` bypasses application predicates.
+the entire Insertion, packed group or merged Sequence. Other Gossip entries may
+still apply.
 
-`group()` packs synchronous edits into one Gossip while edits and `change` events
-remain immediate. Optional `batchFor` starts a Gossip window at the first edit,
-including grouped edits. `destroy()` sends pending Gossip before releasing state.
+The `violation` event carries the original rejected input.
+
+Changes contain `[start, end]` for deletion, `[start, end, footage]` or
+`[start, end, footage, attachment]` for insertion.
+
+`trustedSequence` is not validated by application predicates.
+
+`group()` packs synchronous edits into one Gossip while edits and `change`
+events remain immediate. Optional `batchFor` starts a Gossip window at the first
+edit, including grouped edits. `destroy()` sends pending Gossip before releasing
+state.
 
 For synchronization, initialize peers from `list.sequence()`, register them
 with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Authors must be registered before acknowledging removals; `sequence()` discards
-fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
+
+Authors must be registered before acknowledging removals. `sequence()` discards
+fully acknowledged removals. Sequence Cues are `Uint8Array`, preserve them with
 a binary-aware serializer or structured clone.
 
 <a id="list-benchmarks"></a>

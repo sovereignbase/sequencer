@@ -487,10 +487,11 @@ struct Reader {
     const auto chain = fused && !tuple && (header & 64);
     mode = tuple ? header & 32 ? 3 : header & 16 ? 4 : 2 : text ? 1 : 0;
     const auto omissions = (header & 15) == 5;
-    const auto linked = (header & 15) == 6;
+    const auto linked = (header & 15) == 6 && !tuple;
+    const auto selective = (header & 15) == 6 && tuple;
     const auto all_masked = omissions && (header & 64);
-    reader.compact = (header & 15) == 3 || fused || omissions || linked;
-    reader.delta_anchors = linked || chain || (tuple && fused);
+    reader.compact = (header & 15) == 3 || fused || omissions || linked || selective;
+    reader.delta_anchors = linked || chain || (tuple && (fused || selective));
     if (((header & 15) != 1 && !reader.compact) ||
         (!tuple && (header & (chain       ? 16
                               : omissions ? 48
@@ -530,7 +531,7 @@ struct Reader {
       return {};
     }
     std::span<const std::uint8_t> masked;
-    if (linked || (omissions && !all_masked)) {
+    if (linked || selective || (omissions && !all_masked)) {
       const auto size = (std::size_t(records) + 7) / 8;
       if (size > reader.remaining()) {
         valid = false;
@@ -574,7 +575,7 @@ struct Reader {
           parents.push_back({Word(insertions.size() - 1), reference, point});
         }
       }
-      if (fused && (!tuple || c.diff < 0)) {
+      if ((fused && (!tuple || c.diff < 0)) || (selective && marked)) {
         const auto extent =
             tuple ? 1 : std::uint64_t(c.anchor_diff) + (c.diff < 0 ? -std::int64_t(c.diff) : 0);
         if (c.diff >= 0 || !c.anchor_session || extent > Word(INT32_MAX) ||
@@ -612,7 +613,7 @@ struct Reader {
           root.diff = std::max(root.diff, std::int32_t(extent));
         }
       }
-      const auto omitted = !linked && marked;
+      const auto omitted = !linked && !selective && marked;
       if (omitted && c.diff <= 0) {
         valid = false;
         return {};

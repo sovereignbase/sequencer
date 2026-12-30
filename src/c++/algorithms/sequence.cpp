@@ -18,7 +18,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
                                Index survivor, std::span<const Word> whole,
                                const ContainmentTable &masked, bool all_masked,
-                               bool tombstones) const {
+                               Word tombstones) const {
   const auto removed_frames = [&](Word session, Word start, bool target = true) -> Removed * {
     const auto index = removed.get(session, start);
     if (index)
@@ -68,7 +68,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
     }
   }
-  if (tuple && tombstones)
+  const auto selective = tuple && (tombstones & 2);
+  if (tuple && tombstones && !selective)
     fused = true;
   bool chain = false, tail_chain = false;
   if (!tuple && all_masked && !fused) {
@@ -112,6 +113,14 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   bool linked = !tuple && !fused && (all_masked || !masked.empty());
   std::vector<Word> pairs, references;
   Word stored = 0;
+  if (selective)
+    for (const auto &v : tuple->versions) {
+      const auto &c = v.coordinates;
+      if (!removed.get(c.diff > 0 ? c.session : c.anchor_session,
+                       c.diff > 0 ? c.start : c.anchor_start) &&
+          !(c.diff > 0 && !v.active))
+        ++stored;
+    }
   if (linked) {
     pairs.resize(strips.count);
     references.resize(strips.count);
@@ -144,9 +153,26 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
     }
   }
+  std::vector<Word> keys;
+  if (mode == 3) {
+    keys.resize(frame_count);
+    for (const auto &v : tuple->versions) {
+      const auto &c = v.coordinates;
+      if (removed.get(c.diff > 0 ? c.session : c.anchor_session,
+                      c.diff > 0 ? c.start : c.anchor_start) ||
+          (tombstones && c.diff > 0 && !v.active))
+        continue;
+      if (c.anchor_diff >= keys.size())
+        keys.resize(std::size_t(c.anchor_diff) + 1);
+      if (!keys[c.anchor_diff]) {
+        output.attachments.push_back(c.anchor_diff);
+        keys[c.anchor_diff] = Word(output.attachments.size());
+      }
+    }
+  }
   const auto omissions = all_masked || !masked.empty();
   WordsWriter<true> writer(output.bytes);
-  writer.delta_anchors = chain || (tuple && fused);
+  writer.delta_anchors = chain || (tuple && tombstones);
   std::vector<std::uint8_t> compacted;
   WordsWriter<true> packed(compacted);
   packed.delta_anchors = true;
@@ -155,10 +181,10 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   const auto local_author = !frontier.knows(author);
   const auto header = [&](WordsWriter<true> &writer, bool alternate) {
     writer.byte(std::uint8_t(
-        (alternate    ? 6
-         : fused      ? 4
-         : !omissions ? 3
-                      : 5) |
+        (alternate || selective ? 6
+         : fused                ? 4
+         : !omissions           ? 3
+                                : 5) |
         (tuple ? 128 : 0) |
         ((tuple && tuple->capacity != UINT32_MAX) || chain || (all_masked && !fused && !alternate)
              ? 64
@@ -168,7 +194,9 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
          : mode == 4         ? 16
                              : 0)));
     if (tuple)
-      writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
+      writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity
+                  : mode == 3                   ? Word(output.attachments.size())
+                                                : frame_count);
     writer.uint(frontier.size() + Word(local_author));
     // Preserve Author membership even after all of its removal claims are compacted.
     frontier.for_each([&](Word author, const auto &sessions, Word author_key) {
@@ -196,16 +224,15 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   if (linked)
     header(packed, true);
   const auto bitmap = output.bytes.size();
-  if (!masked.empty() && !all_masked)
+  if (selective)
+    output.bytes.resize(bitmap + (std::size_t(stored) + 7) / 8);
+  else if (!masked.empty() && !all_masked)
     output.bytes.resize(bitmap + (std::size_t(containment.size()) + 7) / 8);
   const auto paired_bitmap = compacted.size();
   if (linked)
     compacted.resize(paired_bitmap + (std::size_t(stored) + 7) / 8);
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
-    std::vector<Word> keys;
-    if (mode == 3)
-      keys.resize(frame_count);
     for (Index index = 0; index < tuple->versions.size(); ++index) {
       const auto &insertion = tuple->versions[index];
       auto c = insertion.coordinates;
@@ -215,14 +242,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       if (tombstones && c.diff > 0 && !insertion.active)
         continue;
       if (mode == 3) {
-        const auto key = c.anchor_diff;
-        if (key >= keys.size())
-          keys.resize(std::size_t(key) + 1);
-        if (!keys[key]) {
-          output.attachments.push_back(key);
-          keys[key] = Word(output.attachments.size());
-        }
-        c.anchor_diff = keys[key] - 1;
+        c.anchor_diff = keys[c.anchor_diff] - 1;
       }
       if (c.diff > 0) {
         if (output.footage.empty())
@@ -231,6 +251,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         if (attachments_enabled)
           output.attachments.push_back(insertion.content);
       }
+      if (selective && c.diff < 0 && containment.get(c.anchor_session, c.anchor_start))
+        output.bytes[bitmap + writer.count / 8] |= std::uint8_t(1u << (writer.count % 8));
       writer.append(c);
     }
   }
@@ -497,14 +519,19 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   // Whole-target queries share one unmapped row; partial-row indices stay unchanged.
   if (!whole.empty())
     deletions.emplace_back();
-  bool register_tombstones = false;
+  Word register_tombstones = 0;
   if (tuple && frontier.session_count())
     for (const auto &version : tuple->versions)
       if (version.coordinates.diff > 0 && !version.active &&
           !removed.get(version.coordinates.session, version.coordinates.start)) {
-        register_tombstones = true;
-        break;
-      }
+        register_tombstones |= 1;
+      } else if (version.coordinates.diff < 0 &&
+                 !containment.get(version.coordinates.anchor_session,
+                                  version.coordinates.anchor_start) &&
+                 !removed.get(version.coordinates.anchor_session, version.coordinates.anchor_start))
+        register_tombstones |= 2;
+  if (!(register_tombstones & 1))
+    register_tombstones = 0;
   sequence_into(output, compactable, removed, deletions, survivor, whole, masked, all_masked,
                 register_tombstones);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.

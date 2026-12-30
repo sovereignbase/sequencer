@@ -15,6 +15,98 @@ import {
 } from '../../../../.shared/sequence.ts'
 
 describe('acknowledgement-free compaction', () => {
+  it.each(['tuple', 'map'] as const)(
+    'retains a pending %s removal without inventing its positive target',
+    (mode) => {
+      const peers = registers(mode, ['a', 'b', 'c', 'd'])
+      const offline = new Projection({
+        mode,
+        authorID: 3,
+        trustedSequence: peers.left.sequence(),
+      })
+      peers.left.merge(offline.sequence())
+      peers.right.merge(offline.sequence())
+      offline.destroy()
+      let restored: Register | undefined
+      try {
+        const key = mode === 'tuple' ? 7 : 'unseen'
+        const future = capture(peers.right, () =>
+          peers.right.insert({
+            value: mode === 'tuple' ? ['hidden'] : 'hidden',
+            at: key,
+          })
+        )
+        const pending = capture(peers.right, () =>
+          peers.right.remove({
+            start: key,
+            end: mode === 'tuple' ? 8 : undefined,
+          })
+        )
+        peers.left.apply(pending)
+        peers.left.remove({
+          start: mode === 'tuple' ? 0 : 'key:0',
+          end: mode === 'tuple' ? 1 : undefined,
+        })
+        const snapshot = peers.left.sequence()
+        restored = new Projection({
+          mode,
+          authorID: 1,
+          trustedSequence: snapshot,
+        })
+        expect(restored.length).toBe(mode === 'tuple' ? 4 : 3)
+        expect(
+          mode === 'map'
+            ? new Map(
+                restored.footage({ withAttachments: true }) as [
+                  string,
+                  string,
+                ][]
+              )
+            : restored.footage()
+        ).toEqual(
+          mode === 'map'
+            ? new Map([
+                ['key:1', 'b'],
+                ['key:2', 'c'],
+                ['key:3', 'd'],
+              ])
+            : [undefined, 'b', 'c', 'd']
+        )
+        restored.apply(future)
+        expect(
+          mode === 'map'
+            ? new Map(
+                restored.footage({ withAttachments: true }) as [
+                  string,
+                  string,
+                ][]
+              )
+            : restored.footage()
+        ).toEqual(
+          mode === 'map'
+            ? new Map([
+                ['key:1', 'b'],
+                ['key:2', 'c'],
+                ['key:3', 'd'],
+              ])
+            : [
+                undefined,
+                'b',
+                'c',
+                'd',
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+              ]
+        )
+      } finally {
+        restored?.destroy()
+        peers.left.destroy()
+        peers.right.destroy()
+      }
+    }
+  )
   describe.each(['list', 'text'] as const)('%s sequence tombstones', (mode) => {
     it.each([false, true])(
       'omits a deleted chain with tail anchors %s',

@@ -1,79 +1,79 @@
 # Words benchmarks
 
-2026-12-30T01:33:50.097Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52654515975)
+2026-12-30T02:01:47.152Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
 
 3 runs, 6,000 edits. Median results; string Footage in both modes.
 
 | Workload | Words | Snapshot KiB | Snapshot gzip KiB | Mean update B | Encode ops/s | Load ops/s | Receive batches/s |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| append | unpacked | 5.90 | 3.61 | 22.88 | 65,630 | 339,907 | 512 |
-| append | packed | 5.90 | 3.61 | 13.98 | 67,596 | 431,892 | 574 |
-| prepend | unpacked | 40.07 | 18.06 | 22.94 | 4,258 | 1,531 | 415 |
-| prepend | packed | 5.90 | 3.62 | 13.99 | 64,938 | 2,747 | 454 |
-| random | unpacked | 138.05 | 57.31 | 39.88 | 976 | 392 | 147 |
-| random | packed | 49.58 | 35.37 | 23.45 | 37,747 | 882 | 190 |
-| concurrent | unpacked | 92.24 | 42.77 | 32.34 | 1,377 | 452 | 185 |
-| concurrent | packed | 38.94 | 28.17 | 20.71 | 40,360 | 967 | 226 |
+| append | unpacked | 5.90 | 3.61 | 22.88 | 50,621 | 227,848 | 357 |
+| append | packed | 5.90 | 3.61 | 13.98 | 53,757 | 277,484 | 397 |
+| prepend | unpacked | 40.07 | 18.07 | 22.94 | 2,665 | 974 | 296 |
+| prepend | packed | 5.90 | 3.61 | 13.99 | 40,733 | 2,015 | 293 |
+| random | unpacked | 138.05 | 57.31 | 39.88 | 676 | 298 | 108 |
+| random | packed | 49.58 | 35.37 | 23.45 | 30,238 | 605 | 140 |
+| concurrent | unpacked | 92.24 | 42.74 | 32.34 | 965 | 373 | 138 |
+| concurrent | packed | 38.94 | 28.16 | 20.71 | 32,353 | 667 | 149 |
 
 ## API and transport latency
 
 | Workload | Words | Operation | Median ns | IQR ns |
 | --- | --- | --- | ---: | ---: |
-| append | numeric | sequence | 210.53 | 76.65 |
-| append | numeric | encode | 15236.92 | 1147.57 |
-| append | numeric | decode | 1671.92 | 113.40 |
-| append | numeric | create | 1304.98 | 87.46 |
-| append | numeric | load | 2941.98 | 202.93 |
-| append | numeric | apply | 1099449.09 | 90539.21 |
-| append | numeric | receive | 1952721.35 | 149517.51 |
-| append | binary | sequence | 261.63 | 31.16 |
-| append | binary | encode | 14793.86 | 1084.69 |
-| append | binary | decode | 894.65 | 7.31 |
-| append | binary | create | 1078.58 | 108.94 |
-| append | binary | load | 2315.39 | 114.72 |
-| append | binary | apply | 982513.75 | 52341.58 |
-| append | binary | receive | 1742078.28 | 74774.57 |
-| prepend | numeric | sequence | 221303.51 | 13589.06 |
-| prepend | numeric | encode | 234870.33 | 6883.06 |
-| prepend | numeric | decode | 88498.62 | 4661.56 |
-| prepend | numeric | create | 513229.05 | 86626.39 |
-| prepend | numeric | load | 653378.25 | 18670.41 |
-| prepend | numeric | apply | 1445118.26 | 172400.96 |
-| prepend | numeric | receive | 2409122.90 | 138048.52 |
-| prepend | binary | sequence | 179632.18 | 930.65 |
-| prepend | binary | encode | 15399.35 | 280.42 |
-| prepend | binary | decode | 955.31 | 246.90 |
-| prepend | binary | create | 351674.08 | 1945.55 |
-| prepend | binary | load | 364045.79 | 4291.30 |
-| prepend | binary | apply | 1464361.94 | 106218.34 |
-| prepend | binary | receive | 2204690.48 | 74135.20 |
-| random | numeric | sequence | 616650.95 | 9114.92 |
-| random | numeric | encode | 1024460.61 | 56014.45 |
-| random | numeric | decode | 690863.96 | 70560.48 |
-| random | numeric | create | 1697061.93 | 338206.95 |
-| random | numeric | load | 2549499.75 | 151788.04 |
-| random | numeric | apply | 4645229.18 | 60105.14 |
-| random | numeric | receive | 6789252.50 | 232578.19 |
-| random | binary | sequence | 478708.78 | 4746.73 |
-| random | binary | encode | 26492.38 | 994.23 |
-| random | binary | decode | 1122.82 | 157.38 |
-| random | binary | create | 1150833.39 | 25680.13 |
-| random | binary | load | 1133579.69 | 15885.56 |
-| random | binary | apply | 3994247.00 | 64387.85 |
-| random | binary | receive | 5257148.20 | 101712.65 |
-| concurrent | numeric | sequence | 486809.95 | 3943.31 |
-| concurrent | numeric | encode | 726015.09 | 28339.04 |
-| concurrent | numeric | decode | 473666.13 | 5749.62 |
-| concurrent | numeric | create | 1405422.69 | 195583.34 |
-| concurrent | numeric | load | 2211424.83 | 75438.59 |
-| concurrent | numeric | apply | 3611593.00 | 19284.04 |
-| concurrent | numeric | receive | 5407111.30 | 149672.22 |
-| concurrent | binary | sequence | 398396.17 | 3864.87 |
-| concurrent | binary | encode | 24777.10 | 677.18 |
-| concurrent | binary | decode | 884.05 | 208.70 |
-| concurrent | binary | create | 1012170.90 | 6662.93 |
-| concurrent | binary | load | 1034646.06 | 16056.48 |
-| concurrent | binary | apply | 3197560.75 | 26505.00 |
-| concurrent | binary | receive | 4416296.42 | 39389.38 |
+| append | numeric | sequence | 393.28 | 198.96 |
+| append | numeric | encode | 19754.47 | 4153.63 |
+| append | numeric | decode | 2235.25 | 77.78 |
+| append | numeric | create | 2090.62 | 285.18 |
+| append | numeric | load | 4388.88 | 773.03 |
+| append | numeric | apply | 1262788.07 | 42986.78 |
+| append | numeric | receive | 2804223.61 | 168476.94 |
+| append | binary | sequence | 636.84 | 122.09 |
+| append | binary | encode | 18602.08 | 3355.46 |
+| append | binary | decode | 1401.16 | 123.35 |
+| append | binary | create | 1614.31 | 83.91 |
+| append | binary | load | 3603.81 | 352.73 |
+| append | binary | apply | 1292291.18 | 88557.34 |
+| append | binary | receive | 2520163.80 | 203763.71 |
+| prepend | numeric | sequence | 341209.14 | 27739.63 |
+| prepend | numeric | encode | 375276.04 | 43262.91 |
+| prepend | numeric | decode | 144574.99 | 8901.78 |
+| prepend | numeric | create | 781508.16 | 141622.80 |
+| prepend | numeric | load | 1026513.29 | 57267.66 |
+| prepend | numeric | apply | 2012739.52 | 133729.76 |
+| prepend | numeric | receive | 3376499.67 | 222577.89 |
+| prepend | binary | sequence | 286870.05 | 3632.95 |
+| prepend | binary | encode | 24549.97 | 582.76 |
+| prepend | binary | decode | 1977.73 | 213.23 |
+| prepend | binary | create | 475629.53 | 2837.49 |
+| prepend | binary | load | 496203.19 | 2234.05 |
+| prepend | binary | apply | 1982181.62 | 80583.28 |
+| prepend | binary | receive | 3411239.93 | 359738.89 |
+| random | numeric | sequence | 901732.96 | 3374.30 |
+| random | numeric | encode | 1480104.15 | 16758.82 |
+| random | numeric | decode | 988223.41 | 8576.62 |
+| random | numeric | create | 2511473.40 | 609897.56 |
+| random | numeric | load | 3357408.73 | 389673.29 |
+| random | numeric | apply | 6125932.22 | 685981.08 |
+| random | numeric | receive | 9297315.33 | 433402.88 |
+| random | binary | sequence | 752536.75 | 14379.56 |
+| random | binary | encode | 33070.92 | 1879.01 |
+| random | binary | decode | 2203.76 | 465.48 |
+| random | binary | create | 1655052.19 | 86472.76 |
+| random | binary | load | 1653752.97 | 176936.90 |
+| random | binary | apply | 5048735.70 | 73203.82 |
+| random | binary | receive | 7146656.86 | 371378.74 |
+| concurrent | numeric | sequence | 741042.65 | 8869.33 |
+| concurrent | numeric | encode | 1036684.20 | 140669.76 |
+| concurrent | numeric | decode | 727309.94 | 43519.78 |
+| concurrent | numeric | create | 2141565.83 | 377073.08 |
+| concurrent | numeric | load | 2680465.89 | 393889.94 |
+| concurrent | numeric | apply | 4624608.73 | 120236.01 |
+| concurrent | numeric | receive | 7259125.86 | 49217.93 |
+| concurrent | binary | sequence | 630655.40 | 2741.34 |
+| concurrent | binary | encode | 30909.43 | 1109.27 |
+| concurrent | binary | decode | 2333.48 | 471.94 |
+| concurrent | binary | create | 1434064.94 | 24670.14 |
+| concurrent | binary | load | 1498142.79 | 28929.70 |
+| concurrent | binary | apply | 4234420.25 | 65809.19 |
+| concurrent | binary | receive | 6695767.25 | 161762.06 |
 
-Measured on Node 24.24.0, V8 13.6.233.17-node.66, linux x64, Intel(R) Xeon(R) 6975P-C. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.
+Measured on Node 24.24.0, V8 13.6.233.17-node.66, linux x64, AMD EPYC 7763 64-Core Processor. Random and concurrent workloads mix insertion, removal and replacement. Concurrent authors edit independent views. Sizes use MessagePack; updates are encoded individually. Load includes decoding and construction. Receive includes decoding and applying one complete edit batch. Preparation, checks, destruction and explicit JS process garbage collection are outside timings.

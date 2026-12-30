@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-30T00:51:17.787Z",
-  "run": "https://github.com/sovereignbase/sequencer/actions/runs/52648070772",
+  "generatedAt": "2026-12-30T01:34:14.486Z",
+  "run": "https://github.com/sovereignbase/sequencer/actions/runs/52654515975",
   "runs": 3,
-  "environment": "Node 24.24.0, V8 13.6.233.17-node.66, linux x64, AMD EPYC 9V74 80-Core Processor",
+  "environment": "Node 24.24.0, V8 13.6.233.17-node.66, linux x64, Intel(R) Xeon(R) 6975P-C",
   "samples": [
     {
       "run": 1,
@@ -10,7 +10,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.237398999999982
+      "milliseconds": 3.808714000001288
     },
     {
       "run": 1,
@@ -18,7 +18,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 12.728488999998206
+      "milliseconds": 9.091752000001492
     },
     {
       "run": 1,
@@ -26,7 +26,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 5.657099000004848
+      "milliseconds": 4.524138999998684
     },
     {
       "run": 1,
@@ -34,7 +34,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 5.70889199999732
+      "milliseconds": 5.378392999998994
     },
     {
       "run": 1,
@@ -42,7 +42,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 3.7972519999953533
+      "milliseconds": 3.1872799999998165
     },
     {
       "run": 1,
@@ -50,7 +50,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.12425799999761
+      "milliseconds": 3.9979229999976837
     },
     {
       "run": 1,
@@ -58,7 +58,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 2.5067799999990825
+      "milliseconds": 2.928597999997237
     },
     {
       "run": 1,
@@ -66,7 +66,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.4246410000027936
+      "milliseconds": 0.8356759999986707
     },
     {
       "run": 1,
@@ -74,7 +74,7 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 1.372635000001651
+      "milliseconds": 1.2066080000008697
     },
     {
       "run": 1,
@@ -82,7 +82,7 @@
       "mode": "disabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 1.98062699999781
+      "milliseconds": 3.060639000002652
     },
     {
       "run": 1,
@@ -90,7 +90,7 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 1.2026860000011652
+      "milliseconds": 1.5800159999995458
     },
     {
       "run": 1,
@@ -98,15 +98,15 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 8.355237999999531
+      "milliseconds": 5.365223999999557
     },
     {
       "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 6644,
-      "milliseconds": 15.001877000002196
+      "calls": 8192,
+      "milliseconds": 11.749817999998982
     },
     {
       "run": 1,
@@ -114,7 +114,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.888450999993893
+      "milliseconds": 5.9152439999990065
     },
     {
       "run": 1,
@@ -122,7 +122,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 13.526566999998863
+      "milliseconds": 10.419943000003627
     },
     {
       "run": 1,
@@ -130,15 +130,15 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 5.609131999997089
+      "milliseconds": 5.55728799999406
     },
     {
       "run": 1,
       "size": 100,
       "mode": "enabled",
       "operation": "create",
-      "calls": 7445,
-      "milliseconds": 15.001648999997201
+      "calls": 8192,
+      "milliseconds": 11.872841000003064
     },
     {
       "run": 1,
@@ -146,7 +146,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 7.859708999995519
+      "milliseconds": 5.282938000002446
     },
     {
       "run": 1,
@@ -154,7 +154,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.791720000008695
+      "milliseconds": 1.972658999997293
     },
     {
       "run": 1,
@@ -162,7 +162,7 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.989526000004844
+      "milliseconds": 2.6787249999982805
     },
     {
       "run": 1,
@@ -170,7 +170,7 @@
       "mode": "enabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 3.505508999992685
+      "milliseconds": 4.721339000000967
     },
     {
       "run": 1,
@@ -178,7 +178,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 4.3110979999948995
+      "milliseconds": 2.247532999994064
     },
     {
       "run": 1,
@@ -186,7 +186,7 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.283042999999566
+      "milliseconds": 6.156549999997765
     },
     {
       "run": 1,
@@ -194,7 +194,7 @@
       "mode": "single.range",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.360450000001492
+      "milliseconds": 12.449838000001819
     },
     {
       "run": 1,
@@ -202,7 +202,7 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.266700000000128
+      "milliseconds": 7.294009000000074
     },
     {
       "run": 1,
@@ -210,7 +210,7 @@
       "mode": "single.range",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 14.51450500000351
+      "milliseconds": 9.243218000003935
     },
     {
       "run": 1,
@@ -218,15 +218,15 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 8.763056000003417
+      "milliseconds": 7.77271000000178
     },
     {
       "run": 1,
       "size": 100,
       "mode": "single.range",
       "operation": "create",
-      "calls": 7002,
-      "milliseconds": 15.000549000002138
+      "calls": 8192,
+      "milliseconds": 11.26953699999899
     },
     {
       "run": 1,
@@ -234,7 +234,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 9.25520700000061
+      "milliseconds": 6.76395300000172
     },
     {
       "run": 1,
@@ -242,7 +242,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.690603000001829
+      "milliseconds": 2.8554949999929704
     },
     {
       "run": 1,
@@ -250,7 +250,7 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.2483169999991333
+      "milliseconds": 1.518112000003157
     },
     {
       "run": 1,
@@ -258,7 +258,7 @@
       "mode": "single.range",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 3.5315500000033353
+      "milliseconds": 2.6195009999969443
     },
     {
       "run": 1,
@@ -266,7 +266,7 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 2.746971000003441
+      "milliseconds": 2.633869000007053
     },
     {
       "run": 1,
@@ -274,7 +274,7 @@
       "mode": "ranges",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.947124000012991
+      "milliseconds": 4.775741999996853
     },
     {
       "run": 1,
@@ -282,7 +282,7 @@
       "mode": "ranges",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 13.695440000006101
+      "milliseconds": 10.879453999984207
     },
     {
       "run": 1,
@@ -290,39 +290,39 @@
       "mode": "ranges",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.521118999997043
+      "milliseconds": 8.192332999998143
     },
     {
       "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 7258,
-      "milliseconds": 15.002175000002126
+      "calls": 8192,
+      "milliseconds": 10.506161000005932
     },
     {
       "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 7982,
-      "milliseconds": 15.00000999998474
+      "calls": 8192,
+      "milliseconds": 6.735155999981771
     },
     {
       "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "create",
-      "calls": 6029,
-      "milliseconds": 15.002645999999231
+      "calls": 8192,
+      "milliseconds": 13.248683000015717
     },
     {
       "run": 1,
       "size": 100,
       "mode": "ranges",
       "operation": "create.empty",
-      "calls": 7259,
-      "milliseconds": 19.682423000009976
+      "calls": 8192,
+      "milliseconds": 6.844800999992458
     },
     {
       "run": 1,
@@ -330,7 +330,7 @@
       "mode": "ranges",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 4.400210999993533
+      "milliseconds": 4.332871000002115
     },
     {
       "run": 1,
@@ -338,7 +338,7 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.426899000008234
+      "milliseconds": 2.313054000016564
     },
     {
       "run": 1,
@@ -346,7 +346,7 @@
       "mode": "ranges",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 4.4399780000380815
+      "milliseconds": 3.5636070000000473
     },
     {
       "run": 1,
@@ -354,7 +354,7 @@
       "mode": "ranges",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.247483999984979
+      "milliseconds": 3.4282009999974434
     },
     {
       "run": 1,
@@ -362,7 +362,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 5.925697999981367
+      "milliseconds": 3.818829000012556
     },
     {
       "run": 1,
@@ -370,7 +370,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 11.701824000012493
+      "milliseconds": 8.50540199998477
     },
     {
       "run": 1,
@@ -378,7 +378,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 6.070268999996642
+      "milliseconds": 4.656587999990506
     },
     {
       "run": 1,
@@ -386,7 +386,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 7.497254000009434
+      "milliseconds": 5.341010000009419
     },
     {
       "run": 1,
@@ -394,7 +394,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 3.942577999999685
+      "milliseconds": 2.9008870000084244
     },
     {
       "run": 1,
@@ -402,7 +402,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 7.596176000002288
+      "milliseconds": 4.563715000024786
     },
     {
       "run": 1,
@@ -410,7 +410,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.859843999996883
+      "milliseconds": 2.330025999990994
     },
     {
       "run": 1,
@@ -418,7 +418,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.3332019999811564
+      "milliseconds": 1.294363000008616
     },
     {
       "run": 1,
@@ -426,15 +426,15 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.2337940000033996
+      "milliseconds": 1.8004499999824475
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "disabled",
       "operation": "values.attached",
-      "calls": 2900,
-      "milliseconds": 15.001722999986214
+      "calls": 4223,
+      "milliseconds": 15.002460999985942
     },
     {
       "run": 1,
@@ -442,7 +442,7 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 2.3375369999826034
+      "milliseconds": 2.58079800000678
     },
     {
       "run": 1,
@@ -450,15 +450,15 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 5.632092999992892
+      "milliseconds": 4.20086300001185
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7971,
-      "milliseconds": 15.001649999987421
+      "calls": 8192,
+      "milliseconds": 11.010266000024785
     },
     {
       "run": 1,
@@ -466,7 +466,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 10.190302999989399
+      "milliseconds": 8.054848000013408
     },
     {
       "run": 1,
@@ -474,7 +474,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 10.332807999992383
+      "milliseconds": 8.068879000002653
     },
     {
       "run": 1,
@@ -482,7 +482,7 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 5.896302999971795
+      "milliseconds": 6.776216000036129
     },
     {
       "run": 1,
@@ -490,7 +490,7 @@
       "mode": "enabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 13.258112999984405
+      "milliseconds": 10.547080000022106
     },
     {
       "run": 1,
@@ -498,7 +498,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 9.994907999964653
+      "milliseconds": 7.2211939999938295
     },
     {
       "run": 1,
@@ -506,7 +506,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.003236999994897
+      "milliseconds": 1.8312609999811684
     },
     {
       "run": 1,
@@ -514,15 +514,15 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.617945999998028
+      "milliseconds": 2.186656000018047
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "enabled",
       "operation": "values.attached",
-      "calls": 2934,
-      "milliseconds": 15.003078999979152
+      "calls": 4105,
+      "milliseconds": 15.001265000023977
     },
     {
       "run": 1,
@@ -530,7 +530,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 6.2325669999995625
+      "milliseconds": 3.0284320000014304
     },
     {
       "run": 1,
@@ -538,7 +538,7 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.699987999999394
+      "milliseconds": 5.196142999987387
     },
     {
       "run": 1,
@@ -546,7 +546,7 @@
       "mode": "single.range",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.213113000027533
+      "milliseconds": 13.561772000023211
     },
     {
       "run": 1,
@@ -554,7 +554,7 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.314933999994537
+      "milliseconds": 9.016703999986476
     },
     {
       "run": 1,
@@ -562,7 +562,7 @@
       "mode": "single.range",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 10.30714399999215
+      "milliseconds": 7.226012000005994
     },
     {
       "run": 1,
@@ -570,7 +570,7 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 8.074032999987594
+      "milliseconds": 4.962418999986767
     },
     {
       "run": 1,
@@ -578,7 +578,7 @@
       "mode": "single.range",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 14.602844999999888
+      "milliseconds": 14.218710000007832
     },
     {
       "run": 1,
@@ -586,7 +586,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 10.53589500000453
+      "milliseconds": 7.271153000001959
     },
     {
       "run": 1,
@@ -594,7 +594,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.221854999997049
+      "milliseconds": 2.7970660000246426
     },
     {
       "run": 1,
@@ -602,15 +602,15 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.426194000002397
+      "milliseconds": 1.9032610000272143
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "single.range",
       "operation": "values.attached",
-      "calls": 2946,
-      "milliseconds": 15.003401000004942
+      "calls": 3874,
+      "milliseconds": 15.00193800000261
     },
     {
       "run": 1,
@@ -618,7 +618,7 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.64810400000124
+      "milliseconds": 3.8012350000094557
     },
     {
       "run": 1,
@@ -626,15 +626,15 @@
       "mode": "ranges",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 14.434237999971629
+      "milliseconds": 9.791175999995176
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "replace",
-      "calls": 6065,
-      "milliseconds": 15.000643000004857
+      "calls": 7658,
+      "milliseconds": 15.000482000017655
     },
     {
       "run": 1,
@@ -642,31 +642,31 @@
       "mode": "ranges",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 13.973304000002827
+      "milliseconds": 12.46529100003545
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 5568,
-      "milliseconds": 15.001428999977179
+      "calls": 8070,
+      "milliseconds": 15.000082000010025
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 1262,
-      "milliseconds": 15.002332000010938
+      "calls": 946,
+      "milliseconds": 15.001119999993534
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "create",
-      "calls": 1112,
-      "milliseconds": 15.003047000009246
+      "calls": 1473,
+      "milliseconds": 15.009420000023965
     },
     {
       "run": 1,
@@ -674,15 +674,15 @@
       "mode": "ranges",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 11.085085000011532
+      "milliseconds": 6.884969000004276
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "attachments",
-      "calls": 3697,
-      "milliseconds": 15.001071999977285
+      "calls": 3403,
+      "milliseconds": 15.000786999967204
     },
     {
       "run": 1,
@@ -690,23 +690,23 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.67202000002726
+      "milliseconds": 2.5298930000217297
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached",
-      "calls": 1124,
-      "milliseconds": 15.007246000012856
+      "calls": 1217,
+      "milliseconds": 15.006219999979294
     },
     {
       "run": 1,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached.text",
-      "calls": 1917,
-      "milliseconds": 15.003829000011137
+      "calls": 2648,
+      "milliseconds": 15.003078000034293
     },
     {
       "run": 2,
@@ -714,7 +714,7 @@
       "mode": "ranges",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.074237999958314
+      "milliseconds": 5.58161600000858
     },
     {
       "run": 2,
@@ -722,7 +722,7 @@
       "mode": "ranges",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 11.23799300002429
+      "milliseconds": 9.104038000041328
     },
     {
       "run": 2,
@@ -730,7 +730,7 @@
       "mode": "ranges",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 11.258599000032518
+      "milliseconds": 6.383106999993288
     },
     {
       "run": 2,
@@ -738,7 +738,7 @@
       "mode": "ranges",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 14.95726500001183
+      "milliseconds": 12.259241999978258
     },
     {
       "run": 2,
@@ -746,15 +746,15 @@
       "mode": "ranges",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 12.588494000038736
+      "milliseconds": 10.454454999999143
     },
     {
       "run": 2,
       "size": 100,
       "mode": "ranges",
       "operation": "create",
-      "calls": 5853,
-      "milliseconds": 15.000107999978354
+      "calls": 8192,
+      "milliseconds": 12.74112099998365
     },
     {
       "run": 2,
@@ -762,7 +762,7 @@
       "mode": "ranges",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 9.662884999957896
+      "milliseconds": 7.18927399999302
     },
     {
       "run": 2,
@@ -770,7 +770,7 @@
       "mode": "ranges",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 4.355387000017799
+      "milliseconds": 3.1848209999461687
     },
     {
       "run": 2,
@@ -778,7 +778,7 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.705564000022605
+      "milliseconds": 2.3903330000293863
     },
     {
       "run": 2,
@@ -786,7 +786,7 @@
       "mode": "ranges",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 6.567979999963427
+      "milliseconds": 6.567469999969035
     },
     {
       "run": 2,
@@ -794,7 +794,7 @@
       "mode": "ranges",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.4121710000117673
+      "milliseconds": 3.2442480000163414
     },
     {
       "run": 2,
@@ -802,15 +802,15 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 5.869082000006529
+      "milliseconds": 5.094921999982034
     },
     {
       "run": 2,
       "size": 100,
       "mode": "single.range",
       "operation": "replace",
-      "calls": 7973,
-      "milliseconds": 15.00021400001242
+      "calls": 8192,
+      "milliseconds": 11.16847400001916
     },
     {
       "run": 2,
@@ -818,15 +818,15 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 7.5265900000258625
+      "milliseconds": 6.781684999971731
     },
     {
       "run": 2,
       "size": 100,
       "mode": "single.range",
       "operation": "apply",
-      "calls": 6665,
-      "milliseconds": 15.001307999977143
+      "calls": 8192,
+      "milliseconds": 10.030438000026152
     },
     {
       "run": 2,
@@ -834,15 +834,15 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 7.882690000034927
+      "milliseconds": 7.765876000014032
     },
     {
       "run": 2,
       "size": 100,
       "mode": "single.range",
       "operation": "create",
-      "calls": 6203,
-      "milliseconds": 15.000133000024107
+      "calls": 8192,
+      "milliseconds": 12.500699999981407
     },
     {
       "run": 2,
@@ -850,7 +850,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 10.788983000064945
+      "milliseconds": 6.941623000023355
     },
     {
       "run": 2,
@@ -858,7 +858,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.7147219999869776
+      "milliseconds": 2.490926000001309
     },
     {
       "run": 2,
@@ -866,7 +866,7 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.611356000013984
+      "milliseconds": 2.1823520000061762
     },
     {
       "run": 2,
@@ -874,7 +874,7 @@
       "mode": "single.range",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 4.5681429999913234
+      "milliseconds": 3.2368970000488844
     },
     {
       "run": 2,
@@ -882,7 +882,7 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.724428999959855
+      "milliseconds": 3.7977220000029774
     },
     {
       "run": 2,
@@ -890,15 +890,15 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 7.0102730000207885
+      "milliseconds": 5.725471000017933
     },
     {
       "run": 2,
       "size": 100,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7496,
-      "milliseconds": 15.001259999934518
+      "calls": 8192,
+      "milliseconds": 10.363396999986435
     },
     {
       "run": 2,
@@ -906,7 +906,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 11.31019499996728
+      "milliseconds": 9.159792000030393
     },
     {
       "run": 2,
@@ -914,7 +914,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 12.122889999943254
+      "milliseconds": 12.420252000035362
     },
     {
       "run": 2,
@@ -922,15 +922,15 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 6.737465000076554
+      "milliseconds": 6.067675999932362
     },
     {
       "run": 2,
       "size": 100,
       "mode": "enabled",
       "operation": "create",
-      "calls": 7766,
-      "milliseconds": 15.07941800007302
+      "calls": 8192,
+      "milliseconds": 12.78003800004808
     },
     {
       "run": 2,
@@ -938,7 +938,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 8.713464000033127
+      "milliseconds": 7.403096999979425
     },
     {
       "run": 2,
@@ -946,7 +946,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.311667000001762
+      "milliseconds": 1.5677730000024894
     },
     {
       "run": 2,
@@ -954,7 +954,7 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.1847370000150477
+      "milliseconds": 1.6424329999717884
     },
     {
       "run": 2,
@@ -962,7 +962,7 @@
       "mode": "enabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 5.289344000051642
+      "milliseconds": 4.46961699998792
     },
     {
       "run": 2,
@@ -970,7 +970,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.56143300002077
+      "milliseconds": 3.025625999964177
     },
     {
       "run": 2,
@@ -978,7 +978,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 5.371270000030563
+      "milliseconds": 4.53459599999951
     },
     {
       "run": 2,
@@ -986,7 +986,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 13.572011000134808
+      "milliseconds": 8.358396000005996
     },
     {
       "run": 2,
@@ -994,7 +994,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 8.986463999983243
+      "milliseconds": 6.8710300000357165
     },
     {
       "run": 2,
@@ -1002,7 +1002,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 6.752850000091712
+      "milliseconds": 4.698882000041522
     },
     {
       "run": 2,
@@ -1010,7 +1010,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 4.930510999964099
+      "milliseconds": 3.436422000033417
     },
     {
       "run": 2,
@@ -1018,7 +1018,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 7.011397000020224
+      "milliseconds": 5.100251000020762
     },
     {
       "run": 2,
@@ -1026,7 +1026,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 2.9247570000370615
+      "milliseconds": 2.504247000028954
     },
     {
       "run": 2,
@@ -1034,7 +1034,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.4501799999688956
+      "milliseconds": 1.0865790000152629
     },
     {
       "run": 2,
@@ -1042,7 +1042,7 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.235007000115729
+      "milliseconds": 2.0928519999879427
     },
     {
       "run": 2,
@@ -1050,7 +1050,7 @@
       "mode": "disabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 6.298524000085308
+      "milliseconds": 4.421770999973887
     },
     {
       "run": 2,
@@ -1058,23 +1058,23 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.697993999954633
+      "milliseconds": 1.8733880000263525
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "insert",
-      "calls": 6974,
-      "milliseconds": 15.000558999925488
+      "calls": 8192,
+      "milliseconds": 10.809844000026715
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "replace",
-      "calls": 5783,
-      "milliseconds": 15.000950999852648
+      "calls": 6894,
+      "milliseconds": 15.001045999940288
     },
     {
       "run": 2,
@@ -1082,47 +1082,47 @@
       "mode": "ranges",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 14.219299999966097
+      "milliseconds": 11.932338000096934
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 5454,
-      "milliseconds": 15.000924000154555
+      "calls": 7324,
+      "milliseconds": 15.000442999997176
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 932,
-      "milliseconds": 15.000778000010541
+      "calls": 1050,
+      "milliseconds": 15.009421000009752
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "create",
-      "calls": 1105,
-      "milliseconds": 15.010824000035427
+      "calls": 1252,
+      "milliseconds": 15.003418000023885
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "create.empty",
-      "calls": 7634,
-      "milliseconds": 15.00069200008329
+      "calls": 8192,
+      "milliseconds": 8.233904000049733
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "attachments",
-      "calls": 3626,
-      "milliseconds": 15.353204000015467
+      "calls": 3897,
+      "milliseconds": 15.001004999914585
     },
     {
       "run": 2,
@@ -1130,23 +1130,23 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.1761729999780073
+      "milliseconds": 2.468168999908812
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached",
-      "calls": 910,
-      "milliseconds": 15.001535000032163
+      "calls": 984,
+      "milliseconds": 15.009289999981775
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached.text",
-      "calls": 1481,
-      "milliseconds": 15.005019999993237
+      "calls": 2029,
+      "milliseconds": 15.001273000034416
     },
     {
       "run": 2,
@@ -1154,15 +1154,15 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.39254699981575
+      "milliseconds": 5.832257999845751
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "single.range",
       "operation": "replace",
-      "calls": 7611,
-      "milliseconds": 15.002416000037556
+      "calls": 8192,
+      "milliseconds": 13.010257999992973
     },
     {
       "run": 2,
@@ -1170,7 +1170,7 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.940301000058753
+      "milliseconds": 8.568936999952712
     },
     {
       "run": 2,
@@ -1178,7 +1178,7 @@
       "mode": "single.range",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 11.499255000100675
+      "milliseconds": 9.163056000068536
     },
     {
       "run": 2,
@@ -1186,15 +1186,15 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 9.550993000015296
+      "milliseconds": 5.458886000080383
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "single.range",
       "operation": "create",
-      "calls": 6084,
-      "milliseconds": 15.00184899994747
+      "calls": 8192,
+      "milliseconds": 14.904613999880894
     },
     {
       "run": 2,
@@ -1202,7 +1202,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 10.094500000035623
+      "milliseconds": 8.323673000004419
     },
     {
       "run": 2,
@@ -1210,7 +1210,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.0414439999949536
+      "milliseconds": 2.7126810001882404
     },
     {
       "run": 2,
@@ -1218,15 +1218,15 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.0558810000002268
+      "milliseconds": 2.605102999941664
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "single.range",
       "operation": "values.attached",
-      "calls": 2499,
-      "milliseconds": 15.0029839999861
+      "calls": 3039,
+      "milliseconds": 15.000521999994817
     },
     {
       "run": 2,
@@ -1234,7 +1234,7 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.811738999997033
+      "milliseconds": 2.5780230000927986
     },
     {
       "run": 2,
@@ -1242,15 +1242,15 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.39983099991332
+      "milliseconds": 4.415737000112131
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7892,
-      "milliseconds": 15.001303000040934
+      "calls": 8192,
+      "milliseconds": 10.898434999997335
     },
     {
       "run": 2,
@@ -1258,7 +1258,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 10.42234200006169
+      "milliseconds": 7.36757599982775
     },
     {
       "run": 2,
@@ -1266,7 +1266,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 14.882761000073515
+      "milliseconds": 12.77055800006383
     },
     {
       "run": 2,
@@ -1274,15 +1274,15 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 7.466306999922381
+      "milliseconds": 5.9880230000253505
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "enabled",
       "operation": "create",
-      "calls": 7024,
-      "milliseconds": 15.00141899996379
+      "calls": 8192,
+      "milliseconds": 13.961504000002606
     },
     {
       "run": 2,
@@ -1290,7 +1290,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 11.582587999977477
+      "milliseconds": 7.796495999906256
     },
     {
       "run": 2,
@@ -1298,7 +1298,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.4649509999562724
+      "milliseconds": 1.78683699987414
     },
     {
       "run": 2,
@@ -1306,15 +1306,15 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.0737090000293392
+      "milliseconds": 2.4882709999474173
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "enabled",
       "operation": "values.attached",
-      "calls": 2833,
-      "milliseconds": 15.002574000040113
+      "calls": 2374,
+      "milliseconds": 15.005211999989115
     },
     {
       "run": 2,
@@ -1322,7 +1322,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.917180000076769
+      "milliseconds": 2.982475000042541
     },
     {
       "run": 2,
@@ -1330,7 +1330,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 4.771451999940837
+      "milliseconds": 4.0493689999366325
     },
     {
       "run": 2,
@@ -1338,7 +1338,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 12.408906999933606
+      "milliseconds": 12.408929999977772
     },
     {
       "run": 2,
@@ -1346,7 +1346,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.093274999959249
+      "milliseconds": 5.276653000133592
     },
     {
       "run": 2,
@@ -1354,7 +1354,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 8.256040999907782
+      "milliseconds": 5.711690999991333
     },
     {
       "run": 2,
@@ -1362,7 +1362,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 5.7605279999406775
+      "milliseconds": 3.369563999996899
     },
     {
       "run": 2,
@@ -1370,7 +1370,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.68446700010827
+      "milliseconds": 5.17224899998655
     },
     {
       "run": 2,
@@ -1378,7 +1378,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.091728000103103
+      "milliseconds": 2.8363919999665086
     },
     {
       "run": 2,
@@ -1386,7 +1386,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 0.9104829999887443
+      "milliseconds": 1.2010000000336731
     },
     {
       "run": 2,
@@ -1394,15 +1394,15 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.115509999988717
+      "milliseconds": 1.5892619999413
     },
     {
       "run": 2,
       "size": 6000,
       "mode": "disabled",
       "operation": "values.attached",
-      "calls": 2730,
-      "milliseconds": 15.004184999965219
+      "calls": 2824,
+      "milliseconds": 15.000330000006215
     },
     {
       "run": 2,
@@ -1410,7 +1410,7 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 2.9736999999968248
+      "milliseconds": 2.3436670001465245
     },
     {
       "run": 3,
@@ -1418,7 +1418,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 5.345730999881198
+      "milliseconds": 3.5832590000554774
     },
     {
       "run": 3,
@@ -1426,7 +1426,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 11.629905000085273
+      "milliseconds": 9.178171000103248
     },
     {
       "run": 3,
@@ -1434,7 +1434,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 7.265392000072097
+      "milliseconds": 5.500689999951646
     },
     {
       "run": 3,
@@ -1442,7 +1442,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 5.266039999987697
+      "milliseconds": 6.990994000045248
     },
     {
       "run": 3,
@@ -1450,7 +1450,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 4.245126999909189
+      "milliseconds": 2.9245990000054007
     },
     {
       "run": 3,
@@ -1458,7 +1458,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 6.681683000046178
+      "milliseconds": 6.473165999885168
     },
     {
       "run": 3,
@@ -1466,7 +1466,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.060092999972767
+      "milliseconds": 2.7931240000907565
     },
     {
       "run": 3,
@@ -1474,7 +1474,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.3560800000850577
+      "milliseconds": 1.180318999931842
     },
     {
       "run": 3,
@@ -1482,7 +1482,7 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.0213660000554228
+      "milliseconds": 2.0841089999994438
     },
     {
       "run": 3,
@@ -1490,7 +1490,7 @@
       "mode": "disabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 3.8301220000848843
+      "milliseconds": 3.216074000038134
     },
     {
       "run": 3,
@@ -1498,7 +1498,7 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.2206310000165104
+      "milliseconds": 1.912594000044919
     },
     {
       "run": 3,
@@ -1506,7 +1506,7 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.546563999962018
+      "milliseconds": 5.391783000008218
     },
     {
       "run": 3,
@@ -1514,7 +1514,7 @@
       "mode": "enabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.054548999878534
+      "milliseconds": 11.993420999977388
     },
     {
       "run": 3,
@@ -1522,7 +1522,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.681087000064508
+      "milliseconds": 8.346319999916886
     },
     {
       "run": 3,
@@ -1530,7 +1530,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 11.54016100004992
+      "milliseconds": 8.60231600001498
     },
     {
       "run": 3,
@@ -1538,15 +1538,15 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 8.134645999894929
+      "milliseconds": 6.201544999970793
     },
     {
       "run": 3,
       "size": 100,
       "mode": "enabled",
       "operation": "create",
-      "calls": 5922,
-      "milliseconds": 15.001109000000724
+      "calls": 8192,
+      "milliseconds": 12.724887999889688
     },
     {
       "run": 3,
@@ -1554,7 +1554,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 10.246094000131052
+      "milliseconds": 8.99187800004438
     },
     {
       "run": 3,
@@ -1562,7 +1562,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.3364879999462573
+      "milliseconds": 1.9608229999357718
     },
     {
       "run": 3,
@@ -1570,7 +1570,7 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.290843000042514
+      "milliseconds": 1.987601999875551
     },
     {
       "run": 3,
@@ -1578,7 +1578,7 @@
       "mode": "enabled",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 3.27367199998298
+      "milliseconds": 3.000800999974672
     },
     {
       "run": 3,
@@ -1586,7 +1586,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 4.235988000024008
+      "milliseconds": 2.8737380000202393
     },
     {
       "run": 3,
@@ -1594,7 +1594,7 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 6.506519999988086
+      "milliseconds": 4.946493000012197
     },
     {
       "run": 3,
@@ -1602,7 +1602,7 @@
       "mode": "single.range",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.52422699998533
+      "milliseconds": 12.298219000018435
     },
     {
       "run": 3,
@@ -1610,7 +1610,7 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 10.071302999709587
+      "milliseconds": 7.292531000050076
     },
     {
       "run": 3,
@@ -1618,7 +1618,7 @@
       "mode": "single.range",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 13.576681999791617
+      "milliseconds": 8.21730500004196
     },
     {
       "run": 3,
@@ -1626,15 +1626,15 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 7.478831000036735
+      "milliseconds": 5.029994999955306
     },
     {
       "run": 3,
       "size": 100,
       "mode": "single.range",
       "operation": "create",
-      "calls": 4967,
-      "milliseconds": 15.000050000053307
+      "calls": 8192,
+      "milliseconds": 13.418725000003178
     },
     {
       "run": 3,
@@ -1642,7 +1642,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 10.483534999977564
+      "milliseconds": 8.681200000008175
     },
     {
       "run": 3,
@@ -1650,7 +1650,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.4671870001475327
+      "milliseconds": 2.613024999947811
     },
     {
       "run": 3,
@@ -1658,7 +1658,7 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.5081060002303275
+      "milliseconds": 1.7937060000313068
     },
     {
       "run": 3,
@@ -1666,7 +1666,7 @@
       "mode": "single.range",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 6.665403999824775
+      "milliseconds": 3.8076610000443907
     },
     {
       "run": 3,
@@ -1674,7 +1674,7 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 2.57389599995804
+      "milliseconds": 3.130561000039961
     },
     {
       "run": 3,
@@ -1682,7 +1682,7 @@
       "mode": "ranges",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 7.329942999902414
+      "milliseconds": 6.324141000141026
     },
     {
       "run": 3,
@@ -1690,7 +1690,7 @@
       "mode": "ranges",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 13.016572999757045
+      "milliseconds": 12.484669000001304
     },
     {
       "run": 3,
@@ -1698,15 +1698,15 @@
       "mode": "ranges",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 10.160635999927763
+      "milliseconds": 8.889998000122432
     },
     {
       "run": 3,
       "size": 100,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 6905,
-      "milliseconds": 15.000484999964101
+      "calls": 8192,
+      "milliseconds": 10.84207700008119
     },
     {
       "run": 3,
@@ -1714,15 +1714,15 @@
       "mode": "ranges",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 10.981486000117002
+      "milliseconds": 10.454350000116392
     },
     {
       "run": 3,
       "size": 100,
       "mode": "ranges",
       "operation": "create",
-      "calls": 5921,
-      "milliseconds": 15.000446999918495
+      "calls": 6579,
+      "milliseconds": 15.001178999966214
     },
     {
       "run": 3,
@@ -1730,7 +1730,7 @@
       "mode": "ranges",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 11.083596000167745
+      "milliseconds": 9.924244000078033
     },
     {
       "run": 3,
@@ -1738,7 +1738,7 @@
       "mode": "ranges",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.7418789999137516
+      "milliseconds": 2.961680999771488
     },
     {
       "run": 3,
@@ -1746,7 +1746,7 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.878042999891477
+      "milliseconds": 1.6032039997262473
     },
     {
       "run": 3,
@@ -1754,7 +1754,7 @@
       "mode": "ranges",
       "operation": "values.attached",
       "calls": 8192,
-      "milliseconds": 7.163283999867417
+      "milliseconds": 6.981049000198254
     },
     {
       "run": 3,
@@ -1762,7 +1762,7 @@
       "mode": "ranges",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 6.426892999985284
+      "milliseconds": 9.47779300014372
     },
     {
       "run": 3,
@@ -1770,7 +1770,7 @@
       "mode": "disabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 8.074496000172076
+      "milliseconds": 4.911079999859794
     },
     {
       "run": 3,
@@ -1778,7 +1778,7 @@
       "mode": "disabled",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 11.130638999922667
+      "milliseconds": 11.312164000071789
     },
     {
       "run": 3,
@@ -1786,7 +1786,7 @@
       "mode": "disabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 7.175483999959397
+      "milliseconds": 7.027510000079928
     },
     {
       "run": 3,
@@ -1794,7 +1794,7 @@
       "mode": "disabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 12.410316999845236
+      "milliseconds": 5.576411000081862
     },
     {
       "run": 3,
@@ -1802,7 +1802,7 @@
       "mode": "disabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 5.085573000007571
+      "milliseconds": 3.61844299999575
     },
     {
       "run": 3,
@@ -1810,7 +1810,7 @@
       "mode": "disabled",
       "operation": "create",
       "calls": 8192,
-      "milliseconds": 8.23481500031994
+      "milliseconds": 5.362540000027366
     },
     {
       "run": 3,
@@ -1818,7 +1818,7 @@
       "mode": "disabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 3.7734579999196285
+      "milliseconds": 2.7937180000226363
     },
     {
       "run": 3,
@@ -1826,7 +1826,7 @@
       "mode": "disabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 1.7523180001480796
+      "milliseconds": 1.1744149998339708
     },
     {
       "run": 3,
@@ -1834,15 +1834,15 @@
       "mode": "disabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.852212000190775
+      "milliseconds": 1.625181999814231
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "disabled",
       "operation": "values.attached",
-      "calls": 2520,
-      "milliseconds": 15.001184999975521
+      "calls": 2701,
+      "milliseconds": 15.002288000148837
     },
     {
       "run": 3,
@@ -1850,7 +1850,7 @@
       "mode": "disabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 3.0705540002491034
+      "milliseconds": 3.124239000149828
     },
     {
       "run": 3,
@@ -1858,15 +1858,15 @@
       "mode": "enabled",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 7.0949980001023505
+      "milliseconds": 5.0731720001895155
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "enabled",
       "operation": "replace",
-      "calls": 7859,
-      "milliseconds": 15.00111900007687
+      "calls": 8192,
+      "milliseconds": 12.343550999976287
     },
     {
       "run": 3,
@@ -1874,7 +1874,7 @@
       "mode": "enabled",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 11.142028999969625
+      "milliseconds": 8.805919999911566
     },
     {
       "run": 3,
@@ -1882,7 +1882,7 @@
       "mode": "enabled",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 7.8669199998767
+      "milliseconds": 9.289101999635022
     },
     {
       "run": 3,
@@ -1890,15 +1890,15 @@
       "mode": "enabled",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 7.354948000109289
+      "milliseconds": 4.693123000150081
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "enabled",
       "operation": "create",
-      "calls": 6578,
-      "milliseconds": 15.000109999804408
+      "calls": 7920,
+      "milliseconds": 15.000728000024537
     },
     {
       "run": 3,
@@ -1906,7 +1906,7 @@
       "mode": "enabled",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 11.468992999944021
+      "milliseconds": 10.544063000041206
     },
     {
       "run": 3,
@@ -1914,7 +1914,7 @@
       "mode": "enabled",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 2.259841000111919
+      "milliseconds": 1.958574999778648
     },
     {
       "run": 3,
@@ -1922,15 +1922,15 @@
       "mode": "enabled",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 3.1749259998832713
+      "milliseconds": 1.47276999994574
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "enabled",
       "operation": "values.attached",
-      "calls": 2378,
-      "milliseconds": 15.00083199996152
+      "calls": 1520,
+      "milliseconds": 15.00061500013544
     },
     {
       "run": 3,
@@ -1938,7 +1938,7 @@
       "mode": "enabled",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 6.716070000009495
+      "milliseconds": 2.8050700000785582
     },
     {
       "run": 3,
@@ -1946,7 +1946,7 @@
       "mode": "single.range",
       "operation": "insert",
       "calls": 8192,
-      "milliseconds": 7.744292000010319
+      "milliseconds": 6.968499000038719
     },
     {
       "run": 3,
@@ -1954,7 +1954,7 @@
       "mode": "single.range",
       "operation": "replace",
       "calls": 8192,
-      "milliseconds": 14.572951000063767
+      "milliseconds": 12.970242999821494
     },
     {
       "run": 3,
@@ -1962,7 +1962,7 @@
       "mode": "single.range",
       "operation": "remove",
       "calls": 8192,
-      "milliseconds": 9.876971999834495
+      "milliseconds": 8.610235000101966
     },
     {
       "run": 3,
@@ -1970,7 +1970,7 @@
       "mode": "single.range",
       "operation": "apply",
       "calls": 8192,
-      "milliseconds": 12.594297999974515
+      "milliseconds": 9.219723000165686
     },
     {
       "run": 3,
@@ -1978,15 +1978,15 @@
       "mode": "single.range",
       "operation": "sequence",
       "calls": 8192,
-      "milliseconds": 9.361736000002566
+      "milliseconds": 7.6438380000290636
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "single.range",
       "operation": "create",
-      "calls": 5596,
-      "milliseconds": 15.00080099979823
+      "calls": 8100,
+      "milliseconds": 15.000060000136727
     },
     {
       "run": 3,
@@ -1994,7 +1994,7 @@
       "mode": "single.range",
       "operation": "create.empty",
       "calls": 8192,
-      "milliseconds": 9.549607999906584
+      "milliseconds": 10.36092200010171
     },
     {
       "run": 3,
@@ -2002,7 +2002,7 @@
       "mode": "single.range",
       "operation": "attachments",
       "calls": 8192,
-      "milliseconds": 3.071957999807637
+      "milliseconds": 2.580058000447025
     },
     {
       "run": 3,
@@ -2010,15 +2010,15 @@
       "mode": "single.range",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.7736539997931686
+      "milliseconds": 2.4297030001434905
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "single.range",
       "operation": "values.attached",
-      "calls": 2379,
-      "milliseconds": 15.003286999944976
+      "calls": 2275,
+      "milliseconds": 15.002268000040203
     },
     {
       "run": 3,
@@ -2026,71 +2026,71 @@
       "mode": "single.range",
       "operation": "values.attached.text",
       "calls": 8192,
-      "milliseconds": 2.5522660000424366
+      "milliseconds": 4.052185000011377
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "insert",
-      "calls": 7352,
-      "milliseconds": 15.000124000034702
+      "calls": 8192,
+      "milliseconds": 13.358599999934086
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "replace",
-      "calls": 5506,
-      "milliseconds": 15.001339000096777
+      "calls": 5879,
+      "milliseconds": 15.002509999954782
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "remove",
-      "calls": 8082,
-      "milliseconds": 15.000278999999864
+      "calls": 8192,
+      "milliseconds": 11.208440999736922
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "apply",
-      "calls": 5891,
-      "milliseconds": 15.000028999846108
+      "calls": 6755,
+      "milliseconds": 15.00150100016981
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "sequence",
-      "calls": 920,
-      "milliseconds": 15.000529000019014
+      "calls": 935,
+      "milliseconds": 15.013685999943846
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "create",
-      "calls": 834,
-      "milliseconds": 15.019141999953717
+      "calls": 873,
+      "milliseconds": 15.010076999948069
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "create.empty",
-      "calls": 8172,
-      "milliseconds": 15.001605000106792
+      "calls": 8192,
+      "milliseconds": 9.535353999926883
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "attachments",
-      "calls": 3487,
-      "milliseconds": 15.002877999988414
+      "calls": 3438,
+      "milliseconds": 15.001718999967125
     },
     {
       "run": 3,
@@ -2098,23 +2098,23 @@
       "mode": "ranges",
       "operation": "value.attached",
       "calls": 8192,
-      "milliseconds": 2.3004769999133714
+      "milliseconds": 1.8707979998252995
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached",
-      "calls": 889,
-      "milliseconds": 15.008642000011605
+      "calls": 850,
+      "milliseconds": 15.449443999936193
     },
     {
       "run": 3,
       "size": 6000,
       "mode": "ranges",
       "operation": "values.attached.text",
-      "calls": 1748,
-      "milliseconds": 15.00324299994827
+      "calls": 1308,
+      "milliseconds": 15.001400000051945
     }
   ],
   "space": [
@@ -2133,7 +2133,7 @@
       "mode": "enabled",
       "estimatedBytes": 680,
       "snapshotBytes": 120,
-      "snapshotGzipBytes": 44,
+      "snapshotGzipBytes": 43,
       "updateBytes": 13
     },
     {
@@ -2160,7 +2160,7 @@
       "mode": "disabled",
       "estimatedBytes": 12480,
       "snapshotBytes": 6017,
-      "snapshotGzipBytes": 69,
+      "snapshotGzipBytes": 68,
       "updateBytes": 14
     },
     {
@@ -2169,7 +2169,7 @@
       "mode": "enabled",
       "estimatedBytes": 12480,
       "snapshotBytes": 6022,
-      "snapshotGzipBytes": 73,
+      "snapshotGzipBytes": 72,
       "updateBytes": 14
     },
     {
@@ -2178,7 +2178,7 @@
       "mode": "single.range",
       "estimatedBytes": 12496,
       "snapshotBytes": 6024,
-      "snapshotGzipBytes": 76,
+      "snapshotGzipBytes": 74,
       "updateBytes": 14
     },
     {
@@ -2187,7 +2187,7 @@
       "mode": "ranges",
       "estimatedBytes": 25424,
       "snapshotBytes": 6222,
-      "snapshotGzipBytes": 89,
+      "snapshotGzipBytes": 88,
       "updateBytes": 15
     },
     {
@@ -2214,7 +2214,7 @@
       "mode": "enabled",
       "estimatedBytes": 680,
       "snapshotBytes": 120,
-      "snapshotGzipBytes": 44,
+      "snapshotGzipBytes": 43,
       "updateBytes": 13
     },
     {
@@ -2232,7 +2232,7 @@
       "mode": "ranges",
       "estimatedBytes": 25424,
       "snapshotBytes": 6222,
-      "snapshotGzipBytes": 90,
+      "snapshotGzipBytes": 89,
       "updateBytes": 15
     },
     {
@@ -2241,7 +2241,7 @@
       "mode": "single.range",
       "estimatedBytes": 12496,
       "snapshotBytes": 6024,
-      "snapshotGzipBytes": 75,
+      "snapshotGzipBytes": 74,
       "updateBytes": 14
     },
     {
@@ -2259,7 +2259,7 @@
       "mode": "disabled",
       "estimatedBytes": 12480,
       "snapshotBytes": 6017,
-      "snapshotGzipBytes": 67,
+      "snapshotGzipBytes": 69,
       "updateBytes": 14
     },
     {
@@ -2295,7 +2295,7 @@
       "mode": "ranges",
       "estimatedBytes": 1048,
       "snapshotBytes": 134,
-      "snapshotGzipBytes": 57,
+      "snapshotGzipBytes": 58,
       "updateBytes": 14
     },
     {
@@ -2304,7 +2304,7 @@
       "mode": "disabled",
       "estimatedBytes": 12480,
       "snapshotBytes": 6017,
-      "snapshotGzipBytes": 68,
+      "snapshotGzipBytes": 67,
       "updateBytes": 14
     },
     {
@@ -2313,7 +2313,7 @@
       "mode": "enabled",
       "estimatedBytes": 12480,
       "snapshotBytes": 6022,
-      "snapshotGzipBytes": 70,
+      "snapshotGzipBytes": 74,
       "updateBytes": 14
     },
     {
@@ -2322,7 +2322,7 @@
       "mode": "single.range",
       "estimatedBytes": 12496,
       "snapshotBytes": 6024,
-      "snapshotGzipBytes": 75,
+      "snapshotGzipBytes": 76,
       "updateBytes": 14
     },
     {

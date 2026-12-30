@@ -1,7 +1,7 @@
 # Contributing to 1.x
 
 Version 1.x is community maintained. Create a branch from `1.x` named
-`1.x/{type}/detail`, for example `1.x/fix/tuple-validation`, and open its pull
+`1.x-{type}/detail`, for example `1.x-fix/tuple-validation`, and open its pull
 request against `1.x`.
 
 Existing public API calls and data formats must remain compatible throughout

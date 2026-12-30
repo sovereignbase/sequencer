@@ -16,7 +16,7 @@ Sequencer provides a total order guarantee for distributed editing. It allows in
 
 > [!NOTE]
 > Version 1.x is community maintained. Backward-compatible contributions are
-> welcome. Branch from `1.x` using `1.x/{type}/detail` and open pull requests
+> welcome. Branch from `1.x` using `1.x-{type}/detail` and open pull requests
 > against `1.x`. See [Contributing](CONTRIBUTING.md).
 
 ## Contents

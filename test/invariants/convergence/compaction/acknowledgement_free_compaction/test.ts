@@ -208,6 +208,51 @@ describe('acknowledgement-free compaction', () => {
     })
   })
   describe.each(['tuple', 'map', 'value'] as const)('%s tombstones', (mode) => {
+    it('merges compacted history without counting implicit roots as Footage', () => {
+      const peers = registers(
+        mode,
+        mode === 'value' ? ['original'] : ['a', 'b', 'c']
+      )
+      const target: Register = new Projection({
+        mode,
+        authorID: 3,
+        trustedSequence: peers.seed,
+      })
+      const violations: unknown[] = []
+      target.addEventListener('violation', (event) =>
+        violations.push(event.detail)
+      )
+      try {
+        peers.left.replace({
+          value: mode === 'tuple' ? ['latest'] : 'latest',
+          start: mode === 'map' ? 'key:0' : mode === 'tuple' ? 0 : undefined,
+          end: mode === 'tuple' ? 1 : undefined,
+        })
+        target.merge(peers.left.sequence())
+        expect(violations).toEqual([])
+        expect(
+          mode === 'map'
+            ? new Map(
+                target.footage({ withAttachments: true }) as [string, string][]
+              )
+            : target.footage()
+        ).toEqual(
+          mode === 'map'
+            ? new Map([
+                ['key:0', 'latest'],
+                ['key:1', 'b'],
+                ['key:2', 'c'],
+              ])
+            : mode === 'tuple'
+              ? ['latest', 'b', 'c']
+              : 'latest'
+        )
+      } finally {
+        target.destroy()
+        peers.left.destroy()
+        peers.right.destroy()
+      }
+    })
     it('reconstructs removed identities without positive Cues or Footage', () => {
       const { left, right, initial } = registers(mode, ['original'])
       let restored: Register | undefined
@@ -843,6 +888,7 @@ function registers(
     trustedSequence: left.sequence(),
   })
   left.merge(right.sequence())
+  const seed = left.sequence()
   const initial = capture(left, () => {
     if (mode === 'map')
       for (const [index, value] of values.entries())
@@ -854,7 +900,7 @@ function registers(
       })
   })
   right.apply(initial)
-  return { left, right, initial }
+  return { left, right, initial, seed }
 }
 
 function registerView(peer: Register) {

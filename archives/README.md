@@ -5,6 +5,7 @@ at the time. Each README contains the main results; its `details.zip` preserves
 the original reports, sources and measurements with file hashes. Temporary
 workspace paths in historical reports are provenance, not distributed folders.
 
+- [30 December 2026: acknowledgement-free compaction and Cues packing](optimizations_2026_12_30/README.md)
 - [27 November 2026: runtime and memory checkpoint](optimizations_2026_11_27/README.md)
 - [24 November 2026: batched replication and runtime recovery](optimizations_2026_11_24/README.md)
 - [23 November 2026: runtime, lookup and acknowledgement controls](optimizations_2026_11_23/README.md)

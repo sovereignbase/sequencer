@@ -142,15 +142,16 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
         linked = false;
         break;
       }
+      if (c.diff > 0 && (all_masked || masked.get(c.session, c.start))) {
+        const auto reference = ++stored << 3;
+        references[s] = reference | 4;
+        references[pairs[s]] = reference;
+        continue;
+      }
       if (c.diff < 0 && pairs[containment.get(c.anchor_session, c.anchor_start)] == s)
         continue;
       const auto reference = ++stored << 3;
-      if (pairs[s]) {
-        references[s] = reference | 4;
-        references[pairs[s]] = reference;
-      } else {
-        references[s] = reference;
-      }
+      references[s] = reference;
     }
   }
   std::vector<Word> keys;
@@ -520,7 +521,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   if (!whole.empty())
     deletions.emplace_back();
   Word register_tombstones = 0;
-  if (tuple && frontier.session_count())
+  if (tuple && frontier.session_count()) {
     for (const auto &version : tuple->versions)
       if (version.coordinates.diff > 0 && !version.active &&
           !removed.get(version.coordinates.session, version.coordinates.start)) {
@@ -530,6 +531,7 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                   version.coordinates.anchor_start) &&
                  !removed.get(version.coordinates.anchor_session, version.coordinates.anchor_start))
         register_tombstones |= 2;
+  }
   if (!(register_tombstones & 1))
     register_tombstones = 0;
   sequence_into(output, compactable, removed, deletions, survivor, whole, masked, all_masked,

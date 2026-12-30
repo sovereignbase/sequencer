@@ -4,7 +4,7 @@ import { Projection, type Mode } from '../../src/typescript/class.js'
 
 describe.each(modes())('Projection convergence in %s mode', (mode) => {
   it('converges after concurrent edits, partial delivery, restarts and duplicate reordered delivery', () => {
-    fc.assert(
+    return fc.assert(
       fc.property(history(), (history) => {
         const { observations, violations } = replay(mode, history)
         expect(violations).toEqual([])

@@ -470,8 +470,7 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
       if (scalar) {
         const values: unknown[] = []
         for (let at = p1 >>> 2, end = at + n1 * 3; at < end; at += 3)
-          for (let i = 0; i < heap[at + 2]; ++i)
-            values.push(heap[at] ? content[heap[at]] : undefined)
+          for (let i = 0; i < heap[at + 2]; ++i) values.push(content[heap[at]])
         if (projection.mode === 'map') {
           const keys: Autonymous[] = []
           for (
@@ -1028,19 +1027,17 @@ function complete<F, M extends Mode, A, K extends Autonymous>(
     at += 9
   ) {
     const diff = heap[at + 5] | 0
-    if (diff <= 0) continue
-    if (heap[at + 6]) {
-      const token = heap[at + 6]
-      table[token] = (
-        scalar
-          ? incoming.values[positive]
-          : singleText
-            ? ((source as string | undefined)?.slice(offset, offset + diff) ??
-              null)
-            : (source ?? null)
-      ) as Bindings[number]
-      if (state && !pooled) bindAttachment(state, token, annotation)
-    }
+    if (diff <= 0 || !heap[at + 6]) continue
+    const token = heap[at + 6]
+    table[token] = (
+      scalar
+        ? incoming.values[positive]
+        : singleText
+          ? ((source as string | undefined)?.slice(offset, offset + diff) ??
+            null)
+          : (source ?? null)
+    ) as Bindings[number]
+    if (state && !pooled) bindAttachment(state, token, annotation)
     offset += diff
     ++positive
   }

@@ -46,20 +46,53 @@ or any removal. Delayed operations still use their original coordinates. These
 representations use the version-three coordinate control bytes and Session
 dictionary.
 
-- Version four stores only masks targeting one fully removed birth root. Its
-  Session and start come from their shared target. Its extent is the greatest
-  original endpoint covered by those masks. The footer counts the stored masks,
-  and the reader restores the positive identity before applying them. No Footage
-  is retained.
+- Version four reconstructs removed positive identities from masks. In tuple,
+  map and value modes the mask already identifies the positive Session, start
+  and index, and its length is one. Active candidates remain ordinary records,
+  including candidates that currently lose a concurrent conflict.
+- In list and text modes, version four normally describes one fully removed
+  birth root. Its extent is the greatest endpoint covered by its masks. Header
+  bit 6 additionally permits a completely removed same-Session chain. Sort its
+  inferred roots by start, retaining the zero reservation between roots. Each
+  later start must equal the preceding start plus its extent plus one. Its
+  parent is that preceding root. Header bit 5 selects tail anchors at the
+  parent's extent, otherwise the anchor is zero. Masks must cover every inferred
+  root completely. These flags never replace an arbitrary branching history.
 - Version five retains the ordinary coordinates. Header bit 6 means that every
   positive root has no Footage. Otherwise, a bitmap follows the Author reports,
   with one bit per expanded coordinate record, least-significant bit first.
   Set bits omit that positive root's Footage and attachment binding. Bits for
   negative records and unused trailing bits must be zero.
+- Version six uses a bitmap with the same bit order. In tuple, map and value
+  modes, a set bit marks a mask whose positive target can be reconstructed.
+  A clear bit preserves a pending mask without inventing its missing target or
+  increasing the tuple extent. Map extent counts exported keys, including keys
+  referenced only by pending removals.
+- In list and text modes, version six pairs a fully removed root with one of
+  its masks at the root's original position. A set bitmap bit introduces that
+  implicit positive root. The mask retains the target identity and removed
+  extent. Its following parent reference retains the original anchor. The
+  low two bits encode anchor diff zero, one, or an explicit following varuint,
+  while value three is invalid. The remaining reference is
+  `((record + 1) << 3) | (implicitPositive ? 4 : 0)`. It selects the referenced
+  stored record, or its implicit positive root. Zero means the virtual root.
+  Forward references are resolved before hydration. Self references and invalid
+  indices are rejected. The writer compares this representation with version
+  five during the same traversal and retains the smaller Cues.
 
-Footage offsets advance only for roots whose payload is retained. The bitmap
-is used only when omitted slots save more bytes than its storage costs.
-Tuple, map and value snapshots do not use these representations.
+Extended version-four forms and version six also predict consecutive mask
+targets. An omitted negative anchor Session reuses the preceding anchor Session
+when nonzero. An anchor-start delta uses the preceding anchor start when the
+anchor Session matches, otherwise the ordinary preceding-record prediction.
+Only stored coordinate records update these predictions, not implicit roots.
+This permits repeated masks to share one encoded run while preserving every
+mask's identity. The original single-root version-four form keeps its original
+predictions.
+
+Footage offsets advance only for roots whose payload is retained. The version-five
+bitmap is used only when omitted slots save more bytes than its storage costs.
+The footer counts stored coordinate records after repetition expansion, excluding
+implicit positive roots. Footage and attachments are never allocated for them.
 Whole-Session acknowledgement rules still govern removal of masks and identity
 translation. These encodings do not claim that an unreachable Author has
 received a deletion.

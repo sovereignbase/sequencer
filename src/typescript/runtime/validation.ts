@@ -191,7 +191,7 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
           (snapshot || packed ? index >= attachment.length : index !== 0)
         )
           return false
-        if ((heap[at + 5] | 0) <= 0) continue
+        if ((heap[at + 5] | 0) <= 0 || !heap[at + 6]) continue
         const value = scalar
           ? (mode === 3 && snapshot) || packed || (snapshot && bindings > 1)
             ? source?.[positive]

@@ -26,10 +26,10 @@ Provides a total order guarantee for distributed editing. It enables independent
 
 | Format   | Bundle | Minified | Minified + gzip |
 | :------- | -----: | -------: | --------------: |
-| ESM      | 233 kB |   180 kB |         62.3 kB |
-| CommonJS | 233 kB |   180 kB |         62.4 kB |
+| ESM      | 261 kB |   206 kB |         71.6 kB |
+| CommonJS | 261 kB |   206 kB |         71.5 kB |
 
-20 December 2026, 20:19 UTC · Local run · $`npm run bench:bundle`
+30 December 2026, 08:51 UTC · Local run · $`npm run bench:bundle`
 <br>
 <sub>Bundled and minified using [tsdown](https://github.com/rolldown/tsdown). All measurements include WASM and external dependencies.</sub>
 
@@ -50,7 +50,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 | Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
 | WebKit              |                                                           38/38 |
 
-30 December 2026, 07:52 UTC · Local run · $`npm run test:compatibility`
+30 December 2026, 08:34 UTC · Local run · $`npm run test:compatibility`
 <br>
 <sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
 
@@ -932,12 +932,12 @@ a binary-aware serializer or structured clone.
 
 ### Behaviour guaranteed by excessive tests
 
-The latest verification passed 673 Vitest tests (1 failed).
-The configured 100% coverage threshold remains unmet (99.5% statements, 99.91% branches, 97.18% functions, 99.42% lines).
+The latest verification passed 679 Vitest tests.
+The configured 100% coverage threshold remains unmet (99.5% statements, 100% branches, 97.18% functions, 99.42% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
-30 December 2026, 07:52 UTC · Local run · $`npm run test`
+30 December 2026, 08:34 UTC · Local run · $`npm run test`
 
 <!-- END GENERATED:test -->
 

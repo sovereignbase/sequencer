@@ -39,10 +39,14 @@ coverage values. Reports refresh even when verification fails.
 
 CI runs `npm test`, `npm run bench`, `npm run bench:tuple` and `npm run bench:text`. Each run
 uploads the generated README, test reports and benchmark reports as an artifact,
-including failed verification results. Pushes to `1.x` commit the README,
-tracked test reports and `benchmark/.results` so its full-result links use the
-same measurements as the tables. Pull request runs expose the generated files
-through the artifact.
+including failed verification results. Pushes to `1.x` open or update
+`1.x-ci/results` with the README, test reports and `benchmark/.results`.
+Formatting changes use `1.x-ci/format`. Both pull requests target `1.x`.
+Pushes containing only README and generated result changes do not rerun CI.
+Pull request verification still runs, without opening further update pull requests.
+With the default `GITHUB_TOKEN`, GitHub asks a maintainer to approve those
+bot-created workflow runs. `RELEASE_PLEASE_TOKEN`, when configured, is also used
+for these pull requests.
 Benchmark commands update their own README result blocks. Each test suite and
 benchmark records local or CI origin; CI results link to their producing Actions run.
 

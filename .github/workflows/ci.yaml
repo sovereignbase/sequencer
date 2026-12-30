@@ -3,6 +3,10 @@ name: CI
 on:
   push:
     branches: [1.x]
+    paths-ignore:
+      - README.md
+      - docs/tests/**
+      - benchmark/.results/**
   pull_request:
     branches: [1.x]
 
@@ -22,12 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'push' && github.ref_name || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v6
         with:
@@ -53,7 +58,7 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           if [[ "$HEAD_BRANCH" == release-please--branches--1.x* ]]; then exit 0; fi
-          [[ "$HEAD_BRANCH" =~ ^1\.x/[^/]+/.+$ ]] || { echo "Use 1.x/{type}/detail for contributions"; exit 1; }
+          [[ "$HEAD_BRANCH" =~ ^1\.x-[^/]+/.+$ ]] || { echo "Use 1.x-{type}/detail for contributions"; exit 1; }
 
       - name: Validate pull request commits
         if: github.event_name == 'pull_request'
@@ -68,26 +73,30 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git diff --exit-code
 
-      - name: Commit formatted files
+      - name: Open formatting pull request
         if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --all
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "style: format files"
-          git push
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          base: 1.x
+          branch: 1.x-ci/format
+          delete-branch: true
+          commit-message: 'style: format files'
+          title: 'style: format files'
+          body: |
+            Formatting produced by [CI](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for ${{ github.sha }}.
 
   test:
     needs: format
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'push' && github.ref_name || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-python@v6
         with:
@@ -145,17 +154,22 @@ jobs:
             benchmark/.results/
           include-hidden-files: true
 
-      - name: Commit verification and benchmark results
+      - name: Open results pull request
         if: ${{ !cancelled() && github.event_name == 'push' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- README.md
-          git add --update -- docs/tests
-          if [ -d benchmark/.results ]; then git add -f -- benchmark/.results; fi
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "docs: update verification and benchmark results"
-          git push
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          base: 1.x
+          branch: 1.x-ci/results
+          delete-branch: true
+          add-paths: |
+            README.md
+            docs/tests
+            benchmark/.results
+          commit-message: 'docs: update verification and benchmark results'
+          title: 'docs: update verification and benchmark results'
+          body: |
+            Results produced by [CI](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for ${{ github.sha }}.
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5

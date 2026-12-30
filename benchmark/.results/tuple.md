@@ -1,6 +1,6 @@
 # Tuple benchmarks
 
-2026-12-30T01:59:29.265Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52658166918)
+2026-12-30T02:38:48.492Z · [CI run](https://github.com/sovereignbase/sequencer/actions/runs/52663574474)
 
 Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLength. Both contain the same values; replacements preserve the field count.
 
@@ -8,50 +8,50 @@ Arithmetic means of 3 runs. Ordinary Projection versus a static tuple with maxLe
 
 | Indices | Method / case | Projection | Static tuple | Tuple / Projection |
 | ---: | --- | ---: | ---: | ---: |
-| 2 | create.empty | 2,849,707 | 2,695,544 | 0.95× |
-| 2 | create.sequence | 805,130 | 727,658 | 0.90× |
-| 2 | batch.insert | 2,644,240 | 921,889 | 0.35× |
-| 2 | replace.random | 1,319,441 | 1,319,516 | 1.00× |
-| 2 | apply.replace | 753,267 | 1,043,667 | 1.39× |
-| 2 | apply.duplicate | 1,865,048 | 1,807,166 | 0.97× |
-| 2 | merge.duplicate | 1,398,689 | 1,453,686 | 1.04× |
-| 2 | length | 76,519,299 | 77,273,824 | 1.01× |
-| 2 | value.random | 35,344,407 | 56,980,375 | 1.61× |
-| 2 | values | 11,442,967 | 11,420,121 | 1.00× |
-| 2 | sequence | 6,645,676 | 3,717,728 | 0.56× |
-| 4 | create.empty | 2,694,715 | 2,558,726 | 0.95× |
-| 4 | create.sequence | 636,103 | 638,455 | 1.00× |
-| 4 | batch.insert | 3,004,907 | 801,900 | 0.27× |
-| 4 | replace.random | 1,008,487 | 1,564,544 | 1.55× |
-| 4 | apply.replace | 709,948 | 1,004,258 | 1.41× |
-| 4 | apply.duplicate | 1,979,522 | 1,678,350 | 0.85× |
-| 4 | merge.duplicate | 1,139,185 | 1,166,576 | 1.02× |
-| 4 | length | 41,534,008 | 40,471,396 | 0.97× |
-| 4 | value.random | 26,026,803 | 59,055,180 | 2.27× |
-| 4 | values | 7,640,426 | 8,023,549 | 1.05× |
-| 4 | sequence | 4,740,742 | 2,849,378 | 0.60× |
-| 8 | create.empty | 2,674,146 | 2,627,773 | 0.98× |
-| 8 | create.sequence | 464,486 | 492,365 | 1.06× |
-| 8 | batch.insert | 2,776,323 | 600,315 | 0.22× |
-| 8 | replace.random | 1,076,767 | 1,556,076 | 1.45× |
-| 8 | apply.replace | 705,824 | 1,053,399 | 1.49× |
-| 8 | apply.duplicate | 1,866,774 | 1,784,564 | 0.96× |
-| 8 | merge.duplicate | 811,091 | 800,738 | 0.99× |
-| 8 | length | 42,077,936 | 41,285,611 | 0.98× |
-| 8 | value.random | 19,288,930 | 58,337,793 | 3.02× |
-| 8 | values | 5,290,479 | 5,573,622 | 1.05× |
-| 8 | sequence | 3,095,730 | 2,295,160 | 0.74× |
-| 100 | create.empty | 2,660,279 | 2,496,249 | 0.94× |
-| 100 | create.sequence | 81,334 | 84,280 | 1.04× |
-| 100 | batch.insert | 2,908,035 | 103,329 | 0.04× |
-| 100 | replace.random | 997,301 | 1,578,395 | 1.58× |
-| 100 | apply.replace | 700,276 | 1,088,753 | 1.55× |
-| 100 | apply.duplicate | 1,862,105 | 1,727,034 | 0.93× |
-| 100 | merge.duplicate | 158,752 | 135,984 | 0.86× |
-| 100 | length | 40,352,486 | 43,364,185 | 1.07× |
-| 100 | value.random | 14,176,722 | 59,146,511 | 4.17× |
-| 100 | values | 604,790 | 720,144 | 1.19× |
-| 100 | sequence | 194,202 | 215,833 | 1.11× |
+| 2 | create.empty | 2,706,178 | 2,593,260 | 0.96× |
+| 2 | create.sequence | 825,085 | 726,529 | 0.88× |
+| 2 | batch.insert | 2,640,926 | 946,261 | 0.36× |
+| 2 | replace.random | 1,402,710 | 1,597,718 | 1.14× |
+| 2 | apply.replace | 746,029 | 1,018,930 | 1.37× |
+| 2 | apply.duplicate | 1,869,316 | 1,848,282 | 0.99× |
+| 2 | merge.duplicate | 1,503,674 | 1,421,714 | 0.95× |
+| 2 | length | 77,474,357 | 76,307,204 | 0.98× |
+| 2 | value.random | 33,729,140 | 58,752,605 | 1.74× |
+| 2 | values | 11,787,630 | 11,735,211 | 1.00× |
+| 2 | sequence | 6,126,683 | 3,427,626 | 0.56× |
+| 4 | create.empty | 2,607,616 | 2,647,958 | 1.02× |
+| 4 | create.sequence | 629,013 | 640,629 | 1.02× |
+| 4 | batch.insert | 3,036,904 | 806,723 | 0.27× |
+| 4 | replace.random | 1,128,165 | 1,617,053 | 1.43× |
+| 4 | apply.replace | 705,630 | 1,031,031 | 1.46× |
+| 4 | apply.duplicate | 2,011,993 | 1,800,006 | 0.89× |
+| 4 | merge.duplicate | 1,162,477 | 1,092,549 | 0.94× |
+| 4 | length | 40,890,057 | 40,461,213 | 0.99× |
+| 4 | value.random | 25,791,358 | 58,868,639 | 2.28× |
+| 4 | values | 7,135,527 | 7,945,256 | 1.11× |
+| 4 | sequence | 4,795,268 | 3,002,119 | 0.63× |
+| 8 | create.empty | 2,717,427 | 2,559,382 | 0.94× |
+| 8 | create.sequence | 454,731 | 489,303 | 1.08× |
+| 8 | batch.insert | 2,862,901 | 582,198 | 0.20× |
+| 8 | replace.random | 968,116 | 1,612,086 | 1.67× |
+| 8 | apply.replace | 677,666 | 1,053,310 | 1.55× |
+| 8 | apply.duplicate | 1,964,924 | 1,813,925 | 0.92× |
+| 8 | merge.duplicate | 834,644 | 798,713 | 0.96× |
+| 8 | length | 42,092,175 | 41,894,439 | 1.00× |
+| 8 | value.random | 19,347,316 | 56,535,540 | 2.92× |
+| 8 | values | 4,987,545 | 5,271,250 | 1.06× |
+| 8 | sequence | 3,052,498 | 2,056,888 | 0.67× |
+| 100 | create.empty | 2,563,757 | 2,341,638 | 0.91× |
+| 100 | create.sequence | 80,373 | 84,084 | 1.05× |
+| 100 | batch.insert | 2,862,539 | 101,891 | 0.04× |
+| 100 | replace.random | 1,081,930 | 1,507,297 | 1.39× |
+| 100 | apply.replace | 683,746 | 1,057,330 | 1.55× |
+| 100 | apply.duplicate | 1,721,964 | 1,733,246 | 1.01× |
+| 100 | merge.duplicate | 162,442 | 124,999 | 0.77× |
+| 100 | length | 42,772,945 | 42,786,534 | 1.00× |
+| 100 | value.random | 14,094,121 | 58,676,697 | 4.16× |
+| 100 | values | 607,268 | 715,470 | 1.18× |
+| 100 | sequence | 179,761 | 210,650 | 1.17× |
 
 ## Memory and encoded size
 

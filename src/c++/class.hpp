@@ -202,6 +202,6 @@ private:
   void sequence_into(Sequence &output, const WordTable &compactable,
                      const ContainmentTable &removed, std::vector<Removed> &deletions,
                      Index survivor, std::span<const Word> whole, const ContainmentTable &masked,
-                     bool all_masked) const;
+                     bool all_masked, bool tombstones = false) const;
 };
 } // namespace sequencer

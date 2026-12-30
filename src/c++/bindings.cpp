@@ -483,13 +483,19 @@ struct Reader {
     const auto records = reader.records();
     const auto header = reader.byte();
     tuple = header & 128;
-    mode = header & 32 ? 3 : header & 16 ? 4 : tuple ? 2 : text ? 1 : 0;
     const auto fused = (header & 15) == 4;
+    const auto chain = fused && !tuple && (header & 64);
+    mode = tuple ? header & 32 ? 3 : header & 16 ? 4 : 2 : text ? 1 : 0;
     const auto omissions = (header & 15) == 5;
+    const auto linked = (header & 15) == 6;
     const auto all_masked = omissions && (header & 64);
-    reader.compact = (header & 15) == 3 || fused || omissions;
-    if (((header & 15) != 1 && !reader.compact) || (!tuple && (header & (omissions ? 48 : 112))) ||
-        (tuple && (fused || omissions)) || (fused && !records) || ((header & 48) == 48)) {
+    reader.compact = (header & 15) == 3 || fused || omissions || linked;
+    reader.delta_anchors = linked || chain || (tuple && fused);
+    if (((header & 15) != 1 && !reader.compact) ||
+        (!tuple && (header & (chain       ? 16
+                              : omissions ? 48
+                                          : 112))) ||
+        (tuple && (omissions || linked)) || (fused && !records) || ((header & 48) == 48)) {
       valid = false;
       return {};
     }
@@ -524,7 +530,7 @@ struct Reader {
       return {};
     }
     std::span<const std::uint8_t> masked;
-    if (omissions && !all_masked) {
+    if (linked || (omissions && !all_masked)) {
       const auto size = (std::size_t(records) + 7) / 8;
       if (size > reader.remaining()) {
         valid = false;
@@ -538,20 +544,62 @@ struct Reader {
       }
     }
     insertions.reserve(std::size_t(records) + Word(fused));
+    ContainmentTable implicit;
+    std::vector<Word> physical;
+    std::vector<std::array<Word, 3>> parents;
+    if (linked)
+      physical.reserve(records);
     Word offset = 0;
     for (Word i = 0; i < records; ++i) {
       const auto c = reader.coordinates(records - i);
       valid = reader.valid;
       if (!valid)
         return {};
-      if (fused) {
-        const auto extent = std::uint64_t(c.anchor_diff) + (c.diff < 0 ? -std::int64_t(c.diff) : 0);
+      const auto marked = !masked.empty() && (masked[i / 8] & (1u << (i % 8)));
+      if (linked) {
+        physical.push_back(Word(insertions.size()));
+        if (marked) {
+          const auto extent =
+              std::uint64_t(c.anchor_diff) + (c.diff < 0 ? -std::int64_t(c.diff) : 0);
+          const auto reference = reader.uint(), kind = reference & 3;
+          const auto point = kind == 2 ? reader.uint() : kind;
+          if (!reader.valid || kind == 3 || c.diff >= 0 || !c.anchor_session ||
+              extent > Word(INT32_MAX) || implicit.get(c.anchor_session, c.anchor_start) ||
+              !append_coordinates({0, 0, 0, c.anchor_session, c.anchor_start, std::int32_t(extent)},
+                                  content, offset, insertions, true)) {
+            valid = false;
+            return {};
+          }
+          implicit.set(insertions.back().coordinates, Word(insertions.size()));
+          parents.push_back({Word(insertions.size() - 1), reference, point});
+        }
+      }
+      if (fused && (!tuple || c.diff < 0)) {
+        const auto extent =
+            tuple ? 1 : std::uint64_t(c.anchor_diff) + (c.diff < 0 ? -std::int64_t(c.diff) : 0);
         if (c.diff >= 0 || !c.anchor_session || extent > Word(INT32_MAX) ||
             extent > UINT32_MAX - c.anchor_start) {
           valid = false;
           return {};
         }
-        if (!i) {
+        if (tuple || chain) {
+          const auto known = implicit.get(c.anchor_session, c.anchor_start);
+          if (known) {
+            if (tuple && insertions[known - 1].coordinates.anchor_diff != c.anchor_diff) {
+              valid = false;
+              return {};
+            }
+            if (chain)
+              insertions[known - 1].coordinates.diff =
+                  std::max(insertions[known - 1].coordinates.diff, std::int32_t(extent));
+          } else {
+            if (!append_coordinates({0, 0, tuple ? c.anchor_diff : 0, c.anchor_session,
+                                     c.anchor_start, std::int32_t(extent)},
+                                    content, offset, insertions, true))
+              return {};
+            implicit.set(insertions.back().coordinates, Word(insertions.size()));
+          }
+        } else if (!i) {
           if (!append_coordinates({0, 0, 0, c.anchor_session, c.anchor_start, std::int32_t(extent)},
                                   content, offset, insertions, true))
             return {};
@@ -564,7 +612,7 @@ struct Reader {
           root.diff = std::max(root.diff, std::int32_t(extent));
         }
       }
-      const auto omitted = !masked.empty() && (masked[i / 8] & (1u << (i % 8)));
+      const auto omitted = !linked && marked;
       if (omitted && c.diff <= 0) {
         valid = false;
         return {};
@@ -577,7 +625,35 @@ struct Reader {
       valid = false;
       return {};
     }
-    if (fused || omissions) {
+    for (const auto &parent : parents) {
+      auto &root = insertions[parent[0]].coordinates;
+      const auto reference = parent[1], record = reference >> 3;
+      if (!record) {
+        if (reference) {
+          valid = false;
+          return {};
+        }
+        continue;
+      }
+      if (record > records || physical[record - 1] == parent[0] ||
+          ((reference & 4) && !(masked[(record - 1) / 8] & (1u << ((record - 1) % 8))))) {
+        valid = false;
+        return {};
+      }
+      const auto pair = (masked[(record - 1) / 8] & (1u << ((record - 1) % 8))) != 0;
+      const auto &anchor =
+          insertions[physical[record - 1] + Word(pair && !(reference & 4))].coordinates;
+      root.anchor_session = anchor.session;
+      root.anchor_start = anchor.start;
+      root.anchor_diff = parent[2];
+      if (!valid_prepared_coordinates(root, 0)) {
+        valid = false;
+        return {};
+      }
+      if (importing)
+        register_sessions(root);
+    }
+    if ((fused && !tuple) || omissions || linked) {
       // An absent payload is valid only when retained masks cover its entire root.
       std::vector<const Coordinates *> masks;
       for (const auto &insertion : insertions)
@@ -590,8 +666,8 @@ struct Reader {
           return a->anchor_start < b->anchor_start;
         return a->anchor_diff < b->anchor_diff;
       });
-      for (const auto &insertion : insertions) {
-        const auto &c = insertion.coordinates;
+      for (auto &insertion : insertions) {
+        auto &c = insertion.coordinates;
         if (c.diff <= 0 || insertion.content)
           continue;
         const auto first =
@@ -600,14 +676,47 @@ struct Reader {
                      (mask->anchor_session == root.session && mask->anchor_start < root.start);
             });
         std::uint64_t covered = 0;
+        bool gap = false;
         for (auto mask = first; mask != masks.end() && (*mask)->anchor_session == c.session &&
-                                (*mask)->anchor_start == c.start && (*mask)->anchor_diff <= covered;
-             ++mask)
+                                (*mask)->anchor_start == c.start;
+             ++mask) {
+          if ((*mask)->anchor_diff > covered) {
+            gap = true;
+            break;
+          }
           covered = std::max(covered, std::uint64_t((*mask)->anchor_diff) - (*mask)->diff);
+        }
+        if (linked) {
+          if (gap || covered > Word(INT32_MAX) || covered > UINT32_MAX - c.start) {
+            valid = false;
+            return {};
+          }
+          c.diff = std::int32_t(covered);
+        }
         if (covered < Word(c.diff)) {
           valid = false;
           return {};
         }
+      }
+    }
+    if (chain) {
+      std::vector<Coordinates *> roots;
+      for (auto &insertion : insertions)
+        if (insertion.coordinates.diff > 0)
+          roots.push_back(&insertion.coordinates);
+      std::sort(roots.begin(), roots.end(),
+                [](const auto *a, const auto *b) { return a->start < b->start; });
+      for (std::size_t n = 1; n < roots.size(); ++n) {
+        auto &c = *roots[n];
+        const auto &parent = *roots[n - 1];
+        if (c.session != parent.session ||
+            c.start != std::uint64_t(parent.start) + Word(parent.diff) + 1) {
+          valid = false;
+          return {};
+        }
+        c.anchor_session = parent.session;
+        c.anchor_start = parent.start;
+        c.anchor_diff = header & 32 ? Word(parent.diff) : 0;
       }
     }
     return {std::move(insertions), std::move(frontiers)};

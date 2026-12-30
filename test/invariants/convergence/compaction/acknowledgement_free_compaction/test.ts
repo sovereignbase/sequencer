@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as fc from 'fast-check'
-import { Projection } from '../../../../../src/typescript/class.ts'
+import { sequenceMetadata } from '../../../../../benchmark/.shared/sequence.ts'
+import { Projection, type Mode } from '../../../../../src/typescript/class.ts'
 import {
   emptySequence,
   observe,
@@ -14,6 +15,295 @@ import {
 } from '../../../../.shared/sequence.ts'
 
 describe('acknowledgement-free compaction', () => {
+  describe.each(['list', 'text'] as const)('%s sequence tombstones', (mode) => {
+    it.each([false, true])(
+      'omits a deleted chain with tail anchors %s',
+      (tail) => {
+        const { left, right, initial } = sequencePeers(
+          mode,
+          [3, 1, 7, 2].map((length, at) => ({
+            at: tail ? Number.MAX_SAFE_INTEGER : 0,
+            value: String(at).repeat(length),
+          }))
+        )
+        let restored: Projection<typeof mode, string, string> | undefined
+        try {
+          const delayed = capture(right, () =>
+            right.insert({
+              value: mode === 'text' ? 'X' : ['X'],
+              at: 2,
+              attachment: 'new',
+            })
+          )
+          const removal = capture(left, () => left.remove())
+          const snapshot = left.sequence()
+          expect(sequenceMetadata(snapshot[1]).encodedRecords).toBe(4)
+          expect(snapshot[2]).toEqual(mode === 'text' ? '' : [])
+          restored = new Projection({
+            mode,
+            authorID: 1,
+            trustedSequence: snapshot,
+            attachments: { inheritance: false },
+          })
+          restored.apply(delayed)
+          for (const packet of initial) restored.apply(packet)
+          const acknowledged = capture(right, () => right.apply(removal))
+          expect(restored.footage()).toEqual(mode === 'text' ? 'X' : ['X'])
+          expect(right.footage()).toEqual(restored.footage())
+          restored.apply(acknowledged)
+          expect(
+            sequenceMetadata(restored.sequence()[1]).insertions.every(
+              (c) => c[5] > 0
+            )
+          ).toBe(true)
+        } finally {
+          restored?.destroy()
+          left.destroy()
+          right.destroy()
+        }
+      }
+    )
+
+    it('preserves random branching anchors through deletion and repeated snapshots', () => {
+      return fc.assert(
+        fc.property(
+          fc.array(
+            fc.record({
+              at: fc.nat(),
+              value: fc.string({ minLength: 1, maxLength: 4 }),
+            }),
+            { minLength: 2, maxLength: 30 }
+          ),
+          (edits) => {
+            const peers = sequencePeers(mode, edits)
+            let restored: Projection<typeof mode, string, string> | undefined
+            try {
+              const at = Math.floor(peers.right.length / 2)
+              const delayed = capture(peers.right, () =>
+                peers.right.insert({
+                  value: mode === 'text' ? 'X' : ['X'],
+                  at,
+                  attachment: 'survivor',
+                })
+              )
+              const removal = capture(peers.left, () => peers.left.remove())
+              let snapshot = peers.left.sequence()
+              for (let repeat = 0; repeat < 3; ++repeat) {
+                restored?.destroy()
+                restored = new Projection({
+                  mode,
+                  authorID: 1,
+                  trustedSequence: structuredClone(snapshot),
+                  attachments: { inheritance: false },
+                })
+                snapshot = restored.sequence()
+              }
+              restored!.apply(delayed)
+              for (const packet of peers.initial.slice().reverse())
+                restored!.apply(packet)
+              peers.right.apply(removal)
+              expect(restored!.footage()).toEqual(mode === 'text' ? 'X' : ['X'])
+              expect(peers.right.footage()).toEqual(restored!.footage())
+            } finally {
+              restored?.destroy()
+              peers.left.destroy()
+              peers.right.destroy()
+            }
+          }
+        ),
+        { numRuns: 100 }
+      )
+    })
+  })
+  describe.each(['tuple', 'map', 'value'] as const)('%s tombstones', (mode) => {
+    it('reconstructs removed identities without positive Cues or Footage', () => {
+      const { left, right, initial } = registers(mode, ['original'])
+      let restored: Register | undefined
+      try {
+        const delayed = capture(right, () =>
+          right.replace({
+            value: mode === 'tuple' ? ['concurrent'] : 'concurrent',
+            start: mode === 'map' ? 'key:0' : mode === 'tuple' ? 0 : undefined,
+          })
+        )
+        const removal = capture(left, () => left.remove())
+        const snapshot = left.sequence()
+        expect(snapshot[2]).toEqual(mode === 'value' ? undefined : [])
+        expect(sequenceMetadata(snapshot[1]).encodedRecords).toBe(1)
+        expect(
+          sequenceMetadata(snapshot[1]).insertions.filter((c) => c[5] > 0)
+        ).toHaveLength(1)
+        restored = new Projection({
+          mode,
+          authorID: 1,
+          trustedSequence: snapshot,
+        })
+        restored.apply(initial)
+        restored.apply(delayed)
+        restored.apply(delayed)
+        const acknowledged = capture(right, () => right.apply(removal))
+        expect(registerView(restored)).toEqual(
+          mode === 'tuple'
+            ? ['concurrent']
+            : mode === 'map'
+              ? [['key:0', 'concurrent']]
+              : 'concurrent'
+        )
+        expect(registerView(right)).toEqual(registerView(restored))
+        restored.apply(acknowledged)
+        expect(
+          sequenceMetadata(restored.sequence()[1]).insertions.every(
+            (c) => c[5] > 0
+          )
+        ).toBe(true)
+      } finally {
+        restored?.destroy()
+        left.destroy()
+        right.destroy()
+      }
+    })
+
+    it('converges random offline replacements after repeated tombstone snapshots', () => {
+      return fc.assert(
+        fc.property(
+          fc.uniqueArray(fc.integer({ min: 0, max: 0xffffffff }), {
+            minLength: 2,
+            maxLength: 2,
+          }),
+          fc.array(fc.string(), { minLength: 1, maxLength: 12 }),
+          (authors, values) => {
+            const peers = registers(mode, ['original'], authors)
+            let restored: Register | undefined
+            try {
+              const packets = values.map((value) =>
+                capture(peers.right, () =>
+                  peers.right.replace({
+                    value: mode === 'tuple' ? [value] : value,
+                    start:
+                      mode === 'map'
+                        ? 'key:0'
+                        : mode === 'tuple'
+                          ? 0
+                          : undefined,
+                  })
+                )
+              )
+              const removal = capture(peers.left, () => peers.left.remove())
+              let snapshot = peers.left.sequence()
+              for (let restart = 0; restart < 3; ++restart) {
+                restored?.destroy()
+                restored = new Projection({
+                  mode,
+                  authorID: authors[0],
+                  trustedSequence: structuredClone(snapshot),
+                })
+                snapshot = restored.sequence()
+                expect(snapshot[2]).toEqual(mode === 'value' ? undefined : [])
+              }
+              for (const packet of packets.slice().reverse())
+                restored!.apply(packet)
+              for (const packet of packets) restored!.apply(packet)
+              restored!.apply(peers.initial)
+              peers.right.apply(removal)
+              expect(registerView(restored!)).toEqual(
+                mode === 'tuple'
+                  ? [values.at(-1)]
+                  : mode === 'map'
+                    ? [['key:0', values.at(-1)]]
+                    : values.at(-1)
+              )
+              expect(registerView(peers.right)).toEqual(registerView(restored!))
+            } finally {
+              restored?.destroy()
+              peers.left.destroy()
+              peers.right.destroy()
+            }
+          }
+        ),
+        { numRuns: 100 }
+      )
+    })
+  })
+
+  it.each(['tuple', 'map'] as const)(
+    'preserves %s values around an omitted candidate',
+    (mode) => {
+      const peers = registers(mode, ['first', 'removed', 'last'])
+      let restored: Register | undefined
+      try {
+        const key = mode === 'map' ? 'key:1' : 1
+        const delayed = capture(peers.right, () =>
+          peers.right.replace({
+            value: mode === 'tuple' ? ['concurrent'] : 'concurrent',
+            start: key,
+            end: mode === 'tuple' ? 2 : undefined,
+          })
+        )
+        const removal = capture(peers.left, () =>
+          peers.left.remove({
+            start: key,
+            end: mode === 'tuple' ? 2 : undefined,
+          })
+        )
+        restored = new Projection({
+          mode,
+          authorID: 1,
+          trustedSequence: peers.left.sequence(),
+        })
+        expect(
+          mode === 'map'
+            ? new Map(
+                restored.footage({ withAttachments: true }) as [
+                  string,
+                  string,
+                ][]
+              )
+            : restored.footage()
+        ).toEqual(
+          mode === 'map'
+            ? new Map([
+                ['key:0', 'first'],
+                ['key:2', 'last'],
+              ])
+            : ['first', undefined, 'last']
+        )
+        restored.apply(delayed)
+        peers.right.apply(removal)
+        const expected =
+          mode === 'map'
+            ? new Map([
+                ['key:0', 'first'],
+                ['key:1', 'concurrent'],
+                ['key:2', 'last'],
+              ])
+            : ['first', 'concurrent', 'last']
+        expect(
+          mode === 'map'
+            ? new Map(
+                restored.footage({ withAttachments: true }) as [
+                  string,
+                  string,
+                ][]
+              )
+            : restored.footage()
+        ).toEqual(expected)
+        expect(
+          mode === 'map'
+            ? new Map(
+                peers.right.footage({ withAttachments: true }) as [
+                  string,
+                  string,
+                ][]
+              )
+            : peers.right.footage()
+        ).toEqual(expected)
+      } finally {
+        restored?.destroy()
+        peers.left.destroy()
+        peers.right.destroy()
+      }
+    }
+  )
   it.each([false, true])(
     'retains surviving attachments with inheritance %s',
     (inheritance) => {
@@ -73,6 +363,11 @@ describe('acknowledgement-free compaction', () => {
     'overflowed-mask-range',
     'mixed-mask-targets',
     'negative-omission-bit',
+    'invalid-parent-reference',
+    'invalid-parent-kind',
+    'self-parent-reference',
+    'chain-clock-gap',
+    'mixed-chain-sessions',
     'uncovered-implicit-root',
     'uncovered-omitted-root',
   ] as const)('rejects %s without changing state', (malformed) => {
@@ -388,6 +683,94 @@ describe('acknowledgement-free compaction', () => {
   })
 })
 
+type Register = Projection<'tuple' | 'map' | 'value', string>
+
+function capture<M extends Mode, A>(
+  peer: Projection<M, string, A>,
+  edit: () => void
+): unknown {
+  const entries: unknown[] = []
+  const listener = (event: { detail: readonly unknown[] }) =>
+    entries.push(...event.detail.slice(1))
+  peer.addEventListener('gossip', listener)
+  try {
+    edit()
+  } finally {
+    peer.removeEventListener('gossip', listener)
+  }
+  return [peer.id, ...entries]
+}
+
+function sequencePeers(
+  mode: 'list' | 'text',
+  edits: readonly { at: number; value: string }[]
+) {
+  const left = new Projection<'list' | 'text', string, string>({
+    mode,
+    authorID: 1,
+    attachments: { inheritance: false },
+  })
+  const right = new Projection<'list' | 'text', string, string>({
+    mode,
+    authorID: 2,
+    trustedSequence: left.sequence(),
+    attachments: { inheritance: false },
+  })
+  left.merge(right.sequence())
+  const initial: unknown[] = []
+  for (const [index, edit] of edits.entries()) {
+    const at =
+      edit.at === Number.MAX_SAFE_INTEGER
+        ? left.length
+        : edit.at % (left.length + 1)
+    const packet = capture(left, () =>
+      left.insert({
+        value: mode === 'text' ? edit.value : edit.value.split(''),
+        at,
+        attachment: `initial:${index}`,
+      })
+    )
+    initial.push(packet)
+    right.apply(packet)
+  }
+  return { left, right, initial }
+}
+
+function registers(
+  mode: Register['mode'],
+  values: string[],
+  authors: readonly number[] = [1, 2]
+) {
+  const left: Register = new Projection({
+    mode,
+    authorID: authors[0],
+  })
+  const right: Register = new Projection({
+    mode,
+    authorID: authors[1],
+    trustedSequence: left.sequence(),
+  })
+  left.merge(right.sequence())
+  const initial = capture(left, () => {
+    if (mode === 'map')
+      for (const [index, value] of values.entries())
+        left.insert({ value, at: `key:${index}` })
+    else
+      left.insert({
+        value: mode === 'tuple' ? values : values[0],
+        at: mode === 'tuple' ? 0 : undefined,
+      })
+  })
+  right.apply(initial)
+  return { left, right, initial }
+}
+
+function registerView(peer: Register) {
+  return peer.mode === 'map'
+    ? peer.footage({ withAttachments: true })
+    : peer.footage()
+}
+
 /** Registers both Authors before the partition. No later Gossip or ACK is forwarded automatically. */
 function partition(values: string[], authors: readonly number[] = [1, 2]) {
   const left = new Projection<'list', string>({
@@ -409,6 +792,11 @@ function partition(values: string[], authors: readonly number[] = [1, 2]) {
 /** Independently encoded malformed snapshots exercise native rejection before mutation. */
 function invalidSnapshot(kind: string) {
   const cases: Record<string, readonly CoordinateInsertion<string>[]> = {
+    'invalid-parent-reference': [[[1, 0, 0, 2, 0, -1]]],
+    'invalid-parent-kind': [[[1, 0, 0, 2, 0, -1]]],
+    'self-parent-reference': [[[1, 0, 0, 2, 0, -1]]],
+    'chain-clock-gap': [[[1, 0, 0, 2, 0, -1]], [[1, 5, 0, 2, 2, -1]]],
+    'mixed-chain-sessions': [[[1, 0, 0, 2, 0, -1]], [[3, 0, 0, 2, 2, -1]]],
     'invalid-mask-length': [[[1, 0, 0, 2, 0, -0x80000000]]],
     'overflowed-mask-range': [[[1, 0, 0xffffffff, 2, 0, -1]]],
     'mixed-mask-targets': [[[1, 0, 0, 2, 0, -1]], [[3, 0, 0, 2, 2, -1]]],
@@ -436,5 +824,18 @@ function invalidSnapshot(kind: string) {
       : 4
   if (bytes[0] === 5)
     bytes.splice(2, 0, kind === 'negative-omission-bit' ? 2 : 1)
+  if (kind.includes('parent')) {
+    bytes[0] = 6
+    bytes.splice(2, 0, 1)
+    bytes.splice(
+      bytes.length - 1,
+      0,
+      kind === 'invalid-parent-kind'
+        ? 3
+        : kind === 'self-parent-reference'
+          ? 12
+          : 16
+    )
+  } else if (kind.includes('chain')) bytes[0] = 68
   return [snapshot[0], Uint8Array.from(bytes), snapshot[2]]
 }

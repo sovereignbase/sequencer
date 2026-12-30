@@ -9,12 +9,14 @@ template <bool Dictionary = false> class WordsWriter {
   // The first nonzero Session stays inline; later admissions start at index two.
   WordTable sessions;
   Word first_session{}, previous_session{}, previous_start{}, previous_size{};
+  Word previous_anchor_session{}, previous_anchor_start{};
   std::array<Word, 4> previous_record;
   std::size_t record_size{};
   Word repetitions{};
 
 public:
   Word count{};
+  bool delta_anchors{};
   explicit WordsWriter(std::vector<std::uint8_t> &output) : bytes(output) {}
 
   void byte(std::uint8_t value) { bytes.push_back(value); }
@@ -64,6 +66,11 @@ public:
       repetitions = 0;
     }
   }
+  /** Ends a coordinate run before interleaved snapshot fields. */
+  void barrier() {
+    flush();
+    record_size = 0;
+  }
   /** Flags omit predictable fields; signed start deltas retain modular uint32 arithmetic.
    * @param c Canonical coordinates to preserve in the byte stream.
    */
@@ -75,7 +82,13 @@ public:
         Dictionary ? c.session == previous_session ? previous_start + previous_size + 1 : 0
         : !birth && c.anchor_session == c.session ? c.anchor_start + c.anchor_diff + 1
                                                   : 0;
-    const auto anchor = Dictionary && c.anchor_session == previous_session ? previous_start : 0;
+    const auto anchor = Dictionary && delta_anchors && c.anchor_session == previous_anchor_session
+                            ? previous_anchor_start
+                        : Dictionary && c.anchor_session == previous_session ? previous_start
+                                                                             : 0;
+    const auto anchor_session = Dictionary && delta_anchors && c.diff < 0 && previous_anchor_session
+                                    ? previous_anchor_session
+                                    : c.session;
     const auto anchor_delta = c.anchor_start - anchor;
     const auto delta = c.start - predicted;
     const auto size = magnitude(c.diff);
@@ -86,7 +99,8 @@ public:
                   (Word(anchor_delta != 0) << 3) | (Word(c.anchor_diff == 0) << 4) |
                   (Word(size != 1) << 5) | (Word(c.diff < 0) << 7)
             : Word(c.session != previous_session) |
-                  (Word((Dictionary ? !zero_point : !zero_anchor) && c.anchor_session != c.session)
+                  (Word((Dictionary ? !zero_point : !zero_anchor) &&
+                        c.anchor_session != anchor_session)
                    << 1) |
                   (Word(delta != 0) << 2) | (Word(anchor_delta != 0) << 3) |
                   (Word(Dictionary ? c.anchor_diff == 0 : c.anchor_diff != (zero_anchor ? 0u : 1u))
@@ -131,6 +145,11 @@ public:
     previous_session = c.session;
     previous_start = c.start;
     previous_size = size;
+    if constexpr (Dictionary)
+      if (delta_anchors) {
+        previous_anchor_session = c.anchor_session;
+        previous_anchor_start = c.anchor_start;
+      }
     if constexpr (Dictionary)
       ++count;
   }

@@ -50,7 +50,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 | Firefox             | 0/1 (1 failed) — matching Playwright browser binary unavailable |
 | WebKit              |                                                           38/38 |
 
-30 December 2026, 04:32 UTC · Local run · $`npm run test:compatibility`
+30 December 2026, 07:52 UTC · Local run · $`npm run test:compatibility`
 <br>
 <sub>Each runtime is tested against the same suite covering all public Projection methods.</sub>
 
@@ -79,9 +79,7 @@ Provides a total order guarantee for distributed editing. It enables independent
 - [Value mode](#value-mode) · [Usage](#value-usage) · [Benchmarks](#value-benchmarks)
 - [Errors](#errors) · [Tests](#tests) · [Alternatives](#alternatives) · [License](#license)
 
-Size and memory usage are measured in bytes (B), and throughput in (Hz).
-All values are scaled using SI prefixes and displayed with up to
-three significant figures.
+Benchmark sizes and memory usage are measured in bytes (B), and throughput in hertz (Hz). All values are scaled using SI prefixes and displayed with up to three significant figures. Each power of ten represents a measurement checkpoint with the corresponding number of causal entries after compaction.
 
 ## Map mode
 
@@ -138,32 +136,33 @@ void map.destroy()
 void replica.destroy()
 ```
 
-Keys and values are returned in associative order as long as the projection
-remains unchanged between reads. Request entries to retrieve key–value
-pairs in a single read. Calling `remove()` without arguments clears all keys.
+Keys and values are returned in associative order while the projection remains
+unchanged. Use `footage({ withAttachments: true })` to retrieve key–value pairs
+in a single read. Calling `remove()` without arguments clears all keys.
 
-You can configure application specific valdiation `isValidFootage(key, value, projection)` for values and
-`attachments.validator(key, projection)` for keys.
+Configure application-specific validation when constructing a `Projection`:
 
-Invalid local edits throw before mutation. Remote application validation rejects
-the whole Insertion, packed group or merged Sequence, other Gossip entries may
-still apply.
+- `isValidFootage(key, value, projection)` validates values.
+- `attachments.validator(key, projection)` validates keys.
 
-The `violation` event carries the original rejected input.
+Invalid local edits throw before mutation. Remote validation rejects the entire
+Insertion, packed group or merged Sequence without preventing other Gossip
+entries from applying. The `violation` event carries the rejected input.
+Application predicates do not validate `trustedSequence`.
 
-Changes contain `[key, value]`, or `[key]` for deletion.
+The `change` event carries `[key, value]` or `[key]` for deletion.
 
-`trustedSequence` is not validated by application predicates.
+`group()` packs synchronous edits into one Gossip while edits and `change`
+events remain immediate. Optional `batchFor` opens a Gossip window at the first
+edit, including grouped edits. `destroy()` sends pending Gossip before releasing
+state.
 
-`group()` packs synchronous edits into one Gossip while edits and `change` events
-remain immediate. Optional `batchFor` starts a Gossip window at the first edit,
-including grouped edits. `destroy()` sends pending Gossip before releasing state.
+Initialize replicas from `sequence()`, register peers through `merge()` and
+exchange `gossip` events through `apply()`.
 
-For synchronization, initialize peers from `map.sequence()`, register them
-with `merge()` and exchange `gossip` events through `apply()` in both directions.
-Authors must be registered before acknowledging removals; `sequence()` discards
-fully acknowledged removals. Sequence Cues are `Uint8Array`; preserve them with
-a binary-aware serializer or structured clone.
+Authors must be registered before acknowledging removals. `sequence()` discards
+fully acknowledged removals. Sequence Cues are `Uint8Array`. Use a binary-aware
+serializer or structured clone to preserve them.
 
 <a id="map-benchmarks"></a>
 
@@ -893,12 +892,12 @@ a binary-aware serializer or structured clone.
 
 ### Behaviour guaranteed by excessive tests
 
-The latest verification passed 655 Vitest tests.
-The configured 100% coverage threshold remains unmet (99.5% statements, 100% branches, 97.18% functions, 99.42% lines).
+The latest verification passed 673 Vitest tests (1 failed).
+The configured 100% coverage threshold remains unmet (99.5% statements, 99.91% branches, 97.18% functions, 99.42% lines).
 See the [test suites](test/README.md) and
 [automated test report](https://sovereignbase.dev/sequencer/tests/).
 
-30 December 2026, 04:42 UTC · Local run · $`npm run test`
+30 December 2026, 07:52 UTC · Local run · $`npm run test`
 
 <!-- END GENERATED:test -->
 

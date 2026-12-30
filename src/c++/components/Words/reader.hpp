@@ -10,6 +10,7 @@ template <bool Dictionary = false> class WordsReader {
   // Count separately because older formats can admit zero as their first Session.
   Word first_session{}, session_count{};
   Word previous_session{}, previous_start{}, previous_size{};
+  Word previous_anchor_session{}, previous_anchor_start{};
   Coordinates repeated_coordinates;
   Word repeated_anchor_delta{}, repeated_start_delta{};
   bool repeatable{};
@@ -35,6 +36,7 @@ public:
   std::size_t position{};
   bool valid = true;
   bool compact{};
+  bool delta_anchors{};
   explicit WordsReader(std::span<const std::uint8_t> input) : bytes(input) {}
   std::size_t remaining() const { return bytes.size() - position; }
   std::uint8_t byte() {
@@ -91,9 +93,16 @@ private:
     --repetitions;
     auto c = repeated_coordinates;
     c.anchor_start =
-        (c.anchor_session == previous_session ? previous_start : 0) + repeated_anchor_delta;
+        (delta_anchors && c.anchor_session == previous_anchor_session ? previous_anchor_start
+         : c.anchor_session == previous_session                       ? previous_start
+                                                                      : 0) +
+        repeated_anchor_delta;
     c.start = previous_start + previous_size + 1 + repeated_start_delta;
     previous_start = c.start;
+    if (delta_anchors) {
+      previous_anchor_session = c.anchor_session;
+      previous_anchor_start = c.anchor_start;
+    }
     return c;
   }
   [[gnu::noinline]] Coordinates read_coordinates(Word remaining_records) {
@@ -122,8 +131,13 @@ private:
     c.anchor_session = inline_anchor                                       ? c.session
                        : zero_point || (!compact_fields && (control & 64)) ? 0
                        : control & 2                                       ? session()
-                                                                           : c.session;
-    const auto anchor = Dictionary && c.anchor_session == previous_session ? previous_start : 0;
+                       : Dictionary && delta_anchors && (control & 128) && previous_anchor_session
+                           ? previous_anchor_session
+                           : c.session;
+    const auto anchor = Dictionary && delta_anchors && c.anchor_session == previous_anchor_session
+                            ? previous_anchor_start
+                        : Dictionary && c.anchor_session == previous_session ? previous_start
+                                                                             : 0;
     const auto anchor_delta = control & 8 ? uint() : 0;
     c.anchor_start =
         anchor + (Dictionary ? (anchor_delta >> 1) ^ (0u - (anchor_delta & 1)) : anchor_delta);
@@ -157,6 +171,11 @@ private:
     previous_session = c.session;
     previous_start = c.start;
     previous_size = size;
+    if constexpr (Dictionary)
+      if (delta_anchors) {
+        previous_anchor_session = c.anchor_session;
+        previous_anchor_start = c.anchor_start;
+      }
     return c;
   }
 

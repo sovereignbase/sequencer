@@ -25,36 +25,65 @@ const frames = Number(values.frames),
   runs = Number(values.runs)
 assert(Number.isSafeInteger(frames) && frames >= 16 && frames <= 1_000_000)
 assert(Number.isSafeInteger(runs) && runs >= 1 && runs <= 100)
-const modes = ['list', 'text'] as const
+const modes = ['list', 'text', 'tuple', 'map', 'value'] as const
 const cases = [
   'untouched',
   'whole',
   'partial-root',
   'separate-removals',
   'many-roots',
+  'branching-roots',
   'surviving-root',
 ] as const
+const registerCases = [
+  'untouched',
+  'deleted-history',
+  'surviving-history',
+] as const
+const casesFor = (mode: (typeof modes)[number]) =>
+  mode === 'list' || mode === 'text' ? cases : registerCases
 const samples = []
 
 for (let run = 0; run < runs; ++run)
   for (const mode of modes)
-    for (const workload of cases) {
+    for (const workload of casesFor(mode)) {
       globalThis.gc?.()
       resetRuntime()
       const owner = new Projection<typeof mode, string>({ mode, authorID: 1 })
       let restored: Projection<typeof mode, string> | undefined
       try {
+        const register = mode !== 'list' && mode !== 'text'
+        const slots = mode === 'value' ? 1 : Math.min(frames, 100)
         const roots =
-          workload === 'many-roots' ? 16 : workload === 'surviving-root' ? 2 : 1
+          workload === 'branching-roots'
+            ? Math.min(frames, 1000)
+            : workload === 'many-roots'
+              ? 16
+              : workload === 'surviving-root'
+                ? 2
+                : 1
         const width = Math.ceil(frames / roots)
-        for (let root = 0; root < roots; ++root)
-          owner.insert({
-            value:
-              mode === 'text'
-                ? 'x'.repeat(width)
-                : Array<string>(width).fill('x'),
-            at: 0,
-          })
+        if (register) {
+          if (mode === 'map')
+            for (let at = 0; at < slots; ++at)
+              owner.insert({ value: 'x', at: `key:${at}` })
+          else
+            owner.insert({
+              value: mode === 'tuple' ? Array<string>(slots).fill('x') : 'x',
+              at: mode === 'value' ? undefined : 0,
+            })
+        } else
+          for (let root = 0; root < roots; ++root)
+            owner.insert({
+              value:
+                mode === 'text'
+                  ? 'x'.repeat(width)
+                  : Array<string>(width).fill('x'),
+              at:
+                workload === 'branching-roots'
+                  ? (Math.imul(root + 1, 2654435761) >>> 0) % (owner.length + 1)
+                  : 0,
+            })
         const peer = new PeerProjection<typeof mode, string>({
           mode,
           authorID: 2,
@@ -63,7 +92,24 @@ for (let run = 0; run < runs; ++run)
         owner.merge(peer.sequence())
         peer.destroy()
         // The Author remains admitted after the peer goes offline. No ACK arrives.
-        if (workload === 'separate-removals' || workload === 'partial-root') {
+        if (register) {
+          if (workload !== 'untouched')
+            for (let edit = 0; edit < frames; ++edit)
+              owner.replace({
+                value: mode === 'tuple' ? ['x'] : 'x',
+                end: mode === 'tuple' ? (edit % slots) + 1 : undefined,
+                start:
+                  mode === 'value'
+                    ? undefined
+                    : mode === 'map'
+                      ? `key:${edit % slots}`
+                      : edit % slots,
+              })
+          if (workload === 'deleted-history') owner.remove()
+        } else if (
+          workload === 'separate-removals' ||
+          workload === 'partial-root'
+        ) {
           owner.remove({
             start: Math.floor(owner.length / 4),
             end: Math.floor((owner.length * 3) / 4),
@@ -83,6 +129,7 @@ for (let run = 0; run < runs; ++run)
           ++calls
         } while (duration < 20)
         const metadata = sequenceMetadata(snapshot[1])
+        const omitted = new Set(metadata.omittedFootage)
         let projectCalls = 0,
           projectDuration = 0
         do {
@@ -108,14 +155,20 @@ for (let run = 0; run < runs; ++run)
           run,
           mode,
           workload,
-          frames: width * roots,
-          visibleFrames: owner.length,
+          frames: register ? slots : width * roots,
+          edits: register && workload !== 'untouched' ? frames : 0,
+          projectionLength: owner.length,
+          encodedRecords: metadata.encodedRecords,
           positiveRecords: metadata.insertions.filter((row) => row[5] > 0)
             .length,
           negativeRecords: metadata.insertions.filter((row) => row[5] < 0)
             .length,
           cuesBytes: snapshot[1].byteLength,
-          footageSlots: snapshot[2].length,
+          footageSlots: metadata.insertions.reduce(
+            (count, c, index) =>
+              count + (c[5] > 0 && !omitted.has(index) ? c[5] : 0),
+            0
+          ),
           sequenceBytes: encode(snapshot).byteLength,
           sequenceSeconds: duration / calls / 1000,
           projectSeconds,
@@ -141,23 +194,23 @@ const report = {
 const lines = [
   '# Acknowledgement-free compaction',
   '',
-  '| Mode | Workload | Visible frames | Footage slots | Cues | MessagePack | Projection memory | sequence() | project |',
+  '| Mode | Workload | Projection length | Footage slots | Cues | MessagePack | Projection memory | sequence() | project |',
   '| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
 ]
 for (const mode of modes)
-  for (const workload of cases) {
+  for (const workload of casesFor(mode)) {
     const rows = samples.filter(
       (row) => row.mode === mode && row.workload === workload
     )
     const mean = (key: keyof (typeof rows)[number]) =>
       rows.reduce((sum, row) => sum + Number(row[key]), 0) / rows.length
     lines.push(
-      `| ${mode} | ${workload} | ${mean('visibleFrames')} | ${mean('footageSlots')} | ${formatBytes(mean('cuesBytes'))} | ${formatBytes(mean('sequenceBytes'))} | ${formatBytes(mean('projectionMemoryBytes'))} | ${formatSeconds(mean('sequenceSeconds'))} | ${formatSeconds(mean('projectSeconds'))} |`
+      `| ${mode} | ${workload} | ${mean('projectionLength')} | ${mean('footageSlots')} | ${formatBytes(mean('cuesBytes'))} | ${formatBytes(mean('sequenceBytes'))} | ${formatBytes(mean('projectionMemoryBytes'))} | ${formatSeconds(mean('sequenceSeconds'))} | ${formatSeconds(mean('projectSeconds'))} |`
     )
   }
 lines.push(
   '',
-  `Means of ${runs} runs with ${frames} initial Frames. Both Authors are registered before disconnection. No peer acknowledgement is delivered.`,
+  `Means of ${runs} runs. List and text start with ${frames} Frames. Tuple and map use at most 100 slots, value uses one, with ${frames} replacements in history cases. Both Authors are registered before disconnection. No peer acknowledgement is delivered.`,
   '',
   'Application validation, attachments and batchFor are disabled. Projection memory estimates include native allocation and array slots. Referenced list values are excluded, retained text code units are included. Timings exclude setup, codecs, assertions and destruction.',
   '',

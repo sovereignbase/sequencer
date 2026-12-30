@@ -6,6 +6,7 @@ export function sequenceMetadata(input: Uint8Array): {
   capacity?: number
   extent: number
   omittedFootage: number[]
+  encodedRecords: number
 } {
   let bytes = input,
     at = 0
@@ -32,7 +33,14 @@ export function sequenceMetadata(input: Uint8Array): {
     insertions: number[][] = [],
     omittedFootage: number[] = []
   if (!bytes.length)
-    return { frontiers, insertions, mode: 0, extent: 0, omittedFootage }
+    return {
+      frontiers,
+      insertions,
+      mode: 0,
+      extent: 0,
+      omittedFootage,
+      encodedRecords: 0,
+    }
   let count = 0,
     end = bytes.length
   for (let shift = 0; shift <= 28; shift += 7) {
@@ -42,9 +50,10 @@ export function sequenceMetadata(input: Uint8Array): {
   }
   bytes = bytes.subarray(0, end)
   const header = bytes[at++]
-  if (![3, 4, 5].includes(header & 15))
+  if (![3, 4, 5, 6].includes(header & 15))
     throw new RangeError('Unsupported snapshot format')
-  const mode = header & 32 ? 3 : header & 16 ? 4 : header & 128 ? 2 : 0
+  const mode = header & 128 ? (header & 32 ? 3 : header & 16 ? 4 : 2) : 0
+  const chain = (header & 15) === 4 && !(header & 128) && !!(header & 64)
   const extent = header & 128 ? uint() : 0,
     capacity = header & 128 && header & 64 ? extent : undefined
   const sessions: number[] = []
@@ -69,24 +78,66 @@ export function sequenceMetadata(input: Uint8Array): {
     frontiers.push(row)
   }
   const allMasked = (header & 15) === 5 && !!(header & 64)
+  const linked = (header & 15) === 6
+  const deltaAnchors =
+    linked || chain || ((header & 15) === 4 && !!(header & 128))
   const bitmapSize =
-    (header & 15) === 5 && !allMasked ? Math.ceil(count / 8) : 0
+    linked || ((header & 15) === 5 && !allMasked) ? Math.ceil(count / 8) : 0
   const masked = bytes.subarray(at, at + bitmapSize)
   at += bitmapSize
+  const roots = new Map<string, number>()
+  const physical: number[] = [],
+    parents: [number, number, number][] = []
   const append = (row: number[], index: number) => {
-    if ((header & 15) === 4) {
+    if (linked) {
+      physical.push(insertions.length)
+      if (masked[index >>> 3] & (1 << (index & 7))) {
+        const reference = uint(),
+          kind = reference & 3
+        const point = kind === 2 ? uint() : kind
+        parents.push([insertions.length, reference, point])
+        omittedFootage.push(insertions.length)
+        roots.set(`${row[0]}:${row[1]}`, insertions.length)
+        insertions.push([0, 0, 0, row[0], row[1], row[2] - row[5]])
+      }
+    }
+    if ((header & 15) === 4 && (header & 128 || chain) && row[5] < 0) {
+      const key = `${row[0]}:${row[1]}`
+      if (!roots.has(key)) {
+        omittedFootage.push(insertions.length)
+        roots.set(key, insertions.length)
+        insertions.push([
+          0,
+          0,
+          chain ? 0 : row[2],
+          row[0],
+          row[1],
+          chain ? row[2] - row[5] : 1,
+        ])
+      } else if (chain) {
+        const root = insertions[roots.get(key)!]
+        root[5] = Math.max(root[5], row[2] - row[5])
+      }
+    } else if ((header & 15) === 4 && !(header & 128)) {
       if (!index) {
         omittedFootage.push(0)
         insertions.push([0, 0, 0, row[0], row[1], row[2] - row[5]])
       } else insertions[0][5] = Math.max(insertions[0][5], row[2] - row[5])
     }
-    if (row[5] > 0 && (allMasked || masked[index >>> 3] & (1 << (index & 7))))
+    if (
+      row[5] > 0 &&
+      !linked &&
+      (allMasked || masked[index >>> 3] & (1 << (index & 7)))
+    )
       omittedFootage.push(insertions.length)
+    if (row[5] > 0) roots.set(`${row[3]}:${row[4]}`, insertions.length)
     insertions.push(row)
   }
   let previousSession = 0,
     previousStart = 0,
     previousSize = 0,
+    previousAnchorSession = 0,
+    previousAnchorStart = 0,
     repetitions = 0
   let repeat: number[] = [],
     anchorDelta = 0,
@@ -101,19 +152,37 @@ export function sequenceMetadata(input: Uint8Array): {
       --repetitions
       const row = repeat.slice()
       row[1] =
-        ((row[0] === previousSession ? previousStart : 0) + anchorDelta) >>> 0
+        ((deltaAnchors && row[0] === previousAnchorSession
+          ? previousAnchorStart
+          : row[0] === previousSession
+            ? previousStart
+            : 0) +
+          anchorDelta) >>>
+        0
       row[4] = (previousStart + previousSize + 1 + startDelta) >>> 0
       append(row, i)
       previousStart = row[4]
+      previousAnchorSession = row[0]
+      previousAnchorStart = row[1]
       continue
     }
     const control = bytes[at++],
       insertionSession = control & 1 ? session() : previousSession
     const anchorSession =
-      (control & 80) === 80 ? 0 : control & 2 ? session() : insertionSession
+      (control & 80) === 80
+        ? 0
+        : control & 2
+          ? session()
+          : deltaAnchors && control & 128 && previousAnchorSession
+            ? previousAnchorSession
+            : insertionSession
     anchorDelta = control & 8 ? signed(uint()) : 0
     const anchorStart =
-      ((anchorSession === previousSession ? previousStart : 0) +
+      ((deltaAnchors && anchorSession === previousAnchorSession
+        ? previousAnchorStart
+        : anchorSession === previousSession
+          ? previousStart
+          : 0) +
         anchorDelta) >>>
       0
     const anchorDiff = control & 16 ? 0 : control & 64 ? uint() : 1
@@ -137,9 +206,49 @@ export function sequenceMetadata(input: Uint8Array): {
     previousSession = insertionSession
     previousStart = start
     previousSize = size
+    previousAnchorSession = anchorSession
+    previousAnchorStart = anchorStart
+  }
+  for (const [root, reference, point] of parents) {
+    if (!(reference >>> 3)) continue
+    const body = (reference >>> 3) - 1
+    const paired = !!(masked[body >>> 3] & (1 << (body & 7)))
+    const anchor =
+      insertions[physical[body] + (paired && !(reference & 4) ? 1 : 0)]
+    insertions[root].splice(0, 3, anchor[3], anchor[4], point)
+  }
+  if (linked) {
+    const omitted = new Set(omittedFootage)
+    for (const c of insertions)
+      if (c[5] < 0) {
+        const root = roots.get(`${c[0]}:${c[1]}`)
+        if (root !== undefined && omitted.has(root))
+          insertions[root][5] = Math.max(insertions[root][5], c[2] - c[5])
+      }
+  }
+  if (chain) {
+    const ordered = insertions
+      .filter((c) => c[5] > 0)
+      .sort((a, b) => a[4] - b[4])
+    for (let i = 1; i < ordered.length; ++i)
+      ordered[i].splice(
+        0,
+        3,
+        ordered[i - 1][3],
+        ordered[i - 1][4],
+        header & 32 ? ordered[i - 1][5] : 0
+      )
   }
   if (at !== bytes.length) throw new RangeError('Unexpected trailing Cues')
-  return { frontiers, insertions, mode, capacity, extent, omittedFootage }
+  return {
+    frontiers,
+    insertions,
+    mode,
+    capacity,
+    extent,
+    omittedFootage,
+    encodedRecords: count,
+  }
 }
 /** Counts retained roots, rather than runtime fragments or visible values. */
 export function sequenceCounts(cues: Uint8Array): {

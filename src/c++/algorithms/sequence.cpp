@@ -17,7 +17,8 @@ template <typename Removed>
 void Projection::sequence_into(Sequence &output, const WordTable &compactable,
                                const ContainmentTable &removed, std::vector<Removed> &deletions,
                                Index survivor, std::span<const Word> whole,
-                               const ContainmentTable &masked, bool all_masked) const {
+                               const ContainmentTable &masked, bool all_masked,
+                               bool tombstones) const {
   const auto removed_frames = [&](Word session, Word start, bool target = true) -> Removed * {
     const auto index = removed.get(session, start);
     if (index)
@@ -67,45 +68,139 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       }
     }
   }
-  const auto omissions = all_masked || !masked.empty();
-  WordsWriter<true> writer(output.bytes);
-  writer.byte(
-      std::uint8_t((fused        ? 4
-                    : !omissions ? 3
-                                 : 5) |
-                   (tuple ? 128 : 0) |
-                   ((tuple && tuple->capacity != UINT32_MAX) || (all_masked && !fused) ? 64 : 0) |
-                   (mode == 3   ? 32
-                    : mode == 4 ? 16
-                                : 0)));
-  if (tuple)
-    writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
-  const auto local_author = !frontier.knows(author);
-  writer.uint(frontier.size() + Word(local_author));
-  // Preserve Author membership even after all of its removal claims are compacted.
-  frontier.for_each([&](Word author, const auto &sessions, Word author_key) {
-    Word count = 1;
-    for (const auto &session : sessions)
-      if (!compactable.contains(session.id) && session.claims.find(author_key))
-        count += 2;
-    writer.uint(count);
-    writer.uint(author);
-    for (const auto &session : sessions) {
-      if (compactable.contains(session.id))
+  if (tuple && tombstones)
+    fused = true;
+  bool chain = false, tail_chain = false;
+  if (!tuple && all_masked && !fused) {
+    Index previous = none;
+    Word roots = 0;
+    chain = true;
+    for (auto s = structural_head; s; s = strips.right[s]) {
+      const auto &c = strips.identity[s].coordinates;
+      if (containment.get(c.session, c.start) != s)
         continue;
-      if (const auto claim = session.claims.find(author_key)) {
-        writer.session(session.id);
-        writer.uint(*claim);
+      if (c.diff < 0) {
+        const auto origin = containment.get(c.anchor_session, c.anchor_start);
+        if (!origin || strips.identity[origin].coordinates.diff <= 0) {
+          chain = false;
+          break;
+        }
+        continue;
+      }
+      if (!previous) {
+        if (!c.birth()) {
+          chain = false;
+          break;
+        }
+      } else {
+        const auto &parent = strips.identity[previous].coordinates;
+        if (roots == 1)
+          tail_chain = c.anchor_diff != 0;
+        if (c.session != parent.session ||
+            c.start != std::uint64_t(parent.start) + Word(parent.diff) + 1 ||
+            c.anchor_session != parent.session || c.anchor_start != parent.start ||
+            c.anchor_diff != (tail_chain ? Word(parent.diff) : 0)) {
+          chain = false;
+          break;
+        }
+      }
+      previous = s;
+      ++roots;
+    }
+    fused = chain = chain && roots > 1;
+  }
+  bool linked = !tuple && !fused && (all_masked || !masked.empty());
+  std::vector<Word> pairs, references;
+  Word stored = 0;
+  if (linked) {
+    pairs.resize(strips.count);
+    references.resize(strips.count);
+    for (auto s = structural_head; s; s = strips.right[s]) {
+      const auto &c = strips.identity[s].coordinates;
+      if (c.diff >= 0 || containment.get(c.session, c.start) != s)
+        continue;
+      if (all_masked || masked.get(c.anchor_session, c.anchor_start)) {
+        const auto origin = containment.get(c.anchor_session, c.anchor_start);
+        if (origin && strips.identity[origin].coordinates.diff > 0 && !pairs[origin])
+          pairs[origin] = s;
       }
     }
-  });
-  if (local_author) {
-    writer.uint(1);
-    writer.uint(author);
+    for (auto s = structural_head; s; s = strips.right[s]) {
+      const auto &c = strips.identity[s].coordinates;
+      if (containment.get(c.session, c.start) != s)
+        continue;
+      if (c.diff > 0 && (all_masked || masked.get(c.session, c.start)) && !pairs[s]) {
+        linked = false;
+        break;
+      }
+      if (c.diff < 0 && pairs[containment.get(c.anchor_session, c.anchor_start)] == s)
+        continue;
+      const auto reference = ++stored << 3;
+      if (pairs[s]) {
+        references[s] = reference | 4;
+        references[pairs[s]] = reference;
+      } else {
+        references[s] = reference;
+      }
+    }
   }
+  const auto omissions = all_masked || !masked.empty();
+  WordsWriter<true> writer(output.bytes);
+  writer.delta_anchors = chain || (tuple && fused);
+  std::vector<std::uint8_t> compacted;
+  WordsWriter<true> packed(compacted);
+  packed.delta_anchors = true;
+  if (linked)
+    compacted.reserve(output.bytes.capacity());
+  const auto local_author = !frontier.knows(author);
+  const auto header = [&](WordsWriter<true> &writer, bool alternate) {
+    writer.byte(std::uint8_t(
+        (alternate    ? 6
+         : fused      ? 4
+         : !omissions ? 3
+                      : 5) |
+        (tuple ? 128 : 0) |
+        ((tuple && tuple->capacity != UINT32_MAX) || chain || (all_masked && !fused && !alternate)
+             ? 64
+             : 0) |
+        (tail_chain && chain ? 32
+         : mode == 3         ? 32
+         : mode == 4         ? 16
+                             : 0)));
+    if (tuple)
+      writer.uint(tuple->capacity != UINT32_MAX ? tuple->capacity : frame_count);
+    writer.uint(frontier.size() + Word(local_author));
+    // Preserve Author membership even after all of its removal claims are compacted.
+    frontier.for_each([&](Word author, const auto &sessions, Word author_key) {
+      Word count = 1;
+      for (const auto &session : sessions)
+        if (!compactable.contains(session.id) && session.claims.find(author_key))
+          count += 2;
+      writer.uint(count);
+      writer.uint(author);
+      for (const auto &session : sessions) {
+        if (compactable.contains(session.id))
+          continue;
+        if (const auto claim = session.claims.find(author_key)) {
+          writer.session(session.id);
+          writer.uint(*claim);
+        }
+      }
+    });
+    if (local_author) {
+      writer.uint(1);
+      writer.uint(author);
+    }
+  };
+  header(writer, false);
+  if (linked)
+    header(packed, true);
   const auto bitmap = output.bytes.size();
   if (!masked.empty() && !all_masked)
     output.bytes.resize(bitmap + (std::size_t(containment.size()) + 7) / 8);
+  const auto paired_bitmap = compacted.size();
+  if (linked)
+    compacted.resize(paired_bitmap + (std::size_t(stored) + 7) / 8);
   constexpr auto omitted = std::numeric_limits<Word>::max();
   if (tuple) {
     std::vector<Word> keys;
@@ -116,6 +211,8 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
       auto c = insertion.coordinates;
       if (removed.get(c.diff > 0 ? c.session : c.anchor_session,
                       c.diff > 0 ? c.start : c.anchor_start))
+        continue;
+      if (tombstones && c.diff > 0 && !insertion.active)
         continue;
       if (mode == 3) {
         const auto key = c.anchor_diff;
@@ -239,6 +336,30 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
             output.bytes[bitmap + writer.count / 8] |= std::uint8_t(1u << (writer.count % 8));
           writer.append(exported);
         }
+        const auto paired_mask =
+            linked && c.diff < 0 && pairs[containment.get(c.anchor_session, c.anchor_start)] == s;
+        if (linked && !paired_mask) {
+          if (hidden && pairs[s]) {
+            compacted[paired_bitmap + packed.count / 8] |= std::uint8_t(1u << (packed.count % 8));
+            packed.append(strips.identity[pairs[s]].coordinates);
+            packed.barrier();
+            const auto &parent = c;
+            const auto reference =
+                parent.birth()
+                    ? 0
+                    : references[containment.get(parent.anchor_session, parent.anchor_start)];
+            if (!parent.birth() && !reference) {
+              linked = false;
+            } else {
+              const auto point = parent.anchor_diff < 2 ? parent.anchor_diff : 2;
+              packed.uint(reference | point);
+              if (point == 2)
+                packed.uint(parent.anchor_diff);
+            }
+          } else {
+            packed.append(exported);
+          }
+        }
         if (c.diff > 0 && !hidden && attachments_enabled)
           output.attachments.push_back(strips.identity[s].content);
       }
@@ -267,6 +388,11 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
     }
   }
   writer.finish();
+  if (linked) {
+    packed.finish();
+    if (compacted.size() < output.bytes.size())
+      output.bytes.swap(compacted);
+  }
   if (!tuple && !writer.count && !frontier.size() && !local_author)
     output.bytes.clear();
 }
@@ -371,7 +497,16 @@ void Projection::sequence_into(Sequence &output, const WordTable &compactable,
   // Whole-target queries share one unmapped row; partial-row indices stay unchanged.
   if (!whole.empty())
     deletions.emplace_back();
-  sequence_into(output, compactable, removed, deletions, survivor, whole, masked, all_masked);
+  bool register_tombstones = false;
+  if (tuple && frontier.session_count())
+    for (const auto &version : tuple->versions)
+      if (version.coordinates.diff > 0 && !version.active &&
+          !removed.get(version.coordinates.session, version.coordinates.start)) {
+        register_tombstones = true;
+        break;
+      }
+  sequence_into(output, compactable, removed, deletions, survivor, whole, masked, all_masked,
+                register_tombstones);
   // Trim only a completed result; estimates can undercount ACKs or overcount coalesced spans.
   const auto trim = [](auto &buffer) {
     if (buffer.capacity() > 64 && buffer.capacity() / 2 > buffer.size())

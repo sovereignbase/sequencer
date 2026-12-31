@@ -82,18 +82,6 @@ export type Insertion<
 //
 
 /**
- * Describes an Author's acknowledgement frontier.
- *
- * [authorID, sessionID, sessionEnd, ...]
- *
- * Each sessionID and sessionEnd pair describes a removal frontier.
- * Compaction requires matching complete Session frontiers across all active Authors.
- * The application should deliver pending history before acknowledging a frontier.
- */
-export type Acknowledgement = Uint8Array
-//
-
-/**
  * Insertions and Acknowledgements exchanged between replicas.
  * Multiple Insertions may be packed into a single entry.
  * Entries may be delivered more than once or out of causal order.
@@ -108,7 +96,7 @@ export type Gossip<
     /** Identifier. (24 cryptographically random bytes encoded as unpadded Base64URL.) */
     id: Identifier,
 
-    ...entries: Array<Acknowledgement | Insertion<F, M, A, K>>,
+    ...entries: Array<Insertion<F, M, A, K>>,
   ]
 >
 //

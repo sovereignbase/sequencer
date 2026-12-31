@@ -35,13 +35,7 @@
     {
       "phase": "up",
       "causalEntries": 1,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple",
-        "value"
-      ],
+      "modes": ["list", "map", "text", "tuple", "value"],
       "samples": 25,
       "projectSeconds": 0.00003398800000000001,
       "sequenceSeconds": 0.000007688,
@@ -52,12 +46,7 @@
     {
       "phase": "up",
       "causalEntries": 10,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.000054684999999999996,
       "sequenceSeconds": 0.000021454999999999997,
@@ -68,12 +57,7 @@
     {
       "phase": "up",
       "causalEntries": 100,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.000102855,
       "sequenceSeconds": 0.00008038500000000001,
@@ -84,12 +68,7 @@
     {
       "phase": "up",
       "causalEntries": 1000,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.00029934000000000004,
       "sequenceSeconds": 0.0004994899999999999,
@@ -100,12 +79,7 @@
     {
       "phase": "up",
       "causalEntries": 10000,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.002468465,
       "sequenceSeconds": 0.005337949999999999,
@@ -116,12 +90,7 @@
     {
       "phase": "down",
       "causalEntries": 1000,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.00026827,
       "sequenceSeconds": 0.010081055,
@@ -132,12 +101,7 @@
     {
       "phase": "down",
       "causalEntries": 100,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.00012444000000000002,
       "sequenceSeconds": 0.0006649150000000001,
@@ -148,12 +112,7 @@
     {
       "phase": "down",
       "causalEntries": 10,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.00010751999999999999,
       "sequenceSeconds": 0.00008449,
@@ -164,12 +123,7 @@
     {
       "phase": "down",
       "causalEntries": 1,
-      "modes": [
-        "list",
-        "map",
-        "text",
-        "tuple"
-      ],
+      "modes": ["list", "map", "text", "tuple"],
       "samples": 20,
       "projectSeconds": 0.00007611499999999999,
       "sequenceSeconds": 0.000020395,

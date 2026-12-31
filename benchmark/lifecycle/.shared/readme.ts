@@ -14,9 +14,11 @@ export function render(report: Report): string {
     sourceLine(report),
     '',
     report.scaleUnit === 'live-causal-entries'
-      ? 'Scale: Value history before compaction. Each interval starts with one compacted entry and completes a full measurement cycle reaching the history target. Actual counts are recorded below. There is no scale down.'
-      : 'Scale: causal entries retained after the sequence-project roundtrip, in both directions. The pre-compaction history is recorded separately.',
-    'Application validation, optional attachments and batchFor: disabled. Registered Authors exchange acknowledgements.',
+      ? report.settings.acknowledgedCompaction
+        ? 'Scale: Value history before compaction. Each interval starts with one compacted entry and completes a full measurement cycle reaching the history target. Actual counts are recorded below. There is no scale down.'
+        : 'Scale: Value history without ACK delivery. History carries over between checkpoints. Each interval completes a full measurement cycle reaching the history target. Actual counts are recorded below. There is no scale down.'
+      : 'Scale: causal entries after acknowledged compaction, in both directions. Actual retained history is recorded separately.',
+    `Application validation, optional attachments and batchFor: disabled. ${report.settings.acknowledgedCompaction ? 'All ACKs delivered.' : 'No ACKs delivered after Author registration. Each replica restores its own snapshot.'}`,
     'Times and rates are means of independent runs.',
     '',
   ]

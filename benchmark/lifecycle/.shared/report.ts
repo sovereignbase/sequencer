@@ -20,10 +20,11 @@ export async function writeReport(
   console.log(markdown)
   const paths = await writeReportFiles(output, report, markdown)
   if (paths) {
-    await updateReadme(
-      `benchmark:lifecycle:${report.mode}`,
-      renderRates(report)
-    )
+    if (report.settings.acknowledgedCompaction)
+      await updateReadme(
+        `benchmark:lifecycle:${report.mode}`,
+        renderRates(report)
+      )
     console.log(`JSON: ${paths.jsonPath}\nMarkdown: ${paths.markdownPath}`)
   }
 }

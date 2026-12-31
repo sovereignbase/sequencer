@@ -7,6 +7,7 @@ Each mode's `index.ts` declares its public API calls and expected content.
 ```sh
 npm run bench:lifecycle
 npm run bench:lifecycle -- --mode list --max-entries 10000 --runs 3
+npm run bench:lifecycle -- --acks none
 ```
 
 Defaults: five runs. Scale up measures `10, 100, 1000, 10000, 100000` and scale
@@ -14,6 +15,13 @@ down measures `10000, 1000, 100, 10, 1`. List, Map, Text and Tuple count **causa
 entries remaining after compaction** in both phases. Value counts history before
 compaction and has no scale down. Tables omit rows without measurements and leave
 individual unmeasured cells empty.
+
+Each workload runs twice, first with all ACKs delivered and then with none
+delivered after Author registration. `--acks all` or `--acks none` selects one
+case. Checkpoints use the same expected entry count after full ACK compaction.
+Without ACK delivery, the actual history can remain larger throughout scale down.
+Both cases save and restore at every checkpoint, allowing any safe compaction
+that does not require ACKs.
 
 Every mode also records an initial one-entry baseline for the summary's `10⁰`
 point. It is not an editing interval and is omitted from the mode tables.
@@ -31,12 +39,13 @@ indices; their input reuses the current value so the expected Footage does not
 depend on which candidate wins. Replacement and removal clear observed
 candidates. Thus its history can grow while its index range stays fixed.
 
-Value writes replace the observed value. Each interval starts with one compacted
-entry and grows live history through local and remote insert, replace and remove
+Value writes replace the observed value. With ACK delivery, each interval starts
+with one compacted entry and grows live history through local and remote insert, replace and remove
 calls. It completes a full measurement cycle reaching the history target with a
 value present. The actual count can exceed the target and is recorded separately.
 Sequencing and projection return the history to one entry before the next
-interval. The summary includes Value's initial one-entry baseline, while its
+interval when ACKs are delivered. Without them, history carries over between
+intervals. The summary includes Value's initial one-entry baseline, while its
 larger uncompacted history checkpoints use a different scale and are excluded.
 
 Each indexed cycle samples insert, replace, remove and frame at head, middle,
@@ -66,14 +75,22 @@ row must contain a measurement, otherwise the benchmark fails.
 ## Checkpoints
 
 Both Authors are registered before editing. Gossip and acknowledgements are
-exchanged after every sequential edit or concurrent pair. At each checkpoint:
+exchanged after every sequential edit or concurrent pair in the all-ACK case.
+The no-ACK case delivers edits but strips both standalone ACKs and ACKs packed
+with removals. Combined removal coordinates retain their identities and are
+sent as standalone Insertions in the same Gossip message. This transport
+preparation is untimed. Each replica restores its own snapshot so recreation
+does not exchange acknowledgement frontiers. Every checkpoint asserts that
+the measured replica has received no other Author's removal claims.
+At each checkpoint:
 
 1. Measure live memory, `footage()`, `attachments()` and `sequence()`.
 2. Destroy the old instance and its peer.
 3. Time the constructor hydrating that Sequence as `project`.
 4. Measure `footage()`, `attachments()` and memory on the recreated instance.
-5. Verify content and assert that snapshot and hydrated causal counts both equal
-   the target, or one for Value. Recreate the peer outside the measured calls.
+5. Verify content and assert that snapshot and hydrated causal counts agree.
+   With ACK delivery they also equal the target, or one for Value. Recreate
+   the peer outside the measured calls.
 
 `merge()` imports the compacted Sequence into an empty matching Projection in
 the peer runtime. Creating and destroying this receiver and verifying its content
@@ -99,7 +116,9 @@ Warmup is excluded; file I/O runs after measurement. Summary uses these exact
 samples once all mode reports provide them; older results retain interval means.
 `--output <path>` changes the destination; all-mode runs append the mode name.
 `--no-output` leaves reports and the package README untouched. Saved runs also
-update the mode's README throughput tables. `npm run bench:lifecycle:readme`
+update the mode's README throughput tables for the all-ACK case. Default no-ACK reports
+use the `-no-acks` filename suffix and do not replace these tables.
+`npm run bench:lifecycle:readme`
 refreshes those tables from saved results without running measurements.
 `--help` lists the controls.
 
@@ -123,3 +142,9 @@ expected-state updates, peer authoring, synchronization, encoding, verification,
 and explicit JS process garbage collection stay outside API timing regions.
 Sizes, memory and time use decimal SI prefixes with up to three significant
 figures; rates use Hz.
+
+`npm run bench:summary` reads both sets of saved results and places their graphs
+one below the other in the README. Both graphs share time, byte and checkpoint
+axis scales. It does not execute measurements. A successful all-mode lifecycle
+run with both ACK settings and the default output paths refreshes these graphs
+automatically.

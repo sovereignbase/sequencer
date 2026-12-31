@@ -1,5 +1,8 @@
-/** Inspects trusted Cues outside API timings. No Footage values are read. */
-export function sequenceMetadata(input: Uint8Array): {
+/** Inspects trusted Cues outside API timings. Header-only reads skip coordinate allocation. */
+export function sequenceMetadata(
+  input: Uint8Array,
+  includeInsertions = true
+): {
   frontiers: number[][]
   insertions: number[][]
   mode: number
@@ -77,6 +80,16 @@ export function sequenceMetadata(input: Uint8Array): {
     for (let n = 1; n < size; n += 2) row.push(session(), uint())
     frontiers.push(row)
   }
+  if (!includeInsertions)
+    return {
+      frontiers,
+      insertions,
+      mode,
+      capacity,
+      extent,
+      omittedFootage,
+      encodedRecords: count,
+    }
   const allMasked = (header & 15) === 5 && !!(header & 64)
   const linked = (header & 15) === 6 && !(header & 128)
   const selective = (header & 15) === 6 && !!(header & 128)

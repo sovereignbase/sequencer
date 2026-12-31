@@ -34,16 +34,21 @@ export function assertAccepted(projection: object) {
 export function synchronize<M extends Mode, F, A, K extends Autonymous>(
   left: Projection<M, F, A, K>,
   right: Projection<M, F, A, K>,
-  observe?: (packet: unknown) => void
+  observe?: (packet: unknown) => void,
+  filter?: (packet: unknown) => unknown | undefined
 ) {
   const a = watch(left),
     b = watch(right)
   while (a.outgoing.length || b.outgoing.length) {
-    for (const packet of a.outgoing.splice(0)) {
+    for (const outgoing of a.outgoing.splice(0)) {
+      const packet = filter ? filter(outgoing) : outgoing
+      if (packet === undefined) continue
       observe?.(packet)
       right.apply(packet)
     }
-    for (const packet of b.outgoing.splice(0)) {
+    for (const outgoing of b.outgoing.splice(0)) {
+      const packet = filter ? filter(outgoing) : outgoing
+      if (packet === undefined) continue
       observe?.(packet)
       left.apply(packet)
     }

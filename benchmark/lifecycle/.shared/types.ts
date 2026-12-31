@@ -65,6 +65,7 @@ export type Benchmark = {
 
 export type Config = {
   mode: Mode
+  acknowledgements: 'all' | 'none'
   runs: number
   checkpoints: number[]
   warmupCycles: number
@@ -125,7 +126,7 @@ export type Report = RunSource & {
     applicationValidation: false
     attachments: false
     batchFor: null
-    acknowledgedCompaction: true
+    acknowledgedCompaction: boolean
     checkpointRecreation: true
     tupleCapacity: number | null
   }

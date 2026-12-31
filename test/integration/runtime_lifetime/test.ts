@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 describe('Runtime lifetime', () => {
   it('keeps interleaved modes and exported Footage independent', () => {
-    const list = new Projection({ mode: 'list', authorID: 1 }),
-      tuple = new Projection({ mode: 'tuple', authorID: 2, maxLength: 3 })
+    const list = new Projection({ mode: 'list' }),
+      tuple = new Projection({ mode: 'tuple', maxLength: 3 })
     try {
       list.insert({ value: ['a', 'b'], at: 0 })
       tuple.insert({ value: ['x', 'y', 'z'], at: 0 })
@@ -33,10 +33,10 @@ describe('Runtime lifetime', () => {
         })
     try {
       expect(
-        () => new Projection({ mode: 'tuple', authorID: 1, maxLength: 2 })
+        () => new Projection({ mode: 'tuple', maxLength: 2 })
       ).toThrowError(expect.objectContaining({ code: 'UNKNOWN_ERROR', cause }))
       expect(Collector.instance.owners.size).toBe(owners)
-      const recovered = new Projection({ mode: 'list', authorID: 2 })
+      const recovered = new Projection({ mode: 'list' })
       try {
         recovered.insert({ value: ['recovered'], at: 0 })
         expect(recovered.footage()).toEqual(['recovered'])
@@ -51,7 +51,7 @@ describe('Runtime lifetime', () => {
   })
 
   it('cleans up a rejected trusted snapshot without registering a collected owner', () => {
-    const source = new Projection({ mode: 'list', authorID: 1 })
+    const source = new Projection({ mode: 'list' })
     source.insert({ value: [1], at: 0 })
     const owners = Collector.instance.owners.size,
       snapshot = source.sequence(),
@@ -61,7 +61,7 @@ describe('Runtime lifetime', () => {
         () =>
           new Projection({
             mode: 'list',
-            authorID: 2,
+
             trustedSequence: invalid,
           })
       ).toThrow()
@@ -73,8 +73,8 @@ describe('Runtime lifetime', () => {
   })
 
   it('releases collected owners once and reuses their handles without sharing history', () => {
-    const collected = new Projection({ mode: 'list', authorID: 1 }),
-      survivor = new Projection({ mode: 'value', authorID: 2 }),
+    const collected = new Projection({ mode: 'list' }),
+      survivor = new Projection({ mode: 'value' }),
       collector = Collector.instance
     collected.insert({ value: ['collected'], at: 0 })
     survivor.insert({ value: 'survivor' })
@@ -82,8 +82,8 @@ describe('Runtime lifetime', () => {
     collector.owners.delete(collected)
     collector.cleanup(handle)
     collector.cleanup(handle)
-    const replacement = new Projection({ mode: 'map', authorID: 3 }),
-      independent = new Projection({ mode: 'text', authorID: 4 })
+    const replacement = new Projection({ mode: 'map' }),
+      independent = new Projection({ mode: 'text' })
     try {
       expect(collector.owners.get(replacement)).toBe(handle)
       expect(collector.owners.get(independent)).not.toBe(handle)
@@ -106,7 +106,7 @@ describe('Runtime lifetime', () => {
       collector = Collector.instance,
       projection = new Projection<'text', string, object>({
         mode: 'text',
-        authorID: 1,
+
         attachments: {},
       })
     const before = getMemoryEstimate().javascriptBytes
@@ -128,7 +128,7 @@ describe('Collected batch ownership', () => {
       vi.useFakeTimers()
       const projection = new Projection({
           mode: 'text',
-          authorID: 1,
+
           batchFor,
         }),
         collector = Collector.instance,
@@ -146,7 +146,7 @@ describe('Collected batch ownership', () => {
           collector.cleanup(handle)
         }
         expect(vi.getTimerCount()).toBe(0)
-        const replacement = new Projection({ mode: 'text', authorID: 2 })
+        const replacement = new Projection({ mode: 'text' })
         try {
           expect(collector.owners.get(replacement)).toBe(handle)
           replacement.insert({ value: 'replacement', at: 0 })

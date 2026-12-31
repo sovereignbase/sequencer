@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import type { Random } from '../../.shared/support.ts'
 import type { Method, Model, Placement } from './types.ts'
 
-/** Expected content and positive roots; acknowledged masks have no surviving Footage. */
+/** Expected content and positive roots; removed content has no surviving Footage. */
 export function orderedModel(
   mode: 'list' | 'text' | 'tuple',
   random: Random,

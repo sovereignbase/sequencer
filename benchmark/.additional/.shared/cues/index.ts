@@ -47,27 +47,19 @@ export type Report = RunSource & {
 }
 type Peer = Projection<Mode, string>
 let observed: unknown
-function project(
-  mode: Mode,
-  authorID: number,
-  trustedSequence?: unknown
-): Peer {
+function project(mode: Mode, trustedSequence?: unknown): Peer {
   const projection = new Projection<Mode, string>({
     mode,
-    authorID,
+
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength: 100 } : {}),
   })
   watch(projection)
   return projection
 }
-/** Fixed edit choices; concurrent authors retain independent views and active memberships. */
+/** Fixed edit choices; concurrent replicas retain independent views. */
 function fixture(workload: Workload, edits: number, mode: Mode) {
-  const state = project(mode, 9)
-  state.apply([
-    state.id,
-    ...[1, 2, 3, 4, 9].map((author) => Uint8Array.of(author)),
-  ])
+  const state = project(mode)
   const base = state.sequence(),
     output = watch(state)
   output.outgoing.length = 0
@@ -79,7 +71,7 @@ function fixture(workload: Workload, edits: number, mode: Mode) {
     initial = state.sequence(),
     authors =
       workload === 'concurrent'
-        ? [1, 2, 3, 4].map((author) => project(mode, author, initial))
+        ? [1, 2, 3, 4].map((author) => project(mode, initial))
         : [state],
     updates: unknown[] = []
   let seed = 0x13579bdf
@@ -152,7 +144,7 @@ function measure(
   do {
     const receiver =
       operation === 'apply' || operation === 'receive'
-        ? project(mode, 9, work.base)
+        ? project(mode, work.base)
         : undefined
     let created: Peer | undefined
     const start = performance.now()
@@ -169,7 +161,7 @@ function measure(
       case 'project':
         observed = created = new Projection<Mode, string>({
           mode,
-          authorID: 9,
+
           trustedSequence: snapshot,
           ...(mode === 'tuple' ? { maxLength: 100 } : {}),
         })
@@ -177,7 +169,7 @@ function measure(
       case 'load':
         observed = created = new Projection<Mode, string>({
           mode,
-          authorID: 9,
+
           trustedSequence: decode(encoded),
           ...(mode === 'tuple' ? { maxLength: 100 } : {}),
         })

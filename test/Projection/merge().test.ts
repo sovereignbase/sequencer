@@ -102,11 +102,10 @@ describe.each(['list', 'text'] as const)(
     it('preserves snapshot attachments without requiring local attachment options', () => {
       const source = new Projection<Mode, unknown, string>({
           mode,
-          authorID: 1,
         }),
         receiver = new Projection<Mode, unknown, string>({
           mode,
-          authorID: 2,
+
           trustedSequence: source.sequence(),
         })
       try {
@@ -130,8 +129,8 @@ describe.each(['list', 'text'] as const)(
 
 describe('Projection.merge() fixed capacity', () => {
   it('rejects a mismatched Tuple capacity without replacing its current content', () => {
-    const source = new Projection({ mode: 'tuple', authorID: 1, maxLength: 4 }),
-      target = new Projection({ mode: 'tuple', authorID: 2, maxLength: 2 }),
+    const source = new Projection({ mode: 'tuple', maxLength: 4 }),
+      target = new Projection({ mode: 'tuple', maxLength: 2 }),
       violations: unknown[] = []
     target.addEventListener('violation', ({ detail }) =>
       violations.push(detail)
@@ -155,11 +154,10 @@ describe('Projection.merge() validator lifetime', () => {
   it('does not continue into a handle destroyed by the application predicate', () => {
     const source = new Projection<'list', number>({
         mode: 'list',
-        authorID: 1,
       }),
       target = new Projection<'list', number>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: source.sequence(),
         isValidFootage(value, owner): value is number {
           owner.destroy()
@@ -185,7 +183,7 @@ function modes() {
 function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    authorID: trustedSequence ? 2 : 1,
+
     trustedSequence,
   })
 }

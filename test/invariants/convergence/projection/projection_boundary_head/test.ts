@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Visible head resolution must agree across local masking, remote application and hydration. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -17,7 +17,7 @@ describe('head projection boundary', () => {
   it('keeps head on the left-most projected Frame after a head removal', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const insertion = publish(author, () =>
@@ -26,14 +26,14 @@ describe('head projection boundary', () => {
     const removal = publish(author, () => author.remove({ start: 0, end: 1 }))
     const applied = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     applied.apply(insertion)
     applied.apply(removal)
     const hydrated = new Projection<'list', string>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: author.sequence(),
     })
     for (const projection of [author, applied, hydrated]) {

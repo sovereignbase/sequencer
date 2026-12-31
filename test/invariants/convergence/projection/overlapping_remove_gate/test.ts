@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Overlapping masks must shift the gate only by newly consumed original Frames. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -18,7 +18,7 @@ describe('overlapping remove gate', () => {
     // Establish the retained two-Frame origin shared by all replicas.
     const seed = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     seed.insert({ value: ['base-0', 'base-1'], at: 0 })
@@ -28,7 +28,7 @@ describe('overlapping remove gate', () => {
       (index) =>
         new Projection<'list', string>({
           mode: 'list',
-          authorID: 100 + index,
+
           trustedSequence: sequence,
         })
     )

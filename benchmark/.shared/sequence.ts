@@ -1,9 +1,5 @@
-/** Inspects trusted Cues outside API timings. Header-only reads skip coordinate allocation. */
-export function sequenceMetadata(
-  input: Uint8Array,
-  includeInsertions = true
-): {
-  frontiers: number[][]
+/** Inspects trusted Cues outside API timings. No Footage values are read. */
+export function sequenceMetadata(input: Uint8Array): {
   insertions: number[][]
   mode: number
   capacity?: number
@@ -32,12 +28,10 @@ export function sequenceMetadata(
     bytes = bytes.subarray(at)
     at = 0
   }
-  const frontiers: number[][] = [],
-    insertions: number[][] = [],
+  const insertions: number[][] = [],
     omittedFootage: number[] = []
   if (!bytes.length)
     return {
-      frontiers,
       insertions,
       mode: 0,
       extent: 0,
@@ -53,10 +47,10 @@ export function sequenceMetadata(
   }
   bytes = bytes.subarray(0, end)
   const header = bytes[at++]
-  if (![3, 4, 5, 6].includes(header & 15))
+  if (![8, 9, 10, 11].includes(header & 15))
     throw new RangeError('Unsupported snapshot format')
   const mode = header & 128 ? (header & 32 ? 3 : header & 16 ? 4 : 2) : 0
-  const chain = (header & 15) === 4 && !(header & 128) && !!(header & 64)
+  const chain = (header & 15) === 9 && !(header & 128) && !!(header & 64)
   const extent = header & 128 ? uint() : 0,
     capacity = header & 128 && header & 64 ? extent : undefined
   const sessions: number[] = []
@@ -74,29 +68,13 @@ export function sequenceMetadata(
     sessions.push(value)
     return value
   }
-  for (let i = 0, authors = uint(); i < authors; ++i) {
-    const size = uint(),
-      row = [uint()]
-    for (let n = 1; n < size; n += 2) row.push(session(), uint())
-    frontiers.push(row)
-  }
-  if (!includeInsertions)
-    return {
-      frontiers,
-      insertions,
-      mode,
-      capacity,
-      extent,
-      omittedFootage,
-      encodedRecords: count,
-    }
-  const allMasked = (header & 15) === 5 && !!(header & 64)
-  const linked = (header & 15) === 6 && !(header & 128)
-  const selective = (header & 15) === 6 && !!(header & 128)
+  const allMasked = (header & 15) === 10 && !!(header & 64)
+  const linked = (header & 15) === 11 && !(header & 128)
+  const selective = (header & 15) === 11 && !!(header & 128)
   const deltaAnchors =
-    linked || chain || (((header & 15) === 4 || selective) && !!(header & 128))
+    linked || chain || (((header & 15) === 9 || selective) && !!(header & 128))
   const bitmapSize =
-    linked || selective || ((header & 15) === 5 && !allMasked)
+    linked || selective || ((header & 15) === 10 && !allMasked)
       ? Math.ceil(count / 8)
       : 0
   const masked = bytes.subarray(at, at + bitmapSize)
@@ -118,7 +96,7 @@ export function sequenceMetadata(
       }
     }
     if (
-      (((header & 15) === 4 && (header & 128 || chain)) ||
+      (((header & 15) === 9 && (header & 128 || chain)) ||
         (selective && masked[index >>> 3] & (1 << (index & 7)))) &&
       row[5] < 0
     ) {
@@ -138,7 +116,7 @@ export function sequenceMetadata(
         const root = insertions[roots.get(key)!]
         root[5] = Math.max(root[5], row[2] - row[5])
       }
-    } else if ((header & 15) === 4 && !(header & 128)) {
+    } else if ((header & 15) === 9 && !(header & 128)) {
       if (!index) {
         omittedFootage.push(0)
         insertions.push([0, 0, 0, row[0], row[1], row[2] - row[5]])
@@ -262,7 +240,6 @@ export function sequenceMetadata(
   }
   if (at !== bytes.length) throw new RangeError('Unexpected trailing Cues')
   return {
-    frontiers,
     insertions,
     mode,
     capacity,

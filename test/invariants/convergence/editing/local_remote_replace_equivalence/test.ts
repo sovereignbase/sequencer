@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Immediate two-peer delivery must reproduce each already applied local edit before the next edit is authored. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -31,12 +31,12 @@ describe('local/remote replacement equivalence', () => {
   it('converges after every immediately delivered Gossip update', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     // Fresh native Session clocks distinguish the two authors' canonical identities.
@@ -64,10 +64,8 @@ describe('local/remote replacement equivalence', () => {
       receiver: Projection<'list', number>,
       update: Gossip<number, 'list'>
     ) => {
-      const acknowledgements = observe(receiver, () =>
-        receiver.apply(update)
-      ).gossip
-      if (acknowledgements) author.apply(acknowledgements)
+      receiver.apply(update)
+
       // Different visible lengths are already sufficient to prove divergence.
       expect(receiver.length).toBe(author.length)
       const authorProjection = project(author)

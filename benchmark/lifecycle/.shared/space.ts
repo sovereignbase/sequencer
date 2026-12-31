@@ -14,7 +14,7 @@ export function measureSequence(
   }
 }
 
-/** Counts each delivered edit or acknowledgement once, excluding setup traffic. */
+/** Counts each delivered edit once, excluding setup traffic. */
 export function observeGossip(
   packet: unknown,
   sizes: Checkpoint['gossip']
@@ -24,9 +24,6 @@ export function observeGossip(
   sizes.messagePackBytes += encoded.byteLength
   sizes.gzipBytes += gzipSync(encoded).byteLength
   for (const entry of (packet as unknown[]).slice(1)) {
-    sizes.cuesBytes +=
-      entry instanceof Uint8Array
-        ? entry.byteLength
-        : ((entry as unknown[])[0] as Uint8Array).byteLength
+    sizes.cuesBytes += ((entry as unknown[])[0] as Uint8Array).byteLength
   }
 }

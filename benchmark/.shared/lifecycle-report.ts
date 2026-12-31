@@ -52,7 +52,6 @@ export type LifecycleReport = RunSource & {
     applicationValidation: false
     attachments: false
     batchFor: null
-    acknowledgedCompaction: true
     checkpointRecreation: true
   }
   checkpoints: LifecyclePoint[]
@@ -62,7 +61,6 @@ export const lifecycleSettings: LifecycleReport['settings'] = {
   applicationValidation: false,
   attachments: false,
   batchFor: null,
-  acknowledgedCompaction: true,
   checkpointRecreation: true,
 }
 const timing = (nanoseconds: number): Timing => ({
@@ -104,10 +102,7 @@ export class GossipAccumulator {
       decoded = measure(() => decode(encoded.result))
     this.value.messages++
     for (const entry of (packet as unknown[]).slice(1))
-      this.value.cuesBytes +=
-        entry instanceof Uint8Array
-          ? entry.byteLength
-          : ((entry as unknown[])[0] as Uint8Array).byteLength
+      this.value.cuesBytes += ((entry as unknown[])[0] as Uint8Array).byteLength
     this.value.messagePackBytes += encoded.result.byteLength
     this.value.gzipBytes += gzipSync(encoded.result, { level: 9 }).byteLength
     this.value.encode.count++
@@ -141,7 +136,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
     sourceLine(report),
     '',
     `Application validation: **disabled**. Attachments: **disabled**. batchFor: **disabled**.`,
-    `Acknowledged compaction and checkpoint recreation: **enabled**. ${report.runs} runs; arithmetic means.`,
+    `Checkpoint recreation: **enabled**. ${report.runs} runs; arithmetic means.`,
     '',
     report.scaleUnit === 'edits'
       ? 'The axis counts edits. Tuple capacity and Value capacity stay fixed; history grows between checkpoint recreations. Frames mean Projection.length, including empty fixed Tuple indices.'
@@ -264,7 +259,7 @@ export function renderLifecycle(report: LifecycleReport, path: string): string {
   }
   lines.push(
     `Measured on ${report.environment}.`,
-    'API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual messages and acknowledgements, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.',
+    'API timings use a persistent Wasm singleton and exclude peer synchronization, codec probes and explicit JS process garbage collection. Memory is sampled from one separately hydrated owner in a fresh isolated runtime. Load includes MessagePack decoding and construction. Gossip sizes include actual edit messages, encoded individually. Memory includes native allocations and JS containers, including Footage array slots; referenced application data is excluded, while Text includes its UTF-16 content.',
     `[Full lifecycle results](${reportLink(path)}) · [Throughput results](benchmark/.results/additional/${report.mode}/throughput.md).`,
     ''
   )

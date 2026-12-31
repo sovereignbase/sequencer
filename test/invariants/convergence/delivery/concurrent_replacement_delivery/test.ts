@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Disconnected replacement histories must converge after chronological and stable keyed delivery. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -57,7 +57,7 @@ const deliver = (
 ): Projection<'list', string> => {
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 10000,
+
     trustedSequence: retained,
   })
   for (const update of gossip) receiver.apply(update)
@@ -75,7 +75,7 @@ describe('concurrent replacement delivery', () => {
      */
     const base = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     base.insert({
@@ -92,7 +92,7 @@ describe('concurrent replacement delivery', () => {
       (index) =>
         new Projection<'list', string>({
           mode: 'list',
-          authorID: 100 + index,
+
           trustedSequence: retained,
         })
     )

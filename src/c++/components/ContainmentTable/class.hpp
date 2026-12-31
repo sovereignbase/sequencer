@@ -5,10 +5,9 @@
 
 namespace sequencer {
 /** Maps exact coordinate pairs or individual identifiers to numeric values. */
-template <bool Paired = true, bool Keyed = false> class IdentityTable {
-  static_assert(!Keyed || !Paired);
+template <bool Paired = true> class IdentityTable {
   struct NoStart {};
-  /** Open-addressed slot; prehashed tables reserve key zero, other tables reserve value zero. */
+  /** Open-addressed slot; value zero marks an unused slot. */
   struct Slot {
     Word session{};
     [[no_unique_address]] std::conditional_t<Paired, Word, NoStart> start{};
@@ -20,7 +19,7 @@ template <bool Paired = true, bool Keyed = false> class IdentityTable {
   std::unique_ptr<Slot[]> slots;
   Word count{};
   std::size_t mask{}; /**< Slot count minus one; zero denotes empty storage. */
-  static bool occupied(const Slot &slot) { return Keyed ? slot.session != 0 : slot.value != 0; }
+  static bool occupied(const Slot &slot) { return slot.value != 0; }
   static Word start_of(const Slot &slot) {
     if constexpr (Paired)
       return slot.start;
@@ -40,7 +39,7 @@ template <bool Paired = true, bool Keyed = false> class IdentityTable {
     const auto grown_mask = size - 1;
     for (const auto &slot : std::span(slots.get(), mask ? mask + 1 : 0))
       if (occupied(slot)) {
-        auto at = (Keyed ? slot.session : hash(slot.session, start_of(slot))) & grown_mask;
+        auto at = hash(slot.session, start_of(slot)) & grown_mask;
         while (occupied(grown[at]))
           at = (at + 1) & grown_mask;
         grown[at] = slot;
@@ -52,7 +51,7 @@ template <bool Paired = true, bool Keyed = false> class IdentityTable {
   Slot *locate(Word session, Word start) const {
     if (!mask)
       return nullptr;
-    auto at = (Keyed ? session : hash(session, Paired ? start : 0)) & mask;
+    auto at = hash(session, Paired ? start : 0) & mask;
     while (occupied(slots[at]) &&
            (slots[at].session != session || start_of(slots[at]) != (Paired ? start : 0)))
       at = (at + 1) & mask;
@@ -60,12 +59,6 @@ template <bool Paired = true, bool Keyed = false> class IdentityTable {
   }
 
 public:
-  /** Bijectively maps admission indices to report keys; zero stays reserved. */
-  static constexpr Word prehash(Word ordinal)
-    requires(Keyed)
-  {
-    return hash(ordinal, 0);
-  }
   /** Reserves slots before admitting a known key count.
    * @param capacity Required entry count.
    */
@@ -85,10 +78,7 @@ public:
   bool contains(Word session) const
     requires(!Paired)
   {
-    if constexpr (Keyed)
-      return find(session) != nullptr;
-    else
-      return get(session) != none;
+    return get(session) != none;
   }
   /** Finds the value for an exact key.
    * @param session Identifier or authoring Session.
@@ -102,7 +92,7 @@ public:
 
   /** Registers or replaces a key's mapped value.
    * @param c Coordinates supplying the identifier and optional start.
-   * @param value Mapped value; zero is reserved unless occupancy uses internal keys.
+   * @param value Mapped nonzero value.
    */
   void set(const Coordinates &c, Word value) {
     // Retain an empty probe slot by growing before the table exceeds 75% occupancy.
@@ -121,48 +111,10 @@ public:
     slot->value = value;
     ++count;
   }
-  /** Finds the stored value without conflating a zero report with absence. */
+  /** Finds the stored value or returns null when absent. */
   const Word *find(Word session, Word start = 0) const {
     const auto slot = locate(session, start);
     return slot && occupied(*slot) ? &slot->value : nullptr;
-  }
-  /** Removes a report while preserving displaced probe chains. */
-  void erase(Word key)
-    requires(Keyed)
-  {
-    const auto slot = locate(key, 0);
-    if (!slot || !occupied(*slot))
-      return;
-    auto hole = std::size_t(slot - slots.get());
-    for (auto at = (hole + 1) & mask; occupied(slots[at]); at = (at + 1) & mask) {
-      const auto home = slots[at].session & mask;
-      if (((at - home) & mask) >= ((at - hole) & mask)) {
-        slots[hole] = slots[at];
-        hole = at;
-      }
-    }
-    slots[hole] = {};
-    --count;
-    if (!count) {
-      slots.reset();
-      mask = 0;
-    } else if (mask >= 7 && std::size_t(count) * 8 <= mask + 1)
-      rehash((mask + 1) / 4);
-  }
-  /** Tests reported frontier agreement; membership coverage is checked separately. */
-  bool equal() const
-    requires(Keyed)
-  {
-    bool seen = false;
-    Word expected{};
-    for (const auto &slot : std::span(slots.get(), mask ? mask + 1 : 0))
-      if (occupied(slot)) {
-        if (seen && slot.value != expected)
-          return false;
-        expected = slot.value;
-        seen = true;
-      }
-    return true;
   }
 };
 /** Canonical identities map to roots; fragments do not have separate identities. */

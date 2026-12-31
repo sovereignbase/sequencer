@@ -7,7 +7,6 @@ namespace sequencer {
 template <bool Dictionary = false> class WordsReader {
   std::span<const std::uint8_t> bytes;
   std::vector<Word> sessions;
-  // Count separately because older formats can admit zero as their first Session.
   Word first_session{}, session_count{};
   Word previous_session{}, previous_start{}, previous_size{};
   Word previous_anchor_session{}, previous_anchor_start{};
@@ -35,7 +34,6 @@ template <bool Dictionary = false> class WordsReader {
 public:
   std::size_t position{};
   bool valid = true;
-  bool compact{};
   bool delta_anchors{};
   explicit WordsReader(std::span<const std::uint8_t> input) : bytes(input) {}
   std::size_t remaining() const { return bytes.size() - position; }
@@ -53,11 +51,9 @@ public:
   Word session() {
     if constexpr (Dictionary) {
       auto index = uint();
-      if (compact) {
-        if (!index)
-          return 0;
-        --index;
-      }
+      if (!index)
+        return 0;
+      --index;
       if (index) {
         if (index > session_count) {
           valid = false;
@@ -108,7 +104,7 @@ private:
   [[gnu::noinline]] Coordinates read_coordinates(Word remaining_records) {
     const auto begin = position;
     if constexpr (Dictionary) {
-      if (compact && remaining() && bytes[position] == 255) {
+      if (remaining() && bytes[position] == 255) {
         ++position;
         repetitions = uint();
         if (!repeatable || !repetitions || repetitions > remaining_records) {
@@ -120,7 +116,7 @@ private:
     }
     const auto control = byte();
     Coordinates c;
-    const auto compact_fields = Dictionary && compact;
+    constexpr auto compact_fields = Dictionary;
     const auto inline_anchor = !Dictionary && (control & 66) == 66;
     const auto zero_point = compact_fields && (control & 80) == 80;
     c.session = inline_anchor || (control & 1) ? session() : previous_session;

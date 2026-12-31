@@ -61,20 +61,6 @@ export function insertionFixture<T>([
     : [insertion(coordinates), footage]
 }
 
-/** Encodes one Author's complete removal claims, or membership alone. */
-export function acknowledgement([
-  author,
-  ...claims
-]: readonly number[]): Uint8Array {
-  const bytes: number[] = []
-  uint(bytes, author)
-  for (let at = 0; at < claims.length; at += 2) {
-    word(bytes, claims[at])
-    uint(bytes, claims[at + 1])
-  }
-  return Uint8Array.from(bytes)
-}
-
 /** Inspects authored standalone operations and combined mask packets for coordinate assertions. */
 export function gossipInsertions<T>(
   packet: Gossip<T, 'list'>
@@ -82,7 +68,6 @@ export function gossipInsertions<T>(
   const result: CoordinateInsertion<T>[] = []
   for (let entry = 1; entry < packet.length; ++entry) {
     const data = packet[entry]
-    if (!Array.isArray(data)) continue
     const bytes = data[0] as Uint8Array
     let at = 0
     const number = () => {
@@ -108,12 +93,10 @@ export function gossipInsertions<T>(
     if (bytes[0] === 255 && bytes[1] === 1) {
       at = 2
       const count = number()
-      number()
       const tail: number[] = []
       uint(tail, count)
       const snapshot = Uint8Array.from([
-        3,
-        0,
+        8,
         ...bytes.subarray(at),
         ...tail.reverse(),
       ])
@@ -122,9 +105,9 @@ export function gossipInsertions<T>(
       continue
     }
     if (bytes[0] === 255) {
-      if (bytes[1] >= 4 && bytes[1] <= 9)
+      if ([4, 5, 8, 9].includes(bytes[1]))
         throw new Error('Use snapshot metadata for a packed group')
-      at = 1
+      throw new Error('Unsupported packed fixture')
     }
     const control = bytes[at++],
       inline = (control & 66) === 66,

@@ -9,7 +9,7 @@ exercising foreign anchors as well as locally authored anchors.
 
 One complete untimed workload warms each mode before its recorded run. Authoring,
 apply, encode/decode and receive have separate timing boundaries. Result checks,
-ACK exchange and compaction occur outside those intervals. The memory estimate
+Snapshot export occurs outside those intervals. The memory estimate
 contains one receiver recreated from the compact checkpoint in a fresh runtime;
 authors use a separate Wasm instance. It includes native allocations and JS
 array slots, including Footage arrays, excluding referenced payload contents.

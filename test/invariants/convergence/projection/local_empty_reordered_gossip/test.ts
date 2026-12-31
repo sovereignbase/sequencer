@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Empty local views retain the history needed by disconnected peers. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -28,29 +28,21 @@ describe('local emptying and reordered gossip', () => {
     (at) => {
       const author = new Projection<'list', number>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: emptySequence,
       })
       const remote = new Projection<'list', number>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: emptySequence,
       })
       const replay = new Projection<'list', number>({
         mode: 'list',
-        authorID: 3,
+
         trustedSequence: emptySequence,
       })
       const replicas = [author, remote, replay]
       try {
-        for (const projection of replicas)
-          projection.apply([
-            projection.id,
-            acknowledgement([1]),
-            acknowledgement([2]),
-            acknowledgement([3]),
-            acknowledgement([4]),
-          ])
         const root = publish(author, () => author.insert({ value: [1], at: 0 }))
         remote.apply(root)
         replay.apply(root)
@@ -58,10 +50,10 @@ describe('local emptying and reordered gossip', () => {
         const insertion = publish(author, () =>
           author.insert({ value: [2], at: 0 })
         )
-        // The disconnected Authors have not acknowledged the removed origin.
+        // The disconnected replicas retain the removed origin.
         const restored = new Projection<'list', number>({
           mode: 'list',
-          authorID: 4,
+
           trustedSequence: author.sequence(),
         })
         replicas.push(restored)
@@ -85,7 +77,7 @@ describe('local emptying and reordered gossip', () => {
           expect_projection(projection, expected)
           const hydrated = new Projection<'list', number>({
             mode: 'list',
-            authorID: 5,
+
             trustedSequence: projection.sequence(),
           })
           try {
@@ -102,7 +94,7 @@ describe('local emptying and reordered gossip', () => {
   it('keeps bulk and indexed reads convergent after disconnected edits and duplicate delivery', () => {
     const seed = new Projection<'list', number>({
       mode: 'list',
-      authorID: 100,
+
       trustedSequence: emptySequence,
     })
     seed.insert({ value: [1, 2, 3, 4], at: 0 })
@@ -112,17 +104,10 @@ describe('local emptying and reordered gossip', () => {
       (author) =>
         new Projection<'list', number>({
           mode: 'list',
-          authorID: author,
+
           trustedSequence: snapshot,
         })
     )
-    for (const peer of peers)
-      peer.apply([
-        peer.id,
-        acknowledgement([1]),
-        acknowledgement([2]),
-        acknowledgement([3]),
-      ])
     const deltas: Gossip<number, 'list'>[] = []
     let state = 1
     const random = () => {
@@ -183,16 +168,10 @@ describe('local emptying and reordered gossip', () => {
         }
         const replay = new Projection<'list', number>({
           mode: 'list',
-          authorID: 200 + index,
+
           trustedSequence: snapshot,
         })
         try {
-          replay.apply([
-            replay.id,
-            acknowledgement([1]),
-            acknowledgement([2]),
-            acknowledgement([3]),
-          ])
           for (const delta of [...order, ...order]) {
             expect(observe(peer, () => peer.apply(delta)).violations).toEqual(
               []
@@ -207,7 +186,7 @@ describe('local emptying and reordered gossip', () => {
           expect_projection(peer, expected)
           const hydrated = new Projection<'list', number>({
             mode: 'list',
-            authorID: 300 + index,
+
             trustedSequence: peer.sequence(),
           })
           try {

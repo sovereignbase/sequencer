@@ -76,7 +76,6 @@ describe('Projection.insert() dictionary keys', () => {
   it('keeps numeric and string keys distinct and normalizes negative zero', () => {
     const projection = new Projection<'map', number>({
       mode: 'map',
-      authorID: 1,
     })
     try {
       projection.insert({ value: 10, at: 1 })
@@ -136,7 +135,7 @@ describe('Projection.insert() invalid positions', () => {
   it('rejects writes beyond fixed Tuple capacity without growing the extent', () => {
     const projection = new Projection({
       mode: 'tuple',
-      authorID: 1,
+
       maxLength: 2,
     })
     try {
@@ -166,7 +165,7 @@ describe('Projection.insert() validation side effects', () => {
   it('rejects a non-array input in a fixed Tuple', () => {
     const projection = new Projection({
       mode: 'tuple',
-      authorID: 1,
+
       maxLength: 2,
     })
     try {
@@ -182,7 +181,7 @@ describe('Projection.insert() validation side effects', () => {
   it('does not author through a handle destroyed by the application predicate', () => {
     const projection = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       isValidFootage(value, owner): value is number {
         owner.destroy()
         return typeof value === 'number'
@@ -209,5 +208,5 @@ function anyValue(): fc.Arbitrary<unknown> {
   )
 }
 function project(mode: Mode) {
-  return new Projection<Mode, unknown, unknown>({ mode, authorID: 1 })
+  return new Projection<Mode, unknown, unknown>({ mode })
 }

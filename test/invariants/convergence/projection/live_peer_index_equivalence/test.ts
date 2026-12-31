@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Every indexed read must agree after each live Gossip exchange despite independent traversal caches. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -26,7 +26,7 @@ const expect_same_projection = <T>(
 }
 /**
  * Delivers one locally authored Gossip update immediately to the other peer,
- * returns any acknowledgement to the author, and verifies convergence after
+ * verifies convergence after
  * that delivery.
  *
  * This keeps both peers synchronized while allowing their local traversal and
@@ -37,8 +37,8 @@ const gossip = <T>(
   receiver: Projection<'list', T>,
   delta: Gossip<T, 'list'>
 ): void => {
-  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
-  if (acknowledgements) author.apply(acknowledgements)
+  receiver.apply(delta)
+
   expect_same_projection(author, receiver)
 }
 describe('live peer projection-position equivalence through jumps', () => {
@@ -50,12 +50,12 @@ describe('live peer projection-position equivalence through jumps', () => {
   it('returns the same Footage from every projection position', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     gossip(

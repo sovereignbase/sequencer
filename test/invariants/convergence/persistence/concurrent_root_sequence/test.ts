@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Snapshot reconstruction must preserve the resolved order of several concurrent root subtrees. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -21,17 +21,17 @@ describe('concurrent root sequence', () => {
   it('recreates three concurrent root subtrees in deterministic order', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      authorID: 0,
+
       trustedSequence: emptySequence,
     })
     const second = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const third = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [
@@ -65,7 +65,7 @@ describe('concurrent root sequence', () => {
     // Recreate a fresh live Projection directly from the retained Sequence.
     const recreated = new Projection<'list', string>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: ordered.sequence(),
     })
     // Recreation must preserve the complete visible Projection exactly.

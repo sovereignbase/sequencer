@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-30T08:51:05.719Z",
+  "generatedAt": "2026-12-31T01:51:35.097Z",
   "bundles": {
     "ESM": {
-      "bundleBytes": 260684,
-      "minifiedBytes": 206035,
-      "gzipBytes": 71562
+      "bundleBytes": 227535,
+      "minifiedBytes": 174745,
+      "gzipBytes": 61516
     },
     "CommonJS": {
-      "bundleBytes": 260941,
-      "minifiedBytes": 206298,
-      "gzipBytes": 71450
+      "bundleBytes": 227790,
+      "minifiedBytes": 175008,
+      "gzipBytes": 61506
     }
   }
 }

@@ -252,7 +252,7 @@ The gap gives the previous Insertion its own endpoint without making that endpoi
 
 Positive and reducing history use separate Sessions.
 
-Session identifiers are also separate from Author identifiers. Two replicas belonging to the same Author can author their own Sessions without sharing one sequencing clock.
+Replicas use independent Sessions and sequencing clocks.
 
 ## Structural Order
 
@@ -719,120 +719,17 @@ into the resulting history.
 
 Both parts use the same insertion and removal rules as every other edit.
 
-## Authors and acknowledgements
-
-Removal history cannot always be discarded when it disappears from the Projection.
-
-Suppose one replica removes some Frames while another replica is offline.
-
-The offline replica may still have unsent history anchored to those Frames.
-
-The removed Frames must remain addressable until that old history no longer needs to be supported.
-
-Authors report how far they have observed each reducing Session.
-
-For example:
-
-```text
-Author 3
-
-removal Session 17
-observed through logical time 42
-```
-
-The reported point is a **frontier**.
-
-A single frontier summarizes a received prefix of a Session rather than acknowledging every reducing Insertion separately.
-
-Every active Author, including an offline Author, must be registered before removals. An Author-only acknowledgement such as `[3]` establishes that membership. Constructing another Projection does not register its Author in the other replicas.
-
-The application must exchange pending history before treating an acknowledgement as a complete Session frontier. The library reports receipt of reducing Insertions; it does not prove that missing earlier operations have arrived.
-
 ## Compaction
 
-When all active Authors agree on the same frontier for a reducing Session, the acknowledged part can be removed from future retained Sequences.
+Removed content no longer needs its Footage. Its original identity and removal history remain available for delayed edits.
 
-This is whole-Session eligibility: every active Author must report the same complete Session frontier. A missing claim or a different endpoint blocks that Session.
-
-Eligible masks must disappear from the exported Sequence. Wholly removed positive Insertions and deleted Footage disappear as well. Acknowledgments of compacted Sessions are dropped, Author membership is retained.
-
-Suppose history contains:
-
-```text
-positive Frames
-removal mask
-surviving descendants
-```
-
-and every active Author has seen the removal.
-
-A new retained Sequence no longer needs to preserve all of the machinery that represented that deletion.
-
-Compaction can remove the acknowledged masks and remove deleted Frames from retained Footage.
-
-If only part of a positive Insertion was deleted:
-
-```text
-A B C D
-```
-
-with:
-
-```text
-B C
-```
-
-gone, the retained positive history can shrink to the surviving content:
-
-```text
-A D
-```
-
-Anchors and remaining removals that referred to the old coordinates are adjusted to the smaller retained coordinate space.
-
-The running Projection does not need to be rewritten when this happens. Compaction produces another retained description of the same history.
-
-The exported Sequence is a retained checkpoint. Its shorter Insertions and translated anchors can use different coordinates from the live graph before export. Continued editors must use compatible retained state; a compacted checkpoint does not preserve a permanent mapping to discarded history.
-
-An offline Author's unacknowledged history blocks compaction only if that Author was registered.
-
-## Collapsed historical points
-
-Compaction can make two old logical points collapse onto the same retained point.
-
-Imagine:
-
-```text
-A | removed Frames | B
-```
-
-with surviving descendants attached on both sides of the removed region.
-
-Before compaction those descendants were separated by different historical coordinates.
-
-After the deleted Frames disappear from retained history, that space no longer exists.
-
-Their order has already been resolved in Structural Order, so the compacted history keeps that order when it re-anchors the survivors around the remaining boundary.
-
-The discarded history is no longer needed to make the same ordering decision again.
-
-## Author retirement
-
-An Author that will never return would otherwise remain part of acknowledgement consensus forever.
-
-Retiring an Author removes it from future compaction requirements.
-
-It does not remove Insertions authored by that Author.
-
-It only changes which Authors must agree before old removal history can be discarded.
-
-Whether an Author is permanently gone is something the surrounding application has to decide.
+A compact representation can reconstruct fully removed positive Insertions from their masks instead of storing the same coordinates twice. This preserves the original anchors and ordering without coordinating replicas.
 
 ## Sequence
 
 A retained **Sequence** stores enough history to reconstruct the Projection later.
 
-It contains canonical Insertion history, acknowledgement frontiers and the Footage belonging to surviving positive history.
+It contains canonical Insertion history and the Footage belonging to surviving positive history.
 
 Runtime fragmentation is not persisted as separate Insertions.
 
@@ -904,6 +801,6 @@ is the history currently needed to resolve ordering and removals.
 Sequence
 ```
 
-is the retained form of that history, with acknowledged obsolete history compacted away when possible.
+is the retained form of that history, with redundant representation and fully removed Footage omitted when possible.
 
 An edit starts from the Projection, becomes a relationship in Structural Order, and can eventually survive in a much smaller retained Sequence after the history around it is no longer needed.

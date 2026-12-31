@@ -11,10 +11,10 @@ export function runSuite(
 ): Outcome[] {
   type Peer = Projection<Mode, unknown, unknown>
   const owned: Peer[] = []
-  function project(mode: Mode, authorID = 1, trustedSequence?: unknown) {
+  function project(mode: Mode, trustedSequence?: unknown) {
     const projection = new Constructor<Mode, unknown, unknown>({
       mode,
-      authorID,
+
       trustedSequence,
     })
     owned.push(projection)
@@ -40,7 +40,7 @@ export function runSuite(
         () => {
           const source = project(mode),
             snapshot = source.sequence(),
-            receiver = project(mode, 2, snapshot),
+            receiver = project(mode, snapshot),
             packets: unknown[] = [],
             changes: unknown[] = [],
             violations: unknown[] = []
@@ -64,7 +64,7 @@ export function runSuite(
           same(changes, [])
           same(violations, [])
           const checkpoint = receiver.sequence(),
-            restored = project(mode, 3, checkpoint)
+            restored = project(mode, checkpoint)
           same(view(restored), view(source))
           restored.merge(checkpoint)
           same(view(restored), view(source))
@@ -74,7 +74,7 @@ export function runSuite(
         `${mode}: group changes are immediate and Gossip is packed once`,
         () => {
           const source = project(mode),
-            receiver = project(mode, 2, source.sequence()),
+            receiver = project(mode, source.sequence()),
             packets: unknown[] = [],
             changes: unknown[] = []
           source.addEventListener('gossip', (event) =>
@@ -113,10 +113,10 @@ export function runSuite(
         },
       ],
       [
-        `${mode}: acknowledged removal, Author retirement and checkpoint`,
+        `${mode}: removal and checkpoint`,
         () => {
           const source = project(mode),
-            receiver = project(mode, 2, source.sequence()),
+            receiver = project(mode, source.sequence()),
             packets: unknown[] = [],
             replies: unknown[] = []
           source.merge(receiver.sequence())
@@ -131,8 +131,7 @@ export function runSuite(
           source.remove()
           for (const packet of packets.splice(0)) receiver.apply(packet)
           for (const reply of replies) source.apply(reply)
-          source.retire(2)
-          const restored = project(mode, 3, source.sequence())
+          const restored = project(mode, source.sequence())
           same(view(restored), view(source))
           equal(restored.frame(), undefined)
         },
@@ -171,7 +170,7 @@ export function runSuite(
       () => {
         const p = new Constructor<Mode, string, string>({
           mode,
-          authorID: 1,
+
           attachments: { inheritance: true },
         })
         owned.push(p)
@@ -186,7 +185,7 @@ export function runSuite(
         same(p.footage({ withAttachments: true }), [
           [mode === 'text' ? 'abc' : ['a', 'b', 'c'], 'bold'],
         ])
-        const restored = project(mode, 2, p.sequence())
+        const restored = project(mode, p.sequence())
         same(restored.attachments(), p.attachments())
       },
     ])
@@ -198,7 +197,7 @@ export function runSuite(
           value = ['file-part-1', 'file-part-2']
         p.insert({ value, at: mode === 'map' ? 0 : undefined })
         equal(p.frame(), value)
-        const restored = project(mode, 2, p.sequence())
+        const restored = project(mode, p.sequence())
         equal(restored.frame(), value)
         equal(restored.length, 1)
       },
@@ -235,7 +234,7 @@ export function runSuite(
       const text = 'a\0😀\ud800'.repeat(20_000),
         p = project('text')
       p.insert({ value: text, at: 0 })
-      const restored = project('text', 2, p.sequence())
+      const restored = project('text', p.sequence())
       equal(restored.footage(), text)
       equal(restored.length, text.length)
       equal(restored.frame({ at: text.length - 1 }), text[text.length - 1])
@@ -247,7 +246,7 @@ export function runSuite(
       const p = project('list'),
         expected = Array.from({ length: 17_000 }, (_, at) => at)
       p.insert({ value: expected, at: 0 })
-      const restored = project('list', 2, p.sequence())
+      const restored = project('list', p.sequence())
       same(restored.footage(), expected)
       for (let at = 0; at < expected.length; at += 37)
         equal(restored.frame({ at }), at)

@@ -3,7 +3,7 @@ import {
   GossipAccumulator,
 } from '../../../.shared/lifecycle-report.ts'
 import { createFootage } from '../../../.shared/footage.ts'
-/** Public-API lifecycle with acknowledged two-peer edits, growth and complete scale-down. */
+/** Public-API lifecycle with two-peer edits, growth and complete scale-down. */
 import { arch, cpus, platform } from 'node:os'
 import {
   Projection,
@@ -57,8 +57,6 @@ import {
 /** Measured replica, synchronized peer and independent workload-Strip model. */
 type Runtime = {
   name: ReplicaName
-  authorId: number
-  peerAuthorId: number
   state: Projection<'list' | 'text', number>
   peer: Projection<'list' | 'text', number>
   strips: StripIndex
@@ -73,15 +71,14 @@ type Runtime = {
   space: Record<MetricScope, SpaceAccumulator>
 }
 let resultSink: unknown
-/** Creates a fresh runtime Projection; Author reuse does not reuse authoring Session identities. */
+/** Creates a fresh runtime Projection; Sessions are independent. */
 const projectReplica = (
-  authorId: number,
   data?: unknown,
   mode: 'list' | 'text' = 'list'
 ): Projection<'list' | 'text', number> =>
   new Projection<'list' | 'text', number>({
     mode,
-    authorID: authorId,
+
     trustedSequence: data,
   })
 /** Keeps empty-scale ratios absent instead of reporting misleading zero bytes per unit. */
@@ -193,7 +190,7 @@ const replaceAt = (
   synchronize(runtime.state, runtime.peer, runtime.gossip.observe)
   runtime.strips.replace(stripIndex, strip)
 }
-/** Times fresh insert, remove and replace Gossip; peer authoring and acknowledgements are untimed. */
+/** Times fresh insert, remove and replace Gossip; peer authoring is untimed. */
 const randomApply = (
   runtime: Runtime,
   config: BenchmarkConfig,
@@ -364,7 +361,7 @@ const observeReplica = (
     runtime.state.sequence()
   )
   const sequenceObservation = observeSnapshot(checkpointSequence, (decoded) =>
-    projectReplica(runtime.authorId, decoded, runtime.state.mode)
+    projectReplica(decoded, runtime.state.mode)
   )
   const edits = Object.entries(runtime.metrics.snapshot())
     .filter(([name]) => !name.startsWith('frame.'))
@@ -376,18 +373,14 @@ const observeReplica = (
   runtime.state.destroy()
   runtime.peer.destroy()
   const [projectMetric, recreated] = managementMetric(() => {
-    const projection = projectReplica(
-      runtime.authorId,
-      checkpointSequence,
-      runtime.state.mode
-    )
+    const projection = projectReplica(checkpointSequence, runtime.state.mode)
     return projection
   })
   runtime.state = recreated
   watch(runtime.state)
   runtime.peer = new PeerProjection<'list' | 'text', number>({
     mode: runtime.state.mode,
-    authorID: runtime.peerAuthorId,
+
     trustedSequence: checkpointSequence,
   })
   watch(runtime.peer)
@@ -561,17 +554,14 @@ const printCheckpoint = (checkpoint: CheckpointResult): void => {
 const makeRuntime = (
   name: ReplicaName,
   state: Projection<'list' | 'text', number>,
-  workloadSeed: number,
-  authorId: number,
-  peerAuthorId: number
+  workloadSeed: number
 ): Runtime => ({
   name,
-  authorId,
-  peerAuthorId,
+
   state,
   peer: new PeerProjection<'list' | 'text', number>({
     mode: state.mode,
-    authorID: peerAuthorId,
+
     trustedSequence: state.sequence(),
   }),
   strips: new StripIndex(),
@@ -610,11 +600,11 @@ async function runOneLifecycle(
   reportProgress: boolean
 ): Promise<RunResult> {
   const [initializationA, stateA] = managementMetric(() => {
-    const projection = projectReplica(1, undefined, config.mode)
+    const projection = projectReplica(undefined, config.mode)
     return projection
   })
   const workloadSeed = deriveSeed(runSeed, 'shared-replica-workload')
-  const runtime = makeRuntime('A', stateA, workloadSeed, 1, 2)
+  const runtime = makeRuntime('A', stateA, workloadSeed)
   watch(runtime.state)
   watch(runtime.peer)
   runtime.state.merge(runtime.peer.sequence())
@@ -651,13 +641,11 @@ async function runOneLifecycle(
 /** Warms the package, Projection methods, JIT paths, arrays, and timer code. */
 export async function warmUp(config: BenchmarkConfig): Promise<void> {
   if (config.warmupCycles === 0) return
-  const state = projectReplica(3, undefined, config.mode)
+  const state = projectReplica(undefined, config.mode)
   const runtime = makeRuntime(
     'A',
     state,
-    deriveSeed(seedFromString(config.baseSeed), 'warmup'),
-    3,
-    4
+    deriveSeed(seedFromString(config.baseSeed), 'warmup')
   )
   watch(runtime.state)
   watch(runtime.peer)
@@ -832,7 +820,7 @@ export async function runBenchmark(
       stripCount:
         'Scale is the number of visible logical Strips maintained by the benchmark model. Every mutation targets a complete Strip boundary.',
       ingest:
-        'The workload has two peers editing the same document. Every local Gossip is applied by the receiver and every acknowledgement returned by apply is gossiped back to the sender. apply.insert, apply.remove and apply.replace time only the measured peer receiving the corresponding remote mutation.',
+        'The workload has two peers editing the same document. Every local Gossip is applied by the receiver. apply.insert, apply.remove and apply.replace time only the measured peer receiving the corresponding remote mutation.',
       average:
         'Operation averages are calculated directly from count and total measured nanoseconds; checkpoint averages are never averaged together.',
       memory:

@@ -21,22 +21,6 @@ void Projection::apply(const Insertion &entry, Result &result) {
     else
       queue.pop_back();
     const auto c = insertion.coordinates;
-    // Acknowledgement precedes duplicate and dependency checks; it does not prove
-    // a gap-free received removal Session prefix.
-    if (c.diff < 0) {
-      if (insertion.content) {
-        released.push_back({insertion.content, 0, 0});
-        insertion.content = 0;
-      }
-      const std::array a{author, c.session, c.start - c.diff};
-      frontier.observe(a);
-      // Preserve the final report, including lower frontiers; zero reports remain ordered.
-      if (!result.gossip.empty() && result.gossip.back().frontier[1] == c.session &&
-          result.gossip.back().frontier[2] && a[2])
-        result.gossip.back().frontier[2] = a[2];
-      else
-        result.gossip.push_back(Entry::acknowledge(a));
-    }
     const auto extension = !tuple && c.extension();
     const auto existing = extension ? none : containment.get(c.session, c.start);
     // A snapshot may carry a longer known positive root. Suffix Gossip instead
@@ -44,7 +28,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
     const auto growing = !tuple && existing && c.diff > 0 &&
                          strips.identity[existing].coordinates.diff > 0 &&
                          c.diff > strips.identity[existing].coordinates.diff;
-    // Duplicate detection and Acknowledgements are shared by both placement modes.
+    // Duplicate detection is shared by both placement modes.
     if (existing && !growing) {
       if (insertion.content)
         released.push_back({insertion.content, 0, 0});
@@ -68,7 +52,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
       else
         pending.set(insertion);
       if (before != tuple->winner(c.anchor_diff))
-        result.changes.push_back({c.anchor_diff, c.anchor_diff + 1, tuple->value(c.anchor_diff)});
+        result.push_back({c.anchor_diff, c.anchor_diff + 1, tuple->value(c.anchor_diff)});
       continue;
     }
     if (extension || growing) {
@@ -85,7 +69,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
         const auto source_start = growing ? known : known - c.anchor_diff;
         const auto at = extend(parent, end - known, insertion.content,
                                insertion.content_start + source_start, insertion.string_content);
-        result.changes.push_back(
+        result.push_back(
             {at, at, Span{insertion.content, insertion.content_start + source_start, end - known}});
         auto released_pending = pending.take(strips.identity[parent].coordinates);
         for (auto it = released_pending.rbegin(); it != released_pending.rend(); ++it)
@@ -168,7 +152,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
         head = incoming;
       if (start + Word(diff) == frame_count)
         tail = incoming;
-      result.changes.push_back(
+      result.push_back(
           {start, start, Span{insertion.content, insertion.content_start, Word(c.diff)}});
     } else if (diff < 0) {
       // Separate Splices preserve concurrent content between mask fragments;
@@ -176,7 +160,7 @@ void Projection::apply(const Insertion &entry, Result &result) {
       auto position = start;
       for (auto mask = incoming; mask; mask = strips.fragment[mask]) {
         if (strips.fragment_diff[mask] < 0)
-          result.changes.push_back({position, position - strips.fragment_diff[mask], {}});
+          result.push_back({position, position - strips.fragment_diff[mask], {}});
         const auto next = strips.fragment[mask];
         if (next)
           for (auto i = strips.right[mask]; i && i != next; i = strips.right[i])

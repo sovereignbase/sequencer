@@ -1,9 +1,9 @@
 # map lifecycle
 
-31 December 2026, 00:32 UTC · Local run
+31 December 2026, 01:44 UTC · Local run
 
-Scale: causal entries after acknowledged compaction, in both directions. Actual retained history is recorded separately.
-Application validation, optional attachments and batchFor: disabled. All ACKs delivered.
+Scale: surviving positive Insertions in both directions. Actual retained history is recorded separately.
+Application validation, optional attachments and batchFor: disabled.
 Times and rates are means of independent runs.
 
 ## Scale up
@@ -12,18 +12,18 @@ Times and rates are means of independent runs.
 
 | Method / measurement | 10 | 100 | 1000 | 10000 |
 | :--- | ---: | ---: | ---: | ---: |
-| apply.average | 191 kHz | 171 kHz | 191 kHz | 232 kHz |
-| apply.concurrent | 217 kHz | 185 kHz | 212 kHz | 271 kHz |
-| apply.insert | 173 kHz | 201 kHz | 227 kHz | 295 kHz |
-| apply.insert.concurrent | 255 kHz | 235 kHz | 255 kHz | 318 kHz |
-| apply.remove | 234 kHz | 201 kHz | 204 kHz | 216 kHz |
-| apply.remove.concurrent | 241 kHz | 205 kHz | 235 kHz | 319 kHz |
-| apply.replace | 133 kHz | 130 kHz | 127 kHz | 156 kHz |
-| apply.replace.concurrent | 175 kHz | 145 kHz | 168 kHz | 211 kHz |
-| insert | 233 kHz | 206 kHz | 208 kHz | 279 kHz |
-| remove | 207 kHz | 183 kHz | 192 kHz | 243 kHz |
-| replace | 183 kHz | 169 kHz | 163 kHz | 209 kHz |
-| frame | 813 kHz | 536 kHz | 530 kHz | 639 kHz |
+| apply.average | 235 kHz | 255 kHz | 238 kHz | 229 kHz |
+| apply.concurrent | 287 kHz | 290 kHz | 266 kHz | 280 kHz |
+| apply.insert | 231 kHz | 301 kHz | 304 kHz | 246 kHz |
+| apply.insert.concurrent | 289 kHz | 306 kHz | 269 kHz | 299 kHz |
+| apply.remove | 244 kHz | 251 kHz | 235 kHz | 209 kHz |
+| apply.remove.concurrent | 391 kHz | 388 kHz | 354 kHz | 375 kHz |
+| apply.replace | 162 kHz | 171 kHz | 156 kHz | 156 kHz |
+| apply.replace.concurrent | 230 kHz | 223 kHz | 213 kHz | 213 kHz |
+| insert | 235 kHz | 232 kHz | 206 kHz | 249 kHz |
+| remove | 226 kHz | 221 kHz | 211 kHz | 223 kHz |
+| replace | 186 kHz | 170 kHz | 173 kHz | 180 kHz |
+| frame | 781 kHz | 733 kHz | 530 kHz | 447 kHz |
 
 ### Mean measured calls per run
 
@@ -39,41 +39,41 @@ Times and rates are means of independent runs.
 
 | Method / measurement | 10 | 100 | 1000 | 10000 |
 | :--- | ---: | ---: | ---: | ---: |
-| footage | 3.9 µs | 14.3 µs | 110 µs | 952 µs |
-| attachments | 2.44 µs | 10.8 µs | 73.7 µs | 711 µs |
-| sequence | 16.3 µs | 95.1 µs | 867 µs | 7.93 ms |
+| footage | 4.12 µs | 12.2 µs | 244 µs | 957 µs |
+| attachments | 3.4 µs | 12.6 µs | 127 µs | 736 µs |
+| sequence | 19.9 µs | 81.4 µs | 1.03 ms | 8.39 ms |
 
 ### Cold paths after compaction
 
 | Method / measurement | 10 | 100 | 1000 | 10000 |
 | :--- | ---: | ---: | ---: | ---: |
-| project | 49.1 µs | 119 µs | 398 µs | 3.28 ms |
-| merge | 18.9 µs | 55.3 µs | 453 µs | 4.32 ms |
-| footage | 2.2 µs | 8.02 µs | 51.4 µs | 382 µs |
-| attachments | 1.84 µs | 8.1 µs | 56.7 µs | 534 µs |
+| project | 83.1 µs | 237 µs | 2.73 ms | 31.1 ms |
+| merge | 47.6 µs | 331 µs | 3.36 ms | 45.4 ms |
+| footage | 3.16 µs | 9.8 µs | 75.9 µs | 883 µs |
+| attachments | 2.72 µs | 9.64 µs | 69.8 µs | 877 µs |
 
 ### Retained state and snapshot
 
 | Method / measurement | 10 | 100 | 1000 | 10000 |
 | :--- | ---: | ---: | ---: | ---: |
-| Causal entries before | 61.8 | 728.8 | 7310.2 | 72905.8 |
-| Causal entries after | 10 | 100 | 1000 | 10000 |
+| Causal entries before | 61.8 | 780.6 | 7990.8 | 79896.6 |
+| Causal entries after | 61.8 | 780.6 | 7990.8 | 79896.6 |
 | Frames before | 7.8 | 79.6 | 800.8 | 7995.8 |
 | Frames after | 7.8 | 79.6 | 800.8 | 7995.8 |
-| Library memory before | 11.3 kB | 82.8 kB | 812 kB | 7.75 MB |
-| Library memory after | 7.54 kB | 18.5 kB | 142 kB | 1.43 MB |
-| Sequence Cues | 56.4 B | 528 B | 5.89 kB | 67 kB |
-| Sequence MessagePack | 113 B | 989 B | 11.3 kB | 121 kB |
-| Sequence MessagePack + gzip | 134 B | 770 B | 7.66 kB | 74.4 kB |
+| Library memory before | 16.2 kB | 79.5 kB | 805 kB | 7.85 MB |
+| Library memory after | 16.5 kB | 72.5 kB | 707 kB | 7.21 MB |
+| Sequence Cues | 201 B | 2.93 kB | 34.6 kB | 401 kB |
+| Sequence MessagePack | 269 B | 3.52 kB | 43.3 kB | 490 kB |
+| Sequence MessagePack + gzip | 285 B | 2.79 kB | 32.4 kB | 347 kB |
 
 ### Gossip since the previous roundtrip
 
 | Method / measurement | 10 | 100 | 1000 | 10000 |
 | :--- | ---: | ---: | ---: | ---: |
-| Messages | 66.8 | 789 | 7926.4 | 79131 |
-| Mean Cues / message | 12.3 B | 13.9 B | 14.4 B | 15.6 B |
-| Mean MessagePack / message | 52.7 B | 55 B | 57.2 B | 58.6 B |
-| Mean MessagePack + gzip / message | 73.2 B | 75.7 B | 78.1 B | 80 B |
+| Messages | 42.8 | 502.2 | 5044.4 | 50356.6 |
+| Mean Cues / message | 12.4 B | 14.2 B | 14.7 B | 16.1 B |
+| Mean MessagePack / message | 53.8 B | 56.8 B | 60 B | 61.5 B |
+| Mean MessagePack + gzip / message | 74.2 B | 77.6 B | 81.2 B | 82.9 B |
 
 ## Scale down
 
@@ -81,18 +81,18 @@ Times and rates are means of independent runs.
 
 | Method / measurement | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: |
-| apply.average | 246 kHz | 289 kHz | 213 kHz | 116 kHz |
-| apply.concurrent | 274 kHz | 327 kHz | 241 kHz | 162 kHz |
-| apply.insert | 281 kHz | 323 kHz | 212 kHz | 76 kHz |
-| apply.insert.concurrent | 337 kHz | 407 kHz | 296 kHz | 186 kHz |
-| apply.remove | 254 kHz | 302 kHz | 251 kHz | 140 kHz |
-| apply.remove.concurrent | 326 kHz | 359 kHz | 256 kHz | 200 kHz |
-| apply.replace | 169 kHz | 192 kHz | 150 kHz | 85 kHz |
-| apply.replace.concurrent | 206 kHz | 256 kHz | 196 kHz | 128 kHz |
-| insert | 274 kHz | 321 kHz | 247 kHz | 146 kHz |
-| remove | 264 kHz | 327 kHz | 263 kHz | 190 kHz |
-| replace | 224 kHz | 270 kHz | 225 kHz | 141 kHz |
-| frame | 742 kHz | 1.05 MHz | 835 kHz | 718 kHz |
+| apply.average | 247 kHz | 204 kHz | 86.2 kHz | 15 kHz |
+| apply.concurrent | 299 kHz | 313 kHz | 332 kHz | 349 kHz |
+| apply.insert | 289 kHz | 311 kHz | 281 kHz | 106 kHz |
+| apply.insert.concurrent | 329 kHz | 353 kHz | 386 kHz | 365 kHz |
+| apply.remove | 232 kHz | 259 kHz | 292 kHz | 274 kHz |
+| apply.remove.concurrent | 381 kHz | 409 kHz | 427 kHz | 466 kHz |
+| apply.replace | 154 kHz | 80.3 kHz | 18.8 kHz | 2.66 kHz |
+| apply.replace.concurrent | 230 kHz | 233 kHz | 246 kHz | 281 kHz |
+| insert | 235 kHz | 246 kHz | 306 kHz | 274 kHz |
+| remove | 242 kHz | 257 kHz | 337 kHz | 325 kHz |
+| replace | 186 kHz | 219 kHz | 244 kHz | 184 kHz |
+| frame | 556 kHz | 737 kHz | 984 kHz | 907 kHz |
 
 ### Mean measured calls per run
 
@@ -108,40 +108,40 @@ Times and rates are means of independent runs.
 
 | Method / measurement | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: |
-| footage | 100 µs | 11.6 µs | 6.76 µs | 2.94 µs |
-| attachments | 85 µs | 9.44 µs | 3.84 µs | 3.46 µs |
-| sequence | 6.45 ms | 543 µs | 101 µs | 20.1 µs |
+| footage | 133 µs | 70.1 µs | 73 µs | 74.8 µs |
+| attachments | 119 µs | 66.6 µs | 61.1 µs | 87.3 µs |
+| sequence | 11 ms | 10.7 ms | 12 ms | 12.1 ms |
 
 ### Cold paths after compaction
 
 | Method / measurement | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: |
-| project | 358 µs | 189 µs | 123 µs | 72.6 µs |
-| merge | 471 µs | 49.6 µs | 25.7 µs | 15.6 µs |
-| footage | 20.7 µs | 7.56 µs | 2.84 µs | 1.38 µs |
-| attachments | 37.2 µs | 8.04 µs | 2.16 µs | 2.68 µs |
+| project | 51.9 ms | 52.4 ms | 45.4 ms | 41 ms |
+| merge | 75.7 ms | 71.2 ms | 78.4 ms | 69.1 ms |
+| footage | 122 µs | 76.1 µs | 74.2 µs | 64.5 µs |
+| attachments | 123 µs | 77.4 µs | 66.9 µs | 60.3 µs |
 
 ### Retained state and snapshot
 
 | Method / measurement | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: |
-| Causal entries before | 63981 | 6111.2 | 628 | 64.6 |
-| Causal entries after | 1000 | 100 | 10 | 1 |
+| Causal entries before | 133877.6 | 138988.8 | 139516.8 | 139571.4 |
+| Causal entries after | 133877.6 | 138988.8 | 139516.8 | 139571.4 |
 | Frames before | 748.8 | 76.2 | 7.4 | 1 |
 | Frames after | 748.8 | 76.2 | 7.4 | 1 |
-| Library memory before | 6 MB | 750 kB | 254 kB | 208 kB |
-| Library memory after | 317 kB | 213 kB | 203 kB | 202 kB |
-| Sequence Cues | 6.96 kB | 546 B | 66.4 B | 15 B |
-| Sequence MessagePack | 14.1 kB | 1.32 kB | 178 B | 62 B |
-| Sequence MessagePack + gzip | 8.01 kB | 846 B | 169 B | 83 B |
+| Library memory before | 12.3 MB | 16.4 MB | 16.8 MB | 16.9 MB |
+| Library memory after | 11.1 MB | 11.3 MB | 11.3 MB | 11.3 MB |
+| Sequence Cues | 597 kB | 614 kB | 615 kB | 615 kB |
+| Sequence MessagePack | 683 kB | 697 kB | 699 kB | 699 kB |
+| Sequence MessagePack + gzip | 497 kB | 509 kB | 510 kB | 510 kB |
 
 ### Gossip since the previous roundtrip
 
 | Method / measurement | 1000 | 100 | 10 | 1 |
 | :--- | ---: | ---: | ---: | ---: |
-| Messages | 62822.8 | 5858.2 | 604 | 62 |
-| Mean Cues / message | 15.5 B | 14.6 B | 13.9 B | 12.6 B |
-| Mean MessagePack / message | 57.5 B | 57.1 B | 56.4 B | 55.2 B |
-| Mean MessagePack + gzip / message | 78.9 B | 78.5 B | 77.6 B | 76.1 B |
+| Messages | 36244.6 | 3381 | 348.8 | 36 |
+| Mean Cues / message | 18.1 B | 17.2 B | 16.3 B | 14.9 B |
+| Mean MessagePack / message | 63.3 B | 63.2 B | 62.3 B | 60.9 B |
+| Mean MessagePack + gzip / message | 85 B | 84.7 B | 83.8 B | 82.2 B |
 
 Measured on Node.js 24.16.0, V8 13.6.233.17-node.49, win32 x64, Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz. The constructor is timed only while replacing the previous instance with its compacted Sequence. Transport, benchmark verification, encoding and explicit JS process garbage collection are outside API timings. Memory covers one owner and its runtime, including array slots; referenced application payload contents are excluded, except text code units.

@@ -14,7 +14,7 @@ Gossip Projection::replace(Word count, Word content, Word start, std::int64_t en
       output.insert(output.end(), std::make_move_iterator(additions.begin()),
                     std::make_move_iterator(additions.end()));
     } else
-      output.push_back(Entry::insert(insert(count, content, start, text)));
+      output.push_back(insert(count, content, start, text));
   }
   return output;
 }

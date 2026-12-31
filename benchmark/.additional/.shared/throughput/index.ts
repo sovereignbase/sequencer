@@ -53,7 +53,6 @@ export const throughputCases = [
   'replace.random',
   'replace.sameIndex',
   'replace.tail',
-  'retire',
   'sequence',
   'frame.head',
   'frame.middle',
@@ -113,7 +112,6 @@ function initialSequence(
 ): Sequence<number, 'list' | 'text'> {
   const state = new PeerProjection<'list' | 'text', number>({
     mode: config.mode,
-    authorID: 1,
   })
   let last: unknown
   state.addEventListener('gossip', (event) => {
@@ -144,7 +142,7 @@ function prepare(
   const snapshot = structuredClone(initial)
   const state = new Projection<'list' | 'text', number>({
     mode: config.mode,
-    authorID: 1,
+
     trustedSequence: snapshot,
   })
   watch(state)
@@ -202,7 +200,7 @@ function prepare(
     for (const payload of payloads) {
       const sender = new PeerProjection<'list' | 'text', number>({
         mode: config.mode,
-        authorID: 2,
+
         trustedSequence: empty,
       })
       sender.insert({ value: payload, at: 0 })
@@ -220,7 +218,7 @@ function prepare(
   ) {
     const sender = new PeerProjection<'list' | 'text', number>({
         mode: config.mode,
-        authorID: 2,
+
         trustedSequence: snapshot,
       }),
       channel = watch(sender)
@@ -242,17 +240,6 @@ function prepare(
   } else if (operation === 'apply.duplicate')
     updates.push(lastPackets.get(initial))
   else if (operation === 'merge.duplicate') merges.push(snapshot)
-  if (operation === 'retire') {
-    for (let index = 0; index < config.maximumCalls; ++index) {
-      const author = new PeerProjection<'list' | 'text', number>({
-        mode: config.mode,
-        authorID: index + 2,
-        trustedSequence: empty,
-      })
-      state.merge(author.sequence())
-      author.destroy()
-    }
-  }
   assertAccepted(state)
   watch(state).outgoing.length = 0
   /** Resolves a positional variant against the current visible length. */
@@ -332,7 +319,7 @@ function prepare(
       case 'project.sequence': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
-          authorID: 1,
+
           trustedSequence: snapshot,
         })
         return created
@@ -340,7 +327,6 @@ function prepare(
       case 'project.empty': {
         const created = new PeerProjection<'list' | 'text', number>({
           mode: config.mode,
-          authorID: 1,
         })
         return created
       }
@@ -356,8 +342,6 @@ function prepare(
         return state.apply(updates[0])
       case 'merge.duplicate':
         return state.merge(merges[0])
-      case 'retire':
-        return state.retire(index + 2)
     }
   }
   return { state, call, payloads, limit, inserting, removing, rangeLength }

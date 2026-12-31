@@ -10,9 +10,6 @@ Gossip Projection::remove(Word start, std::int64_t end) {
   last_insert = none;
   Gossip output;
   auto remaining = std::int64_t(end) - start + 1;
-  // A sequence removal emits at least one mask and its Acknowledgement.
-  if (!tuple && remaining > 0)
-    output.reserve(2);
   // The next target remains at start as preceding Frames disappear. Each mask
   // stops at the current original fragment so concurrent Insertions are never implied targets.
   if (tuple && end >= start) {
@@ -28,7 +25,7 @@ Gossip Projection::remove(Word start, std::int64_t end) {
         const auto incoming = tuple->add(mask);
         containment.set(mask.coordinates, incoming);
         tuple->erase(index + 1, released, copied);
-        output.push_back(Entry::insert(mask));
+        output.push_back(mask);
         index = next;
       }
     }
@@ -50,15 +47,10 @@ Gossip Projection::remove(Word start, std::int64_t end) {
     containment.set(c, incoming);
     if (start == gate_position)
       gate = incoming;
-    output.push_back(Entry::insert({c, 0}));
+    output.push_back({c, 0});
     decrease_clock[1] += count + 1;
     remaining -= count;
   }
-  // The reported frontier is the mask endpoint, excluding the next reserved zero.
-  const std::array a{author, decrease_clock[0], decrease_clock[1] - 1};
-  const Word count = tuple && !decrease_clock[1] ? 1 : 3;
-  frontier.observe(std::span(a).first(count));
-  output.push_back(Entry::acknowledge(a, count));
   return output;
 }
 } // namespace sequencer

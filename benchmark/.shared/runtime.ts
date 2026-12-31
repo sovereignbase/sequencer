@@ -72,7 +72,7 @@ export function measureSnapshotMemory(
   const library = createLibrary()
   const owner = new library.Projection({
     mode,
-    authorID: 1,
+
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength: capacity } : {}),
   })

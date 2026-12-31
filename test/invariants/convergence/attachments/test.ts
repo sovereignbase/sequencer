@@ -5,7 +5,7 @@ import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
 describe.each(['list', 'text'] as const)(
   'Attachment convergence in %s mode',
   (mode) => {
-    it('preserves concurrent attachments through range reads, hydration and acknowledged deletion', () => {
+    it('preserves concurrent attachments through range reads, hydration and deletion', () => {
       const { a, b, fromA, fromB } = peers(mode)
       let restored: typeof a | undefined
       try {
@@ -41,7 +41,7 @@ describe.each(['list', 'text'] as const)(
         ])
         restored = new Projection({
           mode,
-          authorID: 3,
+
           trustedSequence: a.sequence(),
         })
         expect(restored.footage({ withAttachments: true })).toEqual(segments)
@@ -56,7 +56,7 @@ describe.each(['list', 'text'] as const)(
         const compacted = a.sequence()
         expect(
           sequenceMetadata(compacted[1]).insertions.map((entry) => entry[5])
-        ).toEqual([1])
+        ).toHaveLength(3)
         expect(compacted[3]).toEqual([segments[1][1]])
         expect(restored.footage({ withAttachments: true })).toEqual(segments)
       } finally {
@@ -69,10 +69,10 @@ describe.each(['list', 'text'] as const)(
 )
 
 function peers(mode: 'list' | 'text') {
-  const a = new Projection<typeof mode, string, string>({ mode, authorID: 1 }),
+  const a = new Projection<typeof mode, string, string>({ mode }),
     b = new Projection<typeof mode, string, string>({
       mode,
-      authorID: 2,
+
       trustedSequence: a.sequence(),
     }),
     fromA: unknown[] = [],

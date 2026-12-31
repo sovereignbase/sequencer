@@ -65,82 +65,44 @@ struct Output {
   }
   [[gnu::noinline]] void expose_binary(const Gossip &source, Word mode) {
     const auto tuple = mode >= 2;
-    // Byte output tags: 3 Insertion, 4 ACK, 5 tuple Insertion with an offset prefix.
     bytes.clear();
     gossip.clear();
     for (std::size_t i = 0; i < source.size(); ++i) {
-      const auto &e = source[i];
-      // Tuple Footage offsets are ABI fields, separate from the encoded coordinates.
+      const auto &entry = source[i];
       while (bytes.size() & 3)
         bytes.push_back(0);
       auto begin = Word(bytes.size());
-      const auto acknowledgement = e.acknowledgement_count != 0;
-      if (tuple && !acknowledgement) {
-        const auto offset =
-            mode == 3 ? e.insertion.coordinates.anchor_diff : e.insertion.content_start;
+      if (tuple) {
+        const auto offset = mode == 3 ? entry.coordinates.anchor_diff : entry.content_start;
         bytes.resize(bytes.size() + sizeof(offset));
         std::memcpy(bytes.data() + begin, &offset, sizeof(offset));
         begin += sizeof(offset);
       }
       WordsWriter<> writer(bytes);
-      if (acknowledgement) {
-        const auto author = e.frontier[0];
-        writer.uint(author);
-        for (;;) {
-          if (source[i].acknowledgement_count == 3) {
-            const auto session = source[i].frontier[1];
-            writer.session(session);
-            writer.uint(source[i].frontier[2]);
-          }
-          if (i + 1 == source.size() || !source[i + 1].acknowledgement_count ||
-              source[i + 1].frontier[0] != author)
-            break;
-          ++i;
-        }
-      } else {
-        auto end = i;
-        while (end < source.size() && !source[end].acknowledgement_count &&
-               source[end].insertion.coordinates.diff < 0)
-          ++end;
-        if (end - i > 1 && end < source.size() && source[end].acknowledgement_count == 3 &&
-            source[end].frontier[1] == source[end - 1].insertion.coordinates.session &&
-            source[end].frontier[2] == source[end - 1].insertion.coordinates.start -
-                                           source[end - 1].insertion.coordinates.diff) {
-          writer.byte(255);
-          writer.byte(1);
-          writer.uint(Word(end - i));
-          writer.uint(source[end].frontier[0]);
-          WordsWriter<true> batch(bytes);
-          for (; i < end; ++i) {
-            auto coordinates = source[i].insertion.coordinates;
-            if (mode == 3)
-              coordinates.anchor_diff = 0;
-            batch.append(coordinates);
-          }
-          batch.flush();
-        } else {
-          const auto &c = e.insertion.coordinates;
-          const auto combined = c.diff < 0 && i + 1 < source.size() &&
-                                source[i + 1].acknowledgement_count == 3 &&
-                                source[i + 1].frontier[1] == c.session &&
-                                source[i + 1].frontier[2] == c.start - c.diff;
-          if (combined)
-            writer.byte(255);
-          auto coordinates = e.insertion.coordinates;
+      auto end = i;
+      while (end < source.size() && source[end].coordinates.diff < 0)
+        ++end;
+      if (end - i > 1) {
+        writer.byte(255);
+        writer.byte(1);
+        writer.uint(Word(end - i));
+        WordsWriter<true> batch(bytes);
+        for (; i < end; ++i) {
+          auto coordinates = source[i].coordinates;
           if (mode == 3)
             coordinates.anchor_diff = 0;
-          writer.append(coordinates);
-          if (combined)
-            writer.uint(source[++i].frontier[0]);
+          batch.append(coordinates);
         }
+        batch.flush();
+        --i;
+      } else {
+        auto coordinates = entry.coordinates;
+        if (mode == 3)
+          coordinates.anchor_diff = 0;
+        writer.append(coordinates);
       }
-      gossip.push_back({acknowledgement ? 4u
-                        : tuple         ? 5u
-                                        : 3u,
-                        begin, Word(bytes.size()) - begin,
-                        acknowledgement ? 0 : e.insertion.content});
+      gossip.push_back({tuple ? 5u : 3u, begin, Word(bytes.size()) - begin, entry.content});
     }
-    // Growth is complete before offsets become borrowed pointers.
     const auto base = address(bytes.data());
     for (auto &entry : gossip)
       entry.pointer += base;
@@ -154,21 +116,16 @@ struct Output {
     header[9] = address(copied.data());
     header[10] = Word(copied.size());
   }
-  /** Publishes visible changes and acknowledgement Gossip. */
-  [[gnu::always_inline]] void expose_result(Word mode) {
-    const auto [pointer, count] = expose(result.gossip, mode);
-    header[3] = address(result.changes.data());
-    header[4] = Word(result.changes.size());
-    header[5] = pointer;
-    header[6] = count;
+  /** Publishes visible changes. */
+  [[gnu::always_inline]] void expose_result() {
+    header[3] = address(result.data());
+    header[4] = Word(result.size());
   }
 };
 static_assert(sizeof(Span) == 12 && sizeof(EntryView) == 16 && sizeof(Splice) == 20);
-static_assert(alignof(Entry) >= 4 && sizeof(Entry) == 40 &&
-              offsetof(Entry, acknowledgement_count) == 36 && offsetof(Insertion, content) == 24 &&
+static_assert(alignof(Insertion) >= 4 && offsetof(Insertion, content) == 24 &&
               offsetof(Insertion, content_start) == 28);
 Output out;
-std::vector<Word> decoded_acknowledgement;
 WordTable session_ids;
 std::vector<Word> snapshot_attachments;
 std::span<const std::uint8_t> snapshot_bytes;
@@ -219,11 +176,11 @@ struct Reader {
   bool importing = true;
   Word mode{};
   Word capacity = UINT32_MAX, extent = 0;
-  std::pair<Insertion, std::span<const Word>> invalid() {
+  Insertion invalid() {
     valid = false;
     return {};
   }
-  /** Decodes a complete batch before any history or acknowledgement changes. */
+  /** Decodes a complete batch before any history changes. */
   void prepare_batch(Preparation &packet) {
     const auto tag = word(), size = word(), content = word(), extent = word();
     const auto annotated = tag >= 11;
@@ -238,49 +195,19 @@ struct Reader {
     position += std::size_t(words);
     WordsReader<> header(bytes);
     const auto marker = header.byte(), format = header.byte();
-    if (marker != 255 || format < 4 || format > 9 || (format >= 8) != annotated) {
+    if (marker != 255 || (format != 4 && format != 5 && format != 8 && format != 9) ||
+        (format >= 8) != annotated) {
       valid = false;
       return;
     }
     const auto packed = header.uint(), positives = packed >> 2, used = packed & 3;
-    std::array<Word, 2> authors{};
+    std::array<Word, 2> sessions{};
     for (Word sign = 0; sign < 2; ++sign)
       if (used & (Word(1) << sign)) {
-        authors[sign] = header.session();
-        if (!authors[sign])
+        sessions[sign] = header.session();
+        if (!sessions[sign])
           header.valid = false;
       }
-    const auto implicit = format == 6 || format == 7;
-    const auto author = implicit ? header.uint() : 0;
-    const auto reports = implicit ? 0 : header.uint();
-    if (!header.valid || reports > header.remaining()) {
-      valid = false;
-      return;
-    }
-    for (Word i = 0; i < reports; ++i) {
-      const auto count = header.uint();
-      if (!header.valid || !count || !(count & 1) || count > header.remaining()) {
-        valid = false;
-        return;
-      }
-      decoded_acknowledgement.clear();
-      decoded_acknowledgement.push_back(header.uint());
-      for (Word at = 1; at < count; at += 2) {
-        decoded_acknowledgement.push_back(header.session());
-        decoded_acknowledgement.push_back(header.uint());
-      }
-      if (!header.valid) {
-        valid = false;
-        return;
-      }
-      packet.frontiers.push_back(Word(decoded_acknowledgement.size()));
-      packet.frontiers.insert(packet.frontiers.end(), decoded_acknowledgement.begin(),
-                              decoded_acknowledgement.end());
-    }
-    if (implicit) {
-      packet.admission = author;
-      packet.has_admission = true;
-    }
     auto &attachments = packet.annotations;
     packet.pooled = annotated;
     packet.single_text = (format & 1) && (tag == 8 || tag == 12);
@@ -303,15 +230,14 @@ struct Reader {
         return;
       }
     }
-    BatchReader reader(bytes.subspan(header.position), authors);
+    BatchReader reader(bytes.subspan(header.position), sessions);
     const auto records = reader.records();
     if (!reader.valid || positives > records || (positives && !(used & 1)) ||
-        (records > positives && !(used & 2)) || (implicit && records == positives) ||
-        records > std::vector<Insertion>{}.max_size()) {
+        (records > positives && !(used & 2)) || records > std::vector<Insertion>{}.max_size()) {
       valid = false;
       return;
     }
-    Word offset = 0, bindings = 0, positive = 0, negative_end = 0;
+    Word offset = 0, bindings = 0, positive = 0;
     for (Word i = 0; i < records; ++i) {
       const auto c = reader.coordinates(records - i);
       if (!reader.valid || ((format & 1) && c.diff > 0 && c.diff != 1) ||
@@ -329,18 +255,14 @@ struct Reader {
           insertion.content = content + bindings++;
         }
         offset += Word(c.diff);
-      } else
-        negative_end = c.start - c.diff;
+      }
       packet.records.push_back(insertion);
     }
     valid = reader.valid && !reader.remaining() && positive == positives;
     packet.extent = offset;
-    if (valid && implicit) {
-      packet.final_frontier = {author, authors[1], negative_end};
-    }
     packet.bindings = bindings;
   }
-  /** Decodes a mask batch and its final author frontier. */
+  /** Decodes a complete mask batch. */
   void prepare_removals(Preparation &packet) {
     const auto size = input[position + 1];
     const auto words = (std::uint64_t(size) + 3) / 4;
@@ -352,13 +274,11 @@ struct Reader {
     position += 3 + std::size_t(words);
     WordsReader<true> reader({bytes, size});
     reader.position = 2;
-    reader.compact = true;
-    const auto count = reader.uint(), author = reader.uint();
+    const auto count = reader.uint();
     if (!reader.valid || !count || count > std::vector<Insertion>{}.max_size()) {
       valid = false;
       return;
     }
-    Coordinates last;
     for (Word i = 0; i < count; ++i) {
       const auto c = reader.coordinates(count - i);
       if (!reader.valid || c.diff >= 0 || !valid_prepared_coordinates(c, packet.mode)) {
@@ -366,12 +286,8 @@ struct Reader {
         return;
       }
       packet.records.push_back({c, 0});
-      last = c;
     }
     valid = reader.valid && !reader.remaining();
-    if (valid) {
-      packet.final_frontier = {author, last.session, last.start - last.diff};
-    }
   }
   Word word() {
     if (position >= input.size()) {
@@ -380,52 +296,23 @@ struct Reader {
     }
     return input[position++];
   }
-  // A rejected descriptor stops application at this entry while preserving its valid prefix.
-  // Acknowledgements borrow the input until the current synchronous call returns.
-  std::pair<Insertion, std::span<const Word>> entry() {
-    const auto tag = word();
-    const auto count = word(), content = word();
-    // Byte input tags: 4 array Insertion, 5 text Insertion, 6 ACK; count is bytes.
-    if (tag >= 4 && tag <= 6) {
-      const auto words = (std::uint64_t(count) + 3) / 4;
-      if (words > input.size() - position)
-        return invalid();
-      const auto *bytes = reinterpret_cast<const std::uint8_t *>(input.data() + position);
-      WordsReader<> reader({bytes, count});
-      position += std::size_t(words);
-      if (tag == 6) {
-        if (!count)
-          return invalid();
-        decoded_acknowledgement.clear();
-        decoded_acknowledgement.push_back(reader.uint());
-        while (reader.valid && reader.remaining()) {
-          decoded_acknowledgement.push_back(reader.session());
-          decoded_acknowledgement.push_back(reader.uint());
-        }
-        if (!reader.valid)
-          return invalid();
-        return {{}, decoded_acknowledgement};
-      }
-      const auto combined = count && bytes[0] == 255;
-      reader.position = combined;
-      const auto c = reader.coordinates();
-      if (combined) {
-        if (c.diff >= 0)
-          return invalid();
-        const auto author = reader.uint();
-        decoded_acknowledgement = {author, c.session, c.start - c.diff};
-      }
-      if (!reader.valid || reader.remaining())
-        return invalid();
-      if (importing)
-        register_sessions(c);
-      Insertion insertion{c, content};
-      insertion.footage_state = FootageState::Retained;
-      insertion.string_content = tag == 5;
-      return {insertion,
-              combined ? std::span<const Word>(decoded_acknowledgement) : std::span<const Word>{}};
-    }
-    return invalid();
+  /** Decodes a standalone Insertion. */
+  Insertion entry() {
+    const auto tag = word(), count = word(), content = word();
+    const auto words = (std::uint64_t(count) + 3) / 4;
+    if ((tag != 4 && tag != 5) || words > input.size() - position)
+      return invalid();
+    WordsReader<> reader({reinterpret_cast<const std::uint8_t *>(input.data() + position), count});
+    position += std::size_t(words);
+    const auto c = reader.coordinates();
+    if (!reader.valid || reader.remaining())
+      return invalid();
+    if (importing)
+      register_sessions(c);
+    Insertion insertion{c, content};
+    insertion.footage_state = FootageState::Retained;
+    insertion.string_content = tag == 5;
+    return insertion;
   }
   bool append_coordinates(const Coordinates &c, Word content, Word &offset,
                           std::vector<Insertion> &insertions, bool omitted = false) {
@@ -463,10 +350,9 @@ struct Reader {
     }
     return true;
   }
-  std::pair<std::vector<Insertion>, std::vector<Word>> binary_sequence(Word content) {
+  std::vector<Insertion> binary_sequence(Word content) {
     mode = text ? 1 : 0;
     std::vector<Insertion> insertions;
-    std::vector<Word> frontiers;
     if (input.empty() || input[0] > (input.size() - 1) * sizeof(Word)) {
       valid = false;
       return {};
@@ -483,16 +369,15 @@ struct Reader {
     const auto records = reader.records();
     const auto header = reader.byte();
     tuple = header & 128;
-    const auto fused = (header & 15) == 4;
+    const auto fused = (header & 15) == 9;
     const auto chain = fused && !tuple && (header & 64);
     mode = tuple ? header & 32 ? 3 : header & 16 ? 4 : 2 : text ? 1 : 0;
-    const auto omissions = (header & 15) == 5;
-    const auto linked = (header & 15) == 6 && !tuple;
-    const auto selective = (header & 15) == 6 && tuple;
+    const auto omissions = (header & 15) == 10;
+    const auto linked = (header & 15) == 11 && !tuple;
+    const auto selective = (header & 15) == 11 && tuple;
     const auto all_masked = omissions && (header & 64);
-    reader.compact = (header & 15) == 3 || fused || omissions || linked || selective;
     reader.delta_anchors = linked || chain || (tuple && (fused || selective));
-    if (((header & 15) != 1 && !reader.compact) ||
+    if (((header & 15) < 8 || (header & 15) > 11) ||
         (!tuple && (header & (chain       ? 16
                               : omissions ? 48
                                           : 112))) ||
@@ -505,30 +390,6 @@ struct Reader {
         capacity = extent = reader.uint();
       else
         extent = reader.uint();
-    }
-    const auto authors = reader.uint();
-    if (!reader.valid || authors > reader.remaining() / 2) {
-      valid = false;
-      return {};
-    }
-    frontiers.reserve(authors * 2);
-    for (Word i = 0; i < authors; ++i) {
-      const auto count = reader.uint();
-      if (!reader.valid || !count || !(count & 1) || count > reader.remaining()) {
-        valid = false;
-        return {};
-      }
-      frontiers.push_back(count);
-      frontiers.push_back(reader.uint());
-      for (Word n = 1; n < count; n += 2) {
-        frontiers.push_back(reader.session());
-        frontiers.push_back(reader.uint());
-      }
-    }
-    if (!reader.valid || (!reader.compact && records > reader.remaining()) ||
-        records > insertions.max_size()) {
-      valid = false;
-      return {};
     }
     std::span<const std::uint8_t> masked;
     if (linked || selective || (omissions && !all_masked)) {
@@ -544,7 +405,11 @@ struct Reader {
         return {};
       }
     }
-    insertions.reserve(std::size_t(records) + Word(fused));
+    if (!reader.valid || records > insertions.max_size()) {
+      valid = false;
+      return {};
+    }
+    insertions.reserve(std::min(std::size_t(records) + Word(fused), bytes.size()));
     ContainmentTable implicit;
     std::vector<Word> physical;
     std::vector<std::array<Word, 3>> parents;
@@ -720,7 +585,7 @@ struct Reader {
         c.anchor_diff = header & 32 ? Word(parent.diff) : 0;
       }
     }
-    return {std::move(insertions), std::move(frontiers)};
+    return insertions;
   }
 };
 bool read_attachment_header(Word values) {
@@ -792,7 +657,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_reserve(std::uint32_t count) {
   }
   return input_buffer.get();
 }
-/** Decodes incoming Cues without changing any Projection or acknowledgement frontier.
+/** Decodes incoming Cues without changing a Projection.
  * @return Borrowed preparation view, or null for malformed metadata.
  */
 EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_prepare(std::uint32_t kind, std::uint32_t mode,
@@ -814,24 +679,21 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_prepare(std::uint32_t kind, st
       attachments_enabled = mode < 2;
       if (!read_attachment_header(payloads))
         return nullptr;
-      auto [records, frontiers] = reader.binary_sequence(1);
+      auto records = reader.binary_sequence(1);
       if (!reader.valid || reader.mode != mode ||
           (!snapshot_attachments.empty() && reader.bindings != snapshot_attachments.size()))
         return nullptr;
       prepared.records = std::move(records);
-      prepared.frontiers = std::move(frontiers);
       prepared.annotations = snapshot_attachments;
       prepared.annotation = snapshot_attachment;
       prepared.bindings = reader.bindings;
       prepared.capacity = reader.capacity;
       prepared.extent = reader.extent;
       prepared.pooled = true;
-    } else if (kind == Preparation::insertion || kind == Preparation::acknowledgement) {
+    } else if (kind == Preparation::insertion) {
       if (input.size() < 3)
         return nullptr;
       const auto tag = input[0];
-      if (kind == Preparation::acknowledgement && tag != 6)
-        return nullptr;
       if (kind == Preparation::insertion && tag != 4 && tag != 5 && tag != 7 && tag != 8 &&
           tag != 11 && tag != 12)
         return nullptr;
@@ -841,19 +703,13 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_prepare(std::uint32_t kind, st
                (input[3] & 65535) == 511)
         reader.prepare_removals(prepared);
       else {
-        auto [entry, report] = reader.entry();
-        if (kind == Preparation::insertion) {
-          if (!valid_prepared_coordinates(entry.coordinates, mode))
-            return nullptr;
-          if (entry.coordinates.diff < 0)
-            entry.content = 0;
-          prepared.records.push_back(entry);
-          prepared.bindings = entry.coordinates.diff > 0 ? 1 : 0;
-        }
-        if (!report.empty()) {
-          prepared.frontiers.push_back(Word(report.size()));
-          prepared.frontiers.insert(prepared.frontiers.end(), report.begin(), report.end());
-        }
+        auto entry = reader.entry();
+        if (!valid_prepared_coordinates(entry.coordinates, mode))
+          return nullptr;
+        if (entry.coordinates.diff < 0)
+          entry.content = 0;
+        prepared.records.push_back(entry);
+        prepared.bindings = entry.coordinates.diff > 0 ? 1 : 0;
       }
       if (!reader.valid || reader.position != input.size())
         return nullptr;
@@ -895,7 +751,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
   prepared.kind = 0;
   prepared.view[0] = ++preparation_generation;
   auto &p = *projections[id];
-  if ((kind != Preparation::acknowledgement && p.mode != prepared.mode) ||
+  if (p.mode != prepared.mode ||
       (kind == Preparation::sequence && p.tuple && prepared.capacity != p.tuple->capacity))
     return out.header.data();
   if (p.tuple) {
@@ -922,8 +778,7 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
   }
   attachments_enabled = options & 64;
   next_content = content + prepared.bindings;
-  out.result.changes.clear();
-  out.result.gossip.clear();
+  out.result.clear();
   Word positive = 0;
   for (auto &entry : prepared.records) {
     register_sessions(entry.coordinates);
@@ -937,26 +792,15 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
     }
   }
   if (kind == Preparation::sequence) {
-    out.result = p.merge(prepared.records, prepared.frontiers);
+    out.result = p.merge(prepared.records);
     if (p.tuple)
       p.frame_count = std::max(p.frame_count, prepared.extent);
   } else {
-    if (prepared.has_admission) {
-      const std::array<Word, 1> admission{prepared.admission};
-      p.frontier.observe(admission);
-    }
-    for (std::size_t at = 0; at < prepared.frontiers.size();) {
-      const auto size = prepared.frontiers[at++];
-      p.frontier.observe(std::span(prepared.frontiers).subspan(at, size));
-      at += size;
-    }
     for (const auto &entry : prepared.records)
       p.apply(entry, out.result);
-    if (prepared.final_frontier[1])
-      p.frontier.observe(prepared.final_frontier);
   }
   out.header[0] = 4;
-  out.expose_result(p.mode);
+  out.expose_result();
   out.expose_effects();
   out.header[12] = address(out.attachments.data());
   out.header[13] = Word(out.attachments.size());
@@ -964,18 +808,16 @@ EMSCRIPTEN_KEEPALIVE const std::uint32_t *runtime_continue(std::uint32_t id,
 }
 /** Allocates independent native history in the shared module.
  * @param id JavaScript-assigned Projection handle.
- * @param author Author used for Acknowledgements.
  * @param tuple Whether indices identify stable registers.
  * @param capacity Fixed register count, or UINT32_MAX for dynamic growth.
  */
-EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void runtime_project(std::uint32_t id, std::uint32_t author,
-                                                            std::uint32_t mode,
+EMSCRIPTEN_KEEPALIVE [[gnu::noinline]] void runtime_project(std::uint32_t id, std::uint32_t mode,
                                                             std::uint32_t capacity) {
   using namespace sequencer;
   if (projections.size() <= id)
     projections.resize(std::size_t(id) + 1);
   projections[id] =
-      std::make_unique<Projection>(author, next_session(), next_session(), mode >= 2, capacity);
+      std::make_unique<Projection>(next_session(), next_session(), mode >= 2, capacity);
   projections[id]->mode = mode;
 }
 /** Releases the native history at a handle, including its pending dependencies.
@@ -1167,7 +1009,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       if (tuple_enabled && (header & 64))
         tuple_capacity = reader.uint();
     }
-    runtime_project(id, arg0, configured_mode, tuple_capacity);
+    runtime_project(id, configured_mode, tuple_capacity);
   }
   if (id >= projections.size() || !projections[id]) {
     out.header = {7, 0, 0, 1, 0, 0, 0};
@@ -1185,7 +1027,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     case 0: {
       Reader r;
       r.text = p.mode == 1;
-      auto [g, f] = r.binary_sequence(arg1);
+      auto g = r.binary_sequence(arg1);
       if (!(arg2 & 1) || !r.valid || r.mode != p.mode ||
           (configured && ((r.tuple && (!tuple_enabled || r.capacity != tuple_capacity)) ||
                           (!r.tuple && !g.empty() && tuple_enabled))) ||
@@ -1222,7 +1064,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       }
       if (p.tuple && r.tuple)
         p.frame_count = r.extent;
-      p.hydrate(g, f);
+      p.hydrate(g);
       break;
     }
     case 5:
@@ -1238,9 +1080,6 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
       kind = 2;
       break;
     }
-    case 7:
-      p.frontier.retire(arg0);
-      break;
     case 8:
       p.sequence(out.sequence);
       kind = 5;
@@ -1264,7 +1103,7 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t *runtime_dispatch(std::uint32_t operation, st
     break;
   }
   case 4:
-    out.expose_result(p.mode);
+    out.expose_result();
     break;
   case 5:
     if (out.sequence.footage.size() == 1 && out.sequence.shared_root) {
@@ -1362,7 +1201,7 @@ const std::uint32_t *insert_result(std::uint32_t id, std::uint32_t count, std::u
   const auto insertion = p.insert(count, content, at, text);
   static std::array<Word, 9> result;
   if (!appended.empty() && appended.back().prefix != appended.back().target) {
-    out.entries = {Entry::insert(insertion)};
+    out.entries = {insertion};
     const auto [pointer, entries] = out.expose(out.entries);
     out.header = {2, 0, 0, pointer, entries};
     out.expose_effects();

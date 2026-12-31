@@ -8,7 +8,7 @@ public:
   /** Projection whose existing editing algorithms author these operations. */
   const Word projection;
   const Word mode;
-  /** Author Sessions shared by all coordinates in this callback scope. */
+  /** Local Sessions shared by all coordinates in this callback scope. */
   const std::array<Word, 2> sessions;
   /** Coordinate stream; Footage remains in JavaScript. */
   std::vector<std::uint8_t> bytes;
@@ -17,7 +17,6 @@ private:
   BatchWriter writer;
   Coordinates pending;
   bool has_pending{};
-  Gossip acknowledgements;
   Word pending_attachment{};
   std::vector<Word> attachments;
   void flush();
@@ -31,17 +30,17 @@ public:
    * @param attachment Index in the outgoing payload pool, or zero when absent.
    */
   void append(const Coordinates &coordinates, Word attachment = 0);
-  /** Retains authored operations and their ordered acknowledgement reports.
-   * @param gossip Authored operations and frontiers in replication order.
+  /** Retains authored operations in replication order.
+   * @param gossip Authored operations in replication order.
    * @param attachment Payload index for positive operations, or zero when absent.
    */
   void append(const Gossip &gossip, Word attachment = 0);
   /** Tests whether output is empty.
-   * @return Whether no operation or acknowledgement was authored.
+   * @return Whether no operation was authored.
    */
-  bool empty() const { return !has_pending && !writer.count && acknowledgements.empty(); }
+  bool empty() const { return !has_pending && !writer.count; }
   /** Finishes coordinates and writes the independent packet prefix.
-   * @param prefix Receives author Sessions, acknowledgement reports and payload indices.
+   * @param prefix Receives local Sessions and payload indices.
    */
   void finish(std::vector<std::uint8_t> &prefix);
 };

@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Delayed branches must preserve their causal relationships while online and offline editing histories interleave. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -53,7 +53,7 @@ const expected_projection = [
 const build_insert_scenario = (): SixEditorMutations => {
   const base_state = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: emptySequence,
   })
   accepted(
@@ -62,7 +62,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 90,
+
     trustedSequence: base,
   })
   const online_root = accepted(
@@ -72,7 +72,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 91,
+
     trustedSequence: online_1.sequence(),
   })
   const online_middle = accepted(
@@ -82,7 +82,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   )
   const online_3 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 92,
+
     trustedSequence: online_2.sequence(),
   })
   const online_tail = accepted(
@@ -93,7 +93,7 @@ const build_insert_scenario = (): SixEditorMutations => {
   const offline = ([80, 70, 60] as const).map((author, branch_index) => {
     const editor = new Projection<'list', string>({
       mode: 'list',
-      authorID: author,
+
       trustedSequence: base,
     })
     const branch = branch_index + 1
@@ -124,7 +124,7 @@ const build_insert_scenario = (): SixEditorMutations => {
 const build_lifecycle_scenario = (): SixEditorMutations => {
   const base_state = new Projection<'list', string>({
     mode: 'list',
-    authorID: 2,
+
     trustedSequence: emptySequence,
   })
   accepted(
@@ -133,7 +133,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   const base = base_state.sequence()
   const online_1 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 90,
+
     trustedSequence: base,
   })
   const online: Array<Gossip<string, 'list'>> = [
@@ -155,7 +155,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const online_2 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 91,
+
     trustedSequence: online_1.sequence(),
   })
   online.push(
@@ -174,7 +174,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const online_3 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 92,
+
     trustedSequence: online_2.sequence(),
   })
   online.push(
@@ -186,7 +186,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   )
   const offline_1 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 80,
+
     trustedSequence: base,
   })
   const branch_1 = [
@@ -213,7 +213,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   ]
   const offline_2 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 70,
+
     trustedSequence: base,
   })
   const branch_2 = [
@@ -238,7 +238,7 @@ const build_lifecycle_scenario = (): SixEditorMutations => {
   ]
   const offline_3 = new Projection<'list', string>({
     mode: 'list',
-    authorID: 60,
+
     trustedSequence: base,
   })
   const branch_3 = [

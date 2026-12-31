@@ -8,14 +8,13 @@ export type CoordinateInsertion<T> = readonly [
 ]
 /** Shared document identity for fixed-coordinate fixtures; generated tests use fresh public snapshots. */
 export const fixtureID = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-export const emptySequence = makeSequence<never>([], [])
+export const emptySequence = makeSequence<never>([])
 
 /** Writes fixed canonical snapshot records independently, without compression or runtime export. */
 export function makeSequence<T>(
-  frontiers: readonly (readonly number[])[],
   insertions: readonly CoordinateInsertion<T>[]
 ): Sequence<T, 'list'> {
-  const bytes = [3],
+  const bytes = [8],
     footage: (T | undefined)[] = [],
     sessions = new Map<number, number>()
   function uint(value: number) {
@@ -44,15 +43,6 @@ export function makeSequence<T>(
   }
   function signed(value: number) {
     uint((value << 1) ^ -(value >>> 31))
-  }
-  uint(frontiers.length)
-  for (const [author, ...claims] of frontiers) {
-    uint(claims.length + 1)
-    uint(author)
-    for (let at = 0; at < claims.length; at += 2) {
-      session(claims[at])
-      uint(claims[at + 1])
-    }
   }
   let previousSession = 0,
     previousStart = 0,
@@ -123,11 +113,4 @@ export function sequenceInsertions<T>(
     if (count > 0 && !omitted.has(index)) offset += count
   }
   return result
-}
-
-/** Reads Author membership and retained removal claims. */
-export function sequenceFrontiers(
-  sequence: Sequence<unknown, 'list'>
-): number[][] {
-  return sequenceMetadata(sequence[1]).frontiers
 }

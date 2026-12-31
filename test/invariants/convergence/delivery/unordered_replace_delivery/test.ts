@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Independent mixed edits must reconstruct one Projection through chronological, reverse and keyed Gossip order. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -70,7 +70,7 @@ const deliver = (
 ): Projection<'list', string> => {
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 10000,
+
     trustedSequence: retained,
   })
   for (const mutation of mutations) receiver.apply(mutation)
@@ -85,7 +85,7 @@ describe('unordered replace delivery', () => {
     // Establish the shared retained origin.
     const base = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     base.insert({ value: ['base-0', 'base-1', 'base-2', 'base-3'], at: 0 })
@@ -94,12 +94,12 @@ describe('unordered replace delivery', () => {
     const replicas = [
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: retained,
       }),
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: retained,
       }),
     ]

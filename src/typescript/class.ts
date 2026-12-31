@@ -27,7 +27,6 @@ import {
   group,
   remove,
   replace,
-  retire,
   project,
   destroy,
   insert,
@@ -41,9 +40,7 @@ import { SequencerError, unknownError } from './errors/class.js'
 import {
   generateIdentifier,
   isIdentifier,
-  isShortIdentifier,
   type Identifier,
-  type ShortIdentifier,
 } from './runtime/identifier.js'
 import type { Autonymous } from '@sovereignbase/utils'
 
@@ -96,14 +93,13 @@ export class Projection<
     try {
       if (
         !config ||
-        !['map', 'list', 'text', 'tuple', 'value'].includes(config.mode) ||
-        !isShortIdentifier(config.authorID)
+        !['map', 'list', 'text', 'tuple', 'value'].includes(config.mode)
       )
         throw new SequencerError(
           'CALLER_ERROR',
-          'A supported mode and a uint32 authorID are required.'
+          'A supported mode is required.'
         )
-      const { mode, authorID, batchFor, trustedSequence } = config
+      const { mode, batchFor, trustedSequence } = config
       if (
         batchFor !== undefined &&
         (!Number.isSafeInteger(batchFor) || batchFor <= 0)
@@ -164,7 +160,6 @@ export class Projection<
           : generateIdentifier()
       this.wasmRef = project(
         this,
-        authorID,
         trustedSequence,
         'attachments' in config ? config.attachments : undefined
       )
@@ -298,7 +293,7 @@ export class Projection<
     }
   }
 
-  /** Exports retained state, compacting fully acknowledged removals in the snapshot. */
+  /** Exports retained state without changing the visible Projection. */
   public sequence(): Sequence<F, M, A, K> {
     try {
       if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
@@ -459,18 +454,6 @@ export class Projection<
       delete this.eventTarget
     } catch (cause) {
       throw unknownError(cause, 'destroy')
-    }
-  }
-
-  /** Retires an Author from future compaction requirements. */
-  public retire(authorID: ShortIdentifier): void {
-    try {
-      if (this.wasmRef < 0) throw new SequencerError('PROJECTION_DESTROYED')
-      if (!Number.isInteger(authorID) || authorID < 0 || authorID > 0xffffffff)
-        throw new SequencerError('CALLER_ERROR', 'authorID must be a uint32.')
-      void retire(this, authorID)
-    } catch (cause) {
-      throw unknownError(cause, 'retire')
     }
   }
 

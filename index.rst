@@ -3,18 +3,16 @@ Sequencer C++ API
 
 ``sequencer::Projection`` maintains Structural Order and resolves its visible
 Frames. The native runtime owns anchoring, fragmentation, traversal, Session
-clocks, pending Insertions, Acknowledgements and snapshot compaction.
+clocks, pending Insertions and snapshot compaction.
 
 The synchronous WebAssembly instance is shared by the
 `TypeScript API <../index.html>`_. Each Projection retains independent history.
 JavaScript owns Footage; native spans refer to its binding tokens and Frame
 offsets. Application values never enter WebAssembly memory.
 
-Register all active Authors before removals. Equal complete frontiers from every
-active Author permit whole-Session compaction: exported Sequences omit eligible
-masks, deleted Footage and compacted Session claims, while retaining membership.
-Compaction may translate retained anchors; discarded coordinates are not retained
-for unregistered offline history.
+Snapshots preserve original identities and removal history while omitting fully
+removed Footage and redundant coordinate representation. Delayed operations
+continue to use their original anchors.
 
 Implementation
 --------------
@@ -22,7 +20,7 @@ Implementation
 * ``class.hpp`` defines Projection state and operations.
 * ``algorithms/`` implements editing, replication, reads and snapshot export.
 * ``auxiliary/`` implements anchor resolution, fragmentation and traversal.
-* ``components/`` contains containment, pending and frontier tables, stable-index tuple storage and metadata encoding.
+* ``components/`` contains containment and pending tables, stable-index tuple storage and metadata encoding.
 * ``components/Batch/`` collects local operations into one shared coordinate stream.
 * ``types/type.hpp`` defines coordinates, Strips, spans and results.
 * ``bindings.cpp`` exposes numeric/byte inputs and borrowed output views to TypeScript.

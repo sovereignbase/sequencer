@@ -49,7 +49,7 @@ export type MetricScope = 'scaleUp' | 'scaleDown' | 'fullLifecycle'
 export type BenchmarkConfig = {
   /** Footage domain for ordered-sequence workloads. */
   mode: 'list' | 'text'
-  /** Selects mixed acknowledged lifecycles or independent API-call bursts. */
+  /** Selects mixed two-peer lifecycles or independent API-call bursts. */
   suite: 'lifecycle' | 'throughput'
   /** Throughput fixture's authored workload-group count; native extensions may coalesce roots. */
   initialStripCount: number
@@ -253,7 +253,7 @@ export type BenchmarkReport = {
     implementation: 'TypeScript Projection class public API'
     timer: 'process.hrtime.bigint'
     stripCount: string
-    /** Legacy report field name for remote apply and Acknowledgement exchange, A.K.A. Gossip delivery. */
+    /** Legacy report field name for remote apply, A.K.A. Gossip delivery. */
     ingest: string
     average: string
     memory: string

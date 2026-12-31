@@ -3,22 +3,21 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Local authoring and remote application must resolve the same boundary through replacement fragmentation. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
 import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 /**
  * Delivers one locally authored Gossip update to another replica and returns any
- * acknowledgement immediately to the author.
+ * the operation to its receiver.
  */
 const gossip = <T>(
   author: Projection<'list', T>,
   receiver: Projection<'list', T>,
   delta: Gossip<T, 'list'>
 ): void => {
-  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
-  if (acknowledgements) author.apply(acknowledgements)
+  receiver.apply(delta)
 }
 describe('apply equivalence at a fragmented boundary', () => {
   /**
@@ -29,12 +28,12 @@ describe('apply equivalence at a fragmented boundary', () => {
   it('anchors a boundary insertion identically at its author and receiver', () => {
     const author = new Projection<'list', number>({
       mode: 'list',
-      authorID: 100,
+
       trustedSequence: emptySequence,
     })
     const receiver = new Projection<'list', number>({
       mode: 'list',
-      authorID: 101,
+
       trustedSequence: emptySequence,
     })
     // Establish the original Strip and replicate it immediately.

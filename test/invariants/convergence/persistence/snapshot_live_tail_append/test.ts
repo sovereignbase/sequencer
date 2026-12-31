@@ -3,12 +3,8 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import {
-  insertion,
-  acknowledgement,
-  gossipInsertions,
-} from '../../../../.shared/cues.ts'
-/** Snapshot-based offline appends must converge with continuing live replacement history before and after acknowledgement consensus. */
+import { insertion, gossipInsertions } from '../../../../.shared/cues.ts'
+/** Snapshot-based offline appends must converge with continuing live replacement history through snapshot roundtrips. */
 import {
   makeSequence,
   sequenceInsertions,
@@ -24,24 +20,19 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
       (replacements) => {
         const live = new Projection<'list', number>({
           mode: 'list',
-          authorID: 2,
-          trustedSequence: makeSequence(
-            [],
+
+          trustedSequence: makeSequence([
             [
-              [
-                [0, 0, 0, 100, 0, 2],
-                [0, 1],
-              ],
-            ]
-          ),
+              [0, 0, 0, 100, 0, 2],
+              [0, 1],
+            ],
+          ]),
         })
-        // The joining author has not received the masks, so compaction cannot retire them.
-        live.apply([live.id, acknowledgement([1])])
         for (let index = 0; index < replacements; ++index)
           live.replace({ value: [index + 2], start: 1, end: 2 })
         const hydrated = new Projection<'list', number>({
           mode: 'list',
-          authorID: 1,
+
           trustedSequence: structuredClone(live.sequence()),
         })
         expect(hydrated.footage()).toEqual(live.footage())
@@ -82,21 +73,17 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
             )
           ).toEqual(expected)
         }
-        // Return the final ACK only after the joining peer has received every mask.
-        live.apply(
-          observe(hydrated, () => hydrated.apply(updates.at(-1)!)).gossip!
-        )
         for (const peer of [live, hydrated]) {
           const compacted = peer.sequence()
           expect(
-            sequenceInsertions(compacted).every(
-              (entry) => ((entry[0] as ReadonlyArray<number>)[5] | 0) > 0
+            sequenceInsertions(compacted).some(
+              (entry) => ((entry[0] as ReadonlyArray<number>)[5] | 0) < 0
             )
           ).toBe(true)
           expect(
             new Projection<'list', number>({
               mode: 'list',
-              authorID: 4,
+
               trustedSequence: structuredClone(compacted),
             }).footage()
           ).toEqual(expected)
@@ -108,28 +95,25 @@ describe.each(['ordered', 'reverse', 'shuffled'] as const)(
 it('preserves competing offline tail appends before a later mask-end replacement', () => {
   const live = new Projection<'list', string>({
     mode: 'list',
-    authorID: 2,
-    trustedSequence: makeSequence(
-      [[1], [2], [3]],
+
+    trustedSequence: makeSequence([
       [
-        [
-          [0, 0, 0, 100, 0, 2],
-          ['a', 'old'],
-        ],
-      ]
-    ),
+        [0, 0, 0, 100, 0, 2],
+        ['a', 'old'],
+      ],
+    ]),
   })
   live.replace({ value: ['previous'], start: 1, end: 2 })
   live.replace({ value: ['tail'], start: 1, end: 2 })
   const snapshot = live.sequence()
   const first = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: structuredClone(snapshot),
   })
   const second = new Projection<'list', string>({
     mode: 'list',
-    authorID: 3,
+
     trustedSequence: structuredClone(snapshot),
   })
   const appendFirst = publish(first, () =>

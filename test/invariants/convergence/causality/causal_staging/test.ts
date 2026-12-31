@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Missing canonical dependencies stay invisible until their parent extent becomes available. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -16,7 +16,7 @@ describe('causal staging', () => {
   it('retains a child and resolves it when its missing parent arrives', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      authorID: 21,
+
       trustedSequence: emptySequence,
     })
     // Author the parent first.
@@ -29,7 +29,7 @@ describe('causal staging', () => {
     )
     const target = new Projection<'list', string>({
       mode: 'list',
-      authorID: 22,
+
       trustedSequence: emptySequence,
     })
     // Deliver the child before its parent. The update is accepted and retained,

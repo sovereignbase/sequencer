@@ -9,12 +9,10 @@ import {
 } from '../../.shared/runtime.ts'
 import { Random, measure, seedFromString } from '../../.shared/support.ts'
 import { watch, synchronize, assertAccepted } from '../../.shared/transport.ts'
-import { sequenceMetadata } from '../../.shared/sequence.ts'
 import { runSource } from '../../.shared/readme.ts'
 import { writeReport } from './report.ts'
 import { observeGossip, measureSequence } from './space.ts'
 import { EditingTrace } from './editing.ts'
-import { withoutAcknowledgements } from './transport.ts'
 import {
   hotpaths,
   placements,
@@ -70,23 +68,19 @@ function workload(
   trace?: EditingTrace
 ) {
   const model = benchmark.createModel(new Random(seedFromString(seed)))
-  const configuration = (authorID: number, trustedSequence?: unknown) => ({
+  const configuration = (trustedSequence?: unknown) => ({
     mode: config.mode,
-    authorID,
+
     trustedSequence,
     ...(benchmark.maxLength === undefined
       ? {}
       : { maxLength: benchmark.maxLength }),
   })
-  let state = new Projection(configuration(1))
+  let state = new Projection(configuration())
   const emptySequence = state.sequence()
-  let peer = new PeerProjection(configuration(2, emptySequence))
+  let peer = new PeerProjection(configuration(emptySequence))
   watch(state)
   watch(peer)
-  state.merge(peer.sequence())
-  synchronize(state, peer)
-  const filter =
-    config.acknowledgements === 'none' ? withoutAcknowledgements : undefined
   let metrics = counters(model.indexed)
   let gossip = emptyGossip()
   const observe = (packet: unknown) => observeGossip(packet, gossip)
@@ -152,9 +146,7 @@ function workload(
   ): Timing {
     assert(packets.length > 0, 'Remote edit did not produce Gossip')
     const applied = { count: 0, totalNanoseconds: 0 }
-    for (const outgoing of packets) {
-      const packet = filter ? filter(outgoing) : outgoing
-      if (packet === undefined) continue
+    for (const packet of packets) {
       const result = measure(() => state.apply(packet))
       add(metrics, 'apply.average', result.nanoseconds)
       ++applied.count
@@ -237,7 +229,7 @@ function workload(
       if (method !== 'remove') model.change('insert', at, next, false, true)
       ++edits
     }
-    synchronize(state, peer, observe, filter)
+    synchronize(state, peer, observe)
     const retained = entryCount()
     if (applied)
       trace?.apply(direction, retained, applied.totalNanoseconds, applied.count)
@@ -288,11 +280,9 @@ function workload(
     const sequence = measure(() => state.sequence())
     assert.equal(getCausalEntryAmount(), beforeEntries)
     inspect(beforeFootage.result, beforeAttachments?.result)
-    // Preserve each replica's own frontier when ACK delivery is disabled.
-    const peerSequence = filter ? peer.sequence() : sequence.result
     state.destroy()
     peer.destroy()
-    const next = configuration(1, sequence.result)
+    const next = configuration(sequence.result)
     const projected = measure(() => new Projection(next))
     state = projected.result
     const afterFootage = measure(() => state.footage())
@@ -302,30 +292,15 @@ function workload(
     const afterFrames = state.length
     const afterMemory = measureRuntimeMemory(config.mode === 'text')
     const afterEntries = getCausalEntryAmount()
-    // The restored native count already includes implicit roots. No-ACK histories
-    // need only a header check, not a second JS allocation of every coordinate.
-    const metadata = sequenceMetadata(sequence.result[1], !filter)
     const retained = afterEntries
-    if (filter)
-      for (const frontier of metadata.frontiers)
-        if (frontier[0] !== 1)
-          assert.equal(
-            frontier.length,
-            1,
-            'An ACK reached the measured replica'
-          )
-    if (!filter) assert.equal(afterEntries, metadata.insertions.length)
-    if (!filter) assert.equal(afterEntries, model.retainedCount)
-    else {
-      assert(afterEntries >= model.retainedCount)
-      if (!baseline)
-        assert(
-          afterEntries > model.retainedCount,
-          'Unacknowledged removal history was discarded'
-        )
-    }
+    assert(afterEntries >= model.retainedCount)
+    if (!baseline)
+      assert(
+        afterEntries > model.retainedCount,
+        'Removal history was discarded'
+      )
     // Merge imports the full compacted snapshot into an empty matching Projection.
-    const receiver = new PeerProjection(configuration(2, emptySequence))
+    const receiver = new PeerProjection(configuration(emptySequence))
     let merged: ReturnType<typeof measure>
     try {
       watch(receiver)
@@ -339,11 +314,11 @@ function workload(
     } finally {
       receiver.destroy()
     }
-    peer = new PeerProjection(configuration(2, peerSequence))
+    peer = new PeerProjection(configuration(sequence.result))
     watch(state)
     watch(peer)
     inspect(afterFootage.result, afterAttachments?.result)
-    synchronize(state, peer, undefined, filter)
+    synchronize(state, peer)
     const point: Checkpoint = {
       run,
       ...(baseline ? { baseline: true as const } : {}),
@@ -505,7 +480,7 @@ export async function runLifecycle(
   const environment = `Node.js ${process.versions.node}, V8 ${process.versions.v8}, ${platform()} ${arch()}, ${cpus()[0]?.model ?? 'unknown CPU'}`
   const report: Report = {
     ...runSource(),
-    schemaVersion: 3,
+    schemaVersion: 4,
     suite: 'lifecycle',
     seed: config.seed,
     warmupCycles: config.warmupCycles,
@@ -513,14 +488,13 @@ export async function runLifecycle(
     scaleUnit:
       config.mode === 'value'
         ? 'live-causal-entries'
-        : 'compacted-causal-entries',
+        : 'positive-causal-entries',
     runs: config.runs,
     environment,
     settings: {
       applicationValidation: false,
       attachments: false,
       batchFor: null,
-      acknowledgedCompaction: config.acknowledgements === 'all',
       checkpointRecreation: true,
       tupleCapacity: benchmark.maxLength ?? null,
     },

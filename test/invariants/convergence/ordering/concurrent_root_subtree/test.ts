@@ -15,12 +15,12 @@ describe('concurrent root subtree', () => {
   it('orders a complete concurrent subtree delivered before the other root', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const concurrent = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [

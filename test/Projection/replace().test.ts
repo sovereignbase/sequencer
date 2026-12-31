@@ -91,7 +91,7 @@ describe.each(modes())('Projection.replace() in %s mode', (mode) => {
     }
     const projection = new Projection<Mode, unknown, unknown>({
       mode,
-      authorID: 1,
+
       isValidFootage: mode === 'map' || mode === 'tuple' ? indexed : scalar,
     })
     try {
@@ -154,7 +154,7 @@ describe('Projection.replace() unsupported ranges', () => {
   it('preserves fixed Tuple content when replacement would exceed capacity', () => {
     const projection = new Projection({
       mode: 'tuple',
-      authorID: 1,
+
       maxLength: 2,
     })
     try {
@@ -173,7 +173,7 @@ describe('Projection.replace() fixed Tuple default range', () => {
   it('uses zero and the fixed extent when both range endpoints are omitted', () => {
     const projection = new Projection({
       mode: 'tuple',
-      authorID: 1,
+
       maxLength: 2,
     })
     try {
@@ -196,5 +196,5 @@ function text(values: readonly number[]) {
   return values.map((value) => String.fromCharCode(65 + value)).join('')
 }
 function project(mode: Mode) {
-  return new Projection<Mode, unknown, unknown>({ mode, authorID: 1 })
+  return new Projection<Mode, unknown, unknown>({ mode })
 }

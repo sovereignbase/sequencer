@@ -7,13 +7,11 @@ import {
 export { emptySequence } from '../.shared/sequence.ts'
 
 export type Replica<T> = Projection<'list', T>
-let author = 10000
 
 /** Authors a shared origin through the public API. */
 export function project_seed<T>(values: T[]): Replica<T> {
   const projection = new Projection<'list', T>({
     mode: 'list',
-    authorID: author++,
   })
   projection.insert({ value: values, at: 0 })
   return projection
@@ -36,7 +34,7 @@ export function publish<T, M extends 'list' | 'text' | 'tuple' = 'list'>(
   return [projection.id, ...entries] as Gossip<T, M>
 }
 
-/** Captures public events during an operation; acknowledgement packets may share one envelope. */
+/** Captures public events during an operation. */
 export function observe<T, M extends 'list' | 'text' | 'tuple' = 'list'>(
   projection: Projection<M, T>,
   operation: () => void
@@ -78,7 +76,7 @@ export function deliver<T>(
 ): Replica<T> {
   let projection = new Projection<'list', T>({
     mode: 'list',
-    authorID: author++,
+
     trustedSequence: base,
   })
   for (const [index, packet] of mutations.entries()) {
@@ -86,7 +84,7 @@ export function deliver<T>(
     if (index + 1 === restartAt) {
       const restored = new Projection<'list', T>({
         mode: 'list',
-        authorID: author++,
+
         trustedSequence: projection.sequence(),
       })
       projection.destroy()

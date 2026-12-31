@@ -18,7 +18,7 @@ describe('local editing lifecycle', () => {
   it('preserves visible values through local edits and reconstruction', () => {
     let projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     projection.insert({ value: ['a', 'b', 'c'], at: 0 })
@@ -186,7 +186,7 @@ describe('local editing lifecycle', () => {
     ])
     projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: projection.sequence(),
     })
     expect_projection(projection, [

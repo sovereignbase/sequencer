@@ -9,7 +9,7 @@ does not identify that reservation.
 The regression builds `a b x c`, removes `b`, and replaces `x` with `y`.
 The result must be `a y c`, with the replacement anchored at the removal mask's end.
 The tests verify the published anchor and indexed values, both locally and
-after immediate Gossip delivery with acknowledgement replies.
+after immediate Gossip delivery.
 
 Another case retains a 102-Frame subtree after removing its original parent.
 An insertion at position 8 must stay at position 8 after leaving the cached gate,

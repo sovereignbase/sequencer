@@ -148,14 +148,13 @@ export async function preparePeers(
   await Promise.all(
     pages.map((page, editor) =>
       page.evaluate(
-        ({ mode, authorID, seed }) => {
+        ({ mode, seed }) => {
           window.peer = window.sequencerFixture.project(
             mode,
-            authorID,
             window.sequencerTransport.decode(Uint8Array.from(seed))
           )
         },
-        { mode, authorID: 100 + editor, seed }
+        { mode, seed }
       )
     )
   )

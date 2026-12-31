@@ -1,6 +1,6 @@
 # Unobserved live-peer lookup
 
-Two live editors exchange every Gossip update and acknowledgement while repeatedly editing the same document. Neither editor reads the Projection between edits.
+Two live editors exchange every Gossip update while repeatedly editing the same document. Neither editor reads the Projection between edits.
 
 For example, the first round repeatedly rewrites the whole document:
 

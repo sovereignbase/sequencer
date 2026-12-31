@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Late concurrent children must survive tail replacement history and restart. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -16,12 +16,12 @@ describe('tail replace remove', () => {
   it('keeps late insertions visible inside repeated tail replacement history', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     const root = publish(primary, () =>
@@ -68,12 +68,12 @@ describe('tail replace remove', () => {
   it('keeps the replacement paired with its remove through restart', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      authorID: 100,
+
       trustedSequence: emptySequence,
     })
     const concurrent = new Projection<'list', string>({
       mode: 'list',
-      authorID: 101,
+
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [

@@ -90,7 +90,7 @@ Travel plans.
 Plans.
 ```
 
-Editors do not wait for peer delivery or acknowledgements before making their next local edit. The artificial receive jitter remains shorter than the edit interval, preserving normal per-editor causal progression while allowing concurrent edits from different peers to arrive in different orders.
+Editors do not wait for peer delivery before making their next local edit. The artificial receive jitter remains shorter than the edit interval, preserving normal per-editor causal progression while allowing concurrent edits from different peers to arrive in different orders.
 
 After synchronization, every peer must report:
 

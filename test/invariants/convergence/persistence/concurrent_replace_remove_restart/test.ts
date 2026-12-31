@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Restart must not let a replacement mask consume an unobserved independent root. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -21,12 +21,12 @@ describe('concurrent replace remove restart', () => {
   it('keeps a concurrent root outside the causal replace remove', () => {
     const primary = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const concurrent = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     const mutations: Array<Gossip<string, 'list'>> = [

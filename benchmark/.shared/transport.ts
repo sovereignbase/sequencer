@@ -30,25 +30,20 @@ export function assertAccepted(projection: object) {
   if (channels.get(projection)?.violations.length)
     throw new Error('Benchmark replication data was rejected')
 }
-/** Completes bidirectional packet and acknowledgement delivery outside API timings. */
+/** Completes bidirectional packet delivery outside API timings. */
 export function synchronize<M extends Mode, F, A, K extends Autonymous>(
   left: Projection<M, F, A, K>,
   right: Projection<M, F, A, K>,
-  observe?: (packet: unknown) => void,
-  filter?: (packet: unknown) => unknown | undefined
+  observe?: (packet: unknown) => void
 ) {
   const a = watch(left),
     b = watch(right)
   while (a.outgoing.length || b.outgoing.length) {
-    for (const outgoing of a.outgoing.splice(0)) {
-      const packet = filter ? filter(outgoing) : outgoing
-      if (packet === undefined) continue
+    for (const packet of a.outgoing.splice(0)) {
       observe?.(packet)
       right.apply(packet)
     }
-    for (const outgoing of b.outgoing.splice(0)) {
-      const packet = filter ? filter(outgoing) : outgoing
-      if (packet === undefined) continue
+    for (const packet of b.outgoing.splice(0)) {
       observe?.(packet)
       left.apply(packet)
     }

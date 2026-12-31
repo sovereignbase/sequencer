@@ -9,24 +9,15 @@ import {
 } from '../../../../.helpers/replica.ts'
 import {
   sequenceInsertions,
-  sequenceFrontiers,
   makeSequence,
   type CoordinateInsertion,
 } from '../../../../.shared/sequence.ts'
 
-describe('acknowledgement-free compaction', () => {
+describe('snapshot compaction', () => {
   it.each(['tuple', 'map'] as const)(
     'retains a pending %s removal without inventing its positive target',
     (mode) => {
       const peers = registers(mode, ['a', 'b', 'c', 'd'])
-      const offline = new Projection({
-        mode,
-        authorID: 3,
-        trustedSequence: peers.left.sequence(),
-      })
-      peers.left.merge(offline.sequence())
-      peers.right.merge(offline.sequence())
-      offline.destroy()
       let restored: Register | undefined
       try {
         const key = mode === 'tuple' ? 7 : 'unseen'
@@ -50,7 +41,7 @@ describe('acknowledgement-free compaction', () => {
         const snapshot = peers.left.sequence()
         restored = new Projection({
           mode,
-          authorID: 1,
+
           trustedSequence: snapshot,
         })
         expect(restored.length).toBe(mode === 'tuple' ? 4 : 3)
@@ -133,19 +124,19 @@ describe('acknowledgement-free compaction', () => {
           expect(snapshot[2]).toEqual(mode === 'text' ? '' : [])
           restored = new Projection({
             mode,
-            authorID: 1,
+
             trustedSequence: snapshot,
             attachments: { inheritance: false },
           })
           restored.apply(delayed)
           for (const packet of initial) restored.apply(packet)
-          const acknowledged = capture(right, () => right.apply(removal))
+          right.apply(removal)
+
           expect(restored.footage()).toEqual(mode === 'text' ? 'X' : ['X'])
           expect(right.footage()).toEqual(restored.footage())
-          restored.apply(acknowledged)
           expect(
-            sequenceMetadata(restored.sequence()[1]).insertions.every(
-              (c) => c[5] > 0
+            sequenceMetadata(restored.sequence()[1]).insertions.some(
+              (c) => c[5] < 0
             )
           ).toBe(true)
         } finally {
@@ -184,7 +175,7 @@ describe('acknowledgement-free compaction', () => {
                 restored?.destroy()
                 restored = new Projection({
                   mode,
-                  authorID: 1,
+
                   trustedSequence: structuredClone(snapshot),
                   attachments: { inheritance: false },
                 })
@@ -215,7 +206,7 @@ describe('acknowledgement-free compaction', () => {
       )
       const target: Register = new Projection({
         mode,
-        authorID: 3,
+
         trustedSequence: peers.seed,
       })
       const violations: unknown[] = []
@@ -272,13 +263,14 @@ describe('acknowledgement-free compaction', () => {
         ).toHaveLength(1)
         restored = new Projection({
           mode,
-          authorID: 1,
+
           trustedSequence: snapshot,
         })
         restored.apply(initial)
         restored.apply(delayed)
         restored.apply(delayed)
-        const acknowledged = capture(right, () => right.apply(removal))
+        right.apply(removal)
+
         expect(registerView(restored)).toEqual(
           mode === 'tuple'
             ? ['concurrent']
@@ -287,10 +279,9 @@ describe('acknowledgement-free compaction', () => {
               : 'concurrent'
         )
         expect(registerView(right)).toEqual(registerView(restored))
-        restored.apply(acknowledged)
         expect(
-          sequenceMetadata(restored.sequence()[1]).insertions.every(
-            (c) => c[5] > 0
+          sequenceMetadata(restored.sequence()[1]).insertions.some(
+            (c) => c[5] < 0
           )
         ).toBe(true)
       } finally {
@@ -303,13 +294,9 @@ describe('acknowledgement-free compaction', () => {
     it('converges random offline replacements after repeated tombstone snapshots', () => {
       return fc.assert(
         fc.property(
-          fc.uniqueArray(fc.integer({ min: 0, max: 0xffffffff }), {
-            minLength: 2,
-            maxLength: 2,
-          }),
           fc.array(fc.string(), { minLength: 1, maxLength: 12 }),
-          (authors, values) => {
-            const peers = registers(mode, ['original'], authors)
+          (values) => {
+            const peers = registers(mode, ['original'])
             let restored: Register | undefined
             try {
               const packets = values.map((value) =>
@@ -331,7 +318,7 @@ describe('acknowledgement-free compaction', () => {
                 restored?.destroy()
                 restored = new Projection({
                   mode,
-                  authorID: authors[0],
+
                   trustedSequence: structuredClone(snapshot),
                 })
                 snapshot = restored.sequence()
@@ -384,7 +371,7 @@ describe('acknowledgement-free compaction', () => {
         )
         restored = new Projection({
           mode,
-          authorID: 1,
+
           trustedSequence: peers.left.sequence(),
         })
         expect(
@@ -446,13 +433,13 @@ describe('acknowledgement-free compaction', () => {
     (inheritance) => {
       const left = new Projection<'text', string, string>({
         mode: 'text',
-        authorID: 1,
+
         attachments: { inheritance },
       })
       left.insert({ value: 'LR', at: 0 })
       const right = new Projection<'text', string, string>({
         mode: 'text',
-        authorID: 2,
+
         trustedSequence: left.sequence(),
         attachments: { inheritance },
       })
@@ -472,7 +459,7 @@ describe('acknowledgement-free compaction', () => {
         expect(snapshot[3]).toBeUndefined()
         restored = new Projection({
           mode: 'text',
-          authorID: 1,
+
           trustedSequence: snapshot,
         })
         restored.apply(delayed.at(-1))
@@ -510,7 +497,7 @@ describe('acknowledgement-free compaction', () => {
   ] as const)('rejects %s without changing state', (malformed) => {
     const owner = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     try {
@@ -544,7 +531,7 @@ describe('acknowledgement-free compaction', () => {
       expect(snapshot[2]).toEqual(['left', 'right'])
       restored = new Projection({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: snapshot,
       })
       expect(restored.footage()).toEqual(['left', 'right'])
@@ -565,11 +552,11 @@ describe('acknowledgement-free compaction', () => {
   })
 
   it.each([0, 3, 6])('retains delayed UTF-16 text at boundary %i', (at) => {
-    const left = new Projection<'text', string>({ mode: 'text', authorID: 1 })
+    const left = new Projection<'text', string>({ mode: 'text' })
     left.insert({ value: 'ab😀cd', at: 0 })
     const right = new Projection<'text', string>({
       mode: 'text',
-      authorID: 2,
+
       trustedSequence: left.sequence(),
     })
     left.merge(right.sequence())
@@ -581,7 +568,7 @@ describe('acknowledgement-free compaction', () => {
       expect(snapshot[2]).toBe('')
       restored = new Projection({
         mode: 'text',
-        authorID: 1,
+
         trustedSequence: snapshot,
       })
       expect(
@@ -612,14 +599,9 @@ describe('acknowledgement-free compaction', () => {
         expect(sequenceInsertions(snapshot).some(([c]) => (c[5] | 0) < 0)).toBe(
           true
         )
-        expect(
-          sequenceFrontiers(snapshot)
-            .map((row) => row[0])
-            .sort()
-        ).toEqual([1, 2])
         restored = new Projection({
           mode: 'list',
-          authorID: 1,
+
           trustedSequence: structuredClone(snapshot),
         })
         expect(restored.footage()).toEqual([])
@@ -659,7 +641,7 @@ describe('acknowledgement-free compaction', () => {
       ).toHaveLength(3)
       restored = new Projection({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: snapshot,
       })
       restored.apply(delayed)
@@ -687,7 +669,7 @@ describe('acknowledgement-free compaction', () => {
       expect(peers.right.footage()).toEqual(['X'])
       restored = new Projection({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: snapshot,
       })
       expect(
@@ -721,7 +703,7 @@ describe('acknowledgement-free compaction', () => {
         ).toEqual([3])
         restored = new Projection({
           mode: 'list',
-          authorID: 2,
+
           trustedSequence: snapshot,
         })
         const received = observe(restored, () =>
@@ -748,10 +730,6 @@ describe('acknowledgement-free compaction', () => {
           minLength: 1,
           maxLength: 20,
         }),
-        fc.uniqueArray(fc.integer({ min: 0, max: 0xffffffff }), {
-          minLength: 2,
-          maxLength: 2,
-        }),
         fc.array(
           fc.record({
             at: fc.nat(),
@@ -760,11 +738,8 @@ describe('acknowledgement-free compaction', () => {
           }),
           { minLength: 1, maxLength: 30 }
         ),
-        (original, authors, edits) => {
-          const peers = partition(
-            original.map((value) => `original:${value}`),
-            authors
-          )
+        (original, edits) => {
+          const peers = partition(original.map((value) => `original:${value}`))
           let left = peers.left
           const expected = original.map((value) => `original:${value}`)
           try {
@@ -789,7 +764,7 @@ describe('acknowledgement-free compaction', () => {
               left.destroy()
               left = new Projection({
                 mode: 'list',
-                authorID: authors[0],
+
                 trustedSequence: structuredClone(snapshot),
               })
             }
@@ -804,10 +779,9 @@ describe('acknowledgement-free compaction', () => {
               expected.filter((value) => value.startsWith('new:'))
             )
             expect(peers.right.footage()).toEqual(left.footage())
-            if (received.gossip) left.apply(received.gossip)
             const compacted = left.sequence()
             expect(
-              sequenceInsertions(compacted).every(([c]) => (c[5] | 0) > 0)
+              sequenceInsertions(compacted).some(([c]) => (c[5] | 0) < 0)
             ).toBe(true)
           } finally {
             left.destroy()
@@ -844,12 +818,12 @@ function sequencePeers(
 ) {
   const left = new Projection<'list' | 'text', string, string>({
     mode,
-    authorID: 1,
+
     attachments: { inheritance: false },
   })
   const right = new Projection<'list' | 'text', string, string>({
     mode,
-    authorID: 2,
+
     trustedSequence: left.sequence(),
     attachments: { inheritance: false },
   })
@@ -873,18 +847,13 @@ function sequencePeers(
   return { left, right, initial }
 }
 
-function registers(
-  mode: Register['mode'],
-  values: string[],
-  authors: readonly number[] = [1, 2]
-) {
+function registers(mode: Register['mode'], values: string[]) {
   const left: Register = new Projection({
     mode,
-    authorID: authors[0],
   })
   const right: Register = new Projection({
     mode,
-    authorID: authors[1],
+
     trustedSequence: left.sequence(),
   })
   left.merge(right.sequence())
@@ -909,16 +878,16 @@ function registerView(peer: Register) {
     : peer.footage()
 }
 
-/** Registers both Authors before the partition. No later Gossip or ACK is forwarded automatically. */
-function partition(values: string[], authors: readonly number[] = [1, 2]) {
+/** Creates replicas with a shared origin and independent later delivery. */
+function partition(values: string[]) {
   const left = new Projection<'list', string>({
     mode: 'list',
-    authorID: authors[0],
+
     trustedSequence: emptySequence,
   })
   const right = new Projection<'list', string>({
     mode: 'list',
-    authorID: authors[1],
+
     trustedSequence: left.sequence(),
   })
   left.merge(right.sequence())
@@ -954,17 +923,17 @@ function invalidSnapshot(kind: string) {
       [[1, 0, 0, 2, 0, -1]],
     ],
   }
-  const snapshot = makeSequence([], cases[kind])
+  const snapshot = makeSequence(cases[kind])
   const bytes = Array.from(snapshot[1])
   bytes[0] =
     kind === 'negative-omission-bit' || kind === 'uncovered-omitted-root'
-      ? 5
-      : 4
-  if (bytes[0] === 5)
-    bytes.splice(2, 0, kind === 'negative-omission-bit' ? 2 : 1)
+      ? 10
+      : 9
+  if (bytes[0] === 10)
+    bytes.splice(1, 0, kind === 'negative-omission-bit' ? 2 : 1)
   if (kind.includes('parent')) {
-    bytes[0] = 6
-    bytes.splice(2, 0, 1)
+    bytes[0] = 11
+    bytes.splice(1, 0, 1)
     bytes.splice(
       bytes.length - 1,
       0,
@@ -974,6 +943,6 @@ function invalidSnapshot(kind: string) {
           ? 12
           : 16
     )
-  } else if (kind.includes('chain')) bytes[0] = 68
+  } else if (kind.includes('chain')) bytes[0] = 73
   return [snapshot[0], Uint8Array.from(bytes), snapshot[2]]
 }

@@ -5,7 +5,6 @@ import { cpus } from 'node:os'
 import { encode } from '@msgpack/msgpack'
 import {
   Projection,
-  PeerProjection,
   resetRuntime,
   measureSnapshotMemory,
 } from '../.shared/runtime.ts'
@@ -49,7 +48,7 @@ for (let run = 0; run < runs; ++run)
     for (const workload of casesFor(mode)) {
       globalThis.gc?.()
       resetRuntime()
-      const owner = new Projection<typeof mode, string>({ mode, authorID: 1 })
+      const owner = new Projection<typeof mode, string>({ mode })
       let restored: Projection<typeof mode, string> | undefined
       try {
         const register = mode !== 'list' && mode !== 'text'
@@ -84,14 +83,6 @@ for (let run = 0; run < runs; ++run)
                   ? (Math.imul(root + 1, 2654435761) >>> 0) % (owner.length + 1)
                   : 0,
             })
-        const peer = new PeerProjection<typeof mode, string>({
-          mode,
-          authorID: 2,
-          trustedSequence: owner.sequence(),
-        })
-        owner.merge(peer.sequence())
-        peer.destroy()
-        // The Author remains admitted after the peer goes offline. No ACK arrives.
         if (register) {
           if (workload !== 'untouched')
             for (let edit = 0; edit < frames; ++edit)
@@ -137,7 +128,7 @@ for (let run = 0; run < runs; ++run)
           const start = performance.now()
           restored = new Projection<typeof mode, string>({
             mode,
-            authorID: 1,
+
             trustedSequence: snapshot,
           })
           projectDuration += performance.now() - start
@@ -148,9 +139,8 @@ for (let run = 0; run < runs; ++run)
         assert.equal(
           metadata.insertions.some((row) => row[5] < 0),
           workload !== 'untouched',
-          'Removal history must remain until the unreachable peer acknowledges it'
+          'Removal history must remain available for delayed edits'
         )
-        assert(metadata.frontiers.some((row) => row[0] === 2))
         const sample = {
           run,
           mode,
@@ -192,7 +182,7 @@ const report = {
   samples,
 }
 const lines = [
-  '# Acknowledgement-free compaction',
+  '# Snapshot compaction',
   '',
   '| Mode | Workload | Projection length | Footage slots | Cues | MessagePack | Projection memory | sequence() | project |',
   '| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
@@ -210,7 +200,7 @@ for (const mode of modes)
   }
 lines.push(
   '',
-  `Means of ${runs} runs. List and text start with ${frames} Frames. Tuple and map use at most 100 slots, value uses one, with ${frames} replacements in history cases. Both Authors are registered before disconnection. No peer acknowledgement is delivered.`,
+  `Means of ${runs} runs. List and text start with ${frames} Frames. Tuple and map use at most 100 slots, value uses one, with ${frames} replacements in history cases. No peer communication occurs during the measured edits.`,
   '',
   'Application validation, attachments and batchFor are disabled. Projection memory estimates include native allocation and array slots. Referenced list values are excluded, retained text code units are included. Timings exclude setup, codecs, assertions and destruction.',
   '',

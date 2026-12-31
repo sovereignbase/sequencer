@@ -10,7 +10,6 @@ in C++.
 - `components/Traversal/` indexes visible positions with weights in the Strip arena.
 - `components/ContainmentTable/` indexes canonical Insertion identities.
 - `components/PendingTable/` retains Insertions awaiting their parent identity or extent.
-- `components/FrontierTable/` tracks Acknowledgements and retired Authors.
 - `components/Tuple/` stores stable indices and active competing versions without Strip links.
 - `components/Batch/` collects local replication coordinates and their shared byte encoding.
 - `types/type.hpp` defines coordinates, strips, spans and operation results.
@@ -23,5 +22,5 @@ Native spans address opaque Footage tokens and Frame offsets. Structural Strip
 indices, original Frame coordinates and visible Projection positions are distinct.
 Fragments retain their canonical identity; only their runtime materialization changes.
 
-Tuple placement runs through the same Projection algorithms and ACK tables.
+Tuple placement runs through the same Projection algorithms.
 Its `anchor_diff` is a stable index; each positive Insertion owns one Frame.

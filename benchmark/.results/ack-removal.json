@@ -1,0 +1,1122 @@
+{
+  "generatedAt": "2026-12-31T01:51:57.506Z",
+  "baseline": "benchmark/.initial-all-ack-vs-no-ack",
+  "bundle": [
+    {
+      "format": "ESM",
+      "metric": "bundleBytes",
+      "before": 260684,
+      "after": 227535,
+      "changePercent": -12.716162096638072
+    },
+    {
+      "format": "ESM",
+      "metric": "minifiedBytes",
+      "before": 206035,
+      "after": 174745,
+      "changePercent": -15.186740116970421
+    },
+    {
+      "format": "ESM",
+      "metric": "gzipBytes",
+      "before": 71562,
+      "after": 61516,
+      "changePercent": -14.038176685950642
+    },
+    {
+      "format": "CommonJS",
+      "metric": "bundleBytes",
+      "before": 260941,
+      "after": 227790,
+      "changePercent": -12.70440444391644
+    },
+    {
+      "format": "CommonJS",
+      "metric": "minifiedBytes",
+      "before": 206298,
+      "after": 175008,
+      "changePercent": -15.167379228106913
+    },
+    {
+      "format": "CommonJS",
+      "metric": "gzipBytes",
+      "before": 71450,
+      "after": 61506,
+      "changePercent": -13.917424772568232
+    }
+  ],
+  "modes": [
+    {
+      "mode": "list",
+      "traffic": {
+        "beforeAll": {
+          "edits": 193606,
+          "messages": 329649,
+          "cuesBytes": 4863848.6,
+          "messagePackBytes": 17969066.6,
+          "gzipBytes": 24756366.2,
+          "meanMessagePackBytes": 54.50969546396319,
+          "messagePackBytesPerEdit": 92.81255023088129
+        },
+        "beforeNone": {
+          "edits": 193606,
+          "messages": 193606,
+          "cuesBytes": 3540561.6,
+          "messagePackBytes": 11612188.6,
+          "gzipBytes": 15612810,
+          "meanMessagePackBytes": 59.978454180139046,
+          "messagePackBytesPerEdit": 59.978454180139046
+        },
+        "after": {
+          "edits": 193606,
+          "messages": 193606,
+          "cuesBytes": 3539969.4,
+          "messagePackBytes": 11611596.4,
+          "gzipBytes": 15608819.8,
+          "meanMessagePackBytes": 59.975395390638724,
+          "messagePackBytesPerEdit": 59.975395390638724
+        }
+      },
+      "snapshots": [
+        {
+          "phase": "up",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 13,
+            "messagePackBytes": 52,
+            "gzipBytes": 72.2
+          },
+          "beforeNone": {
+            "causalEntries": 1,
+            "cuesBytes": 13,
+            "messagePackBytes": 52,
+            "gzipBytes": 72.2
+          },
+          "after": {
+            "causalEntries": 1,
+            "cuesBytes": 8,
+            "messagePackBytes": 47,
+            "gzipBytes": 67.4
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 47.2,
+            "messagePackBytes": 96,
+            "gzipBytes": 117
+          },
+          "beforeNone": {
+            "causalEntries": 76.2,
+            "cuesBytes": 243.4,
+            "messagePackBytes": 294,
+            "gzipBytes": 316.2
+          },
+          "after": {
+            "causalEntries": 76.2,
+            "cuesBytes": 233.2,
+            "messagePackBytes": 283.8,
+            "gzipBytes": 306.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 412.4,
+            "messagePackBytes": 667,
+            "gzipBytes": 592.6
+          },
+          "beforeNone": {
+            "causalEntries": 507.2,
+            "cuesBytes": 1917.4,
+            "messagePackBytes": 2184.4,
+            "gzipBytes": 1814.4
+          },
+          "after": {
+            "causalEntries": 507.2,
+            "cuesBytes": 1898,
+            "messagePackBytes": 2165,
+            "gzipBytes": 1799.4
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 4234.4,
+            "messagePackBytes": 7417.4,
+            "gzipBytes": 5307.6
+          },
+          "beforeNone": {
+            "causalEntries": 4669.6,
+            "cuesBytes": 19613.6,
+            "messagePackBytes": 22905.6,
+            "gzipBytes": 17006.6
+          },
+          "after": {
+            "causalEntries": 4669.6,
+            "cuesBytes": 19485.4,
+            "messagePackBytes": 22777.4,
+            "gzipBytes": 16870.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10000,
+          "beforeAll": {
+            "causalEntries": 10000,
+            "cuesBytes": 46444.2,
+            "messagePackBytes": 77834.2,
+            "gzipBytes": 54679.2
+          },
+          "beforeNone": {
+            "causalEntries": 45203.8,
+            "cuesBytes": 216916.2,
+            "messagePackBytes": 249511.8,
+            "gzipBytes": 168452.2
+          },
+          "after": {
+            "causalEntries": 45203.8,
+            "cuesBytes": 216540.2,
+            "messagePackBytes": 249135.8,
+            "gzipBytes": 166287.4
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 5448,
+            "messagePackBytes": 10451,
+            "gzipBytes": 6551.6
+          },
+          "beforeNone": {
+            "causalEntries": 224884.6,
+            "cuesBytes": 1050635.8,
+            "messagePackBytes": 1055641.2,
+            "gzipBytes": 709180.8
+          },
+          "after": {
+            "causalEntries": 224884.6,
+            "cuesBytes": 1054462.8,
+            "messagePackBytes": 1059468.2,
+            "gzipBytes": 711144
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 459,
+            "messagePackBytes": 1000,
+            "gzipBytes": 711.6
+          },
+          "beforeNone": {
+            "causalEntries": 241984.6,
+            "cuesBytes": 1121641.4,
+            "messagePackBytes": 1122184.4,
+            "gzipBytes": 757643.6
+          },
+          "after": {
+            "causalEntries": 241984.6,
+            "cuesBytes": 1125491.6,
+            "messagePackBytes": 1126034.6,
+            "gzipBytes": 760007.6
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 51.8,
+            "messagePackBytes": 139.8,
+            "gzipBytes": 145.8
+          },
+          "beforeNone": {
+            "causalEntries": 243734.6,
+            "cuesBytes": 1128672,
+            "messagePackBytes": 1128763,
+            "gzipBytes": 762186.6
+          },
+          "after": {
+            "causalEntries": 243734.6,
+            "cuesBytes": 1132484.4,
+            "messagePackBytes": 1132575.4,
+            "gzipBytes": 764548.2
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 15,
+            "messagePackBytes": 58,
+            "gzipBytes": 79
+          },
+          "beforeNone": {
+            "causalEntries": 243961.6,
+            "cuesBytes": 1129501.8,
+            "messagePackBytes": 1129547.8,
+            "gzipBytes": 763013.4
+          },
+          "after": {
+            "causalEntries": 243961.6,
+            "cuesBytes": 1133302,
+            "messagePackBytes": 1133348,
+            "gzipBytes": 765378.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "map",
+      "traffic": {
+        "beforeAll": {
+          "edits": 95956.4,
+          "messages": 157260.2,
+          "cuesBytes": 2430847.2,
+          "messagePackBytes": 9119286.8,
+          "gzipBytes": 12484515.8,
+          "meanMessagePackBytes": 57.9885234789222,
+          "messagePackBytesPerEdit": 95.03573289535666
+        },
+        "beforeNone": {
+          "edits": 95956.4,
+          "messages": 95956.4,
+          "cuesBytes": 1644666.6,
+          "messagePackBytes": 6114022.4,
+          "gzipBytes": 7986018.6,
+          "meanMessagePackBytes": 63.71667132155855,
+          "messagePackBytesPerEdit": 63.71667132155855
+        },
+        "after": {
+          "edits": 95956.4,
+          "messages": 95956.4,
+          "cuesBytes": 1608734.4,
+          "messagePackBytes": 5959628.2,
+          "gzipBytes": 8025563.2,
+          "meanMessagePackBytes": 62.107667649057284,
+          "messagePackBytesPerEdit": 62.107667649057284
+        }
+      },
+      "snapshots": [
+        {
+          "phase": "up",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 14,
+            "messagePackBytes": 55,
+            "gzipBytes": 75.6
+          },
+          "beforeNone": {
+            "causalEntries": 1,
+            "cuesBytes": 14,
+            "messagePackBytes": 55,
+            "gzipBytes": 75.8
+          },
+          "after": {
+            "causalEntries": 1,
+            "cuesBytes": 9,
+            "messagePackBytes": 50,
+            "gzipBytes": 70.6
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 56.4,
+            "messagePackBytes": 113.2,
+            "gzipBytes": 134.2
+          },
+          "beforeNone": {
+            "causalEntries": 61.8,
+            "cuesBytes": 209.8,
+            "messagePackBytes": 277.6,
+            "gzipBytes": 290.4
+          },
+          "after": {
+            "causalEntries": 61.8,
+            "cuesBytes": 200.8,
+            "messagePackBytes": 268.6,
+            "gzipBytes": 284.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 527.8,
+            "messagePackBytes": 989,
+            "gzipBytes": 770
+          },
+          "beforeNone": {
+            "causalEntries": 780.6,
+            "cuesBytes": 2941.6,
+            "messagePackBytes": 3538.2,
+            "gzipBytes": 2783.8
+          },
+          "after": {
+            "causalEntries": 780.6,
+            "cuesBytes": 2927.4,
+            "messagePackBytes": 3524,
+            "gzipBytes": 2786
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 5887.8,
+            "messagePackBytes": 11326.6,
+            "gzipBytes": 7663.4
+          },
+          "beforeNone": {
+            "causalEntries": 7990.8,
+            "cuesBytes": 34617,
+            "messagePackBytes": 43272.8,
+            "gzipBytes": 32369.6
+          },
+          "after": {
+            "causalEntries": 7990.8,
+            "cuesBytes": 34610.8,
+            "messagePackBytes": 43266.6,
+            "gzipBytes": 32439.4
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10000,
+          "beforeAll": {
+            "causalEntries": 10000,
+            "cuesBytes": 66999.4,
+            "messagePackBytes": 121032.6,
+            "gzipBytes": 74404.2
+          },
+          "beforeNone": {
+            "causalEntries": 79896.6,
+            "cuesBytes": 400706.4,
+            "messagePackBytes": 490320.4,
+            "gzipBytes": 347440
+          },
+          "after": {
+            "causalEntries": 79896.6,
+            "cuesBytes": 400880.4,
+            "messagePackBytes": 490494.4,
+            "gzipBytes": 347419.2
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 6964,
+            "messagePackBytes": 14102,
+            "gzipBytes": 8007.6
+          },
+          "beforeNone": {
+            "causalEntries": 133877.6,
+            "cuesBytes": 595190.4,
+            "messagePackBytes": 681402.6,
+            "gzipBytes": 497755.8
+          },
+          "after": {
+            "causalEntries": 133877.6,
+            "cuesBytes": 597278.8,
+            "messagePackBytes": 683491,
+            "gzipBytes": 497288.4
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 545.8,
+            "messagePackBytes": 1318.4,
+            "gzipBytes": 846
+          },
+          "beforeNone": {
+            "causalEntries": 138988.8,
+            "cuesBytes": 611161.6,
+            "messagePackBytes": 695062,
+            "gzipBytes": 509762.4
+          },
+          "after": {
+            "causalEntries": 138988.8,
+            "cuesBytes": 613504.6,
+            "messagePackBytes": 697405,
+            "gzipBytes": 509183.6
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 66.4,
+            "messagePackBytes": 177.6,
+            "gzipBytes": 168.8
+          },
+          "beforeNone": {
+            "causalEntries": 139516.8,
+            "cuesBytes": 612799.4,
+            "messagePackBytes": 696459,
+            "gzipBytes": 510909.4
+          },
+          "after": {
+            "causalEntries": 139516.8,
+            "cuesBytes": 615160.2,
+            "messagePackBytes": 698819.8,
+            "gzipBytes": 510301.6
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 15,
+            "messagePackBytes": 62,
+            "gzipBytes": 83
+          },
+          "beforeNone": {
+            "causalEntries": 139571.4,
+            "cuesBytes": 612960.4,
+            "messagePackBytes": 696597.8,
+            "gzipBytes": 511041.4
+          },
+          "after": {
+            "causalEntries": 139571.4,
+            "cuesBytes": 615316.8,
+            "messagePackBytes": 698954.2,
+            "gzipBytes": 510410.4
+          }
+        }
+      ]
+    },
+    {
+      "mode": "text",
+      "traffic": {
+        "beforeAll": {
+          "edits": 193606,
+          "messages": 329649,
+          "cuesBytes": 4855145.8,
+          "messagePackBytes": 17622490.8,
+          "gzipBytes": 24368939.8,
+          "meanMessagePackBytes": 53.45834751508423,
+          "messagePackBytesPerEdit": 91.02244145326075
+        },
+        "beforeNone": {
+          "edits": 193606,
+          "messages": 193606,
+          "cuesBytes": 3551488.8,
+          "messagePackBytes": 11285242.8,
+          "gzipBytes": 15257540.2,
+          "meanMessagePackBytes": 58.28973688831958,
+          "messagePackBytesPerEdit": 58.28973688831958
+        },
+        "after": {
+          "edits": 193606,
+          "messages": 193606,
+          "cuesBytes": 3544785,
+          "messagePackBytes": 11278539,
+          "gzipBytes": 15259819,
+          "meanMessagePackBytes": 58.25511089532349,
+          "messagePackBytesPerEdit": 58.25511089532349
+        }
+      },
+      "snapshots": [
+        {
+          "phase": "up",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 13,
+            "messagePackBytes": 52,
+            "gzipBytes": 72.2
+          },
+          "beforeNone": {
+            "causalEntries": 1,
+            "cuesBytes": 13,
+            "messagePackBytes": 52,
+            "gzipBytes": 72.4
+          },
+          "after": {
+            "causalEntries": 1,
+            "cuesBytes": 8,
+            "messagePackBytes": 47,
+            "gzipBytes": 67.4
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 47.2,
+            "messagePackBytes": 96,
+            "gzipBytes": 116.6
+          },
+          "beforeNone": {
+            "causalEntries": 76.2,
+            "cuesBytes": 242.2,
+            "messagePackBytes": 292.8,
+            "gzipBytes": 315.8
+          },
+          "after": {
+            "causalEntries": 76.2,
+            "cuesBytes": 232.8,
+            "messagePackBytes": 283.4,
+            "gzipBytes": 306.4
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 407,
+            "messagePackBytes": 553,
+            "gzipBytes": 509.4
+          },
+          "beforeNone": {
+            "causalEntries": 507.2,
+            "cuesBytes": 1919,
+            "messagePackBytes": 2077.4,
+            "gzipBytes": 1726.6
+          },
+          "after": {
+            "causalEntries": 507.2,
+            "cuesBytes": 1897.8,
+            "messagePackBytes": 2056.2,
+            "gzipBytes": 1703.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 4181.4,
+            "messagePackBytes": 5282.8,
+            "gzipBytes": 3898.2
+          },
+          "beforeNone": {
+            "causalEntries": 4669.6,
+            "cuesBytes": 19457,
+            "messagePackBytes": 20667.4,
+            "gzipBytes": 15539.4
+          },
+          "after": {
+            "causalEntries": 4669.6,
+            "cuesBytes": 19537,
+            "messagePackBytes": 20747.4,
+            "gzipBytes": 15560.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10000,
+          "beforeAll": {
+            "causalEntries": 10000,
+            "cuesBytes": 45766,
+            "messagePackBytes": 56262.2,
+            "gzipBytes": 37319.4
+          },
+          "beforeNone": {
+            "causalEntries": 45203.8,
+            "cuesBytes": 216642.2,
+            "messagePackBytes": 228344,
+            "gzipBytes": 149032.8
+          },
+          "after": {
+            "causalEntries": 45203.8,
+            "cuesBytes": 217164,
+            "messagePackBytes": 228865.8,
+            "gzipBytes": 149939.2
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 5423.4,
+            "messagePackBytes": 6464.4,
+            "gzipBytes": 4817.8
+          },
+          "beforeNone": {
+            "causalEntries": 224884.6,
+            "cuesBytes": 1057329.4,
+            "messagePackBytes": 1058372.8,
+            "gzipBytes": 711741
+          },
+          "after": {
+            "causalEntries": 224884.6,
+            "cuesBytes": 1058629,
+            "messagePackBytes": 1059672.4,
+            "gzipBytes": 713475.2
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 459,
+            "messagePackBytes": 599,
+            "gzipBytes": 536.2
+          },
+          "beforeNone": {
+            "causalEntries": 241984.6,
+            "cuesBytes": 1127908.6,
+            "messagePackBytes": 1128050.6,
+            "gzipBytes": 761375
+          },
+          "after": {
+            "causalEntries": 241984.6,
+            "cuesBytes": 1129693.6,
+            "messagePackBytes": 1129835.6,
+            "gzipBytes": 763854.6
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 52.8,
+            "messagePackBytes": 100.8,
+            "gzipBytes": 123.2
+          },
+          "beforeNone": {
+            "causalEntries": 243734.6,
+            "cuesBytes": 1134897.6,
+            "messagePackBytes": 1134948.6,
+            "gzipBytes": 766033
+          },
+          "after": {
+            "causalEntries": 243734.6,
+            "cuesBytes": 1136690.6,
+            "messagePackBytes": 1136741.6,
+            "gzipBytes": 768349
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 15,
+            "messagePackBytes": 54,
+            "gzipBytes": 74.4
+          },
+          "beforeNone": {
+            "causalEntries": 243961.6,
+            "cuesBytes": 1135721.4,
+            "messagePackBytes": 1135763.4,
+            "gzipBytes": 766870.2
+          },
+          "after": {
+            "causalEntries": 243961.6,
+            "cuesBytes": 1137511.8,
+            "messagePackBytes": 1137553.8,
+            "gzipBytes": 769105
+          }
+        }
+      ]
+    },
+    {
+      "mode": "tuple",
+      "traffic": {
+        "beforeAll": {
+          "edits": 10652.6,
+          "messages": 11015,
+          "cuesBytes": 154545.4,
+          "messagePackBytes": 604551.2,
+          "gzipBytes": 812432,
+          "meanMessagePackBytes": 54.884357694053556,
+          "messagePackBytesPerEdit": 56.7515160618065
+        },
+        "beforeNone": {
+          "edits": 10652.6,
+          "messages": 10652.6,
+          "cuesBytes": 243397.2,
+          "messagePackBytes": 711429,
+          "gzipBytes": 808018.2,
+          "meanMessagePackBytes": 66.78454086326343,
+          "messagePackBytesPerEdit": 66.78454086326343
+        },
+        "after": {
+          "edits": 10652.6,
+          "messages": 10652.6,
+          "cuesBytes": 151585.4,
+          "messagePackBytes": 588138.8,
+          "gzipBytes": 789147,
+          "meanMessagePackBytes": 55.21082177121079,
+          "messagePackBytesPerEdit": 55.21082177121079
+        }
+      },
+      "snapshots": [
+        {
+          "phase": "up",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 16,
+            "messagePackBytes": 55,
+            "gzipBytes": 75.4
+          },
+          "beforeNone": {
+            "causalEntries": 1,
+            "cuesBytes": 16,
+            "messagePackBytes": 55,
+            "gzipBytes": 75.6
+          },
+          "after": {
+            "causalEntries": 1,
+            "cuesBytes": 11,
+            "messagePackBytes": 50,
+            "gzipBytes": 70.6
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 58.2,
+            "messagePackBytes": 106.2,
+            "gzipBytes": 126.4
+          },
+          "beforeNone": {
+            "causalEntries": 90,
+            "cuesBytes": 236.4,
+            "messagePackBytes": 284.4,
+            "gzipBytes": 291.4
+          },
+          "after": {
+            "causalEntries": 90,
+            "cuesBytes": 227.4,
+            "messagePackBytes": 275.4,
+            "gzipBytes": 283.2
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 342.6,
+            "messagePackBytes": 513,
+            "gzipBytes": 440
+          },
+          "beforeNone": {
+            "causalEntries": 262,
+            "cuesBytes": 704.8,
+            "messagePackBytes": 875.2,
+            "gzipBytes": 720
+          },
+          "after": {
+            "causalEntries": 262,
+            "cuesBytes": 692.2,
+            "messagePackBytes": 862.6,
+            "gzipBytes": 705.6
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 3042.2,
+            "messagePackBytes": 4959.8,
+            "gzipBytes": 2925.2
+          },
+          "beforeNone": {
+            "causalEntries": 1263.2,
+            "cuesBytes": 3642,
+            "messagePackBytes": 5559.6,
+            "gzipBytes": 3425
+          },
+          "after": {
+            "causalEntries": 1263.2,
+            "cuesBytes": 3625.4,
+            "messagePackBytes": 5543,
+            "gzipBytes": 3408.8
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10000,
+          "beforeAll": {
+            "causalEntries": 10000,
+            "cuesBytes": 29891,
+            "messagePackBytes": 49966.6,
+            "gzipBytes": 25318.2
+          },
+          "beforeNone": {
+            "causalEntries": 10536,
+            "cuesBytes": 31102.2,
+            "messagePackBytes": 51177.8,
+            "gzipBytes": 26352.8
+          },
+          "after": {
+            "causalEntries": 10536,
+            "cuesBytes": 31079.8,
+            "messagePackBytes": 51155.4,
+            "gzipBytes": 26330
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1000,
+            "cuesBytes": 3959.8,
+            "messagePackBytes": 6005.6,
+            "gzipBytes": 2755
+          },
+          "beforeNone": {
+            "causalEntries": 19897.8,
+            "cuesBytes": 39952.8,
+            "messagePackBytes": 41998.6,
+            "gzipBytes": 25885.2
+          },
+          "after": {
+            "causalEntries": 19897.8,
+            "cuesBytes": 39923.2,
+            "messagePackBytes": 41969,
+            "gzipBytes": 25848
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 100,
+            "cuesBytes": 495.6,
+            "messagePackBytes": 725.8,
+            "gzipBytes": 408.6
+          },
+          "beforeNone": {
+            "causalEntries": 20905.2,
+            "cuesBytes": 40158,
+            "messagePackBytes": 40388.2,
+            "gzipBytes": 25327.8
+          },
+          "after": {
+            "causalEntries": 20905.2,
+            "cuesBytes": 40123,
+            "messagePackBytes": 40353.2,
+            "gzipBytes": 25280.8
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 10,
+            "cuesBytes": 46,
+            "messagePackBytes": 114,
+            "gzipBytes": 136.2
+          },
+          "beforeNone": {
+            "causalEntries": 21129,
+            "cuesBytes": 40437.2,
+            "messagePackBytes": 40506.2,
+            "gzipBytes": 25492.4
+          },
+          "after": {
+            "causalEntries": 21129,
+            "cuesBytes": 40397.2,
+            "messagePackBytes": 40466.2,
+            "gzipBytes": 25445.4
+          }
+        },
+        {
+          "phase": "down",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 17,
+            "messagePackBytes": 58,
+            "gzipBytes": 79
+          },
+          "beforeNone": {
+            "causalEntries": 21217.2,
+            "cuesBytes": 40636.2,
+            "messagePackBytes": 40678.2,
+            "gzipBytes": 25653.6
+          },
+          "after": {
+            "causalEntries": 21217.2,
+            "cuesBytes": 40592.2,
+            "messagePackBytes": 40634.2,
+            "gzipBytes": 25599.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "value",
+      "traffic": {
+        "beforeAll": {
+          "edits": 6230,
+          "messages": 11125,
+          "cuesBytes": 171636,
+          "messagePackBytes": 614511,
+          "gzipBytes": 845059.8,
+          "meanMessagePackBytes": 55.23694382022472,
+          "messagePackBytesPerEdit": 98.63739967897271
+        },
+        "beforeNone": {
+          "edits": 5600,
+          "messages": 5600,
+          "cuesBytes": 111164,
+          "messagePackBytes": 348819,
+          "gzipBytes": 454447.8,
+          "meanMessagePackBytes": 62.28910714285714,
+          "messagePackBytesPerEdit": 62.28910714285714
+        },
+        "after": {
+          "edits": 5600,
+          "messages": 5600,
+          "cuesBytes": 108120,
+          "messagePackBytes": 340975,
+          "gzipBytes": 457318,
+          "meanMessagePackBytes": 60.888392857142854,
+          "messagePackBytesPerEdit": 60.888392857142854
+        }
+      },
+      "snapshots": [
+        {
+          "phase": "up",
+          "targetEntries": 1,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 14,
+            "messagePackBytes": 52,
+            "gzipBytes": 72
+          },
+          "beforeNone": {
+            "causalEntries": 1,
+            "cuesBytes": 14,
+            "messagePackBytes": 52,
+            "gzipBytes": 72.2
+          },
+          "after": {
+            "causalEntries": 1,
+            "cuesBytes": 9,
+            "messagePackBytes": 47,
+            "gzipBytes": 67.2
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 15,
+            "messagePackBytes": 53,
+            "gzipBytes": 73.2
+          },
+          "beforeNone": {
+            "causalEntries": 26,
+            "cuesBytes": 80,
+            "messagePackBytes": 118,
+            "gzipBytes": 138.8
+          },
+          "after": {
+            "causalEntries": 26,
+            "cuesBytes": 71,
+            "messagePackBytes": 109,
+            "gzipBytes": 127.6
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 100,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 15,
+            "messagePackBytes": 53,
+            "gzipBytes": 73.4
+          },
+          "beforeNone": {
+            "causalEntries": 101,
+            "cuesBytes": 244,
+            "messagePackBytes": 282,
+            "gzipBytes": 290
+          },
+          "after": {
+            "causalEntries": 101,
+            "cuesBytes": 231,
+            "messagePackBytes": 269,
+            "gzipBytes": 278.2
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 1000,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 16,
+            "messagePackBytes": 56,
+            "gzipBytes": 77
+          },
+          "beforeNone": {
+            "causalEntries": 1001,
+            "cuesBytes": 2458,
+            "messagePackBytes": 2499,
+            "gzipBytes": 1572.2
+          },
+          "after": {
+            "causalEntries": 1001,
+            "cuesBytes": 2439,
+            "messagePackBytes": 2480,
+            "gzipBytes": 1566
+          }
+        },
+        {
+          "phase": "up",
+          "targetEntries": 10000,
+          "beforeAll": {
+            "causalEntries": 1,
+            "cuesBytes": 16,
+            "messagePackBytes": 56,
+            "gzipBytes": 77
+          },
+          "beforeNone": {
+            "causalEntries": 10001,
+            "cuesBytes": 25083,
+            "messagePackBytes": 25124,
+            "gzipBytes": 14683.4
+          },
+          "after": {
+            "causalEntries": 10001,
+            "cuesBytes": 25058,
+            "messagePackBytes": 25099,
+            "gzipBytes": 14648.2
+          }
+        }
+      ]
+    }
+  ]
+}

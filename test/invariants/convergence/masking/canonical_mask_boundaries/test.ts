@@ -4,12 +4,8 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import {
-  insertion,
-  acknowledgement,
-  insertionFixture,
-} from '../../../../.shared/cues.ts'
-/** Overlap preserves unacknowledged anchors; compaction preserves their delivered children. */
+import { insertion, insertionFixture } from '../../../../.shared/cues.ts'
+/** Overlapping masks preserve original anchors and their delivered children. */
 import {
   makeSequence,
   sequenceInsertions,
@@ -57,11 +53,10 @@ it.each(
     for (const order of permutations(updates)) {
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
-        trustedSequence: makeSequence(
-          [[1], [2]],
-          [[[0, 0, 0, session(100), 0, frames.length], frames]]
-        ),
+
+        trustedSequence: makeSequence([
+          [[0, 0, 0, session(100), 0, frames.length], frames],
+        ]),
       })
       try {
         const view: Array<string | undefined> = receiver.footage()
@@ -79,7 +74,7 @@ it.each(
         )
         const hydrated = new Projection<'list', string>({
           mode: 'list',
-          authorID: 3,
+
           trustedSequence: receiver.sequence(),
         })
         try {
@@ -96,31 +91,23 @@ it.each(
 it('retains an offline insertion inside repeated tail replacement history', () => {
   const receiver = new Projection<'list', number>({
     mode: 'list',
-    authorID: 2,
-    trustedSequence: makeSequence(
-      [],
+
+    trustedSequence: makeSequence([
       [
-        [
-          [0, 0, 0, 100, 0, 2],
-          [0, 1],
-        ],
-      ]
-    ),
+        [0, 0, 0, 100, 0, 2],
+        [0, 1],
+      ],
+    ]),
   })
-  // Keep the other Author active so its offline dependency cannot disappear through export compaction.
-  receiver.apply([receiver.id, acknowledgement([1])])
   const author = new Projection<'list', number>({
     mode: 'list',
-    authorID: 1,
-    trustedSequence: makeSequence(
-      [],
+
+    trustedSequence: makeSequence([
       [
-        [
-          [0, 0, 0, 100, 0, 2],
-          [0, 1],
-        ],
-      ]
-    ),
+        [0, 0, 0, 100, 0, 2],
+        [0, 1],
+      ],
+    ]),
   })
   for (let index = 0; index < 128; ++index)
     author.apply(
@@ -156,16 +143,16 @@ it('retains an offline insertion inside a coalesced deleted prefix', () => {
         ],
         [index],
       ])
-    return makeSequence([], insertions)
+    return makeSequence(insertions)
   }
   const author = new Projection<'list', number>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: seed(),
   })
   const receiver = new Projection<'list', number>({
     mode: 'list',
-    authorID: 2,
+
     trustedSequence: seed(),
   })
   const removal = publish(receiver, () =>
@@ -181,16 +168,13 @@ it.each([false, true])(
   (reverse) => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
-      trustedSequence: makeSequence(
-        [],
+
+      trustedSequence: makeSequence([
         [
-          [
-            [0, 0, 0, 100, 0, 4],
-            ['a', 'b', 'c', 'd'],
-          ],
-        ]
-      ),
+          [0, 0, 0, 100, 0, 4],
+          ['a', 'b', 'c', 'd'],
+        ],
+      ]),
     })
     // The child names the fully overlapped mask itself, whose zero-effect identity must remain addressable.
     const updates: CoordinateInsertion<string>[] = [
@@ -208,7 +192,7 @@ it.each([false, true])(
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: projection.sequence(),
       }).footage()
     ).toEqual(['a', 'X'])
@@ -216,24 +200,21 @@ it.each([false, true])(
 )
 it('keeps a gate in another root subtree across a fragmented remote removal', () => {
   const seed = (): Sequence<string, 'list'> =>
-    makeSequence(
-      [],
+    makeSequence([
+      [[0, 0, 0, 300, 0, 1], ['B']],
       [
-        [[0, 0, 0, 300, 0, 1], ['B']],
-        [
-          [0, 0, 0, 100, 0, 2],
-          ['a', 'b'],
-        ],
-      ]
-    )
+        [0, 0, 0, 100, 0, 2],
+        ['a', 'b'],
+      ],
+    ])
   const author = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: seed(),
   })
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 2,
+
     trustedSequence: seed(),
   })
   receiver.apply([receiver.id, [insertion([100, 0, 1, 200, 0, 1]), ['X']]])
@@ -241,45 +222,42 @@ it('keeps a gate in another root subtree across a fragmented remote removal', ()
   receiver.apply(publish(author, () => author.remove({ start: 1, end: 3 })))
   expect(receiver.footage()).toEqual(['B', 'X'])
 })
-it('omits a retained mask whose entire range is represented by compacted removal', () => {
+it('retains overlapping mask identities after full target removal', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
-    trustedSequence: makeSequence(
+
+    trustedSequence: makeSequence([
       [
-        [1, 200, 3],
-        [2, 200, 3],
+        [0, 0, 0, 100, 0, 3],
+        ['a', 'b', 'c'],
       ],
-      [
-        [
-          [0, 0, 0, 100, 0, 3],
-          ['a', 'b', 'c'],
-        ],
-        [[100, 0, 0, 200, 0, 4294967293]],
-        [[100, 0, 0, 300, 0, 4294967293]],
-      ]
-    ),
+      [[100, 0, 0, 200, 0, 4294967293]],
+      [[100, 0, 0, 300, 0, 4294967293]],
+    ]),
   })
   expect(projection.footage()).toEqual([])
   const snapshot = projection.sequence()
-  expect(sequenceInsertions(snapshot)).toEqual([])
+  expect(sequenceInsertions(snapshot).map(([words]) => words[3])).toEqual([
+    100, 200, 300,
+  ])
   expect(
     new Projection<'list', string>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: snapshot,
     }).footage()
   ).toEqual([])
 })
-it('compacts separate removals that together consume an entire original Footage', () => {
+it('retains separate removal identities while omitting their fully removed Footage', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: emptySequence,
   })
   projection.insert({ value: ['a', 'b', 'c'], at: 0 })
   for (let index = 0; index < 3; ++index)
     projection.remove({ start: 0, end: 1 })
-  expect(sequenceInsertions(projection.sequence())).toEqual([])
+  expect(sequenceInsertions(projection.sequence())).toHaveLength(4)
+  expect(projection.sequence()[2]).toEqual([])
   expect(projection.footage()).toEqual([])
 })

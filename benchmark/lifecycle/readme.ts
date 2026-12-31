@@ -11,7 +11,7 @@ for (const mode of ['list', 'map', 'text', 'tuple', 'value'] as const) {
       'utf8'
     )
   )
-  if (report.mode !== mode || report.schemaVersion !== 3)
+  if (report.mode !== mode || report.schemaVersion !== 4)
     throw new Error(`Unexpected lifecycle report: ${mode}`)
   await updateReadme(`benchmark:lifecycle:${mode}`, renderRates(report))
 }

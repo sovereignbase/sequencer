@@ -6,7 +6,6 @@ import {
 } from '../../../../.helpers/replica.ts'
 import {
   insertion,
-  acknowledgement,
   gossipInsertions,
   insertionFixture,
 } from '../../../../.shared/cues.ts'
@@ -41,29 +40,22 @@ describe('contiguous insertion extensions', () => {
     (delivery) => {
       const base = new Projection<'list', string>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: emptySequence,
       })
       base.insert({ value: ['a', 'b'], at: 0 })
       const snapshot = base.sequence()
       const author = new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: snapshot,
       })
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        authorID: 3,
+
         trustedSequence: snapshot,
       })
       try {
-        for (const peer of [author, receiver])
-          peer.apply([
-            peer.id,
-            acknowledgement([1]),
-            acknowledgement([2]),
-            acknowledgement([3]),
-          ])
         const updates = [
           publish(author, () =>
             author.insert({ value: ['x', 'y', 'z'], at: 2 })
@@ -91,7 +83,7 @@ describe('contiguous insertion extensions', () => {
         expect(view).toEqual(expected)
         const hydrated = new Projection<'list', string>({
           mode: 'list',
-          authorID: 4,
+
           trustedSequence: receiver.sequence(),
         })
         try {
@@ -109,7 +101,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves missing content slots before appending an extension', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     p.apply([p.id, [insertion([0, 0, 0, 100, 0, 2]), ['a']]])
@@ -118,76 +110,59 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
   })
-  it.each([false, true])(
-    'replays an extension after concurrent remote fragmentation with compaction %s',
-    (compact) => {
-      const source = new Projection<'list', string>({
-        mode: 'list',
-        authorID: 1,
-        trustedSequence: emptySequence,
-      })
-      const target = new Projection<'list', string>({
-        mode: 'list',
-        authorID: 2,
-        trustedSequence: emptySequence,
-      })
-      for (const p of [source, target])
-        p.apply([
-          p.id,
-          acknowledgement([1]),
-          acknowledgement([2]),
-          ...(compact ? [] : [acknowledgement([3])]),
-        ])
-      target.apply(
-        structuredClone(
-          publish(source, () =>
-            source.insert({ value: ['a', 'b', 'c'], at: 0 })
-          )
-        )
-      )
-      const extension = publish(source, () =>
-        source.insert({ value: ['d', 'e'], at: 3 })
-      )
-      // Fragment the receiver while the author still sees an intact extension endpoint.
-      const deletion = publish(target, () =>
-        target.remove({ start: 1, end: 2 })
-      )
-      expect(
-        observe(target, () => target.apply(structuredClone(extension))).changes
-      ).toEqual([[2, 2, ['d', 'e']]])
-      const acknowledged = observe(source, () =>
-        source.apply(structuredClone(deletion))
-      )!
-      if (acknowledged.gossip) target.apply(acknowledged.gossip)
-      for (const p of [source, target]) {
-        expect(p.footage()).toEqual(['a', 'c', 'd', 'e'])
-        expect(
-          new Projection<'list', string>({
-            mode: 'list',
-            authorID: 3,
-            trustedSequence: structuredClone(p.sequence()),
-          }).footage()
-        ).toEqual(p.footage())
-      }
-      expect(
-        observe(target, () => target.apply(structuredClone(extension))).changes
-      ).toEqual([])
-    }
-  )
-  it('keeps extending an intact local insertion before an existing tail', () => {
+  it('replays an extension after concurrent remote fragmentation', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
-      trustedSequence: makeSequence([], [[[0, 0, 0, 100, 0, 1], ['tail']]]),
+
+      trustedSequence: emptySequence,
     })
     const target = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
+      trustedSequence: emptySequence,
+    })
+    target.apply(
+      structuredClone(
+        publish(source, () => source.insert({ value: ['a', 'b', 'c'], at: 0 }))
+      )
+    )
+    const extension = publish(source, () =>
+      source.insert({ value: ['d', 'e'], at: 3 })
+    )
+    // Fragment the receiver while the author still sees an intact extension endpoint.
+    const deletion = publish(target, () => target.remove({ start: 1, end: 2 }))
+    expect(
+      observe(target, () => target.apply(structuredClone(extension))).changes
+    ).toEqual([[2, 2, ['d', 'e']]])
+    source.apply(structuredClone(deletion))
+    for (const p of [source, target]) {
+      expect(p.footage()).toEqual(['a', 'c', 'd', 'e'])
+      expect(
+        new Projection<'list', string>({
+          mode: 'list',
+
+          trustedSequence: structuredClone(p.sequence()),
+        }).footage()
+      ).toEqual(p.footage())
+    }
+    expect(
+      observe(target, () => target.apply(structuredClone(extension))).changes
+    ).toEqual([])
+  })
+  it('keeps extending an intact local insertion before an existing tail', () => {
+    const source = new Projection<'list', string>({
+      mode: 'list',
+
+      trustedSequence: makeSequence([[[0, 0, 0, 100, 0, 1], ['tail']]]),
+    })
+    const target = new Projection<'list', string>({
+      mode: 'list',
+
       trustedSequence: source.sequence(),
     })
     for (let i = 0; i < 30; ++i)
@@ -206,12 +181,12 @@ describe('contiguous insertion extensions', () => {
   it('grows one insertion and sends only the new six-word suffix', () => {
     const local = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const remote = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     const initialFootage = ['a', 'b']
@@ -248,7 +223,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 3,
+
         trustedSequence: local.sequence(),
       }).footage()
     ).toEqual(local.footage())
@@ -256,7 +231,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves earlier snapshots after subsequent extensions', () => {
     const p = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     for (let i = 0; i < 100; ++i) p.insert({ value: [i], at: p.length })
@@ -273,7 +248,7 @@ describe('contiguous insertion extensions', () => {
   it('replays missing suffixes, duplicates, and dependencies in hostile delivery order', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const child: CoordinateInsertion<string> = [[100, 0, 5, 200, 0, 1], ['X']]
@@ -287,7 +262,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
@@ -307,7 +282,7 @@ describe('contiguous insertion extensions', () => {
       for (const entries of orders) {
         const p = new Projection<'list', string>({
           mode: 'list',
-          authorID: 1,
+
           trustedSequence: emptySequence,
         })
         const visible: Array<string | undefined> = []
@@ -323,7 +298,7 @@ describe('contiguous insertion extensions', () => {
         expect(
           new Projection<'list', string>({
             mode: 'list',
-            authorID: 2,
+
             trustedSequence: p.sequence(),
           }).footage()
         ).toEqual(p.footage())
@@ -333,19 +308,16 @@ describe('contiguous insertion extensions', () => {
   it('merges a longer insertion into a known prefix and ignores earlier Gossip', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     p.apply([p.id, insertionFixture(root)])
-    const snapshot: Sequence<string, 'list'> = makeSequence(
-      [],
+    const snapshot: Sequence<string, 'list'> = makeSequence([
       [
-        [
-          [0, 0, 0, 100, 0, 6],
-          ['a', 'b', 'c', 'd', 'e', 'f'],
-        ],
-      ]
-    )
+        [0, 0, 0, 100, 0, 6],
+        ['a', 'b', 'c', 'd', 'e', 'f'],
+      ],
+    ])
     // Longer retained roots add only their unknown suffix; stale suffix Gossip becomes a no-op.
     expect(observe(p, () => p.merge(snapshot)).changes).toEqual([
       [2, 2, ['c', 'd', 'e', 'f']],
@@ -357,52 +329,48 @@ describe('contiguous insertion extensions', () => {
     expect(observe(p, () => p.merge(snapshot)).changes).toEqual([])
     expect(p.footage()).toEqual(sequenceInsertions(snapshot)[0][1])
   })
-  it.each([false, true])(
-    'starts a new insertion after fragmentation with compaction %s',
-    (compact) => {
-      const local = new Projection<'list', string>({
-        mode: 'list',
-        authorID: 1,
-        trustedSequence: emptySequence,
-      })
-      if (!compact) local.apply([local.id, acknowledgement([2])])
-      const initial = publish(local, () =>
-        local.insert({ value: ['a', 'b', 'c'], at: 0 })
-      )
-      const removal = publish(local, () => local.remove({ start: 1, end: 2 }))
-      const extension = publish(local, () =>
-        local.insert({ value: ['d', 'e'], at: local.length })
-      )
-      expect(gossipInsertions(extension)[0][0][4]).toBe(
-        gossipInsertions(initial)[0][0][4] + 4
-      )
-      const remote = new Projection<'list', string>({
-        mode: 'list',
-        authorID: 2,
-        trustedSequence: emptySequence,
-      })
-      if (!compact) remote.apply([remote.id, acknowledgement([1])])
-      for (const gossip of [extension, removal, initial])
-        remote.apply(structuredClone(gossip))
-      expect(remote.footage()).toEqual(['a', 'c', 'd', 'e'])
-      expect(local.footage()).toEqual(remote.footage())
-      for (const p of [local, remote])
-        expect(
-          new Projection<'list', string>({
-            mode: 'list',
-            authorID: 3,
-            trustedSequence: p.sequence(),
-          }).footage()
-        ).toEqual(p.footage())
-    }
-  )
+  it('starts a new insertion after fragmentation', () => {
+    const local = new Projection<'list', string>({
+      mode: 'list',
+
+      trustedSequence: emptySequence,
+    })
+    const initial = publish(local, () =>
+      local.insert({ value: ['a', 'b', 'c'], at: 0 })
+    )
+    const removal = publish(local, () => local.remove({ start: 1, end: 2 }))
+    const extension = publish(local, () =>
+      local.insert({ value: ['d', 'e'], at: local.length })
+    )
+    expect(gossipInsertions(extension)[0][0][4]).toBe(
+      gossipInsertions(initial)[0][0][4] + 4
+    )
+    const remote = new Projection<'list', string>({
+      mode: 'list',
+
+      trustedSequence: emptySequence,
+    })
+
+    for (const gossip of [extension, removal, initial])
+      remote.apply(structuredClone(gossip))
+    expect(remote.footage()).toEqual(['a', 'c', 'd', 'e'])
+    expect(local.footage()).toEqual(remote.footage())
+    for (const p of [local, remote])
+      expect(
+        new Projection<'list', string>({
+          mode: 'list',
+
+          trustedSequence: p.sequence(),
+        }).footage()
+      ).toEqual(p.footage())
+  })
   it('extends after a concurrently removed endpoint', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
-    p.apply([p.id, acknowledgement([2]), insertionFixture(root)])
+    p.apply([p.id, insertionFixture(root)])
     p.apply([p.id, [insertion([100, 0, 0, 200, 0, -2 >>> 0])]])
     expect(p.length).toBe(0)
     expect(
@@ -418,7 +386,7 @@ describe('contiguous insertion extensions', () => {
     expect(
       new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: p.sequence(),
       }).footage()
     ).toEqual(p.footage())
@@ -426,7 +394,7 @@ describe('contiguous insertion extensions', () => {
   it('preserves insertion splices when a root and its extensions arrive in one batch', () => {
     const p = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const gossip: Gossip<string, 'list'> = [

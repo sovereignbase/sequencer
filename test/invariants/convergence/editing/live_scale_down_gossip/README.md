@@ -50,6 +50,6 @@ world.
 (empty)
 ```
 
-Every local edit is delivered immediately to the other peer and every acknowledgement is returned to its author.
+Every local edit is delivered immediately to the other peer .
 
 After every update, both live peers must expose the same `projectionFrameCount` and resolve identical Footage from every Projection position, including throughout the scale-down after repeated replacements, removals, fragmentation, and retained Masks.

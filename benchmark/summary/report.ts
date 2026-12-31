@@ -188,9 +188,9 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
   const groups = new Map<string, Point>()
   for (const report of reports) {
     if (
-      report.schemaVersion !== 3 ||
+      report.schemaVersion !== 4 ||
       !(
-        report.scaleUnit === 'compacted-causal-entries' ||
+        report.scaleUnit === 'positive-causal-entries' ||
         (report.mode === 'value' && report.scaleUnit === 'live-causal-entries')
       )
     )
@@ -208,9 +208,7 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
         continue
       if (
         point.after.causalEntries !== point.snapshot.causalEntries ||
-        (report.settings.acknowledgedCompaction
-          ? point.after.causalEntries !== point.targetEntries
-          : point.after.causalEntries < point.targetEntries)
+        point.after.causalEntries < point.targetEntries
       )
         throw new Error(
           `Checkpoint does not match compacted history: ${report.mode}/${sample}`
@@ -286,8 +284,7 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
   return {
     schemaVersion: 1,
     suite: 'summary',
-    acknowledgedCompaction: reports[0].settings.acknowledgedCompaction,
-    scaleUnit: 'compacted-causal-entries',
+    scaleUnit: 'positive-causal-entries',
     sources: reports.map(({ mode, generatedAt, run, runs }) => ({
       mode,
       generatedAt,
@@ -306,8 +303,7 @@ export function aggregate(reports: LifecycleReport[], traces?: string[]) {
 export function render(
   points: Point[],
   editing: EditingPoint[] = [],
-  exact = false,
-  comparison = { points, editing }
+  exact = false
 ): string {
   const padding = 8
   const width = 960 + padding * 2,
@@ -316,14 +312,10 @@ export function render(
     right = 868,
     top = 60,
     bottom = 470
-  let peak = Math.max(
-    ...comparison.points.map((point) => Math.log10(point.causalEntries))
-  )
-  for (const point of comparison.editing)
+  let peak = Math.max(...points.map((point) => Math.log10(point.causalEntries)))
+  for (const point of editing)
     peak = Math.max(peak, Math.log10(point.causalEntries))
-  const spansBothPhases = comparison.points.some(
-    (point) => point.phase === 'down'
-  )
+  const spansBothPhases = points.some((point) => point.phase === 'down')
   const extent = Math.max(peak * (spansBothPhases ? 2 : 1), 1)
   const x = (point: Pick<Point, 'phase' | 'causalEntries'>) =>
     left +
@@ -346,13 +338,13 @@ export function render(
   }
   const measuredTime = bounds(
     (
-      comparison.points.flatMap((point) => [
+      points.flatMap((point) => [
         point.projectSeconds,
         point.sequenceSeconds,
         point.mergeSeconds,
       ]) as (number | null)[]
     ).concat(
-      comparison.editing.flatMap((point) => [
+      editing.flatMap((point) => [
         point.editSeconds,
         point.readSeconds,
         point.applySeconds,
@@ -362,11 +354,11 @@ export function render(
   const time = [Math.min(measuredTime[0], -8), measuredTime[1]] as const
   const bytes = bounds(
     (
-      comparison.points.flatMap((point) => [
+      points.flatMap((point) => [
         point.addedMemoryBytes,
         point.addedSizeBytes,
       ]) as (number | null)[]
-    ).concat(comparison.editing.map((point) => point.gossipBytes))
+    ).concat(editing.map((point) => point.gossipBytes))
   )
   const y = (value: number, [low, high]: readonly number[]) =>
     bottom - ((Math.log10(value) - low) / (high - low)) * (bottom - top)
@@ -415,7 +407,7 @@ export function render(
     `<path class="axis" fill="none" d="M${left},${top}V${bottom}H${right}V${top}"/>`,
     `<text transform="translate(24 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle" style="font-size:16px">Time (s)</text>`,
     `<text transform="translate(940 ${(top + bottom) / 2}) rotate(90)" text-anchor="middle" style="font-size:16px">Overhead (B)</text>`,
-    `<text x="480" y="532" text-anchor="middle" style="font-size:16px">Causal entries after acknowledged compaction</text>`
+    `<text x="480" y="532" text-anchor="middle" style="font-size:16px">Surviving positive Insertions</text>`
   )
   const series = [
     [

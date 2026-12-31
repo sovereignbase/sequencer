@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** A removal owns original Frames rather than concurrent Footage beside its target. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -16,16 +16,16 @@ describe('concurrent remove and insert', () => {
   it('keeps the concurrent insertion outside the origin remove', () => {
     const base = project_seed(['a', 'b', 'c'])
     const retained = base.sequence()
-    // Fork two replicas from the same acknowledged Sequence so the removal and
+    // Fork two replicas from the same Sequence so the removal and
     // insertion are authored concurrently.
     const deleting = new Projection<'list', string>({
       mode: 'list',
-      authorID: 31,
+
       trustedSequence: retained,
     })
     const inserting = new Projection<'list', string>({
       mode: 'list',
-      authorID: 32,
+
       trustedSequence: retained,
     })
     // Remove only the original `b`.

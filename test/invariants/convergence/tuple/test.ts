@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Projection, type Mode } from '../../../../src/typescript/class.js'
-import { insertion, acknowledgement } from '../../../.shared/cues.ts'
+import { insertion } from '../../../.shared/cues.ts'
 import { sequenceMetadata } from '../../../../benchmark/.shared/sequence.ts'
 
 describe.each(['tuple', 'value', 'map'] as const)(
@@ -145,44 +145,6 @@ describe('Tuple indices', () => {
     for (const packet of packets) b.apply(packet)
     expect(b.footage()).toEqual([undefined, undefined, undefined, undefined])
   })
-
-  it('compacts acknowledged masks and deleted versions while preserving stable indices', () => {
-    const a = project('tuple'),
-      b = project('tuple', a.sequence()),
-      packets: unknown[] = [],
-      replies: unknown[] = []
-    a.addEventListener('gossip', (event) => packets.push(event.detail))
-    b.addEventListener('gossip', (event) => replies.push(event.detail))
-    a.insert({ value: ['a', 'b', 'c'], at: 1 })
-    for (const packet of packets.splice(0)) b.apply(packet)
-    a.remove({ start: 2, end: 3 })
-    expect(sequenceMetadata(a.sequence()[1]).insertions).toHaveLength(4)
-    for (const packet of packets) b.apply(packet)
-    for (const reply of replies) a.apply(reply)
-    for (const p of [a, b]) {
-      const snapshot = p.sequence(),
-        metadata = sequenceMetadata(snapshot[1])
-      expect(metadata.insertions.map((row) => [row[2], row[5]])).toEqual([
-        [1, 1],
-        [3, 1],
-      ])
-      expect(snapshot[2]).toEqual(['a', 'c'])
-      expect(metadata.frontiers).toEqual([[1], [2]])
-      const restored = project('tuple', snapshot)
-      expect(restored.length).toBe(4)
-      expect(restored.footage()).toEqual([undefined, 'a', undefined, 'c'])
-    }
-  })
-
-  it('retains removals until the missing Author retires', () => {
-    const p = project('tuple')
-    p.apply([p.id, version('tuple', 100, 'a')])
-    p.remove({ start: 2, end: 3 })
-    expect(sequenceMetadata(p.sequence()[1]).insertions).toHaveLength(2)
-    p.retire(2)
-    expect(sequenceMetadata(p.sequence()[1]).insertions).toEqual([])
-    expect(sequenceMetadata(p.sequence()[1]).frontiers).toEqual([[1]])
-  })
 })
 
 const instances: Projection<Mode, string>[] = []
@@ -197,12 +159,11 @@ function project(
 ) {
   const p = new Projection<Mode, string>({
     mode,
-    authorID: trustedSequence ? 2 : 1,
+
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength } : {}),
   })
   instances.push(p)
-  p.apply([p.id, acknowledgement([1]), acknowledgement([2])])
   return p
 }
 function version(mode: Mode, session: number, value: string, start = 0) {

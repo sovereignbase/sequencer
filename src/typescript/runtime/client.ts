@@ -1,7 +1,6 @@
 import module from '../wasm/index.js'
 import { SequencerError } from '../errors/class.js'
 import {
-  isAcknowledgement,
   isInsertion,
   isSequence,
   preparation,
@@ -19,7 +18,6 @@ import type {
 } from '../types/runtime.js'
 import type { Footage, Gossip, Sequence } from '../types/data.js'
 import type { Configuration, Mode } from '../types/parameters.js'
-import type { ShortIdentifier } from './identifier.js'
 
 /** Footage bindings: undefined is released; null retains missing application content. */
 type AttachmentState = {
@@ -249,8 +247,7 @@ function readGossip<F, M extends Mode, A, K extends Autonymous>(
     const tag = heap[at],
       tuple = tag === 5
     const coordinates = readBytes(heap[at + 1], heap[at + 2])
-    if (tag === 4) entries.push(coordinates)
-    else {
+    {
       const source = content[heap[at + 3]]
       const offset = tuple ? heap[(heap[at + 1] - 4) >>> 2] : 0
       if (projection.mode === 'map' || projection.mode === 'value') {
@@ -390,7 +387,6 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
   if (
     kind === 4 &&
     n0 === 0 &&
-    n1 === 0 &&
     heap[header + 8] === 0 &&
     heap[header + 10] === 0
   ) {
@@ -412,7 +408,7 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
       state.values.length = content.length
       if (content.length <= 1) state.values = undefined
     }
-    return [[]]
+    return []
   }
   let result: unknown
   switch (kind) {
@@ -461,9 +457,7 @@ function readResult<F, M extends Mode, A, K extends Autonymous>(
             : [heap[at], heap[at + 1], items, attachment]
         )
       }
-      result = n1
-        ? [changes, readGossip(projection, content, p1, n1, state)]
-        : [changes]
+      result = changes
       break
     }
     case 5: {
@@ -970,7 +964,7 @@ function author<F, M extends Mode, A, K extends Autonymous>(
 function complete<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
   snapshot: boolean
-): [unknown[], unknown[]?] | undefined {
+): unknown[] | undefined {
   const view = preparation,
     generation = module.HEAPU32[view],
     table = bindings[projection.wasmRef]!
@@ -1047,7 +1041,7 @@ function complete<F, M extends Mode, A, K extends Autonymous>(
     snapshot ? Operation.Merge : Operation.Apply,
     projection,
     pointer
-  ) as [unknown[], unknown[]?] | undefined
+  ) as unknown[] | undefined
 }
 
 /** Returns a fully cleared handle to the free list exactly once. */
@@ -1117,11 +1111,7 @@ export function apply<F, M extends Mode, A, K extends Autonymous>(
       reject()
       continue
     }
-    if (
-      !(Array.isArray(entry)
-        ? isInsertion(entry, projection)
-        : isAcknowledgement(entry))
-    ) {
+    if (!isInsertion(entry, projection)) {
       reject()
       continue
     }
@@ -1131,14 +1121,7 @@ export function apply<F, M extends Mode, A, K extends Autonymous>(
       reject()
       continue
     }
-    if (result) {
-      changes(projection, result[0])
-      if (result[1]?.length)
-        projection.dispatchEvent('gossip', [
-          projection.id,
-          ...result[1],
-        ] as Gossip<F, M, A, K>)
-    }
+    if (result) changes(projection, result)
   }
 }
 /** Returns half-open ranges using the same native spans as Footage reads. */
@@ -1196,7 +1179,6 @@ export function attachments<F, M extends Mode, A, K extends Autonymous>(
 /** Allocates matching native history and JavaScript bindings. Trusted Footage is not revalidated. */
 export function project<F, M extends Mode, A, K extends Autonymous>(
   projection: Projection<M, F, A, K>,
-  authorID: ShortIdentifier,
   snapshot?: unknown,
   attachments?: Exclude<
     Configuration<Mode, F, A, K>,
@@ -1223,8 +1205,7 @@ export function project<F, M extends Mode, A, K extends Autonymous>(
       for (const key of sequence[3] as readonly Autonymous[])
         keyIndex(table, key)
     const capacity = mode === 4 ? 1 : (projection.maxLength ?? 0xffffffff)
-    if (sequence === undefined)
-      module._runtime_project(id, authorID, mode, capacity)
+    if (sequence === undefined) module._runtime_project(id, mode, capacity)
     else {
       const state = attachmentState(table),
         cues = sequence[1] as Uint8Array,
@@ -1244,7 +1225,7 @@ export function project<F, M extends Mode, A, K extends Autonymous>(
       const result = module._runtime_dispatch(
         Operation.Project | (state ? 64 : 0),
         id,
-        authorID,
+        0,
         1,
         11 | (mode === 1 ? 4 : 0),
         pointer,
@@ -1429,14 +1410,7 @@ export function merge<F, M extends Mode, A, K extends Autonymous>(
     if (projection.eventTarget) projection.dispatchEvent('violation', snapshot)
     return
   }
-  changes(projection, result[0])
-  if (result[1]?.length)
-    projection.dispatchEvent('gossip', [projection.id, ...result[1]] as Gossip<
-      F,
-      M,
-      A,
-      K
-    >)
+  changes(projection, result)
 }
 /** Authors masks over a half-open range, a dictionary key or the scalar value. */
 export function remove<F, M extends Mode, A, K extends Autonymous>(
@@ -1468,25 +1442,6 @@ export function replace<F, M extends Mode, A, K extends Autonymous>(
   attachment?: A
 ): void {
   author(projection, Operation.Replace, value, start, end, attachment)
-}
-/** Retires an Author from future compaction requirements. */
-export function retire<F, M extends Mode, A, K extends Autonymous>(
-  projection: Projection<M, F, A, K>,
-  authorID: ShortIdentifier
-): void {
-  readResult(
-    Operation.Retire,
-    projection,
-    module._runtime_dispatch(
-      Operation.Retire,
-      projection.wasmRef,
-      authorID,
-      0,
-      0,
-      0,
-      0
-    )
-  )
 }
 /** Exports native spans with Footage in the Projection's mode. */
 export function sequence<F, M extends Mode, A, K extends Autonymous>(

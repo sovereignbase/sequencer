@@ -6,8 +6,7 @@
 #include <algorithm>
 
 namespace sequencer {
-void Projection::hydrate(std::span<const Insertion> insertions, std::span<const Word> frontiers) {
-  frontier.observe_snapshot(frontiers);
+void Projection::hydrate(std::span<const Insertion> insertions) {
   if (insertions.empty())
     return;
   if (tuple) {
@@ -17,8 +16,6 @@ void Projection::hydrate(std::span<const Insertion> insertions, std::span<const 
     Result result;
     for (const auto &insertion : insertions)
       apply(insertion, result);
-    // Keep retained claims after Acknowledgements emitted during reconstruction.
-    frontier.observe_snapshot(frontiers);
     return;
   }
   const auto &first = insertions.front();
@@ -111,9 +108,6 @@ void Projection::hydrate(std::span<const Insertion> insertions, std::span<const 
         anchor_strip(incoming, anchor, point, false);
       }
       containment.set(c, incoming);
-      // Hydration also records this Author's Acknowledgement of retained reducing Insertions.
-      if (c.diff < 0)
-        frontier.observe(std::array{author, c.session, c.start - c.diff});
       if (pending.size()) {
         auto released = pending.take(c);
         ready.insert(ready.end(), released.rbegin(), released.rend());

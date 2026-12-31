@@ -3,14 +3,14 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Remote edits must maintain valid lookup state without intermediate reads repairing the local gate. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
 import type { Gossip } from '../../../../../src/typescript/types/data.ts'
 /**
  * Delivers one locally authored mutation to the live peer and returns any
- * acknowledgement to its author.
+ * the operation to its receiver.
  *
  * The peers stay synchronized after every edit, but no `value()` lookup is
  * performed while the mutation history is being built.
@@ -20,8 +20,7 @@ const gossip = <T>(
   receiver: Projection<'list', T>,
   delta: Gossip<T, 'list'>
 ): void => {
-  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
-  if (acknowledgements) author.apply(acknowledgements)
+  receiver.apply(delta)
 }
 describe('unobserved live peer lookup', () => {
   /**
@@ -31,12 +30,12 @@ describe('unobserved live peer lookup', () => {
   it('resolves every Frame after several edits without intermediate reads', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     // Build and repeatedly replace/remove the first visible region.

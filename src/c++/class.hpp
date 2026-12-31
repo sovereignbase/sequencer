@@ -1,6 +1,5 @@
 #pragma once
 #include "components/ContainmentTable/class.hpp"
-#include "components/FrontierTable/class.hpp"
 #include "components/PendingTable/class.hpp"
 #include "components/Traversal/class.hpp"
 #include "components/Tuple/class.hpp"
@@ -11,8 +10,6 @@ namespace sequencer {
 /** Visible Projection of a replicated Sequence. */
 class Projection {
 public:
-  /** Author identifier used in Acknowledgements. */
-  const Word author;
   /** Footage domain: list, text, tuple, dictionary or scalar value. */
   Word mode{};
   /** Indexed Strip arena; index zero is the absent-link sentinel. */
@@ -36,22 +33,18 @@ public:
   ContainmentTable containment;
   /** Unresolved Insertions grouped by their missing canonical parent. */
   PendingTable pending;
-  /** Author membership and Acknowledgements used only by export compaction. */
-  FrontierTable frontier;
   /** Present only for stable-index register semantics. */
   std::unique_ptr<Tuple> tuple;
 
   /** Initializes empty history with independently supplied Session identities.
-   * @param author_id Acknowledging Author.
    * @param increasing_session Session for locally authored positive Insertions.
    * @param decreasing_session Session for locally authored reducing Insertions.
    * @param tuple_enabled Whether indices identify stable registers.
    * @param tuple_capacity Fixed register count, or UINT32_MAX for dynamic growth.
    */
-  Projection(Word author_id, Word increasing_session, Word decreasing_session,
-             bool tuple_enabled = false, Word tuple_capacity = UINT32_MAX)
-      : author(author_id), increase_clock{increasing_session, 0},
-        decrease_clock{decreasing_session, 0} {
+  Projection(Word increasing_session, Word decreasing_session, bool tuple_enabled = false,
+             Word tuple_capacity = UINT32_MAX)
+      : increase_clock{increasing_session, 0}, decrease_clock{decreasing_session, 0} {
     if (tuple_enabled) {
       tuple = std::make_unique<Tuple>(tuple_capacity);
       frame_count = tuple_capacity == UINT32_MAX ? 0 : tuple_capacity;
@@ -157,7 +150,7 @@ public:
   /** Authors masks for each original Insertion crossed by an inclusive visible range.
    * @param start First removed Projection position.
    * @param end Last removed position; start greater than end represents an empty range.
-   * @return Reducing Insertions followed by the local removal Acknowledgement.
+   * @return Reducing Insertions in removal order.
    */
   Gossip remove(Word start, std::int64_t end);
   /** Authors removal, then insertion against the resulting visible boundary.
@@ -177,15 +170,13 @@ public:
   void apply(const Insertion &insertion, Result &result);
   /** Reconstructs trusted exported history and builds its traversal directory.
    * @param insertions Canonical Insertions in exported Structural Order.
-   * @param frontiers Count-prefixed retained Author Acknowledgements.
    */
-  void hydrate(std::span<const Insertion> insertions, std::span<const Word> frontiers);
-  /** Integrates snapshot history and then observes its retained Acknowledgements.
+  void hydrate(std::span<const Insertion> insertions);
+  /** Integrates snapshot history.
    * @param insertions Canonical snapshot Insertions.
-   * @param frontiers Count-prefixed snapshot Acknowledgements.
-   * @return Visible Splices and Gossip containing Acknowledgements for newly integrated history.
+   * @return Visible Splices for newly integrated history.
    */
-  Result merge(std::span<const Insertion> insertions, std::span<const Word> frontiers);
+  Result merge(std::span<const Insertion> insertions);
   /** Reuses output capacity while resolving an inclusive visible range.
    * @param start First included Projection position.
    * @param end Last included position.
@@ -193,15 +184,8 @@ public:
    */
   void values(Word start, Word end, std::vector<Span> &output);
   /** Exports equivalent retained state without rewriting live history.
-   * @param output Snapshot replaced with acknowledgement-gated removal compaction.
+   * @param output Snapshot preserving original identities and removal history.
    */
   void sequence(Sequence &output) const;
-
-private:
-  template <typename Removed>
-  void sequence_into(Sequence &output, const WordTable &compactable,
-                     const ContainmentTable &removed, std::vector<Removed> &deletions,
-                     Index survivor, std::span<const Word> whole, const ContainmentTable &masked,
-                     bool all_masked, Word tombstones = 0) const;
 };
 } // namespace sequencer

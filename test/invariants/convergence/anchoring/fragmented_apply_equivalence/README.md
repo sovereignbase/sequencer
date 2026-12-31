@@ -1,6 +1,6 @@
 # Apply equivalence at a fragmented boundary
 
-The author and receiver begin empty and exchange every Gossip update and returned acknowledgement. The author first inserts some text, replaces that text, and then inserts new text at the head. For example:
+The author and receiver begin empty and exchange every Gossip update. The author first inserts some text, replaces that text, and then inserts new text at the head. For example:
 
 ```text
 cat

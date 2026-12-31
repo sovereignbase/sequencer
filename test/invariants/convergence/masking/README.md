@@ -12,4 +12,4 @@ A removal targets Frames of its canonical positive insertion. Concurrent inserte
 | [overlapping_remove_ownership](overlapping_remove_ownership/README.md) | Overlapping removals consume original Frames once while retaining concurrent Footage.                 | [test.ts](overlapping_remove_ownership/test.ts) |
 | [same_batch_footage_rebasing](same_batch_footage_rebasing/README.md)   | Ordered Splices retain original Footage offsets before same-batch copy-on-write.                      | [test.ts](same_batch_footage_rebasing/test.ts)  |
 
-Mask continuation across original fragments also affects [gate traversal](../projection/overlapping_remove_gate/README.md). ACK-gated removal from snapshots is covered by [compaction](../compaction/README.md).
+Mask continuation across original fragments also affects [gate traversal](../projection/overlapping_remove_gate/README.md). Snapshot compression is covered by [compaction](../compaction/README.md).

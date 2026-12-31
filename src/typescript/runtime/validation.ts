@@ -1,5 +1,5 @@
 import type { Projection } from '../class.js'
-import type { Acknowledgement, Insertion, Sequence } from '../types/data.js'
+import type { Insertion, Sequence } from '../types/data.js'
 import type { Mode } from '../types/parameters.js'
 import type { Autonymous } from '@sovereignbase/utils'
 import module from '../wasm/index.js'
@@ -39,16 +39,6 @@ export function isInsertion<F, M extends Mode, A, K extends Autonymous>(
 ): data is Insertion<F, M, A, K> {
   return judge(data, projection, false)
 }
-/** Checks a complete encoded acknowledgement frontier. */
-export function isAcknowledgement(data: unknown): data is Acknowledgement {
-  incoming.values.length = 0
-  incoming.footage = incoming.attachments = undefined
-  return (
-    ArrayBuffer.isView(data) &&
-    data instanceof Uint8Array &&
-    prepare(2, 0, data) !== 0
-  )
-}
 /** Checks a Sequence's identifier, Cues and application values without merging it. */
 export function isSequence<F, M extends Mode, A, K extends Autonymous>(
   data: unknown,
@@ -71,31 +61,31 @@ function prepare(
     return 0
   }
   if (!length) return 0
-  const packed = kind === 1 && cues[0] === 255 && cues[1] >= 4 && cues[1] <= 9
+  const packed =
+    kind === 1 &&
+    cues[0] === 255 &&
+    (cues[1] === 4 || cues[1] === 5 || cues[1] === 8 || cues[1] === 9)
   const annotated = packed && cues[1] >= 8
-  const header = kind === 3 ? 1 : packed ? (annotated ? 6 : 4) : 3
+  const header = kind === 2 ? 1 : packed ? (annotated ? 6 : 4) : 3
   const count = header + Math.ceil(length / 4)
   const pointer = module._runtime_reserve(count),
     base = pointer >>> 2
   const heap = module.HEAPU32
-  if (kind === 3) heap[base] = length
+  if (kind === 2) heap[base] = length
   else {
-    heap[base] =
-      kind === 2
-        ? 6
-        : packed
-          ? mode === 1
-            ? annotated
-              ? 12
-              : 8
-            : annotated
-              ? 11
-              : 7
-          : mode === 1
-            ? 5
-            : 4
+    heap[base] = packed
+      ? mode === 1
+        ? annotated
+          ? 12
+          : 8
+        : annotated
+          ? 11
+          : 7
+      : mode === 1
+        ? 5
+        : 4
     heap[base + 1] = length
-    heap[base + 2] = kind === 2 ? 0 : 1
+    heap[base + 2] = 1
     if (packed) heap[base + 3] = extent
     if (annotated) {
       heap[base + 4] = 0
@@ -119,7 +109,7 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
     if (!Array.isArray(data)) return false
     const offset = snapshot ? 1 : 0
     if (snapshot && data[0] !== projection.id) return false
-    if (data.length < (snapshot ? 3 : 1) || data.length > offset + 3)
+    if (data.length < (snapshot ? 2 : 1) || data.length > offset + 3)
       return false
     const cues = data[offset],
       source = data[offset + 1],
@@ -127,7 +117,10 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
     if (!(cues instanceof Uint8Array)) return false
     const mode = domains[projection.mode],
       scalar = mode >= 3
-    const packed = !snapshot && cues[0] === 255 && cues[1] >= 4 && cues[1] <= 9
+    const packed =
+      !snapshot &&
+      cues[0] === 255 &&
+      (cues[1] === 4 || cues[1] === 5 || cues[1] === 8 || cues[1] === 9)
     const pooled = snapshot || (packed && cues[1] >= 8)
     if ((mode === 2 || mode === 4) && data.length > offset + 2) return false
     if (
@@ -158,7 +151,7 @@ function judge<F, M extends Mode, A, K extends Autonymous>(
         : (source?.length ?? 0),
       payloads = mode < 2 && pooled ? (attachment?.length ?? 0) : 0
     preparing = true
-    const view = prepare(snapshot ? 3 : 1, mode, cues, extent, payloads)
+    const view = prepare(snapshot ? 2 : 1, mode, cues, extent, payloads)
     preparing = false
     if (!view) return false
     const generation = module.HEAPU32[view],

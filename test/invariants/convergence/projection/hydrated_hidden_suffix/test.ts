@@ -4,8 +4,8 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
-/** Unacknowledged hidden structural suffixes must not become visible-tail lookup endpoints. */
+import { insertion } from '../../../../.shared/cues.ts'
+/** Hidden structural suffixes must not become visible-tail lookup endpoints. */
 import {
   makeSequence,
   sequenceInsertions,
@@ -24,14 +24,14 @@ it('retains its visible tail across concurrent removals of the same suffix', () 
     insertions.push([[983, 0, 1, 2000 - index, 0, 4294967293]])
   const projection = new Projection<'list', number>({
     mode: 'list',
-    authorID: 1,
-    trustedSequence: makeSequence([[2]], insertions),
+
+    trustedSequence: makeSequence(insertions),
   })
   const expected = Array.from({ length: 18 }, (_, index) => index)
   expect(projection.footage()).toEqual(expected)
   const hydrated = new Projection<'list', number>({
     mode: 'list',
-    authorID: 3,
+
     trustedSequence: projection.sequence(),
   })
   expect(hydrated.footage()).toEqual(expected)
@@ -42,7 +42,7 @@ it('retains its visible tail across concurrent removals of the same suffix', () 
   expect(projection.footage()).toEqual([...expected, 64])
   expect(hydrated.footage()).toEqual(projection.footage())
 })
-it('retains visible root boundaries across an unacknowledged hidden suffix', () => {
+it('retains visible root boundaries across an hidden suffix', () => {
   const insertions: Array<CoordinateInsertion<number>> = []
   for (let index = 0; index < 64; ++index) {
     const session = 1000 - index
@@ -52,14 +52,14 @@ it('retains visible root boundaries across an unacknowledged hidden suffix', () 
   }
   const projection = new Projection<'list', number>({
     mode: 'list',
-    authorID: 1,
-    trustedSequence: makeSequence([[2]], insertions),
+
+    trustedSequence: makeSequence(insertions),
   })
   const expected = Array.from({ length: 17 }, (_, index) => index)
   expect(projection.footage()).toEqual(expected)
   const hydrated = new Projection<'list', number>({
     mode: 'list',
-    authorID: 3,
+
     trustedSequence: projection.sequence(),
   })
   expect(hydrated.footage()).toEqual(expected)
@@ -71,17 +71,15 @@ it('retains visible root boundaries across an unacknowledged hidden suffix', () 
   expect(hydrated.footage()).toEqual(projection.footage())
 })
 it.each([17, 28, 31])(
-  'retains %i visible Frames while hydrating an unacknowledged hidden suffix',
+  'retains %i visible Frames while hydrating an hidden suffix',
   (visibleCount) => {
     const source = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     for (let index = 0; index < 64; ++index)
       source.insert({ value: [index], at: source.length })
-    // Unreported frontiers from an active Author retains structural masks through hydration.
-    source.apply([source.id, acknowledgement([2])])
     source.remove({ start: visibleCount })
     const snapshot = source.sequence()
     expect(
@@ -91,7 +89,7 @@ it.each([17, 28, 31])(
     ).toBe(true)
     const hydrated = new Projection<'list', number>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: snapshot,
     })
     expect(hydrated.footage()).toEqual(

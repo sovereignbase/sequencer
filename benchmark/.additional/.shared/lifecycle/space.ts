@@ -5,7 +5,7 @@ import type { EncodedSequenceSizes } from '../../../.shared/types.ts'
 
 /**
  * Measures transport encodings outside the public API's timed regions.
- * @param sequence Complete checkpoint Sequence, including Footage and acknowledgements.
+ * @param sequence Complete checkpoint Sequence, including Footage.
  * @returns JSON and MessagePack sizes, before and after level-nine gzip.
  */
 export function measureEncodedSequence(

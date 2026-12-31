@@ -5,11 +5,10 @@ import { checkSanitizers } from '../../.runWith/check.ts'
 
 const owned = [],
   mode = scenario.mode
-let author = 10000,
-  operationIndex = -1,
+let operationIndex = -1,
   result
-function project(authorID, trustedSequence) {
-  const projection = new Projection({ mode, authorID, trustedSequence })
+function project(trustedSequence) {
+  const projection = new Projection({ mode, trustedSequence })
   owned.push(projection)
   projection.addEventListener('violation', () => {
     throw new Error('Generated valid input was rejected')
@@ -26,12 +25,12 @@ function signature(projection) {
     : JSON.stringify([projection.length, projection.footage()])
 }
 function deliver(base, packets, restartAt) {
-  let projection = project(author++, base)
+  let projection = project(base)
   for (const [index, packet] of packets.entries()) {
     projection.apply(packet)
     projection.apply(packet)
     if (index + 1 === restartAt) {
-      const restored = project(author++, projection.sequence())
+      const restored = project(projection.sequence())
       projection.destroy()
       projection = restored
       for (let replay = 0; replay <= index; ++replay)
@@ -48,7 +47,7 @@ try {
       array[0] = scenario.native_seed
       return array
     }
-    base = project(1)
+    base = project()
   } finally {
     crypto.getRandomValues = getRandomValues
   }
@@ -68,7 +67,7 @@ try {
   }
   const seed = base.sequence(),
     replicas = Array.from({ length: scenario.replica_count }, (_, index) =>
-      project(100 + index, seed)
+      project(seed)
     )
   for (const replica of replicas) base.merge(replica.sequence())
   const retained = base.sequence()

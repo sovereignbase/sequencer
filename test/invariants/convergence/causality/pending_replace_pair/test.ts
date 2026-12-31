@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Pending replacement must retain removal-before-insertion order when its parent arrives. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -15,7 +15,7 @@ describe('pending replace pair', () => {
   it('preserves remove-before-replacement order after its parent arrives', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 100,
+
       trustedSequence: emptySequence,
     })
     // Create a parent insertion followed by a Replace targeting that parent.
@@ -28,7 +28,7 @@ describe('pending replace pair', () => {
     // Ordered receiver observes the causal order directly.
     const ordered = new Projection<'list', string>({
       mode: 'list',
-      authorID: 200,
+
       trustedSequence: emptySequence,
     })
     ordered.apply(parent)
@@ -36,7 +36,7 @@ describe('pending replace pair', () => {
     // Pending receiver sees the dependent Replace before its parent.
     const pending = new Projection<'list', string>({
       mode: 'list',
-      authorID: 201,
+
       trustedSequence: emptySequence,
     })
     pending.apply(replacement)

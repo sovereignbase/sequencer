@@ -1,7 +1,6 @@
 import type { Footage } from './data.js'
 import type { Projection } from '../class.js'
 import type { Autonymous } from '@sovereignbase/utils'
-import type { ShortIdentifier } from '../runtime/identifier.js'
 
 /** Validates incoming Footage at a stable key. */
 export type MapFootageValidator<K extends Autonymous, F> = (
@@ -85,9 +84,6 @@ export type Configuration<
       /** Projects a dynamic Map of key-value pairs. */
       mode: 'map'
 
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
-
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
@@ -105,9 +101,6 @@ export type Configuration<
   | {
       /** Projects a dynamic list of values. */
       mode: 'list'
-
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
@@ -131,9 +124,6 @@ export type Configuration<
       /** Projects a dynamic text document. */
       mode: 'text'
 
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
-
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown
 
@@ -156,9 +146,6 @@ export type Configuration<
       /** Projects independently resolved values at stable indices. */
       mode: 'tuple'
 
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
-
       /** Maximum tuple length. Omit to allow dynamic growth. */
       maxLength?: number
 
@@ -171,9 +158,6 @@ export type Configuration<
   | {
       /** Projects independently resolved value. */
       mode: 'value'
-
-      /** Identifies the local author. */
-      authorID: ShortIdentifier
 
       /** Trusted sequence used to initialize the projection. */
       trustedSequence?: unknown

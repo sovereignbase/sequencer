@@ -4,7 +4,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Hydrated traversal must preserve indexed reads and subsequent edits across fragments and competitors. */
 import { makeSequence } from '../../../../.shared/sequence.ts'
 import { describe, expect, it } from 'vitest'
@@ -25,14 +25,14 @@ describe('sequence jump preoptimization', () => {
     }
     const hydrated = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
-      trustedSequence: makeSequence([], insertions),
+
+      trustedSequence: makeSequence(insertions),
     })
     expect(hydrated.footage()).toEqual(expected)
     expect(
       new Projection<'list', number>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: hydrated.sequence(),
       }).footage()
     ).toEqual(expected)
@@ -48,7 +48,7 @@ describe('sequence jump preoptimization', () => {
     // Consecutive appends may coalesce; hydration must preserve all sixteen Frames.
     const source = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     for (let value = 0; value < 16; ++value)
@@ -57,7 +57,7 @@ describe('sequence jump preoptimization', () => {
     // Hydration rebuilds whichever traversal structure the retained roots require.
     const recreated = new Projection<'list', number>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: sequence,
     })
     for (const position of [0, 4, 8, 12, 15, 7, 3, 11])
@@ -68,7 +68,7 @@ describe('sequence jump preoptimization', () => {
   it('retains valid jumps through local and remote edits inside prebuilt spans', () => {
     const source = new Projection<'list', number>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const expected: number[] = []
@@ -80,12 +80,12 @@ describe('sequence jump preoptimization', () => {
     const sequence = source.sequence()
     const local = new Projection<'list', number>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: sequence,
     })
     const remote = new Projection<'list', number>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: sequence,
     })
     for (let i = 0; i < 64; ++i) {
@@ -96,7 +96,6 @@ describe('sequence jump preoptimization', () => {
         : publish(local, () => local.insert({ value: [-i], at: index }))
       expected.splice(index, removing ? 1 : 0, ...(removing ? [] : [-i]))
       const result = observe(remote, () => remote.apply(update))!
-      if (result.gossip) local.apply(result.gossip)
       for (const projection of [local, remote]) {
         expect(projection.frame({ at: index })).toBe(expected[index])
         expect(projection.footage()).toEqual(expected)

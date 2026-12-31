@@ -55,7 +55,7 @@ let observed: unknown
 function fixture(size: number, mode: Mode) {
   const p = new Projection<'text', string, number>({
     mode: 'text',
-    authorID: 1,
+
     trustedSequence: undefined,
     ...(mode === 'disabled' ? {} : { attachments: { inheritance: false } }),
   })
@@ -101,7 +101,7 @@ function measure(
       ? source
       : new Projection<'text', string, number>({
           mode: 'text',
-          authorID: 2,
+
           trustedSequence: snapshot,
           ...(mode === 'disabled'
             ? {}
@@ -139,14 +139,14 @@ function measure(
       case 'project':
         observed = new Projection<'text', string, number>({
           mode: 'text',
-          authorID: 3,
+
           trustedSequence: snapshot,
         })
         break
       case 'project.empty':
         observed = new Projection<'text', string, number>({
           mode: 'text',
-          authorID: 3,
+
           trustedSequence: undefined,
           ...(mode === 'disabled'
             ? {}
@@ -222,7 +222,7 @@ for (let run = 1; run <= runs; ++run)
         bytes = encode(snapshot)
       const copy = new Projection<'text', string, number>({
         mode: 'text',
-        authorID: 2,
+
         trustedSequence: snapshot,
       })
       assert.deepEqual(copy.footage(), p.footage())

@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Distinct historical anchors must reproduce author-time relationships without requiring same-anchor competition. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -17,7 +17,7 @@ describe('author-time view equivalence', () => {
   it('orders same-author insertions by the view in which they were authored', () => {
     const source = new Projection<'list', string>({
       mode: 'list',
-      authorID: 100,
+
       trustedSequence: emptySequence,
     })
     /**

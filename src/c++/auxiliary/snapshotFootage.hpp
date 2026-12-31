@@ -11,7 +11,7 @@ inline void append_footage(std::vector<Span> &footage, Span span) {
   else
     footage.push_back(span);
 }
-/** Appends immutable Footage ranges, preserving unacknowledged gaps as missing Frames. */
+/** Appends immutable Footage ranges, preserving removed gaps as missing Frames. */
 [[gnu::noinline]] inline void append_text_spans(const Strips &strips, Index root, Word start,
                                                 Word count, Index &fragment,
                                                 std::vector<Span> &footage) {

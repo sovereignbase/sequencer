@@ -1,6 +1,6 @@
 # Local/remote replacement equivalence
 
-Two continuously synchronized peers run a deterministic lifecycle workload. Every local Gossip update is delivered immediately to the other peer, and every returned acknowledgement is sent back before the next operation is created.
+Two continuously synchronized peers run a deterministic lifecycle workload. Every local Gossip update is delivered immediately to the other peer.
 
 After each delivery, both peers therefore contain the same shared operations, regardless of which peer originally authored them.
 

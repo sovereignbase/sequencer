@@ -82,7 +82,7 @@ export type Insertion<
 //
 
 /**
- * Insertions and Acknowledgements exchanged between replicas.
+ * Insertions exchanged between replicas.
  * Multiple Insertions may be packed into a single entry.
  * Entries may be delivered more than once or out of causal order.
  */
@@ -105,7 +105,7 @@ export type Gossip<
  * Serializable state used to initialize or synchronize a Projection.
  *
  * Cues describe how to project Footage and Attachments and what
- * can be compacted based on Acknowledgements.
+ * retain their original causal identities.
  *
  * Footage is stored in the same order as its projection cues,
  * not in visible Projection order.
@@ -115,9 +115,8 @@ export type Gossip<
  * Attachments are stored separately and associated with Footage
  * through Cues.
  *
- * Compaction discards fully acknowledged removals, the Footage
- * they hide and redundant metadata while preserving Author membership.
- * Insertion coordinates may be adjusted to preserve the Projection.
+ * Fully removed Footage and redundant coordinate fields can be omitted.
+ * Original identities, anchors and removals remain available for delayed edits.
  *
  * Compaction affects only the exported Sequence and does not
  * modify the runtime Projection.

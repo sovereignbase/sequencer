@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Concurrent masks must consume original Frames once across chronological, reverse and keyed delivery. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -65,7 +65,7 @@ const deliver = (
 ): Projection<'list', string> => {
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 10000,
+
     trustedSequence: retained,
   })
   for (const update of gossip) receiver.apply(update)
@@ -80,7 +80,7 @@ describe('overlapping remove ownership', () => {
     // Establish the shared six-Frame origin.
     const base = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     base.insert({
@@ -93,7 +93,7 @@ describe('overlapping remove ownership', () => {
       (index) =>
         new Projection<'list', string>({
           mode: 'list',
-          authorID: 100 + index,
+
           trustedSequence: retained,
         })
     )

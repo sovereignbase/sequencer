@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Repeated three-author histories must converge under reordered delivery; native Session IDs are selected at construction. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -79,7 +79,7 @@ const deliver = (
 ): Projection<'list', string> => {
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 10000,
+
     trustedSequence: retained,
   })
   for (const mutation of mutations) receiver.apply(mutation)
@@ -93,7 +93,7 @@ describe('hostile three-peer delivery', () => {
   it('converges from an empty sequence in chronological and mixed order', () => {
     const retained = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     }).sequence()
     for (const increaseOrder of sessionOrders)
@@ -103,17 +103,17 @@ describe('hostile three-peer delivery', () => {
         const replicas = [
           new Projection<'list', string>({
             mode: 'list',
-            authorID: 0,
+
             trustedSequence: retained,
           }),
           new Projection<'list', string>({
             mode: 'list',
-            authorID: 1,
+
             trustedSequence: retained,
           }),
           new Projection<'list', string>({
             mode: 'list',
-            authorID: 2,
+
             trustedSequence: retained,
           }),
         ]

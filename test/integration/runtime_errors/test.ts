@@ -6,7 +6,7 @@ import { insertion } from '../../.shared/cues.ts'
 
 /** Faults enter at the native call used by a valid public operation. */
 it('reports a failed native snapshot through the public sequence call', () => {
-  const p = new Projection<'list', string>({ mode: 'list', authorID: 1 })
+  const p = new Projection<'list', string>({ mode: 'list' })
   const pointer = module._runtime_reserve(15)
   const header = pointer >>> 2
   module.HEAPU32.fill(0, header, header + 15)
@@ -33,12 +33,13 @@ const operations = [
   [
     'constructor',
     '_runtime_project',
-    () => new Projection<'list', string>({ mode: 'list', authorID: 2 }),
+    () => new Projection<'list', string>({ mode: 'list' }),
   ],
   [
     'apply',
     '_runtime_prepare',
-    (p: Projection<'list', string>) => p.apply([p.id, Uint8Array.of(1)]),
+    (p: Projection<'list', string>) =>
+      p.apply([p.id, [insertion([0, 0, 0, 100, 0, 1]), ['b']]]),
   ],
   [
     'group',
@@ -68,11 +69,7 @@ const operations = [
     (p: Projection<'list', string>) =>
       p.replace({ value: ['b'], start: 0, end: 1 }),
   ],
-  [
-    'retire',
-    '_runtime_dispatch',
-    (p: Projection<'list', string>) => p.retire(2),
-  ],
+
   [
     'sequence',
     '_runtime_dispatch',
@@ -96,7 +93,6 @@ it.each(operations)(
   (name, entry, invoke) => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
     })
     projection.insert({ value: ['a'], at: 0 })
     const cause = new WebAssembly.RuntimeError('unreachable')
@@ -131,7 +127,6 @@ it.each(operations)(
   (_name, entry, invoke) => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
     })
     projection.insert({ value: ['a'], at: 0 })
     const cause = new RangeError('Underlying failure')
@@ -164,7 +159,6 @@ it.each([undefined, null, 'failure'])(
   (cause) => {
     const projection = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
     })
     const fault = vi
       .spyOn(module, '_runtime_length')
@@ -191,7 +185,6 @@ it.each([undefined, null, 'failure'])(
 it('reports a native range-resolution failure', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
   })
   const fault = vi.spyOn(module, '_runtime_values').mockReturnValueOnce(0)
   try {
@@ -209,7 +202,6 @@ it('reports a native range-resolution failure', () => {
 it('retries failed snapshot copying and preserves the exported Footage during replay', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
   })
   const footage = ['a', 'b']
   const cause = new RangeError('Snapshot copy failed')
@@ -239,7 +231,6 @@ it('retries failed snapshot copying and preserves the exported Footage during re
 it('identifies a JavaScript input-access failure without changing the Projection', () => {
   const projection = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
   })
   projection.insert({ value: ['a'], at: 0 })
   const cause = new DOMException('Unavailable', 'InvalidStateError')
@@ -266,7 +257,7 @@ it('identifies a JavaScript input-access failure without changing the Projection
 it.each([0, 0xffffffff])(
   'reports native collector admission failure %s without an edit',
   (result) => {
-    const projection = new Projection({ mode: 'text', authorID: 1 }),
+    const projection = new Projection({ mode: 'text' }),
       fault = vi
         .spyOn(module, '_runtime_batch_begin')
         .mockReturnValueOnce(result)
@@ -285,7 +276,7 @@ it.each([0, 0xffffffff])(
 )
 
 it('reports a failed native grouped edit without creating Footage', () => {
-  const projection = new Projection({ mode: 'text', authorID: 1 }),
+  const projection = new Projection({ mode: 'text' }),
     fault = vi.spyOn(module, '_runtime_batch_edit').mockReturnValueOnce(0)
   try {
     expect(() =>
@@ -299,7 +290,7 @@ it('reports a failed native grouped edit without creating Footage', () => {
 })
 
 it('reports failed collector output while preserving completed edits', () => {
-  const projection = new Projection({ mode: 'text', authorID: 1 }),
+  const projection = new Projection({ mode: 'text' }),
     end = module._runtime_batch_end,
     fault = vi
       .spyOn(module, '_runtime_batch_end')
@@ -319,7 +310,7 @@ it('reports failed collector output while preserving completed edits', () => {
 })
 
 it('preserves the native destroyed-handle error code', () => {
-  const projection = new Projection({ mode: 'text', authorID: 1 }),
+  const projection = new Projection({ mode: 'text' }),
     pointer = module._runtime_reserve(15),
     header = pointer >>> 2
   module.HEAPU32.fill(0, header, header + 15)
@@ -341,7 +332,6 @@ it('preserves the native destroyed-handle error code', () => {
 it('reports a failed attachment range lookup without reading a null output pointer', () => {
   const projection = new Projection<'text', never, string>({
     mode: 'text',
-    authorID: 1,
   })
   projection.insert({ value: 'a', at: 0, attachment: 'bold' })
   const fault = vi.spyOn(module, '_runtime_values').mockReturnValueOnce(0)

@@ -71,38 +71,8 @@ struct Insertion {
   bool offset{};
 };
 static_assert(sizeof(Insertion) == 36 && offsetof(Insertion, footage_state) % sizeof(Word) == 0);
-/** Discriminated Gossip entry; only the selected Insertion or frontier is meaningful. */
-struct Entry {
-#ifndef DOXYGEN
-  // Document the anonymous union's fields directly on Entry.
-  union {
-#endif
-    /** Canonical operation when acknowledgement_count is zero. */
-    Insertion insertion;
-    /** Locally reported Author, removal Session and frontier. */
-    std::array<Word, 3> frontier;
-#ifndef DOXYGEN
-  };
-#endif
-  /** Zero selects Insertion; one or three selects the reported frontier words. */
-  Word acknowledgement_count{};
-  /** Creates an operation entry.
-   * @param i Canonical Insertion and its binding reference.
-   * @return Insertion-tagged entry.
-   */
-  static Entry insert(Insertion i) { return {.insertion = i, .acknowledgement_count = 0}; }
-  /** Creates an Acknowledgement entry without dynamic payload storage.
-   * @param a Author ID and the reported removal Session/frontier.
-   * @param count Number of reported words; one admits only the Author.
-   * @return Acknowledgement-tagged entry.
-   */
-  static Entry acknowledge(std::array<Word, 3> a, Word count = 3) {
-    return {.frontier = a, .acknowledgement_count = count};
-  }
-};
-static_assert(sizeof(Entry) == 40);
-/** Ordered operations and Acknowledgements transported between replicas. */
-using Gossip = std::vector<Entry>;
+/** Ordered Insertions transported between replicas. */
+using Gossip = std::vector<Insertion>;
 /** JavaScript Footage slice; no application values enter WASM. */
 struct Span {
   Word content{} /**< Per-Projection JavaScript binding token. */,
@@ -137,18 +107,13 @@ struct Splice {
   /** Inserted Footage span; zero count denotes a removal-only Splice. */
   Span values;
 };
-/** Output of applying operations against a live Projection. */
-struct Result {
-  /** Splices applied in order; each uses the Projection left by preceding Splices. */
-  std::vector<Splice> changes;
-  /** Acknowledgements generated for this Projection's Author while integrating masks. */
-  Gossip gossip;
-};
+/** Consumer-visible mutations in application order. */
+using Result = std::vector<Splice>;
 /** Retained numeric history and ordered Footage spans for snapshot export. */
 struct Sequence {
   /** Footage binding of each exported positive root, present only in attachment mode. */
   std::vector<Word> attachments;
-  /** Encoded coordinates and retained Acknowledgements. */
+  /** Encoded coordinates. */
   std::vector<std::uint8_t> bytes;
   /** Positive original Frame spans in exported Insertion order. */
   std::vector<Span> footage;

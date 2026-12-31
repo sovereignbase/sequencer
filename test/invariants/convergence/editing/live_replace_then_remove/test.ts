@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Repeated live replacement and removal must have identical visible effects through local and remote paths. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -37,7 +37,7 @@ const expectLivePeers = (
 }
 /**
  * Delivers one locally authored Gossip update immediately to the other peer,
- * returns any acknowledgement to its author, and verifies live Projection
+ * verifies live Projection
  * equivalence before the next mutation is created.
  */
 const gossip = (
@@ -45,8 +45,8 @@ const gossip = (
   receiver: Projection<'list', number>,
   delta: Gossip<number, 'list'>
 ): void => {
-  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
-  if (acknowledgements) author.apply(acknowledgements)
+  receiver.apply(delta)
+
   expectLivePeers(author, receiver)
 }
 describe('live replace then remove', () => {
@@ -57,12 +57,12 @@ describe('live replace then remove', () => {
   it('keeps the local and remotely applied structures equivalent', () => {
     const primary = new Projection<'list', number>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      authorID: 4,
+
       trustedSequence: emptySequence,
     })
     // Give reducing operations authored by each peer distinct clock identities.

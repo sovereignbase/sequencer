@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Ordered exclusive-end Splices must preserve concurrent survivors between fragments of one canonical mask. */
 import { expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -12,16 +12,14 @@ import type { Change } from '../../../../../src/typescript/class.ts'
 const fixture = () => {
   const author = new Projection<'list', string>({
     mode: 'list',
-    authorID: 1,
+
     trustedSequence: emptySequence,
   })
   const receiver = new Projection<'list', string>({
     mode: 'list',
-    authorID: 2,
+
     trustedSequence: emptySequence,
   })
-  author.apply([author.id, acknowledgement([2])])
-  receiver.apply([receiver.id, acknowledgement([1])])
   receiver.apply(
     structuredClone(
       publish(author, () =>

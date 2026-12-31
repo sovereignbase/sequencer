@@ -8,7 +8,7 @@
 namespace sequencer {
 Gossip Projection::insert_batch(Word count, Word content, Word at, bool text) {
   if (!tuple || count == 1)
-    return {Entry::insert(insert(count, content, at, text))};
+    return {insert(count, content, at, text)};
   Gossip output;
   output.reserve(count);
   // Reserve the same geometric capacity once instead of copying intermediate pools.
@@ -28,7 +28,7 @@ Gossip Projection::insert_batch(Word count, Word content, Word at, bool text) {
     if (text) [[unlikely]]
       tuple->versions[index - 1].string_content = true;
     containment.set(insertion.coordinates, index);
-    output.push_back(Entry::insert(insertion));
+    output.push_back(insertion);
   }
   return output;
 }

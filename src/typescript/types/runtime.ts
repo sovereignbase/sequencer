@@ -162,7 +162,7 @@ export type ProjectionEventMap<
   /** Changes to the visible Projection. */
   change: Change<F, M, A, K>
 
-  /** Insertions and Acknowledgements to be shared with replicas. */
+  /** Insertions to be shared with replicas. */
   gossip: Gossip<F, M, A, K>
 
   /** Exported state of the Projection. */

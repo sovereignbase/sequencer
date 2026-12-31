@@ -65,7 +65,6 @@ export type Benchmark = {
 
 export type Config = {
   mode: Mode
-  acknowledgements: 'all' | 'none'
   runs: number
   checkpoints: number[]
   warmupCycles: number
@@ -113,12 +112,12 @@ export type UnavailableCheckpoint = Pick<
 }
 
 export type Report = RunSource & {
-  schemaVersion: 3
+  schemaVersion: 4
   suite: 'lifecycle'
   seed: string
   warmupCycles: number
   mode: Mode
-  scaleUnit: 'compacted-causal-entries' | 'live-causal-entries'
+  scaleUnit: 'positive-causal-entries' | 'live-causal-entries'
   runs: number
   environment: string
   editing?: { format: 'csv'; file: string }
@@ -126,7 +125,6 @@ export type Report = RunSource & {
     applicationValidation: false
     attachments: false
     batchFor: null
-    acknowledgedCompaction: boolean
     checkpointRecreation: true
     tupleCapacity: number | null
   }

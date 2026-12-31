@@ -86,7 +86,7 @@ public:
   /** Number of indices with a surviving candidate. */
   Word count{};
   explicit Tuple(Word capacity);
-  /** Checks external coordinates before any history or Acknowledgement changes.
+  /** Checks external coordinates before any history changes.
    * @param coordinates Incoming Insertion coordinates.
    * @param containment Known canonical roots for checking removal targets.
    * @return Whether the coordinates satisfy tuple insertion and removal rules.

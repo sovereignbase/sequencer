@@ -34,7 +34,7 @@ describe('concurrent root ordering', () => {
     for (const tree of trees) {
       const state = new Projection<'list', string>({
         mode: 'list',
-        authorID: tree.author,
+
         trustedSequence: emptySequence,
       })
       // Establish one concurrent root.

@@ -70,14 +70,13 @@ let retained: unknown
 function project(
   mode: Mode,
   size: number,
-  authorID = 1,
   trustedSequence?: unknown,
   peer = false
 ): Peer {
   const Constructor = peer ? PeerProjection : Projection
   return new Constructor<Mode, number>({
     mode,
-    authorID,
+
     trustedSequence,
     ...(mode === 'tuple' ? { maxLength: size } : {}),
   })
@@ -137,7 +136,7 @@ function lifecycle(
   resetRuntime()
   let state = project(mode, size)
   populate(state, size)
-  let peer = project(mode, size, 2, state.sequence(), true)
+  let peer = project(mode, size, state.sequence(), true)
   watch(state)
   watch(peer)
   state.merge(peer.sequence())
@@ -161,13 +160,13 @@ function lifecycle(
       snapshot = measure(() => state.sequence())
     retained = footage.result
     const representation = observeSnapshot(snapshot.result, (decoded) =>
-      project(mode, size, 1, decoded)
+      project(mode, size, decoded)
     )
     state.destroy()
     peer.destroy()
-    const recreated = measure(() => project(mode, size, 1, snapshot.result))
+    const recreated = measure(() => project(mode, size, snapshot.result))
     state = recreated.result
-    peer = project(mode, size, 2, snapshot.result, true)
+    peer = project(mode, size, snapshot.result, true)
     watch(state)
     watch(peer)
     assert.deepEqual(view(state), expected(mode, model, size))
@@ -257,7 +256,7 @@ function lifecycle(
   }
 }
 
-/** Map cardinality grows and shrinks; its history is acknowledged by both Authors. */
+/** Map cardinality grows and shrinks while two replicas exchange edits. */
 function mapLifecycle(run: number, config: Config): Point[] {
   resetRuntime()
   const maximum = Math.max(...config.sizes),
@@ -270,7 +269,7 @@ function mapLifecycle(run: number, config: Config): Point[] {
     keys: number[] = [],
     model = new Map<number, number>()
   let state = project('map', maximum),
-    peer = project('map', maximum, 2, state.sequence(), true),
+    peer = project('map', maximum, state.sequence(), true),
     metrics: Record<string, Metric> = {},
     gossip = new GossipAccumulator(),
     edits = 0,
@@ -287,13 +286,13 @@ function mapLifecycle(run: number, config: Config): Point[] {
       snapshot = measure(() => state.sequence())
     retained = footage.result
     const representation = observeSnapshot(snapshot.result, (decoded) =>
-      project('map', maximum, 1, decoded)
+      project('map', maximum, decoded)
     )
     state.destroy()
     peer.destroy()
-    const recreated = measure(() => project('map', maximum, 1, snapshot.result))
+    const recreated = measure(() => project('map', maximum, snapshot.result))
     state = recreated.result
-    peer = project('map', maximum, 2, snapshot.result, true)
+    peer = project('map', maximum, snapshot.result, true)
     watch(state)
     watch(peer)
     points.push({
@@ -436,7 +435,7 @@ function mapLifecycle(run: number, config: Config): Point[] {
 }
 
 function fixture(mode: Mode, size: number) {
-  const source = project(mode, size, 1, undefined, true)
+  const source = project(mode, size, undefined, true)
   try {
     populate(source, size)
     return source.sequence()
@@ -452,8 +451,8 @@ function burst(
   config: Config,
   snapshot: Sequence<number, Mode>
 ) {
-  const state = project(mode, size, 1, snapshot),
-    peer = project(mode, size, 2, snapshot, true)
+  const state = project(mode, size, snapshot),
+    peer = project(mode, size, snapshot, true)
   let count = config.calls
   if (
     operation.startsWith('project.') ||
@@ -553,7 +552,7 @@ function burst(
       )
     else if (operation === 'project.empty') created.push(project(mode, size))
     else if (operation === 'project.sequence')
-      created.push(project(mode, size, 1, snapshot))
+      created.push(project(mode, size, snapshot))
   }
   const milliseconds = Number(process.hrtime.bigint() - start) / 1e6
   assertAccepted(state)

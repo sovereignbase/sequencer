@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Two live peers must retain indexed-read equivalence while a fragmented workload shrinks to empty. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -43,7 +43,7 @@ const expectLivePeers = (runtime: Runtime): void => {
 }
 /**
  * Delivers one locally authored Gossip update immediately to the other peer,
- * returns any acknowledgement to its author, and verifies every visible
+ * verifies every visible
  * Projection position before the next mutation.
  */
 const gossip = (
@@ -52,8 +52,8 @@ const gossip = (
   receiver: Projection<'list', number>,
   delta: Gossip<number, 'list'>
 ): void => {
-  const acknowledgements = observe(receiver, () => receiver.apply(delta)).gossip
-  if (acknowledgements) author.apply(acknowledgements)
+  receiver.apply(delta)
+
   expectLivePeers(runtime)
 }
 /**
@@ -166,12 +166,12 @@ describe('live scale-down gossip', () => {
   it('keeps every projection position converged while shrinking', () => {
     const state = new Projection<'list', number>({
       mode: 'list',
-      authorID: 3,
+
       trustedSequence: emptySequence,
     })
     const peer = new Projection<'list', number>({
       mode: 'list',
-      authorID: 4,
+
       trustedSequence: emptySequence,
     })
     // Give reducing operations authored by each peer distinct identities.

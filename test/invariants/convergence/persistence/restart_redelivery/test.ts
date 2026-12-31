@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Arrival reordering, hydration and duplicate prefix replay must preserve the same visible Projection. */
 import { expect, describe, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -25,7 +25,7 @@ describe('restart and redelivery', () => {
       (author) => {
         const projection = new Projection<'list', string>({
           mode: 'list',
-          authorID: author,
+
           trustedSequence: emptySequence,
         })
         try {
@@ -58,7 +58,7 @@ describe('restart and redelivery', () => {
     // Recreate one author directly from the final retained Sequence.
     const compacted_on_project = new Projection<'list', string>({
       mode: 'list',
-      authorID: 43,
+
       trustedSequence: restarted.sequence(),
     })
     // Arrival order, restart, redelivery, and projection-time normalization must all

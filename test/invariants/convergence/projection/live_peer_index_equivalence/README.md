@@ -1,6 +1,6 @@
 # Live peer index equivalence through jumps
 
-Two live editors continuously synchronize the same document. Every local edit is delivered immediately to the other peer and every acknowledgement is returned to its author.
+Two live editors continuously synchronize the same document. Every local edit is delivered immediately to the other peer .
 
 The workload repeatedly edits already edited regions:
 

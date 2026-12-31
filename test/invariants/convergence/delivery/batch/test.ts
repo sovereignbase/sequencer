@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { Projection, type Mode } from '../../../../../src/typescript/class.js'
 import { sequenceMetadata } from '../../../../../benchmark/.shared/sequence.ts'
-import { acknowledgement } from '../../../../.shared/cues.ts'
 
 describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
   'Packed and ordinary Gossip in %s mode',
   (mode) => {
-    it('converges during offline edits and drops every eligible mask after complete acknowledgements', () => {
+    it('converges during offline edits and retains removal identities through snapshots', () => {
       const peers: Peer[] = [],
         outgoing = new Map<Peer, unknown[]>(),
         violations: unknown[] = [],
         packets: unknown[] = []
-      function project(authorID: number, trustedSequence?: unknown) {
+      function project(trustedSequence?: unknown) {
         const projection = new Projection<Mode, string>({
           mode,
-          authorID,
+
           trustedSequence,
           ...(mode === 'tuple' ? { maxLength: 8 } : {}),
         })
@@ -29,13 +28,7 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
         return projection
       }
       try {
-        const first = project(1)
-        first.apply([
-          first.id,
-          acknowledgement([1]),
-          acknowledgement([2]),
-          acknowledgement([3]),
-        ])
+        const first = project()
         if (mode === 'map')
           for (let at = 0; at < 8; ++at) first.insert({ value: String(at), at })
         else
@@ -49,8 +42,8 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
             at: mode === 'value' ? undefined : 0,
           })
         const initial = first.sequence()
-        project(2, initial)
-        project(3, initial)
+        project(initial)
+        project(initial)
         for (const queue of outgoing.values()) queue.length = 0
         let seed = 0x13579bdf
         const random = () => {
@@ -116,10 +109,10 @@ describe.each(['map', 'list', 'text', 'tuple', 'value'] as const)(
           expect(view(peer)).toEqual(view(first))
           const snapshot = peer.sequence(),
             metadata = sequenceMetadata(snapshot[1])
-          expect(metadata.insertions.every((row) => row[5] > 0)).toBe(true)
+          expect(metadata.insertions.some((row) => row[5] < 0)).toBe(true)
           const restored = new Projection<Mode, string>({
             mode,
-            authorID: 1,
+
             trustedSequence: snapshot,
             ...(mode === 'tuple' ? { maxLength: 8 } : {}),
           })

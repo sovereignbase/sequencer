@@ -35,42 +35,32 @@ describe.each(modes())('Projection.sequence() in %s mode', (mode) => {
     )
   })
 
-  it('retains unacknowledged masks and discards all masks after every active Author acknowledges', () => {
-    const author = project(mode),
-      peer = project(mode, author.sequence())
+  it('retains removal identities after replication and snapshot restoration', () => {
+    const owner = project(mode),
+      peer = project(mode, owner.sequence())
     const edits: unknown[] = [],
       replies: unknown[] = []
-    author.merge(peer.sequence())
-    author.addEventListener('gossip', (event) => edits.push(event.detail))
-    peer.addEventListener('gossip', (event) => replies.push(event.detail))
+    owner.addEventListener('gossip', ({ detail }) => edits.push(detail))
+    peer.addEventListener('gossip', ({ detail }) => replies.push(detail))
     try {
-      populate(author, [1, 2, 3])
-      for (const edit of edits.splice(0)) peer.apply(edit)
-      author.remove()
-      const blocked = author.sequence()
+      populate(owner, [1, 2, 3])
+      owner.remove()
+      const snapshot = owner.sequence()
       expect(
-        sequenceMetadata(blocked[1]).insertions.some((row) => row[5] < 0)
+        sequenceMetadata(snapshot[1]).insertions.some((row) => row[5] < 0)
       ).toBe(true)
-      for (const edit of edits.splice(0)) peer.apply(edit)
-      for (const reply of replies.splice(0)) author.apply(reply)
-      const compacted = author.sequence(),
-        metadata = sequenceMetadata(compacted[1])
-      expect(metadata.insertions).toEqual([])
-      expect(metadata.frontiers.map((row) => row[0]).sort()).toEqual([1, 2])
-      expect(metadata.frontiers.every((row) => row.length === 1)).toBe(true)
-      expect(compacted[2]).toEqual(
-        mode === 'text' ? '' : mode === 'value' ? undefined : []
-      )
-      if (mode === 'map') expect(compacted[3]).toEqual([])
-      const restored = project(mode, compacted)
+      for (const edit of edits) peer.apply(edit)
+      expect(replies).toEqual([])
+      expect(owner.sequence()[1]).toEqual(snapshot[1])
+      const restored = project(mode, snapshot)
       try {
-        expect(restored.footage()).toEqual(author.footage())
+        expect(restored.footage()).toEqual(owner.footage())
       } finally {
         restored.destroy()
       }
     } finally {
       peer.destroy()
-      author.destroy()
+      owner.destroy()
     }
   })
 })
@@ -79,7 +69,6 @@ describe('Projection.sequence() scalar Footage', () => {
   it('retains an application array directly rather than wrapping it as one tuple element', () => {
     const projection = new Projection<'value', string[]>({
         mode: 'value',
-        authorID: 1,
       }),
       value = ['part-a', 'part-b']
     try {
@@ -103,7 +92,7 @@ function modes() {
 function project(mode: Mode, trustedSequence?: unknown) {
   return new Projection<Mode, unknown, unknown>({
     mode,
-    authorID: trustedSequence ? 2 : 1,
+
     trustedSequence,
   })
 }

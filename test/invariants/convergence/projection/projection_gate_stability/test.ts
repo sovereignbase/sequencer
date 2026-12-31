@@ -3,7 +3,7 @@ import {
   publish,
   observe,
 } from '../../../../.helpers/replica.ts'
-import { insertion, acknowledgement } from '../../../../.shared/cues.ts'
+import { insertion } from '../../../../.shared/cues.ts'
 /** Gate content must remain correctly indexed as remote edits split, shift or remove its materialization. */
 import { describe, expect, it } from 'vitest'
 import { Projection } from '../../../../../src/typescript/class.ts'
@@ -19,7 +19,7 @@ describe('projection gate stability', () => {
   it('retains the local Strip while remote edits shift its visible index', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     author.insert({ value: ['a', 'b'], at: 0 })
@@ -27,7 +27,7 @@ describe('projection gate stability', () => {
     author.insert({ value: ['e', 'f'], at: 4 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: author.sequence(),
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
@@ -72,14 +72,14 @@ describe('projection gate stability', () => {
   it('follows the original content when insertion splits the gate at its start', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     author.insert({ value: ['a', 'b'], at: 0 })
     author.insert({ value: ['c', 'd'], at: 2 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: author.sequence(),
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
@@ -94,7 +94,7 @@ describe('projection gate stability', () => {
   it('moves to surviving neighbouring content when the local Strip is removed', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     author.insert({ value: ['a', 'b'], at: 0 })
@@ -102,7 +102,7 @@ describe('projection gate stability', () => {
     author.insert({ value: ['e', 'f'], at: 4 })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: author.sequence(),
     })
     // Position the receiver's gate on content that subsequent remote edits may shift or split.
@@ -116,14 +116,14 @@ describe('projection gate stability', () => {
   it('keeps lookups correct after splitting the gate, another remote, and a local removal', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     for (let index = 0; index < 100; ++index)
       author.insert({ value: [String(index)], at: author.length })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: author.sequence(),
     })
     receiver.frame({ at: 55 })
@@ -156,17 +156,17 @@ describe('projection gate stability', () => {
     (position, expected) => {
       const author = new Projection<'list', string>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: emptySequence,
       })
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: emptySequence,
       })
       const branch = new Projection<'list', string>({
         mode: 'list',
-        authorID: 3,
+
         trustedSequence: emptySequence,
       })
       const root = publish(author, () =>
@@ -195,12 +195,12 @@ describe('projection gate stability', () => {
   it('clears the gate when remote removal empties the projection', () => {
     const author = new Projection<'list', string>({
       mode: 'list',
-      authorID: 1,
+
       trustedSequence: emptySequence,
     })
     const receiver = new Projection<'list', string>({
       mode: 'list',
-      authorID: 2,
+
       trustedSequence: emptySequence,
     })
     receiver.apply(
@@ -218,14 +218,14 @@ describe('projection gate stability', () => {
     (session) => {
       const receiver = new Projection<'list', string>({
         mode: 'list',
-        authorID: 1,
+
         trustedSequence: emptySequence,
       })
       receiver.insert({ value: ['old'], at: 0 })
       receiver.remove()
       const author = new Projection<'list', string>({
         mode: 'list',
-        authorID: 2,
+
         trustedSequence: emptySequence,
       })
       receiver.apply(
